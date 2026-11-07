@@ -3505,23 +3505,9 @@ def root():
     <!-- Independent splash failsafe: never allow a failed app.js boot to block every page control. -->
     <script>
     (function () {
-      function releaseAethrionSplash() {
-        var splash = document.getElementById('splashScreen');
-        if (!splash) return;
-        if (splash.dataset.videoSplash === 'true' && splash.dataset.videoSplashComplete !== 'true') return;
-        // The legacy experience controller and app.js both manage the splash.
-        // Remove it from the DOM so an old MutationObserver cannot make it visible again.
-        splash.setAttribute('aria-hidden', 'true');
-        splash.style.setProperty('pointer-events', 'none', 'important');
-        splash.style.setProperty('visibility', 'hidden', 'important');
-        splash.style.setProperty('opacity', '0', 'important');
-        splash.style.setProperty('display', 'none', 'important');
-        if (splash.parentNode) splash.parentNode.removeChild(splash);
-      }
-      // Release any stale full-screen layer even when cached/older app code is running.
+      // This recovery script may clear stale authentication overlays only.
+      // The splash is exclusively owned by app.js and may end only after video ended.
       function releaseBlockingLayers() {
-        releaseAethrionSplash();
-        // Clear both legacy and current full-screen auth layers if a handler failed.
         ['aeAuthProgressOverlay', 'aethrionAuthBusyOverlay'].forEach(function (id) {
           var layer = document.getElementById(id);
           if (!layer) return;
@@ -3535,20 +3521,7 @@ def root():
       window.setTimeout(releaseBlockingLayers, 2800);
       window.setTimeout(releaseBlockingLayers, 4500);
       window.setTimeout(releaseBlockingLayers, 8000);
-      document.addEventListener('pointerdown', function (event) {
-        var splash = document.getElementById('splashScreen');
-        if (splash && (event.target === splash || splash.contains(event.target))) releaseAethrionSplash();
-        // Remove stale busy overlays before the browser dispatches the click event.
-        ['aeAuthProgressOverlay', 'aethrionAuthBusyOverlay'].forEach(function (id) {
-          var layer = document.getElementById(id);
-          if (!layer) return;
-          layer.classList.remove('is-visible');
-          layer.setAttribute('aria-hidden', 'true');
-          layer.style.setProperty('display', 'none', 'important');
-          layer.style.setProperty('visibility', 'hidden', 'important');
-          layer.style.setProperty('pointer-events', 'none', 'important');
-        });
-      }, true);
+      document.addEventListener('pointerdown', releaseBlockingLayers, true);
       window.addEventListener('error', function () {
         window.setTimeout(releaseBlockingLayers, 250);
       });
