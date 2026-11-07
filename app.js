@@ -2445,14 +2445,35 @@ function boot(){
  }
  repairWorkspaceSurface();syncOverlayState();
 }
-/* The login film dispatches this only after its 12-second playback completes.
-   Rebuild the v6 sidebar in place; never route through the legacy welcome handler. */
+/* A successful login must always land on the canonical v6 home, never a stale
+   guest feature or legacy dashboard left in the DOM before authentication. */
+function activateCanonicalHome(){
+ document.body.classList.remove('aews-feature-view','aews-nav-open','aews-home-view');
+ document.body.classList.add('ae-shell-on','logged-in-user','aethrion-authenticated');
+ ['#fullAIPanel','#kocPanelOverlay','#vizyonAlPanel','#aethrionAlPanel','#full3DBuilder',
+  '#videoEditorOverlay','#jobMarketOverlay','#jobCreateOverlay','#jobDetailOverlay',
+  '#modelsShowcaseOverlay','#categoryPanelModal','#voiceChatFullscreen','#vzVoiceFullscreen',
+  '.modal-overlay.open'].forEach(function(sel){
+   qa(sel).forEach(function(el){
+    el.classList.remove('open','active','visible','is-open');
+    el.setAttribute('aria-hidden','true');
+    el.style.setProperty('display','none','important');
+    el.style.setProperty('visibility','hidden','important');
+    el.style.setProperty('pointer-events','none','important');
+   });
+  });
+ var dash=q('#dashboardArea'),main=q('#mainSite'),stage=q('#aethrionWorkspaceStage');
+ if(dash){dash.style.setProperty('display','block','important');dash.style.setProperty('visibility','visible','important');dash.style.setProperty('opacity','1','important')}
+ if(main)main.style.setProperty('display','none','important');
+ if(stage)stage.style.setProperty('display','none','important');
+ sidebar();navRender('');hideTrigger();customWelcome();repairWorkspaceSurface();syncOverlayState();
+}
 window.addEventListener('aethrion:authenticated',function(event){
  var user=event&&event.detail&&event.detail.user;
  if(user)window.currentUser=user;
  [0,120,420,900].forEach(function(delay){window.setTimeout(function(){
   if(user)window.currentUser=user;
-  if(logged())boot();
+  if(logged())activateCanonicalHome();
  },delay)});
 });
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
