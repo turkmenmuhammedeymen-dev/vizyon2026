@@ -34,29 +34,8 @@
     checking = true;
     w.setTimeout(function () { checking = false; }, 0);
   }
-  function syncAuthenticatedWorkspace() {
-    if (!who() || !d.body) return;
-    d.body.classList.add('logged-in-user', 'aethrion-authenticated', 'ae-shell-on');
-    var auth = d.getElementById('authModal');
-    if (auth) {
-      auth.classList.remove('open');
-      auth.style.setProperty('display', 'none', 'important');
-      auth.setAttribute('aria-hidden', 'true');
-    }
-    try {
-      if (typeof w.showWelcome === 'function') w.showWelcome();
-      else if (typeof w.showDashboard === 'function') w.showDashboard();
-    } catch (error) {
-      console.warn('[AETHRION] Workspace refresh failed:', String(error && error.message || error).slice(0, 160));
-    }
-  }
-  /* The auth hotfix emits this only after the full login video has finished.
-     Re-run the canonical workspace initializer without a page navigation. */
-  w.addEventListener('aethrion:authenticated', function () {
-    [0, 180, 650].forEach(function (delay) {
-      w.setTimeout(syncAuthenticatedWorkspace, delay);
-    });
-  });
+  /* The canonical v6 workspace listens directly for aethrion:authenticated.
+     This guard must not call legacy showWelcome/showDashboard implementations. */
   setInterval(function () {
     var now = who();
     if (!last && now) onLogin();
