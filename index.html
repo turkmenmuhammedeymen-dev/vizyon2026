@@ -327,6 +327,24 @@
 .ae-video-open{flex-shrink:0;padding:11px 15px;border:1px solid rgba(232,197,85,.4);border-radius:12px;color:#f3d77f;text-decoration:none;font-size:12px;font-weight:700}
 .ae-video-open:hover{background:rgba(232,197,85,.1)}
 @media(max-width:650px){.ae-video-shell{padding:9px;border-radius:18px}.ae-video-meta{align-items:flex-start;flex-direction:column;padding:14px 5px 5px}.ae-video-open{width:100%;text-align:center}}
+
+/* Cinematic AETHRION splash video */
+#splashScreen.ae-video-splash{position:fixed!important;inset:0!important;z-index:999999!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:0!important;background:#03040a!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+#splashScreen.ae-video-splash .ae-splash-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#03040a}
+#splashScreen.ae-video-splash .ae-splash-video-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,4,10,.12),transparent 48%,rgba(3,4,10,.36));pointer-events:none}
+#splashScreen.ae-video-splash .ae-splash-brand{position:absolute;top:clamp(20px,5vh,54px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;color:#f7f4e9;text-align:center;text-shadow:0 2px 24px #000;pointer-events:none}
+#splashScreen.ae-video-splash .ae-splash-brand span{font:800 clamp(19px,3vw,30px) Syne,Inter,sans-serif;letter-spacing:.22em}
+#splashScreen.ae-video-splash .ae-splash-brand small{font:600 9px Inter,sans-serif;letter-spacing:.24em;color:#e8c555}
+#splashScreen.ae-video-splash .ae-splash-start{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:15px 24px;border:1px solid rgba(232,197,85,.7);border-radius:999px;background:rgba(7,9,17,.88);color:#f8e6a5;font:700 14px Inter,sans-serif;box-shadow:0 12px 50px #0008;cursor:pointer}
+#splashScreen.ae-video-splash .ae-splash-loading{position:absolute;left:50%;bottom:clamp(24px,7vh,64px);width:min(460px,calc(100% - 44px));padding:16px 18px;border:1px solid rgba(232,197,85,.28);border-radius:16px;background:rgba(5,7,14,.84);backdrop-filter:blur(16px);color:#f4f1e8;box-shadow:0 14px 55px #0008}
+#splashScreen.ae-video-splash .ae-splash-loading-head,#splashScreen.ae-video-splash .ae-splash-loading-foot{display:flex;justify-content:space-between;gap:12px;font:700 10px Inter,sans-serif;letter-spacing:.13em}
+#splashScreen.ae-video-splash .ae-splash-loading-head{margin-bottom:10px;color:#e8c555}
+#splashScreen.ae-video-splash .ae-splash-loading-head span:last-child{font-variant-numeric:tabular-nums}
+#splashScreen.ae-video-splash .ae-splash-loading-track{height:5px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.14)}
+#splashScreen.ae-video-splash .ae-splash-loading-track div{width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9b7cff,#e8c555,#fff0b0);box-shadow:0 0 18px #e8c555;transition:width .04s linear}
+#splashScreen.ae-video-splash .ae-splash-loading-foot{margin-top:9px;color:#aeb4c4;font-size:9px}
+#splashScreen.ae-video-splash .ae-splash-audio-note{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;color:#d6d8e2;font:12px Inter,sans-serif}
+@media(max-width:600px){#splashScreen.ae-video-splash .ae-splash-video{object-fit:contain}#splashScreen.ae-video-splash .ae-splash-brand{top:20px}#splashScreen.ae-video-splash .ae-splash-loading{bottom:22px}}
 </style>
 </head>
 <body>
@@ -688,51 +706,22 @@
     <!-- + Shimmer (conic-gradient parlayan)                          -->
     <!-- + %100 olunca otomatik ana ekrana geçiş                      -->
     <!-- ============================================================ -->
-    <div class="splash-screen" id="splashScreen">
-        <div class="splash-particles" id="splashParticles"></div>
-
-        <div class="splash-logo" style="position: relative;">
-            <span class="splash-logo-shimmer"></span>
-            <span class="splash-logo-outer-ring"></span>
-            <span class="splash-logo-inner-ring"></span>
-            <img
-                src="./aethrion-mark.svg"
-                alt="AETHRION symbol"
-                draggable="false"
-                onerror="this.onerror=null;this.src='./logo.svg'"
-            >
+    <div class="splash-screen ae-video-splash" id="splashScreen" data-video-splash="true" aria-label="AETHRION açılış videosu">
+        <video id="splashIntroVideo" class="ae-splash-video" autoplay playsinline preload="auto" aria-label="AETHRION sinematik açılış videosu">
+            <source src="https://resource2.heygen.ai/videos/4f032b455b6242598697ec916ed04dd0/4f032b455b6242598697ec916ed04dd0/01a1b6ae-0f87-761d-88df-db8bf7e8d0c9.mp4" type="video/mp4">
+        </video>
+        <div class="ae-splash-video-shade" aria-hidden="true"></div>
+        <div class="ae-splash-brand" aria-hidden="true">
+            <span>AETHRION</span>
+            <small>INTELLIGENCE WITHOUT LIMITS.</small>
         </div>
-
-        <div class="splash-title">AETHRION</div>
-
-        <div class="splash-sub">
-            <em>Intelligence Without Limits.</em>
+        <button type="button" id="splashStartAudioBtn" class="ae-splash-start" hidden>▶ Videoyu sesli başlat</button>
+        <div class="ae-splash-loading" id="splashLoading" hidden>
+            <div class="ae-splash-loading-head"><span>AETHRION CORE</span><span id="splashPercent">0%</span></div>
+            <div class="ae-splash-loading-track"><div id="splashProgressBar"></div></div>
+            <div class="ae-splash-loading-foot">ÇALIŞMA ALANI HAZIRLANIYOR</div>
         </div>
-
-        <div class="splash-status" id="splashStatus">
-            <span class="splash-status-dot"></span>
-            AETHRION ARAYÜZÜ HAZIRLANIYOR
-        </div>
-
-        <div class="splash-progress-wrap">
-            <div class="splash-progress-head">
-                <span>AETHRION CORE v1</span>
-                <span id="splashStage">BAŞLATILIYOR</span>
-            </div>
-            <div class="splash-progress">
-                <div class="splash-progress-bar" id="splashProgressBar"></div>
-            </div>
-            <div class="splash-progress-info">
-                <span>YÜKLENİYOR</span>
-                <span class="splash-percent" id="splashPercent">0%</span>
-            </div>
-        </div>
-
-        <div class="splash-ready" id="splashReady">
-            AETHRION EKOSİSTEMİ HAZIRLANIYOR
-        </div>
-
-        <div class="splash-version">v1.0.0</div>
+        <p class="ae-splash-audio-note" id="splashAudioNote" hidden>Tarayıcı otomatik sesli oynatmayı engelledi. Devam etmek için dokun.</p>
     </div>
 
     <!-- ===== HERO ===== -->
@@ -3519,6 +3508,7 @@ def root():
       function releaseAethrionSplash() {
         var splash = document.getElementById('splashScreen');
         if (!splash) return;
+        if (splash.dataset.videoSplash === 'true' && splash.dataset.videoSplashComplete !== 'true') return;
         // The legacy experience controller and app.js both manage the splash.
         // Remove it from the DOM so an old MutationObserver cannot make it visible again.
         splash.setAttribute('aria-hidden', 'true');
