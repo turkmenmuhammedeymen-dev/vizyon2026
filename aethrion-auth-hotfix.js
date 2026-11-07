@@ -179,15 +179,17 @@
       sound.addEventListener('click',function(){video.muted=false;video.volume=1;video.play().catch(function(){});sound.style.display='none';});
       overlay.appendChild(video);overlay.appendChild(shade);overlay.appendChild(label);overlay.appendChild(track);overlay.appendChild(sound);
       document.body.appendChild(overlay);
-      var started=Date.now(),done=false,timer=null,raf=null;
+      var started=0,done=false,timer=null,raf=null;
       function cleanup(){if(done)return;done=true;if(timer)clearTimeout(timer);if(raf)cancelAnimationFrame(raf);video.pause();overlay.remove();resolve(true);}
       function tick(){
-        if(done)return;
+        if(done||!started)return;
         var elapsed=Math.min(12000,Date.now()-started);
         fill.style.width=(elapsed/12000*100).toFixed(2)+'%';
         if(elapsed>=12000){cleanup();return;}
         raf=requestAnimationFrame(tick);
       }
+      function beginPlaybackClock(){if(started||done)return;started=Date.now();raf=requestAnimationFrame(tick);timer=setTimeout(cleanup,12000);}
+      video.addEventListener('playing',beginPlaybackClock,{once:true});
       video.addEventListener('ended',function(){
         var remaining=12000-(Date.now()-started);
         if(remaining<=0)cleanup();else timer=setTimeout(cleanup,remaining);
@@ -204,9 +206,7 @@
           video.play().catch(function(){cleanup();});
         });
       }
-      started=Date.now();
-      raf=requestAnimationFrame(tick);
-      timer=setTimeout(cleanup,12000);
+      // The 12-second progress clock begins only when the browser confirms playback.
     });
   }
   window.handleRegister=async function(){
