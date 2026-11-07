@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 if(window.__aethrionJarvisMounted)return;window.__aethrionJarvisMounted=true;
-var mode='normal',recognition=null,listening=false,busy=false,selectedFile=null;
+var mode='normal',recognition=null,listening=false,busy=false,selectedFile=null,inputSource='text';
 function node(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
 function status(text,state){var s=document.getElementById('aeJvStatus');if(s){s.textContent=text;s.dataset.state=state||'idle';}}
 function message(role,text){var list=document.getElementById('aeJvMessages');if(!list)return;var box=node('div','ae-jv-message ae-jv-'+role);box.appendChild(node('span','ae-jv-label',role==='user'?'SİZ':'AETHRION'));box.appendChild(node('p','ae-jv-body',text));list.appendChild(box);list.scrollTop=list.scrollHeight;}
@@ -21,7 +21,7 @@ document.getElementById('aeJvMic').addEventListener('click',function(){
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){status('Bu tarayıcı ses tanımayı desteklemiyor; mesajını yazabilirsin.','error');return;}if(listening){stopVoice();return;}
 recognition=new SR();recognition.lang=(navigator.language||'tr-TR').toLowerCase().indexOf('en')===0?'en-US':'tr-TR';recognition.interimResults=false;recognition.continuous=false;
 recognition.onstart=function(){listening=true;var b=document.getElementById('aeJvMic');b.textContent='⏹';b.classList.add('is-listening');status('Dinliyorum…','listening');};
-recognition.onresult=function(e){var t=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:'';var input=document.getElementById('aeJvInput');if(input&&t){input.value=t;send();}};
+recognition.onresult=function(e){var t=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:'';var input=document.getElementById('aeJvInput');if(input&&t){input.value=t;inputSource='voice';send();}};
 recognition.onerror=function(e){status(e.error==='not-allowed'?'Mikrofon izni verilmedi. Mesajını yazabilirsin.':'Ses tanınamadı; tekrar dene veya yaz.','error');};recognition.onend=stopVoice;try{recognition.start();}catch(e){status('Mikrofon başlatılamadı.','error');}
 });
 
@@ -90,7 +90,7 @@ function handleLocalCommand(raw){
 }
 
 async function send(){
-if(busy)return;var input=document.getElementById('aeJvInput'),button=document.getElementById('aeJvSend'),text=input?input.value.trim():'';if(!text&&!selectedFile)return;
+if(busy)return;var input=document.getElementById('aeJvInput'),button=document.getElementById('aeJvSend'),text=input?input.value.trim():'';if(!text&&!selectedFile)return;var source=inputSource;inputSource='text';
 if(!selectedFile&&handleLocalCommand(text)){input.value='';return;}
 var P=window.Parse;if(!P||!P.Cloud||typeof P.Cloud.run!=='function'){status('AI bağlantısı hazır değil; bu modül ana uygulamadaki Parse bağlantısını gerektirir.','error');return;}
 if(!P.User||!P.User.current||!P.User.current()){status('Önce AETHRION hesabına giriş yap.','error');return;}
@@ -100,7 +100,6 @@ var answer='';
 if(selectedFile){
  var file=selectedFile;
  if(!text)text='Bu dosyayı oku, özetle ve önemli noktalarını açıkla.';
- message('user','📎 '+file.name+(text?' — '+text:''));
  var prepared=typeof window.aethrionPrepareFileForAI==='function'?await window.aethrionPrepareFileForAI(file):null;
  if(!prepared){var dataUrl=await new Promise(function(resolve,reject){var reader=new FileReader();reader.onload=function(){resolve(String(reader.result||''))};reader.onerror=function(){reject(new Error('Dosya okunamadı.'))};reader.readAsDataURL(file)});var base64=dataUrl.split(',')[1];if(!base64)throw new Error('Dosya içeriği okunamadı.');prepared={fileBase64:base64,fileName:file.name,fileType:file.type||'application/octet-stream'};}
  status('Dosya AI tarafından analiz ediliyor…','busy');
@@ -109,8 +108,9 @@ if(selectedFile){
  answer=fr.reply||'Dosya analiz edildi ancak metin yanıtı dönmedi.';
  selectedFile=null;var fi=document.getElementById('aeJvFileInput');if(fi)fi.value='';var fl=document.getElementById('aeJvFileLabel');if(fl)fl.textContent='Yanıtları önemli konularda doğrula.';
 }else{
- message('user',text);
- var r=await P.Cloud.run('vizyonAlChat',{message:text,mode:mode});answer=typeof r==='string'?r:r&&(r.reply||r.response||r.text||r.message);if(!answer&&r&&r.success===false)throw new Error(r.error||'AI isteği başarısız oldu.');answer=answer||'AI yanıt döndürmedi. Daha sonra tekrar dene.';
+ var endpoint=mode==='agent'?'vizyonAlAgent':(source==='voice'?'vizyonAlVoiceChat':'vizyonAlChat');
+ var params=endpoint==='vizyonAlAgent'?{message:text}:{message:text,mode:mode};
+ var r=await P.Cloud.run(endpoint,params);answer=typeof r==='string'?r:r&&(r.reply||r.response||r.text||r.message);if(!answer&&r&&r.success===false)throw new Error(r.error||'AI isteği başarısız oldu.');answer=answer||'AI yanıt döndürmedi. Daha sonra tekrar dene.';
 }
 message('assistant',String(answer));status('Yanıt hazır.','success');speak(String(answer));
 }
