@@ -52,10 +52,10 @@ const chat = section(cloud, 'Parse.Cloud.define("vizyonAlChat"', 'Parse.Cloud.de
 const fileCreateSection = section(cloud, 'Parse.Cloud.define("vizyonAlFileCreate"', 'Parse.Cloud.define("vizyonAlVoiceChat"');
 const videoStudio = section(cloud, 'Parse.Cloud.define("videoStudioProcess"', 'Parse.Cloud.define("logError"');
 
-assert.match(chat, /enforceRateLimitStrict\\(/, 'Authenticated chat must use strict rate limiting.');
-assert.match(fileAnalyze, /enforceRateLimitStrict\\(/, 'File analysis must use strict rate limiting.');
-assert.match(fileCreateSection, /enforceRateLimitStrict\\(/, 'File creation must use strict rate limiting.');
-assert.match(videoStudio, /enforceRateLimitStrict\\(/, 'Video jobs must use strict rate limiting.');
+assert.match(chat, /enforceRateLimitStrict\(/, 'Authenticated chat must use strict rate limiting.');
+assert.match(fileAnalyze, /enforceRateLimitStrict\(/, 'File analysis must use strict rate limiting.');
+assert.match(fileCreateSection, /enforceRateLimitStrict\(/, 'File creation must use strict rate limiting.');
+assert.match(videoStudio, /enforceRateLimitStrict\(/, 'Video jobs must use strict rate limiting.');
 assert.match(videoStudio, /\['story', 'reels', 'analyze', 'clip'\]/, 'Video job type must be allowlisted.');
 assert.match(videoStudio, /input.length > 4000/, 'Video task input must have a hard size limit.');
 
