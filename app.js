@@ -1439,7 +1439,7 @@ function initSplash() {
    try { mutedResult = video.play(); } catch (error) { mutedResult = Promise.reject(error); }
    Promise.resolve(mutedResult).then(function () {
     if (!audioNote) return;
-    showAudioNote('Video oynuyor. Orijinal sesi açmak için ekrana bir kez dokunun.');
+    showAudioNote('SESİ AÇMAK İÇİN EKRANA BİR KEZ DOKUNUN · Video şu an sessiz oynuyor.');
    }).catch(function () {
     showAudioNote('Videoyu başlatmak için ekrana bir kez dokunun.');
    });
