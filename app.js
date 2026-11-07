@@ -1379,74 +1379,108 @@ function initSplash() {
  var percent = qs('#splashPercent');
  var bar = qs('#splashProgressBar');
  var audioNote = qs('#splashAudioNote');
- var finished = false;
- var playAttemptPending = false;
+ var finished = false, hasPlayed = false, videoEnded = false, playAttemptPending = false;
+
  function leaveSplash() {
-  if (finished) return;
+  if (finished || !videoEnded || !hasPlayed) return;
   finished = true;
   splash.dataset.videoSplashComplete = 'true';
-  try { video.pause(); } catch (_) {}
   splash.classList.add('aethrion-splash-exit');
   splash.style.setProperty('transition','opacity .32s ease, visibility .32s ease','important');
   splash.style.setProperty('opacity','0','important');
   splash.style.setProperty('visibility','hidden','important');
   splash.style.setProperty('pointer-events','none','important');
-  window.setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); },360);
+  window.setTimeout(function () {
+   if (splash.parentNode) splash.parentNode.removeChild(splash);
+  },360);
  }
+
+ // The two-second progress animation starts ONLY after the actual video ended event.
  function runLoadingBar() {
-  if (finished || !loading) return;
+  if (finished || videoEnded || !hasPlayed || !loading) return;
+  videoEnded = true;
   loading.hidden = false;
   var start = (window.performance && performance.now) ? performance.now() : Date.now();
-  var duration = 1150;
+  var duration = 2000;
   function step(now) {
-   if (finished) return;
+   if (finished || !videoEnded) return;
    var t = Math.min(1,Math.max(0,((now || Date.now())-start)/duration));
    var value = Math.round((1-Math.pow(1-t,2.6))*100);
    if (percent) percent.textContent = value+'%';
    if (bar) bar.style.width = value+'%';
    if (t < 1) window.requestAnimationFrame(step);
-   else window.setTimeout(leaveSplash,80);
+   else leaveSplash();
   }
   window.requestAnimationFrame(step);
  }
- function attemptAudiblePlayback() {
-  if (!video || finished || playAttemptPending) return;
+
+ function showAudioNote(message) {
+  if (!audioNote) return;
+  audioNote.hidden = false;
+  audioNote.textContent = message;
+ }
+
+ function tryPlayFromGesture() {
+  if (!video || finished || videoEnded || playAttemptPending) return;
   playAttemptPending = true;
-  video.autoplay = true;
-  video.defaultMuted = false;
   video.muted = false;
+  video.defaultMuted = false;
   video.volume = 1;
   var result;
   try { result = video.play(); } catch (error) { result = Promise.reject(error); }
-  if (result && typeof result.then === 'function') result.then(function () {
+  Promise.resolve(result).then(function () {
    playAttemptPending = false;
    if (audioNote) audioNote.hidden = true;
   }).catch(function () {
    playAttemptPending = false;
-   if (audioNote) {
-    audioNote.hidden = false;
-    audioNote.textContent = 'Sesli oynatma tarayıcı tarafından engellendi. Videoyu başlatmak için ekrana bir kez dokunun.';
-   }
+   // Muted autoplay is the browser-safe fallback; a tap anywhere enables original audio.
+   video.muted = true;
+   var mutedResult;
+   try { mutedResult = video.play(); } catch (error) { mutedResult = Promise.reject(error); }
+   Promise.resolve(mutedResult).then(function () {
+    if (!audioNote) return;
+    showAudioNote('Video oynuyor. Orijinal sesi açmak için ekrana bir kez dokunun.');
+   }).catch(function () {
+    showAudioNote('Videoyu başlatmak için ekrana bir kez dokunun.');
+   });
   });
-  else playAttemptPending = false;
  }
+
  if (!video) {
-  if (audioNote) { audioNote.hidden = false; audioNote.textContent = 'Açılış videosu bulunamadı. Ana ekrana geçiş engellendi.'; }
+  showAudioNote('Açılış videosu bulunamadı. Ana ekrana geçiş engellendi.');
   return;
  }
+
+ video.autoplay = true;
+ video.playsInline = true;
+ video.preload = 'auto';
+ video.controls = false;
  video.muted = false;
  video.volume = 1;
- video.addEventListener('ended',runLoadingBar,{once:true});
- video.addEventListener('error',function () {
-  if (audioNote) { audioNote.hidden = false; audioNote.textContent = 'Açılış videosu yüklenemedi. Ana ekrana geçiş engellendi.'; }
+
+ video.addEventListener('playing', function () {
+  hasPlayed = true;
+  if (!video.muted && audioNote) audioNote.hidden = true;
  });
- video.addEventListener('playing',function () { if (audioNote) audioNote.hidden = true; });
- // No visible start button. If audible autoplay is blocked, a tap anywhere on the splash retries playback.
- splash.addEventListener('pointerdown',function () {
-  if (finished || !video.paused) return;
-  attemptAudiblePlayback();
- },{passive:true});
- attemptAudiblePlayback();
+ video.addEventListener('ended', function () {
+  if (!hasPlayed || video.currentTime < 1) return;
+  runLoadingBar();
+ }, {once:true});
+ video.addEventListener('error', function () {
+  showAudioNote('Açılış videosu yüklenemedi. Bağlantı düzelene kadar ana ekrana geçiş yapılmayacak.');
+ });
+ splash.addEventListener('pointerdown', function () {
+  if (finished || videoEnded) return;
+  if (video.paused) tryPlayFromGesture();
+  else if (video.muted) {
+   video.muted = false;
+   video.volume = 1;
+   if (audioNote) audioNote.hidden = true;
+  }
+ }, {passive:true});
+
+ // First attempt with original sound; if the browser blocks it, start muted rather than skipping.
+ tryPlayFromGesture();
 }
 function wrapDashboard() {
  var original = window.showDashboard;
