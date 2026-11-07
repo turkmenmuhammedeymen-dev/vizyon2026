@@ -232,6 +232,7 @@
     d.body.classList.remove('aews-feature-view', 'aews-nav-open', 'aep-panel-on');
     var wel = welcomeEl();
     if (wel) wel.style.setProperty('display', 'block', 'important');
+    if (typeof w.aethrionShowCanonicalHome === 'function') w.aethrionShowCanonicalHome();
     setActive(null);
     try { w.scrollTo(0, 0); } catch (_) {}
   }
