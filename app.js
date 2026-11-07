@@ -1417,7 +1417,7 @@ function initSplash() {
  }
 
  function startVideo() {
-  if (!video) { runLoadingBar(); return; }
+  if (!video) { if (audioNote) { audioNote.hidden = false; audioNote.textContent = 'Açılış videosu bulunamadı. Ana ekrana geçiş güvenlik nedeniyle durduruldu.'; } return; }
   video.muted = false;
   video.volume = 1;
   var result;
@@ -1436,21 +1436,24 @@ function initSplash() {
  if (video) {
   video.addEventListener('ended',runLoadingBar,{once:true});
   video.addEventListener('error',function () {
-   if (audioNote) { audioNote.hidden = false; audioNote.textContent = 'Açılış videosu yüklenemedi. Ana ekrana geçiliyor…'; }
-   window.setTimeout(runLoadingBar,900);
-  },{once:true});
+   if (audioNote) { audioNote.hidden = false; audioNote.textContent = 'Açılış videosu yüklenemedi. Ana ekrana geçiş engellendi. Yeniden denemek için sesli başlat düğmesine dokun.'; }
+   if (startButton) { startButton.hidden = false; startButton.textContent = '↻ Videoyu yeniden dene'; }
+  });
   video.addEventListener('playing',function () {
    if (startButton) startButton.hidden = true;
    if (audioNote) audioNote.hidden = true;
   });
  }
  if (startButton) startButton.addEventListener('click',function () {
-  if (!video) return;
+  if (!video || finished) return;
   video.muted = false;
   video.volume = 1;
-  var playResult = video.play();
+  if (video.error) { try { video.load(); } catch (_) {} }
+  var playResult;
+  try { playResult = video.play(); } catch (error) { playResult = Promise.reject(error); }
   if (playResult && typeof playResult.catch === 'function') playResult.catch(function () {
-   if (audioNote) { audioNote.hidden = false; audioNote.textContent = 'Video oynatılamadı. Sayfayı yenileyip tekrar deneyebilirsin.'; }
+   if (audioNote) { audioNote.hidden = false; audioNote.textContent = 'Sesli video başlatılamadı. Tekrar denemek için düğmeye dokun.'; }
+   startButton.hidden = false;
   });
  });
  startVideo();
