@@ -149,6 +149,66 @@
     if(tab==='verify'){var email=value('rEmail')||value('lEmail')||value('verifyEmail');if(field('verifyEmail')&&email)field('verifyEmail').value=email.toLowerCase()}
   }
   function releaseAuth(){hideBusyLayers();var e=field('aeAuthProgressOverlay');if(e){e.classList.remove('is-visible');e.setAttribute('aria-hidden','true')}}
+
+  // Successful email/password sign-in transition: original 12-second AETHRION film + source audio.
+  function playLoginSuccessVideo(){
+    return new Promise(function(resolve){
+      var overlay=document.createElement('div');
+      overlay.id='aethrionLoginVideoTransition';
+      overlay.setAttribute('role','status');
+      overlay.setAttribute('aria-label','AETHRION hesabınız hazırlanıyor');
+      overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#03050b;display:flex;align-items:center;justify-content:center;overflow:hidden;';
+      var video=document.createElement('video');
+      video.src='https://resource2.heygen.ai/videos/4f032b455b6242598697ec916ed04dd0/4f032b455b6242598697ec916ed04dd0/01a1b6af-f859-7e24-9e1b-f630ca0d1e8f.mp4';
+      video.autoplay=true;video.playsInline=true;video.setAttribute('playsinline','');video.preload='auto';video.controls=false;
+      video.muted=false;video.volume=1;
+      video.style.cssText='width:100%;height:100%;object-fit:contain;background:#03050b;';
+      var shade=document.createElement('div');
+      shade.style.cssText='position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none;';
+      var label=document.createElement('div');
+      label.textContent='AETHRION · HESABINIZ HAZIRLANIYOR';
+      label.style.cssText='position:absolute;left:24px;bottom:48px;color:#fff;font:600 12px/1.4 Arial,sans-serif;letter-spacing:2px;text-shadow:0 1px 8px #000;';
+      var track=document.createElement('div');
+      track.style.cssText='position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.18);overflow:hidden;';
+      var fill=document.createElement('div');
+      fill.style.cssText='height:100%;width:0;background:linear-gradient(90deg,#64d8ff,#8c7bff,#fff);box-shadow:0 0 14px rgba(100,216,255,.8);transition:width .08s linear;';
+      track.appendChild(fill);
+      var sound=document.createElement('button');
+      sound.type='button';sound.textContent='Sesi Aç';
+      sound.style.cssText='position:absolute;top:22px;right:22px;padding:11px 16px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(0,0,0,.58);color:#fff;font:600 13px Arial;cursor:pointer;display:none;';
+      sound.addEventListener('click',function(){video.muted=false;video.volume=1;video.play().catch(function(){});sound.style.display='none';});
+      overlay.appendChild(video);overlay.appendChild(shade);overlay.appendChild(label);overlay.appendChild(track);overlay.appendChild(sound);
+      document.body.appendChild(overlay);
+      var started=Date.now(),done=false,timer=null,raf=null;
+      function cleanup(){if(done)return;done=true;if(timer)clearTimeout(timer);if(raf)cancelAnimationFrame(raf);video.pause();overlay.remove();resolve(true);}
+      function tick(){
+        if(done)return;
+        var elapsed=Math.min(12000,Date.now()-started);
+        fill.style.width=(elapsed/12000*100).toFixed(2)+'%';
+        if(elapsed>=12000){cleanup();return;}
+        raf=requestAnimationFrame(tick);
+      }
+      video.addEventListener('ended',function(){
+        var remaining=12000-(Date.now()-started);
+        if(remaining<=0)cleanup();else timer=setTimeout(cleanup,remaining);
+      },{once:true});
+      video.addEventListener('error',function(){
+        console.error('[AETHRION] Login transition video could not be loaded.');
+        cleanup();
+      },{once:true});
+      var playPromise=video.play();
+      if(playPromise&&typeof playPromise.catch==='function'){
+        playPromise.catch(function(){
+          video.muted=true;
+          sound.style.display='block';
+          video.play().catch(function(){cleanup();});
+        });
+      }
+      started=Date.now();
+      raf=requestAnimationFrame(tick);
+      timer=setTimeout(cleanup,12000);
+    });
+  }
   window.handleRegister=async function(){
     var name=value('rName'),email=value('rEmail').toLowerCase(),displayName=value('rUsername'),pass=value('rPass'),pass2=value('rPass2');
     if(!name||!displayName||!validEmail(email)||pass.length<8){notify('Ad soyad, kullanıcı adı, geçerli e-posta ve en az 8 karakterli şifre girin.','error');return false}
@@ -236,6 +296,8 @@
       if(!current)throw new Error('Giriş yanıtı alındı ancak oturum tarayıcıya kaydedilemedi. Çerez/depolama ayarlarını kontrol edip tekrar deneyin.');
       user=current;
       window.currentUser=user;
+      // Do not reveal the account panel until the complete 12-second transition has played.
+      await playLoginSuccessVideo();
       function revealDashboard(){
         var auth=field('authModal'),main=field('mainSite'),dash=field('dashboardArea');
         if(!dash)return false;
