@@ -316,10 +316,18 @@
     <script defer src="./aethrion-schema.js?v=20261028-restore1"></script>
 <link rel="stylesheet" href="./aethrion-corporate-polish.css?v=20261029-runtimefix1">
 <link rel="stylesheet" href="./aethrion-jarvis.css?v=20261104-jarvis-boot1">
-
-
-    
-<link rel="stylesheet" href="./aethrion-welcome-tour.css?v=20261107-omega1">
+<style>
+/* AETHRION official video guide */
+.ae-video-shell{padding:16px;border:1px solid rgba(232,197,85,.27);border-radius:26px;background:linear-gradient(135deg,rgba(20,20,31,.98),rgba(7,8,17,.98));box-shadow:0 28px 90px rgba(0,0,0,.42),0 0 70px rgba(139,107,255,.10)}
+.ae-video-frame{overflow:hidden;border-radius:17px;border:1px solid rgba(255,255,255,.13);background:#05070d;aspect-ratio:16/9}
+.ae-video-frame video{display:block;width:100%;height:100%;object-fit:contain;background:#05070d}
+.ae-video-meta{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 6px 4px;color:#f3f2f8}
+.ae-video-meta h3{font:700 clamp(18px,2vw,24px) var(--font-display,Syne,sans-serif);margin:7px 0 3px}
+.ae-video-meta p{margin:0;color:var(--text3,#a4a4b8);font-size:13px}
+.ae-video-open{flex-shrink:0;padding:11px 15px;border:1px solid rgba(232,197,85,.4);border-radius:12px;color:#f3d77f;text-decoration:none;font-size:12px;font-weight:700}
+.ae-video-open:hover{background:rgba(232,197,85,.1)}
+@media(max-width:650px){.ae-video-shell{padding:9px;border-radius:18px}.ae-video-meta{align-items:flex-start;flex-direction:column;padding:14px 5px 5px}.ae-video-open{width:100%;text-align:center}}
+</style>
 </head>
 <body>
 
@@ -487,7 +495,7 @@
             <li><a onclick="document.getElementById('ai').scrollIntoView({behavior:'smooth'})">Modeller</a></li>
             <li><a onclick="document.getElementById('A27 API').scrollIntoView({behavior:'smooth'})">AETHRION API</a></li>
             <li><a onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Fiyatlar</a></li>
-            <li><a href="./bana-ogret.html">📖 Bana Öğret</a></li>
+            <li><a href="./bana-ogret.html#video-rehberi">📖 Bana Öğret</a></li>
         </ul>
         <div class="button-group">
             <button class="koc-assistant-btn" onclick="openKocPanel()" title="AETHRION Coach">
@@ -745,7 +753,7 @@
                     <a class="btn-secondary" href="./aethrion-assistant.html">Agents Alanı ↗</a>
                     <a class="btn-secondary" href="./3d-studio.html">3D Studio</a>
                     <a class="btn-secondary" href="./api.html">A27 API Belgeleri</a>
-                    <a class="btn-secondary" href="./bana-ogret.html">Bana Öğret</a>
+                    <a class="btn-secondary" href="./bana-ogret.html#video-rehberi">Bana Öğret</a>
                 </div>
                 <div class="stats-bar" aria-label="Ekosistem bileşenleri">
                     <div class="stat-item"><span class="stat-num">28</span><div class="stat-label">Tanımlı model seçeneği</div></div>
@@ -1164,69 +1172,23 @@
 
 </div>
 
-    <!-- ============================================================ -->
-    <!-- AETHRION WELCOME PRESENTER TOUR — placed before the 28-model showcase -->
-    <section class="ae-welcome-tour" id="aethrionWelcomeTour" aria-labelledby="aeTourTitle">
+    <!-- AETHRION OFFICIAL VIDEO GUIDE — replaces the legacy animated tour -->
+    <section class="ae-welcome-tour" id="aethrion-video-guide" aria-labelledby="aethrionVideoTitle">
       <div class="ae-tour-heading">
-        <span class="ae-tour-eyebrow">AETHRION · INTERACTIVE PRODUCT TOUR</span>
-        <h2 id="aeTourTitle">AETHRION'u <span>keşfedin.</span></h2>
-        <p>Gerçek ürün sayfaları eşliğinde kısa bir tanıtım. Rehberi başlatın; Türkçe sesli anlatımı dinleyin veya adımları kendiniz gezin.</p>
+        <span class="ae-tour-eyebrow">AETHRION · OFFICIAL INTRODUCTION</span>
+        <h2 id="aethrionVideoTitle">AETHRION'u <span>izleyerek keşfedin.</span></h2>
+        <p>Ekosistemin vizyonunu ve temel yaklaşımını, AETHRION için hazırlanan resmî tanıtım videosuyla keşfedin.</p>
       </div>
-      <div class="ae-tour-shell">
-        <div class="ae-presenter-panel">
-          <div class="ae-presenter-stage" aria-hidden="true">
-            <div class="ae-presenter-atmosphere"></div>
-            <div class="ae-presenter-orbit ae-orbit-one"></div><div class="ae-presenter-orbit ae-orbit-two"></div>
-            <div class="ae-presenter-glow"></div>
-            <svg class="ae-presenter" viewBox="0 0 260 330" role="img" aria-label="AETHRION sanal rehberi">
-              <defs>
-                <linearGradient id="aeSuit" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#25263b"/><stop offset="1" stop-color="#090b16"/></linearGradient>
-                <linearGradient id="aeFace" x1="0" x2="1"><stop offset="0" stop-color="#e8c9ad"/><stop offset="1" stop-color="#b98770"/></linearGradient>
-                <linearGradient id="aeGold" x1="0" x2="1"><stop offset="0" stop-color="#f8e6a1"/><stop offset="1" stop-color="#b88d32"/></linearGradient>
-              </defs>
-              <ellipse cx="130" cy="310" rx="78" ry="11" fill="#000" opacity=".45"/>
-              <path d="M39 306 Q45 230 81 216 L106 204 L154 204 L179 216 Q215 230 221 306Z" fill="url(#aeSuit)" stroke="#c6a34b" stroke-opacity=".55" stroke-width="2"/>
-              <path d="M103 207 L130 252 L157 207 L148 195 L112 195Z" fill="#e9e7df"/>
-              <path d="M118 214 L130 251 L142 214 L136 207 L124 207Z" fill="url(#aeGold)"/>
-              <path d="M105 196 L130 222 L155 196 L148 183 L112 183Z" fill="#d7b08e"/>
-              <rect x="111" y="166" width="38" height="34" rx="13" fill="url(#aeFace)"/>
-              <ellipse cx="130" cy="119" rx="55" ry="67" fill="url(#aeFace)"/>
-              <path d="M76 113 Q71 44 130 43 Q190 43 185 116 Q173 86 153 79 Q124 91 82 81Z" fill="#17151a"/>
-              <path d="M78 112 Q71 62 104 49 Q132 28 164 48 Q188 65 183 111 Q169 83 151 77 Q118 89 83 81Z" fill="#1b1820"/>
-              <path d="M94 119 Q106 112 116 119" fill="none" stroke="#34251f" stroke-width="3" stroke-linecap="round"/>
-              <path d="M145 119 Q155 112 166 119" fill="none" stroke="#34251f" stroke-width="3" stroke-linecap="round"/>
-              <ellipse cx="107" cy="126" rx="4" ry="5" fill="#20202a"><animate attributeName="ry" values="5;0.7;5" keyTimes="0;0.04;0.08" dur="4.6s" repeatCount="indefinite"/></ellipse><ellipse cx="154" cy="126" rx="4" ry="5" fill="#20202a"><animate attributeName="ry" values="5;0.7;5" keyTimes="0;0.04;0.08" dur="4.6s" repeatCount="indefinite"/></ellipse>
-              <path d="M130 128 L125 147 L134 149" fill="none" stroke="#9e6e5b" stroke-width="2" stroke-linecap="round"/>
-              <path class="ae-mouth" d="M115 163 Q130 169 145 163" fill="none" stroke="#7e3f42" stroke-width="3" stroke-linecap="round"/>
-              <path d="M80 119 Q69 120 75 141 Q79 150 86 145" fill="url(#aeFace)"/><path d="M180 119 Q191 120 185 141 Q181 150 174 145" fill="url(#aeFace)"/>
-              <path class="ae-presenter-arm ae-arm-left" d="M99 226 L74 247 L96 266 L112 238" fill="#171a29" stroke="#c6a34b" stroke-opacity=".5"/>
-              <path class="ae-presenter-arm ae-arm-right" d="M161 226 L186 247 L164 266 L148 238" fill="#171a29" stroke="#c6a34b" stroke-opacity=".5"/>
-              <circle cx="130" cy="254" r="5" fill="#e8c555"/>
-            </svg>
-            <div class="ae-presenter-name">AETHRION GUIDE <span>VIRTUAL PRESENTER</span></div>
-          </div>
-          <div class="ae-presenter-caption" id="aeTourCaption" aria-live="polite">Merhaba. AETHRION'u birlikte keşfedelim.</div>
-          <div class="ae-voice-state"><span class="ae-voice-dot"></span><span id="aeVoiceState">Sesli anlatım hazır</span></div>
+      <div class="ae-video-shell">
+        <div class="ae-video-frame">
+          <video controls playsinline preload="metadata" aria-label="AETHRION — Vizyon ve Ekosistem tanıtım videosu">
+            <source src="https://resource2.heygen.ai/aws_pacific/avatar_tmp/4f032b455b6242598697ec916ed04dd0/v5527049f30474e9eba3d86a19347df49/caption_6f1513b923194357b9c3fd85a2258573.mp4" type="video/mp4">
+            Tarayıcınız HTML5 video oynatmayı desteklemiyor.
+          </video>
         </div>
-        <div class="ae-tour-content">
-          <div class="ae-tour-topline"><span id="aeTourCounter">01 / 06</span><span class="ae-tour-live">LIVE PRODUCT PREVIEW</span></div>
-          <div class="ae-tour-screen">
-            <iframe id="aeTourFrame" title="AETHRION gerçek ürün sayfası önizlemesi" loading="lazy" src="./dokumantasyon.html" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            <div class="ae-tour-screen-label" id="aeTourScreenLabel">Resmî kullanım kılavuzu · AETHRION</div>
-          </div>
-          <div class="ae-tour-step-copy">
-            <h3 id="aeTourStepTitle">Platforma hoş geldiniz</h3>
-            <p id="aeTourStepText">AETHRION'un temel alanlarını gerçek ürün sayfaları üzerinden keşfedin.</p>
-            <a id="aeTourStepLink" href="./dokumantasyon.html" target="_blank" rel="noopener">Sayfayı yeni sekmede aç ↗</a>
-          </div>
-          <div class="ae-tour-progress" aria-label="Tanıtım adımları"><span id="aeTourProgress"></span></div>
-          <div class="ae-tour-controls">
-            <button type="button" class="ae-tour-btn ae-tour-secondary" id="aeTourPrev" aria-label="Önceki adım">←</button>
-            <button type="button" class="ae-tour-btn ae-tour-primary" id="aeTourPlay">▶ Sesli tanıtımı başlat</button>
-            <button type="button" class="ae-tour-btn ae-tour-secondary" id="aeTourNext" aria-label="Sonraki adım">→</button>
-            <button type="button" class="ae-tour-btn ae-tour-secondary ae-tour-mute" id="aeTourStop">■ Durdur</button>
-          </div>
-          <p class="ae-tour-note">Ses, cihazınızın Türkçe metin okuma desteğini kullanır. Sesli anlatım için başlat düğmesine dokunun.</p>
+        <div class="ae-video-meta">
+          <div><span class="ae-tour-eyebrow">AETHRION · VİZYON VE EKOSİSTEM</span><h3>Intelligence Without Limits.</h3><p>Tanıtımı oynatmak için video kontrollerini kullanın.</p></div>
+          <a class="ae-video-open" href="https://resource2.heygen.ai/aws_pacific/avatar_tmp/4f032b455b6242598697ec916ed04dd0/v5527049f30474e9eba3d86a19347df49/caption_6f1513b923194357b9c3fd85a2258573.mp4" target="_blank" rel="noopener noreferrer">Videoyu ayrı sekmede aç ↗</a>
         </div>
       </div>
     </section>
@@ -1642,7 +1604,7 @@ def root():
                     <li><a href="./dokumantasyon.html">Dokümantasyon</a></li>
                     <li><a href="./topluluk.html">Topluluk</a></li>
                     <li><a href="./blog.html">Blog</a></li>
-                    <li><a href="./bana-ogret.html">Bana Öğret</a></li>
+                    <li><a href="./bana-ogret.html#video-rehberi">Bana Öğret</a></li>
                     <li><a href="javascript:void(0)" onclick="window.openV27ApiGuide && window.openV27ApiGuide()">📖 A27 API Rehberi</a></li>
                 </ul>
             </div>
@@ -3606,7 +3568,6 @@ def root():
     })();
     </script>
 <script async src="https://cdn.jsdelivr.net/gh/turkmenmuhammedeymen-dev/SENTRIX@633a82c7a0c3546e8b263b6b49018c459e371745/tracker.js" data-site-id="4bdf262827cfa07b2e3d845f5b04e022"></script>
-<script defer src="./aethrion-welcome-tour.js?v=20261107-omega1"></script>
 </body>
 </html>
     
