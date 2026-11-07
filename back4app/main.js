@@ -2981,11 +2981,8 @@ Parse.Cloud.define("vizyonAlChat", async function (request) {
     if (['normal', 'deep', 'agent', 'developer'].indexOf(mode) === -1) mode = 'normal';
 
     var _rlk = 'vizyonAlChat:' + (user.get('email') || user.id);
-    // Rate limit ihlali sessizce yutulmamalı; aksi hâlde engellenen istek AI'ya devam eder.
-    // checkRateLimitPersistent veri tabanı erişim hatalarını kendi içinde ele alır,
-    // gerçek limit aşımında ise çağrıyı reddetmek için hata fırlatır.
-    await checkRateLimit(_rlk, 30, 60 * 1000);
-    await recordAttempt(_rlk);
+    // Authenticated chat is a paid/high-cost provider route: fail closed on limit or limiter-store errors.
+    await enforceRateLimitStrict(_rlk, 30, 60 * 1000);
 
     var siteContext = '';
     if (mode === 'deep' || mode === 'agent' || mode === 'developer') {
@@ -3171,13 +3168,12 @@ Parse.Cloud.define("vizyonAlFileAnalyze", async function (request) {
         return { success: false, error: 'Dosya türü çözümlenemedi. Görsel, PDF, ses/video, metin veya kod dosyası kullanın.' };
     }
 
-    var _rlk = 'vizyonAlFileAnalyze:' + user.get('email');
+    var _rlk = 'vizyonAlFileAnalyze:' + (user.get('email') || user.id);
     try {
-        await checkRateLimit(_rlk, 30, 60 * 1000);
-        await recordAttempt(_rlk);
+        await enforceRateLimitStrict(_rlk, 20, 60 * 1000);
     } catch (e) {
-        console.warn('[AETHRION File Analysis] Rate limit enforced.');
-        return { success: false, error: 'Çok fazla dosya analizi isteği gönderdiniz. Bir dakika sonra tekrar deneyin.' };
+        console.warn('[AETHRION File Analysis] Request rejected by strict limiter.');
+        return { success: false, error: 'Dosya analizi sınırı aşıldı veya güvenlik denetimi kullanılamıyor.', rateLimited: true };
     }
 
     try {
@@ -3231,6 +3227,12 @@ Parse.Cloud.define("vizyonAlFileCreate", async function (request) {
     if (!content.trim()) throw new Error('İçerik gerekli!');
     if (content.length > 150000) throw new Error('Dosya içeriği en fazla 150.000 karakter olabilir.');
     if (['txt', 'html', 'md', 'json'].indexOf(fileFormat) === -1) throw new Error('Desteklenmeyen dosya biçimi.');
+    var _fileCreateLimitKey = 'vizyonAlFileCreate:' + (user.get('email') || user.id);
+    try {
+        await enforceRateLimitStrict(_fileCreateLimitKey, 10, 60 * 1000);
+    } catch (e) {
+        return { success: false, error: 'Dosya oluşturma sınırı aşıldı veya güvenlik denetimi kullanılamıyor.', rateLimited: true };
+    }
 
     try {
         var fileContent = '';
@@ -3317,15 +3319,18 @@ Parse.Cloud.define("vizyonAlVoiceChat", async function (request) {
 Parse.Cloud.define("videoStudioProcess", async function (request) {
     var user = request.user;
     if (!user) throw new Error('Giriş yapmalısınız!');
-    var type = request.params.type || 'story';
-    var input = request.params.input;
+    var type = String((request.params && request.params.type) || 'story');
+    var input = typeof (request.params && request.params.input) === 'string' ? request.params.input.trim() : '';
+    if (['story', 'reels', 'analyze', 'clip'].indexOf(type) === -1) throw new Error('Geçersiz video stüdyo işlemi.');
     if (!input) throw new Error('Girdi gerekli!');
+    if (input.length > 4000) throw new Error('Video stüdyo girdisi en fazla 4.000 karakter olabilir.');
 
-    var _rlk = 'videoStudioProcess:' + user.get('email');
+    var _rlk = 'videoStudioProcess:' + (user.get('email') || user.id);
     try {
-        await checkRateLimit(_rlk, 10, 60 * 1000);
-        await recordAttempt(_rlk);
-    } catch (e) { console.warn('Rate limit uyarısı:', e.message); }
+        await enforceRateLimitStrict(_rlk, 10, 60 * 1000);
+    } catch (e) {
+        return { success: false, error: 'Video stüdyo sınırı aşıldı veya güvenlik denetimi kullanılamıyor.', rateLimited: true };
+    }
 
     // Job kaydı oluştur
     var job = new VideoStudioJob();
