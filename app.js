@@ -2434,7 +2434,27 @@ function repairWorkspaceSurface(){
  qa('#aethrionFeaturesTrigger,#aethrionFeaturesButton,#aethrionFeaturesPanel,#aethrionExperienceDrawer,#aethrionExperienceBackdrop').forEach(function(node){if(node&&node.parentNode)node.parentNode.removeChild(node)});
  sidebar.setAttribute('aria-label','AETHRION özellik menüsü');
 }
-function boot(){/* Tek tıklama yönlendiricisi: v5 wire() kullanılır; v6 capture router çakışması kaldırıldı. */patchWelcome();installCloseRecovery();if(logged()){document.body.classList.add('ae-shell-on');hideTrigger();customWelcome();var logo=q('.aews-logo');if(logo&&!q('img',logo))logo.innerHTML='<img src="./aethrion-mark.svg" alt="AETHRION" draggable="false">'}repairWorkspaceSurface();syncOverlayState()}
+function boot(){
+ /* v6 is the canonical authenticated shell: mount navigation, not just its body class. */
+ patchWelcome();installCloseRecovery();
+ if(logged()){
+  document.body.classList.add('ae-shell-on','logged-in-user');
+  sidebar();navRender('');
+  hideTrigger();customWelcome();
+  var logo=q('.aews-logo');if(logo&&!q('img',logo))logo.innerHTML='<img src="./aethrion-mark.svg" alt="AETHRION" draggable="false">';
+ }
+ repairWorkspaceSurface();syncOverlayState();
+}
+/* The login film dispatches this only after its 12-second playback completes.
+   Rebuild the v6 sidebar in place; never route through the legacy welcome handler. */
+window.addEventListener('aethrion:authenticated',function(event){
+ var user=event&&event.detail&&event.detail.user;
+ if(user)window.currentUser=user;
+ [0,120,420,900].forEach(function(delay){window.setTimeout(function(){
+  if(user)window.currentUser=user;
+  if(logged())boot();
+ },delay)});
+});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 [150,500,1000,1800,3000,5000].forEach(function(t){setTimeout(boot,t)});
 if(window.MutationObserver&&document.body){
