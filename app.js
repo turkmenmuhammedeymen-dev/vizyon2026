@@ -1380,7 +1380,7 @@ function initSplash() {
  var bar = qs('#splashProgressBar');
  var audioNote = qs('#splashAudioNote');
  var finished = false;
- var gestureBound = false;
+ var playAttemptPending = false;
  function leaveSplash() {
   if (finished) return;
   finished = true;
@@ -1410,7 +1410,8 @@ function initSplash() {
   window.requestAnimationFrame(step);
  }
  function attemptAudiblePlayback() {
-  if (!video || finished) return;
+  if (!video || finished || playAttemptPending) return;
+  playAttemptPending = true;
   video.autoplay = true;
   video.defaultMuted = false;
   video.muted = false;
@@ -1418,13 +1419,16 @@ function initSplash() {
   var result;
   try { result = video.play(); } catch (error) { result = Promise.reject(error); }
   if (result && typeof result.then === 'function') result.then(function () {
+   playAttemptPending = false;
    if (audioNote) audioNote.hidden = true;
   }).catch(function () {
+   playAttemptPending = false;
    if (audioNote) {
     audioNote.hidden = false;
     audioNote.textContent = 'Sesli oynatma tarayıcı tarafından engellendi. Videoyu başlatmak için ekrana bir kez dokunun.';
    }
   });
+  else playAttemptPending = false;
  }
  if (!video) {
   if (audioNote) { audioNote.hidden = false; audioNote.textContent = 'Açılış videosu bulunamadı. Ana ekrana geçiş engellendi.'; }
@@ -1439,8 +1443,7 @@ function initSplash() {
  video.addEventListener('playing',function () { if (audioNote) audioNote.hidden = true; });
  // No visible start button. If audible autoplay is blocked, a tap anywhere on the splash retries playback.
  splash.addEventListener('pointerdown',function () {
-  if (gestureBound || finished || !video.paused) return;
-  gestureBound = true;
+  if (finished || !video.paused) return;
   attemptAudiblePlayback();
  },{passive:true});
  attemptAudiblePlayback();
