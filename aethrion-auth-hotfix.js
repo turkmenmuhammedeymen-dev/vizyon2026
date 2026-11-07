@@ -150,14 +150,29 @@
   }
   function releaseAuth(){hideBusyLayers();var e=field('aeAuthProgressOverlay');if(e){e.classList.remove('is-visible');e.setAttribute('aria-hidden','true')}}
 
-  // Successful email/password sign-in transition: original 12-second AETHRION film + source audio.
+  // Successful sign-in transition: lock the auth UI before mounting the full-screen film.
+  function prepareLoginVideoStage(){
+    var auth=field('authModal'),main=field('mainSite');
+    if(auth){auth.classList.remove('open');auth.style.setProperty('display','none','important');auth.style.setProperty('visibility','hidden','important');auth.setAttribute('aria-hidden','true');}
+    if(main)main.style.setProperty('display','none','important');
+    ['aeAuthProgressOverlay','aethrionAuthBusyOverlay'].forEach(function(id){
+      var node=field(id);if(node){node.classList.remove('is-visible');node.style.setProperty('display','none','important');node.setAttribute('aria-hidden','true');}
+    });
+    document.body.classList.add('aethrion-login-transition');
+    document.body.style.setProperty('overflow','hidden','important');
+  }
+  function finishLoginVideoStage(){
+    document.body.classList.remove('aethrion-login-transition');
+    document.body.style.removeProperty('overflow');
+  }
+  // Original 12-second AETHRION film + source audio.
   function playLoginSuccessVideo(){
     return new Promise(function(resolve){
       var overlay=document.createElement('div');
       overlay.id='aethrionLoginVideoTransition';
       overlay.setAttribute('role','status');
       overlay.setAttribute('aria-label','AETHRION hesabınız hazırlanıyor');
-      overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#03050b;display:flex;align-items:center;justify-content:center;overflow:hidden;';
+      overlay.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#03050b;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;';
       var video=document.createElement('video');
       video.src='https://resource2.heygen.ai/videos/4f032b455b6242598697ec916ed04dd0/4f032b455b6242598697ec916ed04dd0/01a1b6af-f859-7e24-9e1b-f630ca0d1e8f.mp4';
       video.autoplay=true;video.playsInline=true;video.setAttribute('playsinline','');video.preload='auto';video.controls=false;
@@ -297,7 +312,9 @@
       user=current;
       window.currentUser=user;
       // Do not reveal the account panel until the complete 12-second transition has played.
+      prepareLoginVideoStage();
       await playLoginSuccessVideo();
+      finishLoginVideoStage();
       function revealDashboard(){
         var auth=field('authModal'),main=field('mainSite'),dash=field('dashboardArea');
         if(!dash)return false;
@@ -309,20 +326,17 @@
         dash.style.setProperty('pointer-events','auto','important');
         document.body.classList.add('logged-in-user','aethrion-authenticated');
         hideBusyLayers();
-        try{if(typeof window.onAethrionLoginSuccess==='function')window.onAethrionLoginSuccess(user)}catch(_){}
+        // The v6 app.js listener owns workspace creation. Do not invoke legacy welcome/dashboard handlers.
         try{window.dispatchEvent(new CustomEvent('aethrion:authenticated',{detail:{user:user}}))}catch(_){}
         return true;
       }
       if(!revealDashboard())throw new Error('Dashboard alanı sayfada bulunamadı. Arayüz dosyalarını kontrol edin.');
-      // Show the dedicated welcome workspace after login; do not expose the legacy dashboard cards.
-      window.setTimeout(function(){try{if(!document.body.classList.contains('aews-feature-view')&&typeof window.showWelcome==='function')window.showWelcome()}catch(error){console.warn('[AETHRION] Welcome workspace could not be restored:',error)}},80);
-      [250,800,1600,3000].forEach(function(delay){window.setTimeout(function(){try{revealDashboard()}catch(_){hideBusyLayers()}},delay)});
       notify('Giriş başarılı. AETHRION çalışma alanın açıldı.','success');
       return true;
     }catch(e){
       notify('Giriş tamamlanamadı: '+String(e&&e.message||e),'error');
       return false;
-    }finally{releaseAuth()}
+    }finally{finishLoginVideoStage();releaseAuth()}
   };
   window.verifyAccount=async function(){
     var email=value('verifyEmail').toLowerCase(),code=value('verifyCode');
