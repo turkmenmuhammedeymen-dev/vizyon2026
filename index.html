@@ -343,7 +343,7 @@
 #splashScreen.ae-video-splash .ae-splash-loading-track{height:5px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.14)}
 #splashScreen.ae-video-splash .ae-splash-loading-track div{width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9b7cff,#e8c555,#fff0b0);box-shadow:0 0 18px #e8c555;transition:width .04s linear}
 #splashScreen.ae-video-splash .ae-splash-loading-foot{margin-top:9px;color:#aeb4c4;font-size:9px}
-#splashScreen.ae-video-splash .ae-splash-audio-note{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;color:#d6d8e2;font:12px Inter,sans-serif}
+#splashScreen.ae-video-splash .ae-splash-audio-note{position:absolute;left:50%;top:calc(50% + 74px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:11px 16px;border:1px solid rgba(232,197,85,.4);border-radius:999px;background:rgba(5,7,14,.88);text-align:center;color:#f4e7b4;font:600 12px Inter,sans-serif;box-shadow:0 8px 30px #0008;pointer-events:none}
 @media(max-width:600px){#splashScreen.ae-video-splash .ae-splash-video{object-fit:contain}#splashScreen.ae-video-splash .ae-splash-brand{top:20px}#splashScreen.ae-video-splash .ae-splash-loading{bottom:22px}}
 </style>
 </head>
@@ -3494,7 +3494,7 @@ def root():
     <script defer src="./aethrion-ui-runtime.js?v=20261107-panel-isolation1"></script>
 <script defer src="./aethrion-market-contest.js?v=20261103-market-contest-restore1"></script>
     <!-- Independent click recovery loads last so legacy homepage controls remain reachable. -->
-    <script defer src="./aethrion-interaction-recovery.js?v=20261029-chatrestore3"></script>
+    <script defer src="./aethrion-interaction-recovery.js?v=20261107-splash-guard-fix1"></script>
 <script defer src="./aethrion-job-market.js?v=20261103-workspace-release2"></script>
 <script defer src="./aethrion-video-editor.js?v=20261103-videoeditor2"></script>
 <script defer src="./aethrion-moderator-tools.js?v=20261103-modtools2"></script>
