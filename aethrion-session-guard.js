@@ -1,6 +1,6 @@
 /* AETHRION — oturum koruyucu
- * 1) Giriş yapılınca sayfa yenilemeden menü + çalışma alanı kurulmazsa sayfa bir kez otomatik yenilenir
- *    (oturum Parse tarafından saklandığı için kullanıcı giriş yapmış olarak açılır).
+ * 1) Giriş videosu tamamlanınca kimlik doğrulama olayı üzerinden menü + çalışma alanı
+ *    sayfa yenilenmeden yeniden kurulur.
  * 2) Giriş yapmamış ziyaretçi için AI: günde 25 mesaj (giriş yapan ücretsiz kullanıcı: 100). Sınır dolunca giriş istenir.
  *    Sunucu tarafı sınırı back4app/main.js (aethrionChat) içinde ayrıca uygulanır.
  */
