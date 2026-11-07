@@ -27,20 +27,36 @@
     return d.body.classList.contains('ae-shell-on') && !!d.querySelector('#aeWorkspaceSidebar [data-aews-feature]');
   }
   function onLogin() {
+    /* Parse session becomes available before the 12-second sign-in film ends.
+       Never reload here: the login-success transition owns the screen until its
+       authenticated event fires. The workspace is rebuilt in-place afterwards. */
     if (checking) return;
     checking = true;
-    var key = 'aeLoginReload:' + who();
-    try {
-      if (w.sessionStorage.getItem(key)) { checking = false; return; }
-      w.sessionStorage.setItem(key, '1');
-    } catch (_) {}
-    /* A stale guest shell can look "ready" while still containing the old menu.
-       Rebuild the authenticated workspace once after Parse has persisted the session. */
-    w.setTimeout(function () {
-      checking = false;
-      try { w.location.reload(); } catch (_) {}
-    }, 900);
+    w.setTimeout(function () { checking = false; }, 0);
   }
+  function syncAuthenticatedWorkspace() {
+    if (!who() || !d.body) return;
+    d.body.classList.add('logged-in-user', 'aethrion-authenticated', 'ae-shell-on');
+    var auth = d.getElementById('authModal');
+    if (auth) {
+      auth.classList.remove('open');
+      auth.style.setProperty('display', 'none', 'important');
+      auth.setAttribute('aria-hidden', 'true');
+    }
+    try {
+      if (typeof w.showWelcome === 'function') w.showWelcome();
+      else if (typeof w.showDashboard === 'function') w.showDashboard();
+    } catch (error) {
+      console.warn('[AETHRION] Workspace refresh failed:', String(error && error.message || error).slice(0, 160));
+    }
+  }
+  /* The auth hotfix emits this only after the full login video has finished.
+     Re-run the canonical workspace initializer without a page navigation. */
+  w.addEventListener('aethrion:authenticated', function () {
+    [0, 180, 650].forEach(function (delay) {
+      w.setTimeout(syncAuthenticatedWorkspace, delay);
+    });
+  });
   setInterval(function () {
     var now = who();
     if (!last && now) onLogin();
