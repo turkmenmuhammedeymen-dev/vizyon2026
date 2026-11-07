@@ -207,17 +207,8 @@
         w.sendVizyonAlMessage();
       }
     }, true);
-    [2800, 5000, 8000].forEach(function (delay) {
-      w.setTimeout(function () {
-        var splash = byId('splashScreen');
-        if (splash && d.readyState === 'complete') {
-          splash.style.setProperty('pointer-events', 'none', 'important');
-          splash.style.setProperty('visibility', 'hidden', 'important');
-          splash.style.setProperty('opacity', '0', 'important');
-          splash.style.setProperty('display', 'none', 'important');
-        }
-      }, delay);
-    });
+    // Splash lifetime is owned only by app.js: real video "ended" + 2-second progress.
+    // Never hide the intro from a generic page-load recovery timer.
     var panel = byId('vizyonAlPanel');
     if (panel) panel.addEventListener('click', function (event) {
       var close = event.target && event.target.closest ? event.target.closest('.vizyon-al-close') : null;
