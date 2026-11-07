@@ -1374,48 +1374,86 @@ function initSplash() {
  var splash = qs('#splashScreen');
  if (!splash || splashDone) return;
  splashDone = true;
- var exiting = false;
- function forceVisible() {
-  if (exiting) return;
-  splash.classList.remove('hide', 'hidden', 'aethrion-splash-exit');
-  if (splash.style.getPropertyValue('display') !== 'flex' || splash.style.getPropertyPriority('display') !== 'important') splash.style.setProperty('display', 'flex', 'important');
-  if (splash.style.getPropertyValue('visibility') !== 'visible' || splash.style.getPropertyPriority('visibility') !== 'important') splash.style.setProperty('visibility', 'visible', 'important');
-  if (splash.style.getPropertyValue('opacity') !== '1' || splash.style.getPropertyPriority('opacity') !== 'important') splash.style.setProperty('opacity', '1', 'important');
-  splash.style.setProperty('pointer-events', 'auto', 'important');
- }
- forceVisible();
- var observer = null;
- if (window.MutationObserver) {
-  observer = new MutationObserver(function () {
-   if (exiting) return;
-   if (splash.classList.contains('hide') || splash.classList.contains('hidden') || splash.style.getPropertyValue('display') === 'none' || splash.style.getPropertyValue('visibility') === 'hidden') forceVisible();
-  });
-  observer.observe(splash, { attributes:true, attributeFilter:['class','style'] });
- }
- var status = qs('#splashStatus'), stage = qs('#splashStage'), percent = qs('#splashPercent'), bar = qs('#splashProgressBar'), ready = qs('#splashReady');
- var start = (window.performance && performance.now) ? performance.now() : Date.now();
- function tick(now) {
-  if (exiting) return;
-  var t = Math.min(1, ((now || Date.now()) - start) / 2450);
-  var p = Math.round((1 - Math.pow(1 - t, 2.2)) * 100);
-  if (percent) percent.textContent = p + '%';
-  if (bar) bar.style.width = p + '%';
-  var label = p < 24 ? 'AETHRION ARAYÜZÜ BAŞLATILIYOR' : p < 52 ? 'ÇALIŞMA ALANI HAZIRLANIYOR' : p < 80 ? 'GÜVENLİK VE TERCİHLER KONTROL EDİLİYOR' : p < 100 ? 'SON DÜZENLEMELER UYGULANIYOR' : 'ARAYÜZ HAZIR';
-  if (status) status.textContent = label;
-  if (stage) stage.textContent = label;
-  if (ready) ready.textContent = p < 100 ? 'AETHRION ÇALIŞMA ALANI HAZIRLANIYOR' : 'AETHRION · INTELLIGENCE WITHOUT LIMITS';
-  if (t < 1) window.requestAnimationFrame(tick);
- }
- window.requestAnimationFrame(tick);
- window.setTimeout(function () {
-  exiting = true;
-  if (observer) observer.disconnect();
-  splash.classList.remove('hide', 'hidden');
+ var video = qs('#splashIntroVideo');
+ var startButton = qs('#splashStartAudioBtn');
+ var loading = qs('#splashLoading');
+ var percent = qs('#splashPercent');
+ var bar = qs('#splashProgressBar');
+ var audioNote = qs('#splashAudioNote');
+ var finished = false;
+
+ function leaveSplash() {
+  if (finished) return;
+  finished = true;
+  splash.dataset.videoSplashComplete = 'true';
+  if (video) { try { video.pause(); } catch (_) {} }
   splash.classList.add('aethrion-splash-exit');
-  splash.style.setProperty('opacity', '0', 'important');
-  splash.style.setProperty('visibility', 'hidden', 'important');
-  splash.style.setProperty('pointer-events', 'none', 'important');
- }, 2850);
+  splash.style.setProperty('transition','opacity .32s ease, visibility .32s ease','important');
+  splash.style.setProperty('opacity','0','important');
+  splash.style.setProperty('visibility','hidden','important');
+  splash.style.setProperty('pointer-events','none','important');
+  window.setTimeout(function () {
+   if (splash.parentNode) splash.parentNode.removeChild(splash);
+  },360);
+ }
+
+ function runLoadingBar() {
+  if (finished || !loading) { leaveSplash(); return; }
+  loading.hidden = false;
+  if (startButton) startButton.hidden = true;
+  var start = (window.performance && performance.now) ? performance.now() : Date.now();
+  var duration = 1150;
+  function step(now) {
+   if (finished) return;
+   var t = Math.min(1,Math.max(0,((now || Date.now())-start)/duration));
+   var eased = 1-Math.pow(1-t,2.6);
+   var value = Math.round(eased*100);
+   if (percent) percent.textContent = value+'%';
+   if (bar) bar.style.width = value+'%';
+   if (t < 1) window.requestAnimationFrame(step);
+   else window.setTimeout(leaveSplash,80);
+  }
+  window.requestAnimationFrame(step);
+ }
+
+ function startVideo() {
+  if (!video) { runLoadingBar(); return; }
+  video.muted = false;
+  video.volume = 1;
+  var result;
+  try { result = video.play(); } catch (error) { result = Promise.reject(error); }
+  if (result && typeof result.then === 'function') {
+   result.then(function () {
+    if (startButton) startButton.hidden = true;
+    if (audioNote) audioNote.hidden = true;
+   }).catch(function () {
+    if (startButton) startButton.hidden = false;
+    if (audioNote) audioNote.hidden = false;
+   });
+  }
+ }
+
+ if (video) {
+  video.addEventListener('ended',runLoadingBar,{once:true});
+  video.addEventListener('error',function () {
+   if (audioNote) { audioNote.hidden = false; audioNote.textContent = 'Açılış videosu yüklenemedi. Ana ekrana geçiliyor…'; }
+   window.setTimeout(runLoadingBar,900);
+  },{once:true});
+  video.addEventListener('playing',function () {
+   if (startButton) startButton.hidden = true;
+   if (audioNote) audioNote.hidden = true;
+  });
+ }
+ if (startButton) startButton.addEventListener('click',function () {
+  if (!video) return;
+  video.muted = false;
+  video.volume = 1;
+  var playResult = video.play();
+  if (playResult && typeof playResult.catch === 'function') playResult.catch(function () {
+   if (audioNote) { audioNote.hidden = false; audioNote.textContent = 'Video oynatılamadı. Sayfayı yenileyip tekrar deneyebilirsin.'; }
+  });
+ });
+ startVideo();
 }
 function wrapDashboard() {
  var original = window.showDashboard;
