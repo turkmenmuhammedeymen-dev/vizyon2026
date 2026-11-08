@@ -12399,3 +12399,102 @@ Parse.Cloud.define('aethrionPairClose', async function (request) {
     await rec.save(null, { useMasterKey: true });
     return { success: true };
 });
+
+
+// ================================================================
+// AETHRION JARVIS EKLENTİLERİ — bağlayıcı vekili (GitHub, Slack, Discord, Telegram, Notion, Back4App, webhook)
+// Kullanıcı kendi anahtarını/belirtecini verir; sunucu YALNIZCA bu listedeki sabit uç noktalara istek atar,
+// belirteci kaydetmez ve günlüğe yazmaz. Yazma eylemleri istemcide açık onay ister (confirmed=true zorunlu).
+// ================================================================
+var _CONN_MAX_BYTES = 20000;
+function _connIsPrivateHost(host) {
+    host = String(host || '').toLowerCase();
+    if (!host || host === 'localhost' || /\.(local|internal|localhost|lan|home)$/.test(host)) return true;
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+        var p = host.split('.').map(Number);
+        return p[0] === 10 || p[0] === 127 || p[0] === 0 || (p[0] === 169 && p[1] === 254) || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && p[1] === 168) || (p[0] === 100 && p[1] >= 64 && p[1] <= 127) || p[0] >= 224;
+    }
+    if (host.indexOf(':') !== -1 || host.charAt(0) === '[') return true; // IPv6 sabit adres yok
+    return false;
+}
+async function _connAssertPublicHttps(url) {
+    var u;
+    try { u = new URL(url); } catch (e) { throw new Error('Geçersiz adres.'); }
+    if (u.protocol !== 'https:' || u.username || u.password || (u.port && u.port !== '443')) throw new Error('Yalnızca https (443) adreslerine izin verilir.');
+    if (_connIsPrivateHost(u.hostname)) throw new Error('Bu adrese izin verilmez.');
+    var addrs = await require('dns').promises.lookup(u.hostname, { all: true });
+    addrs.forEach(function (a) { if (_connIsPrivateHost(a.address) || a.family === 6 && /^(::1|fe80|fc|fd)/i.test(a.address)) throw new Error('Bu adrese izin verilmez.'); });
+    return u.toString();
+}
+function _connStr(v, max, re, what) {
+    v = String(v == null ? '' : v);
+    if (!v || v.length > max || (re && !re.test(v))) throw new Error(what + ' geçersiz.');
+    return v;
+}
+function _connBuild(connector, action, token, a) {
+    var J = { 'Content-Type': 'application/json' };
+    switch (connector) {
+        case 'github': {
+            var H = { 'Authorization': 'Bearer ' + _connStr(token, 255, /^[A-Za-z0-9_\-]+$/, 'GitHub belirteci'), 'Accept': 'application/vnd.github+json', 'User-Agent': 'AETHRION-JARVIS', 'X-GitHub-Api-Version': '2022-11-28' };
+            if (action === 'repos') return { m: 'GET', url: 'https://api.github.com/user/repos?per_page=20&sort=updated', h: H };
+            var repo = _connStr(a.repo, 140, /^[\w.-]+\/[\w.-]+$/, 'Depo');
+            if (action === 'issues') return { m: 'GET', url: 'https://api.github.com/repos/' + repo + '/issues?state=open&per_page=15', h: H };
+            if (action === 'file') { var path = _connStr(a.path, 200, /^[\w.\/-]+$/, 'Dosya yolu'); if (path.indexOf('..') !== -1) throw new Error('Dosya yolu geçersiz.'); return { m: 'GET', url: 'https://api.github.com/repos/' + repo + '/contents/' + path, h: H }; }
+            if (action === 'createIssue') return { m: 'POST', write: true, url: 'https://api.github.com/repos/' + repo + '/issues', h: Object.assign({}, H, J), body: { title: _connStr(a.title, 250, null, 'Başlık'), body: String(a.body || '').slice(0, 8000) } };
+            break;
+        }
+        case 'slack': {
+            var su = _connStr(token, 200, /^https:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9\/_-]+$/, 'Slack webhook adresi');
+            if (action === 'send') return { m: 'POST', write: true, url: su, h: J, body: { text: _connStr(a.text, 3000, null, 'Mesaj') } };
+            break;
+        }
+        case 'discord': {
+            var du = _connStr(token, 250, /^https:\/\/(?:discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/, 'Discord webhook adresi');
+            if (action === 'send') return { m: 'POST', write: true, url: du, h: J, body: { content: _connStr(a.text, 1900, null, 'Mesaj') } };
+            break;
+        }
+        case 'telegram': {
+            var tk = _connStr(token, 80, /^\d{5,}:[\w-]{30,}$/, 'Telegram bot belirteci');
+            if (action === 'me') return { m: 'GET', url: 'https://api.telegram.org/bot' + tk + '/getMe', h: {} };
+            if (action === 'send') return { m: 'POST', write: true, url: 'https://api.telegram.org/bot' + tk + '/sendMessage', h: J, body: { chat_id: _connStr(a.chat_id, 40, /^-?\d+$|^@[\w]{4,}$/, 'Sohbet kimliği'), text: _connStr(a.text, 3500, null, 'Mesaj') } };
+            break;
+        }
+        case 'notion': {
+            var NH = { 'Authorization': 'Bearer ' + _connStr(token, 255, /^[A-Za-z0-9_\-]+$/, 'Notion belirteci'), 'Notion-Version': '2022-06-28' };
+            if (action === 'search') return { m: 'POST', url: 'https://api.notion.com/v1/search', h: Object.assign({}, NH, J), body: { query: String(a.query || '').slice(0, 200), page_size: 10 } };
+            if (action === 'createPage') return { m: 'POST', write: true, url: 'https://api.notion.com/v1/pages', h: Object.assign({}, NH, J), body: { parent: { page_id: _connStr(a.parent, 40, /^[0-9a-fA-F-]{32,36}$/, 'Üst sayfa kimliği') }, properties: { title: { title: [{ text: { content: _connStr(a.title, 200, null, 'Başlık') } }] } } } };
+            break;
+        }
+        case 'back4app': {
+            var parts = String(token || '').split(':');
+            if (parts.length !== 2) throw new Error('Back4App anahtarı "uygulamaKimliği:RESTanahtarı" biçiminde olmalı.');
+            var BH = { 'X-Parse-Application-Id': _connStr(parts[0], 60, /^[A-Za-z0-9]+$/, 'Uygulama kimliği'), 'X-Parse-REST-API-Key': _connStr(parts[1], 60, /^[A-Za-z0-9]+$/, 'REST anahtarı') };
+            if (action === 'list') return { m: 'GET', url: 'https://parseapi.back4app.com/classes/' + _connStr(a.className, 60, /^[A-Za-z_][A-Za-z0-9_]*$/, 'Sınıf adı') + '?limit=10', h: BH };
+            break;
+        }
+        case 'webhook': {
+            if (action === 'send') return { m: 'POST', write: true, custom: true, url: _connStr(token, 400, null, 'Webhook adresi'), h: J, body: { text: _connStr(a.text, 3000, null, 'Mesaj'), source: 'AETHRION-JARVIS' } };
+            break;
+        }
+    }
+    throw new Error('Bilinmeyen eklenti eylemi.');
+}
+Parse.Cloud.define('aethrionConnectorProxy', async function (request) {
+    var user = request.user;
+    if (!user) throw new Error('Giriş yapmalısınız!');
+    await enforceRateLimitStrict('aethrionConnectorProxy:' + user.id, 40, 60 * 1000);
+    var p = request.params || {};
+    try {
+        var spec = _connBuild(String(p.connector || ''), String(p.action || ''), p.token, p.args || {});
+        if (spec.write && p.confirmed !== true) throw new Error('Yazma eylemi için açık onay gerekir.');
+        if (spec.custom) spec.url = await _connAssertPublicHttps(spec.url);
+        var opts = { method: spec.m, url: spec.url, headers: spec.h, timeout: 15000, followRedirects: false };
+        if (spec.body) opts.body = JSON.stringify(spec.body);
+        var res = await Parse.Cloud.httpRequest(opts);
+        var out = typeof res.text === 'string' ? res.text : JSON.stringify(res.data || '');
+        return { success: true, status: res.status, truncated: out.length > _CONN_MAX_BYTES, data: out.slice(0, _CONN_MAX_BYTES) };
+    } catch (e) {
+        if (e && e.status) return { success: false, status: e.status, error: 'Hizmet ' + e.status + ' döndürdü.' + (e.status === 401 || e.status === 403 ? ' Belirteç veya izinleri kontrol et.' : '') };
+        return { success: false, error: _aeSafeMsg(e) };
+    }
+});

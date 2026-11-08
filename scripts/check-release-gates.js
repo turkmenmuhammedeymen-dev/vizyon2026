@@ -20,6 +20,7 @@ const checks = [
   ['Pairing cloud functions exist and are private (ACL)', ['Create','Claim','Send','Pull','Reply','Poll','Close','Status'].every(n => main.includes("'aethrionPair" + n + "'")) && /setACL\(new Parse\.ACL\(\)\)/.test(main)],
   ['Desktop agent page, cover and zip shipped', fs.existsSync('aethrion-desktop.html') && fs.existsSync('aethrion-desktop-cover.svg') && fs.existsSync('downloads/aethrion-desktop-agent.zip') && /AETHRION Masaüstü/.test(rd('aethrion-panels.js'))],
   ['Desktop agent asks local approval and restricts URLs', /def ask\(/.test(rd('desktop-agent/aethrion_agent.py')) && /Yalnızca http\/https/.test(rd('desktop-agent/aethrion_agent.py'))],
+  ['JARVIS connectors panel and proxy shipped', /aethrion-connectors\.js/.test(idx) && /aethrionConnectorProxy/.test(main) && /_connAssertPublicHttps/.test(main)],
   ['No private key literals in front-end scripts', !fs.readdirSync('.').filter(f => f.endsWith('.js')).some(f => /sk-[A-Za-z0-9]{32,}|AIza[0-9A-Za-z_-]{35}/.test(rd(f)))]
 ];
 let bad = 0;

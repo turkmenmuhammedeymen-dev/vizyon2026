@@ -368,3 +368,11 @@ Source-level and simulated-backend verified (headless browser with a fake Parse 
 - Voice output: best available language voice auto-selected (or user choice), text cleaned of markdown/URLs and split into sentences so long replies are not cut off.
 - Phone ↔ PC pairing (section N): QR (own encoder, decode-verified with an independent decoder) and 8-character code, same-account only, 10-minute pairing window then 2-hour session, ACL-private server records, rate limited. Phone sends text commands; replies return to the phone. No operating-system control.
 - Still not implemented (needs external services or a separately installed program): desktop companion/OS control, UI-TARS, social/e-mail/calendar connectors, video/YouTube (excluded by the owner).
+
+## Implementation update — 2026-11-08 (JARVIS Eklentileri / connectors)
+New sidebar feature **JARVIS Eklentileri** (`aethrion-connectors.js`) plus `aethrionConnectorProxy` in `back4app/main.js`.
+- Connectors: Google Takvim, Gmail (read + draft, never auto-send), Google Drive (metadata read), GitHub, Slack (webhook), Discord (webhook), Telegram (bot), Notion, Back4App (REST key only, master key refused), generic webhook.
+- Safety: user supplies own token; read is free, write needs a per-connector write permission AND a confirmation dialog every time; server proxy only calls fixed endpoints, validates every argument, blocks private/non-https hosts (SSRF), never stores or logs tokens, rate limited, size capped.
+- JARVIS chat shortcuts: `@github repos`, `@takvim`, `@gmail`, `@drive`, `@notion ara …`, `@slack mesaj …`, `@eklentiler`.
+- Verified with a headless browser and a fake backend (cards, connect, read, blocked write, permitted write, @command). Google sign-in/scopes need the OAuth client to list these scopes and test users in Google Cloud Console; Gmail/Drive scopes may need Google app verification for non-test users. Not verified against real GitHub/Slack/Notion/Google accounts.
+- Not implemented: UI-TARS style vision-driven computer control, a general "install any MCP server" marketplace, social networks other than those listed, video-generation connectors (video excluded).
