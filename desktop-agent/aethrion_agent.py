@@ -18,7 +18,7 @@ HOME = os.path.join(os.path.expanduser("~"), "AETHRION")
 SHOTS = os.path.join(HOME, "ekran-goruntuleri")
 READ_ONLY = {"ping", "bilgi", "yardim"}
 APPROVE_TIMEOUT = 60
-AUTO = {"mode": "ask"}  # ask | safe (ac/ekran otomatik) 
+AUTO = {"mode": "ask"}  # ask | safe (ac/ekran otomatik)
 
 
 def call(fn, params, token=None):
