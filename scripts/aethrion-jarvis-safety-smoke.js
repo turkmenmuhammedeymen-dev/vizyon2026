@@ -6,6 +6,8 @@ const fs = require('node:fs');
 const jarvis = fs.readFileSync('aethrion-jarvis.js', 'utf8');
 const styles = fs.readFileSync('aethrion-jarvis.css', 'utf8');
 const cloud = fs.readFileSync('back4app/main.js', 'utf8');
+const apiDocs = fs.readFileSync('api.html', 'utf8');
+const codeEditor = fs.readFileSync('kod-editoru.html', 'utf8');
 const app = fs.readFileSync('app.js', 'utf8');
 const recovery = fs.readFileSync('aethrion-interaction-recovery.js', 'utf8');
 const authHotfix = fs.readFileSync('aethrion-auth-hotfix.js', 'utf8');
@@ -67,6 +69,9 @@ assert.match(cloud, /Parse\.Cloud\.define\(\"callLocalLlama\", async function \(
 assert.match(cloud, /Parse\.Cloud\.define\(\"callAethrionLocalLLM\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callAethrionLocalLLM'\)/, 'callAethrionLocalLLM must be server-internal only.');
 assert.match(cloud, /Parse\.Cloud\.define\(\"callNvidiaNIM\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callNvidiaNIM'\)/, 'callNvidiaNIM must be server-internal only.');
 assert.match(cloud, /_aethrionRequireInternalProvider\(request, "superAI"\)/, 'superAI must not be callable directly from the public client.');
+assert.doesNotMatch(apiDocs, /Parse\.Cloud\.run<\/span>\(<span class="string">'superAI'/, 'API docs must not teach public clients to bypass quota via superAI.');
+assert.doesNotMatch(codeEditor, /Parse\.Cloud\.run\('superAI'/, 'Code editor must use the quota-aware aethrionChat endpoint.');
+assert.match(codeEditor, /Parse\.Cloud\.run\('aethrionChat'/, 'Code editor must use the authenticated quota-aware endpoint.');
 assert.match(cloud, /NVIDIA NIM gateway/, 'NVIDIA configurable base URL must use SSRF validation.');
 assert.match(cloud, /async function _aethrionValidatePublicHttpsBaseUrl\(/, 'Configurable outbound gateways must reject unsafe destinations.');
 assert.match(cloud, /hostname !== 'script.google.com'/, 'Google Apps Script must use the exact approved host.');
