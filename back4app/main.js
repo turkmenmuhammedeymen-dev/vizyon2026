@@ -498,21 +498,29 @@ async function _aethrionValidatePublicHttpsBaseUrl(value, label) {
         if (a === 100 && b >= 64 && b <= 127) return false;
         if (a === 169 && b === 254) return false;
         if (a === 172 && b >= 16 && b <= 31) return false;
-        if (a === 192 && (b === 0 || b === 168)) return false;
+        if (a === 192 && (b === 0 || b === 168 || (b === 88 && c === 99))) return false;
         if (a === 198 && (b === 18 || b === 19 || b === 51)) return false;
         if (a === 203 && b === 0 && c === 113) return false;
         return true;
     }
+    function isPublicIPv6(address) {
+        // Only global-unicast 2000::/3 is eligible. This rejects unspecified,
+        // loopback, ULA, link-local, multicast, IPv4-mapped, and other non-global ranges.
+        address = String(address || '').toLowerCase();
+        if (!address || address.indexOf('%') !== -1) return false;
+        var words = address.split(':');
+        var first = parseInt(words[0] || '0', 16);
+        var second = parseInt(words[1] || '0', 16);
+        if (!Number.isFinite(first) || (first & 0xe000) !== 0x2000) return false;
+        // IANA special-purpose ranges, Teredo/ORCHID and documentation prefixes.
+        if (first === 0x2001 && (second <= 0x01ff || second === 0x0db8)) return false;
+        if (first === 0x2002 || first === 0x3fff) return false;
+        return true;
+    }
     function isPublicAddress(record) {
         if (record.family === 4) return isPublicIPv4(record.address);
-        // IPv6 literals and non-global ranges are rejected; public DNS AAAA answers are allowed.
-        var address = String(record.address || '').toLowerCase();
-        if (address === '::' || address === '::1' || address.indexOf('fc') === 0 ||
-            address.indexOf('fd') === 0 || address.indexOf('fe8') === 0 ||
-            address.indexOf('fe9') === 0 || address.indexOf('fea') === 0 ||
-            address.indexOf('feb') === 0 || address.indexOf('ff') === 0 ||
-            address.indexOf('::ffff:') === 0) return false;
-        return true;
+        if (record.family === 6) return isPublicIPv6(record.address);
+        return false;
     }
     if (records.some(function (record) { return !isPublicAddress(record); })) {
         throw new Error((label || 'Provider') + ' özel veya rezerve ağ adresine çözümleniyor.');
@@ -1070,7 +1078,7 @@ Parse.Cloud.define("initSchemas", async function (request) {
 // ================================================================
 // ========== TEMEL FONKSİYONLAR ==================================
 // ================================================================
-var AETHRION_CLOUD_BUILD_ID = '2026-11-08-jarvis-memory-1';
+var AETHRION_CLOUD_BUILD_ID = '2026-11-08-jarvis-v4-vision38-ssrf-2';
 Parse.Cloud.define("test", async function (request) {
     return {
         success: true,
