@@ -2609,7 +2609,7 @@ Parse.Cloud.define("webSearch", async function (request) {
                 if (data.organic_results && data.organic_results.length) {
                     for (var i = 0; i < Math.min(3, data.organic_results.length); i++) {
                         var r = data.organic_results[i];
-                        result += r.title + '\n' + r.snippet + '\n\n';
+                        result += r.title + '\n' + r.snippet + '\n' + (r.link || r.redirect_link || '') + '\n\n';
                     }
                 }
                 return result;
@@ -3358,8 +3358,8 @@ Parse.Cloud.define("vizyonAlFileAnalyze", async function (request) {
             return { success: true, reply: cleanResponse(reply), fileType: 'document' };
         }
     } catch (e) {
-        console.error('vizyonAlFileAnalyze hatası:', e.message);
-        return { success: false, error: e.message };
+        console.error('[AETHRION File Analysis] Provider/parser failure:', e && e.message);
+        return { success: false, error: 'Dosya analizi tamamlanamadı. Dosya türünü ve boyutunu kontrol edip tekrar deneyin.' };
     }
 });
 
