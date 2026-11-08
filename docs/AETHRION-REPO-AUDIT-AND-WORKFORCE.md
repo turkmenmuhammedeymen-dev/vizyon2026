@@ -254,12 +254,17 @@ These changes establish source-level permission boundaries and task outcome acco
 - New regression assertions cover retired Gemini model IDs, the current vision endpoint, camera fallback constraints, key Realtime credential/cleanup invariants and the outbound URL guard. These are static source assertions, not proof of microphone, camera, provider, cross-account or production behavior.
 
 
-## Latest feature-branch verification snapshot (2026-11-08)
+## Latest source integration snapshot — 2026-11-08
 
-- PR #56 remains an open draft targeting `main`; no merge or Back4App deployment was performed.
-- Latest source follow-up commit: `3a6ab836985a70f77a15270ed88ebe57a23b769f`.
-- Base `main` snapshot: `5bd7e8452ef8f24bb264fbd2a1e5d1e558a25554`; feature branch compares as 170 commits ahead and 0 behind at this snapshot.
-- All six GitHub Actions checks for the latest source snapshot completed successfully: JARVIS safety smoke, repository syntax, source validation, full-source validation, AETHRION validation, and security/legal validation.
-- Vercel status remains failed separately from the six source/security workflows. This is a deployment/preview blocker, not evidence that Back4App has been deployed or that the source is live.
-- The feature branch now has current Gemini model IDs, camera fallback constraints, tightened IPv6 outbound URL filtering, tests for Realtime credential/cleanup invariants, and cache/build version updates.
-- No production merge, Back4App release, API-key setup, real hardware testing, provider billing test, live account-to-account memory test, full penetration test, or video-production work was performed in this pass.
+- **PR #56 is merged into `main`**. GitHub merge commit: `2aae8cf58010820fa61d7cc0fa7aff29caca9c51`.
+- PR head immediately before merge: `b2fef3e18ce5d3cad26d4e00b7c42157b3373b8d`. The branch compared 186 commits ahead and 0 behind `main` before the merge.
+- All six GitHub Actions checks on that PR head passed: syntax checks, full repository source validation, JARVIS safety smoke, security/legal validation, AETHRION validation and AETHRION source validation. The full-source job parsed all 35 JavaScript files.
+- `back4app/main.js` is included in `main`; the latest main-branch file contains 74 Workforce roles, enables Realtime input transcription, uses the stable Gemini 3.8 Flash model family for multimodal paths, and keeps web-search context limited to eight Research roles.
+- The separate Vercel status remains failed with `api-deployments-free-per-day`. This is a deployment quota/plan blocker; no successful new Vercel preview or production deployment is claimed.
+- Back4App has **not** been deployed by this merge. The owner must deploy the merged `back4app/main.js` separately and verify private environment configuration, schema/ACL behavior, scheduled cleanup, and provider credentials.
+- Live browser/device microphone, camera and screen-share tests; authenticated multi-account memory isolation; live role/permission tests; support/history flows; and a comprehensive security assessment remain release gates.
+- The ten security findings remain partially addressed or pending live verification as classified above. No full penetration test or destructive attack simulation is claimed.
+- The historical baseline remains 249 JARVIS acceptance criteria; the current A–Q matrix contains 263 checkbox entries. The 14-entry traceability discrepancy remains documented and no rows were deleted.
+- Video rendering, export, YouTube/social publication and the combined HeyGen/Runway production pipeline remain outside this non-video pass and are not marked complete.
+
+**Release truth:** PR #56 source integration is merged. That does not mean all 249 historical requirements, all ten security findings, live provider flows or production deployment are complete.
