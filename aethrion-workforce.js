@@ -40,7 +40,7 @@
     var close = el('button', { type: 'button', 'aria-label': 'Kapat', style: 'width:40px;height:40px;border:1px solid #9bbce344;border-radius:12px;background:#ffffff0b;color:#fff;font-size:22px;cursor:pointer' }, '×');
     close.addEventListener('click', closePanel);
     header.append(brand, close);
-    var body = el('div', { style: 'display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.5fr);gap:14px;padding:14px;min-height:0;flex:1;overflow:hidden' });
+    var body = el('div', { className: 'aew-body', style: 'display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.5fr);gap:14px;padding:14px;min-height:0;flex:1;overflow:hidden' });
     var left = el('div', { style: 'display:flex;flex-direction:column;min-height:0;gap:10px' });
     var search = el('input', { type: 'search', placeholder: 'Uzman ara…', style: 'width:100%;padding:11px 12px;border:1px solid #9bbce344;border-radius:11px;background:#ffffff09;color:#fff;outline:none' });
     var hint = el('p', { style: 'margin:0;color:#9fb1ca;font-size:11px' }, 'Otomatik seçim varsayılandır. İstersen en fazla 3 uzmanı kendin seçebilirsin.');
@@ -59,7 +59,7 @@
     var run = el('button', { type: 'button', style: 'padding:10px 16px;border:0;border-radius:10px;background:linear-gradient(135deg,#9af3ff,#a6b3ff);color:#07101f;cursor:pointer;font-weight:900' }, 'Görevi çalıştır');
     run.addEventListener('click', function () { runTask(task, run, results, status); });
     controls.append(auto, run);
-    var status = el('div', { style: 'padding:9px 11px;border:1px solid #9bbce322;border-radius:10px;color:#aebdd4;font-size:11px' }, 'Uzman kataloğu yükleniyor…');
+    var status = el('div', { className: 'aew-status', style: 'padding:9px 11px;border:1px solid #9bbce322;border-radius:10px;color:#aebdd4;font-size:11px' }, 'Uzman kataloğu yükleniyor…');
     var results = el('div', { style: 'flex:1;min-height:0;overflow:auto;border:1px solid #9bbce322;border-radius:12px;padding:12px' });
     results.appendChild(el('p', { style: 'margin:0;color:#9fb1ca' }, 'Görev çıktıları burada gösterilecek.'));
     right.append(task, fileInput, controls, status, results);
@@ -68,6 +68,12 @@
     shell.append(header, body);
     panel.appendChild(shell);
     panel.addEventListener('click', function (event) { if (event.target === panel) closePanel(); });
+    if (!d.getElementById('aewResponsiveStyles')) {
+      var responsiveStyles = d.createElement('style');
+      responsiveStyles.id = 'aewResponsiveStyles';
+      responsiveStyles.textContent = '@media(max-width:720px){#aethrionWorkforcePanel .aew-body{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(150px,35vh) minmax(0,1fr)!important;overflow:auto!important}#aethrionWorkforcePanel .aew-body>div{min-height:180px!important}#aethrionWorkforcePanel .aew-body>div:last-child{min-height:420px!important}}';
+      (d.head || d.documentElement).appendChild(responsiveStyles);
+    }
     d.body.appendChild(panel);
     search.addEventListener('input', function () { renderWorkers(search.value); });
     return panel;
@@ -158,10 +164,10 @@
     ensurePanel();
     panel.style.display = 'flex'; panel.setAttribute('aria-hidden', 'false');
     loadCatalog().then(function () {
-      var status = panel.querySelector('.aew-shell > div > div:last-child > div:nth-child(3)');
+      var status = panel.querySelector('.aew-status');
       if (status) status.textContent = catalog.length + ' uzman hazır. Otomatik yönlendirme veya en fazla 3 uzman seçimi kullanılabilir.';
     }).catch(function (error) {
-      var status = panel.querySelector('.aew-shell > div > div:last-child > div:nth-child(3)');
+      var status = panel.querySelector('.aew-status');
       if (status) status.textContent = 'Uzman kataloğu yüklenemedi: ' + String(error.message || error);
     });
     return true;
