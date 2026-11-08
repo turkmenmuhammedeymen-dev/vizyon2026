@@ -9,6 +9,8 @@ Kurulum
   4) Sitede JARVIS → 🖥️ Masaüstü → çıkan kodu ajana yaz.
 
 Komutlar (sitedeki Masaüstü panelinden)
+  eposta <alıcı> | <konu> | <metin>  (taslak açar, göndermez)
+  takvim <başlık> | <YYYY-AA-GG SS:DD> | <dakika>  (.ics açar)
   ping, bilgi, ac <https adresi>, uygulama <hesap makinesi|not defteri|dosya gezgini>,
   ekran, yaz <metin>, tus <ctrl+c>, tikla <x> <y>, dosyalar, kapat
 

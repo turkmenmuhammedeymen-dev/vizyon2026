@@ -208,7 +208,7 @@
       var r = await run('aethrionPairCreate'); desk.code = r.code; desk.after = 0; desk.paired = false;
       m.innerHTML = '<div class="ae-lv-card"><h3>🖥️ Masaüstü ajanı</h3><p>Ajan yüklü değilse <a href="./aethrion-desktop.html" target="_blank" rel="noopener" style="color:#9af3ff">indirme sayfasından</a> indir. Ajanı başlatınca bu kodu yaz:</p>' +
         '<div class="ae-lv-code">' + esc(r.code) + '</div><p id="aeLvDeskInfo">Ajan bekleniyor… (10 dakika geçerli)</p>' +
-        '<div id="aeLvDeskCtl" hidden><div class="ae-lv-log" id="aeLvDeskLog" aria-live="polite"></div><textarea id="aeLvDeskText" maxlength="1000" placeholder="Komut: ping, bilgi, ac https://…, ekran, uygulama hesap makinesi…"></textarea>' +
+        '<div id="aeLvDeskCtl" hidden><div class="ae-lv-log" id="aeLvDeskLog" aria-live="polite"></div><textarea id="aeLvDeskText" maxlength="1000" placeholder="Komut: ping, bilgi, ac https://…, ekran, eposta a@b.com | Konu | Mesaj, takvim Başlık | 2026-11-10 14:30 | 45…"></textarea>' +
         '<div><button class="pri" type="button" id="aeLvDeskSend">Gönder</button><button type="button" class="aeLvDk">bilgi</button><button type="button" class="aeLvDk">ekran</button><button type="button" class="aeLvDk">dosyalar</button></div></div>' +
         '<div><button type="button" id="aeLvDeskClose">Kapat</button><button type="button" id="aeLvDeskStop">Bağlantıyı kes</button></div></div>';
       $('aeLvDeskClose').onclick = function () { m.classList.remove('open'); };
