@@ -75,10 +75,11 @@
     var status = $('aeJvStatus'); if (!status || $('aeLvBar')) return !!$('aeLvBar');
     var bar = el('div', 'ae-lv-bar'); bar.id = 'aeLvBar';
     bar.innerHTML = '<span class="ae-lv-dot" aria-hidden="true"></span><button id="aeLvLive" type="button" aria-pressed="false" title="Kapat diyene veya düğmeye basana kadar sürekli dinler">🎙️ Aktif et</button>' +
-      '<button id="aeLvPair" type="button" title="Telefonu QR ile eşleştir">📱 Telefon</button><select id="aeLvVoice" aria-label="Ses seçimi"></select><span id="aeLvState" class="ae-lv-state" role="status" aria-live="polite">Mikrofon kapalı.</span>';
+      '<button id="aeLvPair" type="button" title="Telefonu QR ile eşleştir">📱 Telefon</button><button id="aeLvDesk" type="button" title="Bilgisayarını masaüstü ajanıyla yönet">🖥️ Masaüstü</button><select id="aeLvVoice" aria-label="Ses seçimi"></select><span id="aeLvState" class="ae-lv-state" role="status" aria-live="polite">Mikrofon kapalı.</span>';
     status.parentNode.insertBefore(bar, status);
     $('aeLvLive').addEventListener('click', function () { live.on ? stopLive('Mikrofon kapatıldı.') : startLive(); });
     $('aeLvPair').addEventListener('click', openPair);
+    $('aeLvDesk').addEventListener('click', openDesk);
     $('aeLvVoice').addEventListener('change', function () { try { w.localStorage.setItem(voiceKey, this.value); } catch (_) {} });
     var lg = $('aeJvLanguage'); if (lg) lg.addEventListener('change', fillVoices);
     fillVoices(); if (SS) SS.addEventListener && SS.addEventListener('voiceschanged', fillVoices);
@@ -194,6 +195,38 @@
       }); });
     });
     msgObserver.observe(list, { childList: true });
+  }
+
+
+  /* ---------- 4b) Masaüstü ajanı paneli (site = kumanda, ajan = bilgisayarındaki program) ---------- */
+  var desk = { code: '', timer: null, after: 0, paired: false };
+  async function openDesk() {
+    if (!user()) { setState('Önce giriş yap.'); if (typeof w.openAuthModal === 'function') w.openAuthModal('login'); return; }
+    var m = modal('aeLvDeskModal'); m.classList.add('open');
+    m.innerHTML = '<div class="ae-lv-card"><h3>🖥️ Masaüstü ajanı</h3><p>Hazırlanıyor…</p></div>';
+    try {
+      var r = await run('aethrionPairCreate'); desk.code = r.code; desk.after = 0; desk.paired = false;
+      m.innerHTML = '<div class="ae-lv-card"><h3>🖥️ Masaüstü ajanı</h3><p>Ajan yüklü değilse <a href="./aethrion-desktop.html" target="_blank" rel="noopener" style="color:#9af3ff">indirme sayfasından</a> indir. Ajanı başlatınca bu kodu yaz:</p>' +
+        '<div class="ae-lv-code">' + esc(r.code) + '</div><p id="aeLvDeskInfo">Ajan bekleniyor… (10 dakika geçerli)</p>' +
+        '<div id="aeLvDeskCtl" hidden><div class="ae-lv-log" id="aeLvDeskLog" aria-live="polite"></div><textarea id="aeLvDeskText" maxlength="1000" placeholder="Komut: ping, bilgi, ac https://…, ekran, uygulama hesap makinesi…"></textarea>' +
+        '<div><button class="pri" type="button" id="aeLvDeskSend">Gönder</button><button type="button" class="aeLvDk">bilgi</button><button type="button" class="aeLvDk">ekran</button><button type="button" class="aeLvDk">dosyalar</button></div></div>' +
+        '<div><button type="button" id="aeLvDeskClose">Kapat</button><button type="button" id="aeLvDeskStop">Bağlantıyı kes</button></div></div>';
+      $('aeLvDeskClose').onclick = function () { m.classList.remove('open'); };
+      $('aeLvDeskStop').onclick = async function () { w.clearInterval(desk.timer); var c = desk.code; desk.code = ''; m.classList.remove('open'); try { await run('aethrionPairClose', { code: c }); } catch (_) {} };
+      function dlog(cls, t) { var l = $('aeLvDeskLog'); if (!l) return; var x = el('div', cls); x.textContent = t; l.appendChild(x); l.scrollTop = l.scrollHeight; }
+      async function sendCmd(t) { t = String(t || '').trim(); if (!t) return; dlog('me', t); $('aeLvDeskText').value = ''; try { await run('aethrionPairSend', { code: desk.code, text: t }); dlog('', '⏳ Bilgisayarında onay bekleniyor…'); } catch (e) { dlog('', '⚠️ ' + safeMsg(e)); } }
+      $('aeLvDeskSend').onclick = function () { sendCmd($('aeLvDeskText').value); };
+      m.querySelectorAll('.aeLvDk').forEach(function (b) { b.onclick = function () { sendCmd(b.textContent); }; });
+      w.clearInterval(desk.timer);
+      desk.timer = w.setInterval(async function () {
+        if (!desk.code) return;
+        try {
+          if (!desk.paired) { var st = await run('aethrionPairStatus', { code: desk.code }); if (st.paired) { desk.paired = true; $('aeLvDeskInfo').textContent = '✅ Bağlı: ' + (st.label || 'Masaüstü'); $('aeLvDeskCtl').hidden = false; } return; }
+          var pr = await run('aethrionPairPoll', { code: desk.code, after: desk.after });
+          (pr.replies || []).forEach(function (x) { desk.after = Math.max(desk.after, x.id); dlog('', x.text); });
+        } catch (e) { if (/süresi doldu|bulunamadı/i.test(safeMsg(e))) { w.clearInterval(desk.timer); var i = $('aeLvDeskInfo'); if (i) i.textContent = 'Eşleştirme sona erdi. Yeniden başlat.'; } }
+      }, 1500);
+    } catch (e) { m.innerHTML = '<div class="ae-lv-card"><h3>Başlatılamadı</h3><p>' + esc(safeMsg(e)) + '</p><button type="button" id="aeLvDeskClose">Kapat</button></div>'; $('aeLvDeskClose').onclick = function () { m.classList.remove('open'); }; }
   }
 
   /* ---------- 5) Telefon tarafı: ?pair=KOD ---------- */

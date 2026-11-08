@@ -36,3 +36,13 @@ jobs:
           done
       - name: Release gate checks
         run: node scripts/check-release-gates.js
+      - name: Desktop agent zip matches source
+        run: |
+          python3 -m py_compile desktop-agent/aethrion_agent.py
+          python3 - <<'PY'
+          import zipfile
+          z = zipfile.ZipFile('downloads/aethrion-desktop-agent.zip')
+          for n in ('aethrion_agent.py', 'BASLAT.bat', 'baslat.sh', 'OKU-BENI.txt'):
+              assert z.read('AETHRION-Masaustu-Ajani/' + n) == open('desktop-agent/' + n, 'rb').read(), n
+          print('zip ok')
+          PY
