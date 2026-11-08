@@ -14,6 +14,10 @@ const recovery = fs.readFileSync('aethrion-interaction-recovery.js', 'utf8');
 const authHotfix = fs.readFileSync('aethrion-auth-hotfix.js', 'utf8');
 const coreSource = fs.readFileSync('aethrion-core.js', 'utf8');
 
+// Gemini 2.0 Flash endpoints were shut down; vision/file adapters must use a supported stable model.
+assert.doesNotMatch(cloud, /gemini-2\\.0-flash(?:-exp|-live)?/, 'Shutdown Gemini 2.0 model IDs must not remain in Cloud Code.');
+assert.match(cloud, /models\\/gemini-3\\.8-flash:generateContent/, 'Vision and multimodal adapters must use the current stable Gemini Flash model.');
+
 function section(source, startMarker, endMarker) {
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'Missing section: ' + startMarker);
