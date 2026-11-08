@@ -181,6 +181,24 @@ assert.doesNotMatch(workforceUi, /aew-shell > div > div:last-child > div:nth-chi
 assert.match(workforceUi, /aewResponsiveStyles/, 'Workforce panel must have a narrow-screen layout.');
 
 
+
+ // Workforce tool, selection, permission and result-contract regression checks.
+const workforceCatalog = section(cloud, 'Parse.Cloud.define("aethrionWorkforceCatalog"', 'Parse.Cloud.define("aethrionWorkforceRun"');
+const workforceRun = section(cloud, 'Parse.Cloud.define("aethrionWorkforceRun"', 'Parse.Cloud.define("vizyonAlDeveloper"');
+assert.match(cloud, /function _aethrionWorkforceAllowedTools\(worker\)/, 'Every specialist must resolve an explicit tool allowlist.');
+assert.match(workforceCatalog, /allowedTools: _aethrionWorkforceAllowedTools\(w\)/, 'Catalog must disclose each worker tool permission.');
+assert.match(workforceRun, /workerIds\.length > 3/, 'Server must reject more than three explicitly selected specialists.');
+assert.match(workforceRun, /new Set\(workerIds\)\.size/, 'Server must reject duplicate specialist IDs.');
+assert.match(workforceRun, /if \(!worker\) throw new Error/, 'Server must reject unknown specialist IDs rather than silently auto-routing.');
+assert.match(workforceRun, /_aethrionWorkforceAllowedTools\(worker\)\.indexOf\('web_search'\)/, 'Web search must be gated by the specialist allowlist.');
+assert.match(workforceRun, /_aethrionWorkforceAllowedTools\(worker\)\.indexOf\('file_analysis'\)/, 'File analysis must be gated by the specialist allowlist.');
+assert.match(workforceRun, /decodedFileBytes\.length > 8 \* 1024 \* 1024/, 'Server must enforce the decoded 8 MB file limit.');
+assert.match(workforceRun, /usedTools:/, 'Worker results must disclose tools actually used.');
+assert.match(workforceRun, /externalActionsExecuted: false/, 'Workforce must not imply external side effects.');
+assert.match(workforceUi, /result\.workers\.length !== 62/, 'UI must reject incomplete specialist catalogs.');
+assert.match(workforceUi, /new Set\(ids\)\.size !== 62/, 'UI must reject duplicate specialist catalog IDs.');
+assert.match(workforceUi, /worker\.usedTools/, 'UI must show tools used by each specialist.');
+
 // Privileged user-management endpoints must follow the role-access matrix.
 const userDirectory = section(cloud, 'Parse.Cloud.define("getAllUsers"', 'Parse.Cloud.define("getVizyonLog"');
 assert.match(userDirectory, /\['admin', 'founder'\]/, 'User directory must be limited to admin/founder.');
