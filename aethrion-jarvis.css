@@ -6,3 +6,6 @@
 .ae-jv-actions #aeJvScreen,.ae-jv-actions #aeJvStopSpeech{padding:0 9px;border:1px solid #85a9e044;background:#ffffff08;color:#d8e9fb;font-size:10px;font-weight:700}
 .ae-jv-actions #aeJvScreen:disabled{opacity:.55;cursor:wait}
 .ae-jv-actions #aeJvStopSpeech{white-space:nowrap}
+
+.ae-jv-actions #aeJvMemory{padding:0 9px;border:1px solid #85a9e044;background:#ffffff08;color:#d8e9fb;font-size:10px;font-weight:700;white-space:nowrap}
+.ae-jv-actions #aeJvMemory:disabled{opacity:.55;cursor:wait}
