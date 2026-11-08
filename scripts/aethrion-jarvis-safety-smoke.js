@@ -24,6 +24,12 @@ assert.match(jarvis, /getDisplayMedia\(/, 'User-selected screen capture must use
 assert.match(jarvis, /Cloud\.run\('vizyonAlScreenRead'/, 'Screen analysis must use the authenticated Cloud Function.');
 assert.match(jarvis, /finally\{stopTracks\(stream\)/, 'The selected screen stream must always stop in finally.');
 assert.match(jarvis, /function stopSpeech\(/, 'Speech interruption control must exist.');
+assert.match(jarvis, /function startRealtimeAudioMeter\(/, 'Visual orb must react to measured remote audio amplitude.');
+assert.match(jarvis, /getByteTimeDomainData\(/, 'Audio-reactive state must use actual audio samples.');
+assert.match(jarvis, /id="aeJvCaption"/, 'Realtime captions must have an accessible live region.');
+assert.match(jarvis, /id="aeJvExpand"/, 'JARVIS panel must provide an expand control.');
+assert.match(css, /prefers-contrast:more/, 'JARVIS must support high-contrast mode.');
+assert.match(css, /prefers-reduced-motion:reduce/, 'JARVIS must respect reduced-motion preferences.');
 assert.match(jarvis, /async function analyzeCameraSnapshot\(/, 'User-initiated single-frame camera analysis must exist.');
 assert.match(jarvis, /async function startLiveScreenSession\(/, 'Explicit live screen session must exist.');
 assert.match(jarvis, /getDisplayMedia\(\{video:\{frameRate:\{ideal:1,max:2\}\},audio:false\}\)/, 'Live screen capture must be video-only and user initiated.');
