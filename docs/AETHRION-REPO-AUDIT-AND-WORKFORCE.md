@@ -59,7 +59,7 @@ These are not marked complete merely because their functions or DOM IDs exist.
 
 ## AETHRION AI Workforce — 62 specialist roles
 
-The registry is on-demand. It does not start 62 permanent model sessions. The user can request automatic routing or choose up to three specialists for a task. Each specialist runs through the authenticated AETHRION agent/chat backend.
+The registry is on-demand. It does not start 62 permanent model sessions. The user can request automatic routing or choose up to three specialists for a task. Each specialist runs through the authenticated AETHRION AI chat backend in agent mode, so the existing per-user daily AI quota and rate limits apply.
 
 | Department | Specialist roles |
 |---|---|
