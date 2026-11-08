@@ -144,4 +144,14 @@ assert.match(legacySource, /function toggleJarvisWakeWord\(force\)/, 'Legacy JAR
 assert.match(legacySource, /Hazır · Mikrofon kapalı/, 'Legacy JARVIS must start with microphone disabled.');
 assert.match(legacySource, /window\.jarvisWakeWordEnabled && window\.jarvisActive/, 'Wake-word listening must only restart while explicitly enabled.');
 
-console.log('AETHRION JARVIS + Workforce + Conversation safety smoke checks: PASS');
+
+const supportFunction = cloud.slice(cloud.indexOf('Parse.Cloud.define("vizyonSupportAI"'), cloud.indexOf('Parse.Cloud.define("getSupportReply"'));
+const supportUi = legacySource.slice(legacySource.indexOf('window.sendAethrionSupportMessage=async function'), legacySource.indexOf('try{ if(typeof window.toggleVizyonPatrol'));
+assert.match(supportFunction, /request\.user \|\| null/, 'Support must work for guests without exposing account data.');
+assert.match(supportFunction, /enforceRateLimitStrict\('vizyonSupportAI:/, 'Support endpoint must be rate limited.');
+assert.doesNotMatch(supportFunction, /getAllUsers|assignAdmin|setUserRole|banUser|unbanUser|getTeamChatHistory|getPrivateFounderEmail/, 'Support must not expose private account/team data or execute admin commands.');
+assert.match(supportFunction, /UNTRUSTED_USER_MESSAGE/, 'Support must delimit untrusted user input.');
+assert.match(supportUi, /textContent = String\(text \|\| ''\)/, 'Support replies must render as text, not HTML.');
+assert.doesNotMatch(supportUi, /admin\.tr\.reis@gmail\.com/, 'Support frontend must not hardcode a founder identity.');
+
+console.log('AETHRION JARVIS + Workforce + Conversation + Support safety smoke checks: PASS');
