@@ -43,7 +43,7 @@
     'closeMarket', 'closeVoiceChatFullscreen', 'closeNotificationPanel', 'closeSettingsModal', 'closeAethrionInbox'];
   var OVERLAY_SELECTORS = '#vizyonAlPanel,#aethrionAlPanel,#vizyonAlBackdrop,#aaVoiceFullscreen,#voiceChatFullscreen,#videoEditorOverlay,#videoStudioOverlay,#modelsShowcaseOverlay,' +
     '#aethrionJarvisOverlay,#jobMarketOverlay,#jobCreateOverlay,#jobDetailOverlay,#categoryPanelModal,#kocPanelOverlay,' +
-    '#vizyonSupportPanel,#teamPage,#fullAIPanel,#aethrionAiPanel,#contestPage,#marketModal,#marketOverlay,#downloadModal,#aethrionNotificationPanel,#aethrionInboxPanel,#settingsModal,#moderatorVideoToolModal,#aethrionAccountProfileModal,#profileModal';
+    '#gifPickerModal,#vizyonSupportPanel,#teamPage,#fullAIPanel,#aethrionAiPanel,#contestPage,#marketModal,#marketOverlay,#downloadModal,#aethrionNotificationPanel,#aethrionInboxPanel,#settingsModal,#moderatorVideoToolModal,#aethrionAccountProfileModal,#profileModal';
 
   function $(s, r) { return (r || d).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
@@ -79,8 +79,11 @@
       'body.ae-shell-on #aeWorkspaceSidebar .aews-section{color:#9db6cf!important}',
       'body.aep-panel-on #aethrionExperienceWelcome{visibility:hidden!important;height:0!important;min-height:0!important;max-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important}',
       'body.aep-panel-on{overflow:hidden!important}',
+      'body.aep-panel-on #dashboardArea,body.aep-panel-on #dashboardArea *{pointer-events:none!important}body.aep-panel-on #dashboardArea{visibility:hidden!important;z-index:0!important}',
       /* Karşılama (ana ekran) içeriği yan menünün altında kalmasın */
-      '@media(min-width:1001px){body.ae-shell-on{padding-left:var(--a6-sidebar,286px)!important;box-sizing:border-box}body.ae-shell-on #dashboardArea{margin-left:0!important}}',
+      /* Giriş yapılınca karşılama (dashboardArea) en üstte; tanıtım bölümleri altında devam eder. */
+      'body.ae-shell-on{display:flex!important;flex-direction:column!important}body.ae-shell-on>*{min-width:0}body.ae-shell-on>#dashboardArea{order:-10!important}',
+      '@media(min-width:1001px){body.ae-shell-on{padding-left:var(--a6-sidebar,286px)!important;box-sizing:border-box}html body.ae-shell-on.logged-in-user #dashboardArea{z-index:1!important;left:0!important;margin-left:0!important;width:100%!important;max-width:none!important}html body.ae-shell-on #dashboardArea .dashboard-content-wrapper,html body.ae-shell-on #dashboardArea .dashboard-header{margin-left:0!important;width:100%!important;max-width:none!important;box-sizing:border-box!important}}',
       /* Ana ekrandaki "28 AI Modeli" bölümü: koyu metin renkleri açık zemin için tasarlanmış, koyu zeminde okunmuyordu */
       'body.ae-shell-on #ai .ai-showcase,body.ae-shell-on #ai .ai-left,body.ae-shell-on #ai .ai-right{background:#f7faff!important;background-image:none!important}',
       'body.ae-shell-on #ai .ai-showcase{border:1px solid #d6e2ef!important;box-shadow:0 24px 70px rgba(16,36,58,.12)!important}',
