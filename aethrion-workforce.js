@@ -36,7 +36,7 @@
     var brand = el('div');
     brand.appendChild(el('div', { style: 'font-size:10px;letter-spacing:.2em;color:#75ddff;font-weight:900' }, 'AETHRION · MULTI-AGENT SYSTEM'));
     brand.appendChild(el('h2', { style: 'margin:3px 0;font-size:22px' }, 'AI Workforce'));
-    brand.appendChild(el('p', { style: 'margin:0;color:#9fb1ca;font-size:12px' }, '62 uzman çalışan · görev başına en fazla 3 paralel uzman'));
+    brand.appendChild(el('p', { style: 'margin:0;color:#9fb1ca;font-size:12px' }, 'Uzman çalışan ağı · görev başına en fazla 3 paralel uzman'));
     var close = el('button', { type: 'button', 'aria-label': 'Kapat', style: 'width:40px;height:40px;border:1px solid #9bbce344;border-radius:12px;background:#ffffff0b;color:#fff;font-size:22px;cursor:pointer' }, '×');
     close.addEventListener('click', closePanel);
     header.append(brand, close);
@@ -107,11 +107,11 @@
   async function loadCatalog() {
     if (catalog.length) return;
     var result = await w.Parse.Cloud.run('aethrionWorkforceCatalog', {});
-    if (!result || result.success !== true || !Array.isArray(result.workers) || result.workers.length !== 62 || result.maxParallelWorkers !== 3) {
-      throw new Error('Uzman kataloğu doğrulanamadı; 62 çalışan ve 3 paralel görev sınırı bekleniyordu.');
+    if (!result || result.success !== true || !Array.isArray(result.workers) || result.workers.length < 63 || result.workerCount !== result.workers.length || result.maxParallelWorkers !== 3) {
+      throw new Error('Uzman kataloğu doğrulanamadı; 63 veya daha fazla çalışan ve 3 paralel görev sınırı bekleniyordu.');
     }
     var ids = result.workers.map(function (worker) { return worker && worker.id; });
-    if (ids.some(function (id) { return typeof id !== 'string'; }) || new Set(ids).size !== 62) {
+    if (ids.some(function (id) { return typeof id !== 'string' || !/^[a-z_]{2,48}$/.test(id); }) || new Set(ids).size !== result.workerCount) {
       throw new Error('Uzman kataloğunda eksik veya yinelenen çalışan kimliği var.');
     }
     catalog = result.workers;
