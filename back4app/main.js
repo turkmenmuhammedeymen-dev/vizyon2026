@@ -11238,6 +11238,8 @@ Parse.Cloud.define('jarvisDeleteAllMemory', async function(request) {
     var records = await query.find({ useMasterKey: true });
     for (var i = 0; i < records.length; i++) await records[i].destroy({ useMasterKey: true });
     return { success: true, deletedCount: records.length };
+});
+
 Parse.Cloud.job('cleanupExpiredJarvisMemory', async function(request) {
     var Memory = Parse.Object.extend('JarvisMemory');
     var cutoff = new Date();
