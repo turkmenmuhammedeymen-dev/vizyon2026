@@ -45,7 +45,7 @@ if(!document.querySelector('#mainSite,#splashScreen,#dashboard,#mainDashboard')|
 var css=document.createElement('link');css.rel='stylesheet';css.href='./aethrion-jarvis.css?v=20261108-memory1';document.head.appendChild(css);
 var launcher=node('button','ae-jv-launcher');launcher.type='button';launcher.setAttribute('aria-controls','aeJvPanel');launcher.setAttribute('aria-expanded','false');launcher.innerHTML='<span class="ae-jv-orb">A</span><span><b>AETHRION</b><small>AI · JARVIS</small></span>';
 var panel=node('section','ae-jv-panel');panel.id='aeJvPanel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','aeJvTitle');
-panel.innerHTML='<header class="ae-jv-head"><div><small>AETHRION INTELLIGENCE</small><h2 id="aeJvTitle">Sesli asistan</h2><p>Metin ve sesli sohbet</p></div><button id="aeJvClose" type="button" aria-label="Kapat">×</button></header><div class="ae-jv-modes"><button type="button" data-mode="normal" class="active" aria-pressed="true">AETHRION AI<small>Normal sohbet</small></button><button type="button" data-mode="agent" aria-pressed="false">AETHRION JARVIS<small>Görev asistanı</small></button></div><p id="aeJvNotice" class="ae-jv-notice">Mikrofon yalnızca ses düğmesine bastığında etkinleşir. Mesajın AI hizmetine gönderilebilir.</p><div id="aeJvStatus" class="ae-jv-status" role="status" aria-live="polite">Hazır. Mesajını yaz veya sesle konuş.</div><div id="aeJvMessages" class="ae-jv-messages"><div class="ae-jv-message ae-jv-assistant"><span class="ae-jv-label">AETHRION</span><p class="ae-jv-body">Merhaba! AETHRION AI ile sohbet edebilir veya JARVIS görev modunu seçebilirsin.</p></div></div><form id="aeJvForm" class="ae-jv-form"><textarea id="aeJvInput" maxlength="4000" rows="2" placeholder="Mesajını yaz…" aria-label="Mesajın"></textarea><div class="ae-jv-actions"><input id="aeJvFileInput" type="file" accept="image/*,application/pdf,audio/*,video/*,.docx,.xlsx,.xls,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.xml,.yaml,.yml,.log" hidden><button id="aeJvAttach" type="button" aria-label="Dosya ekle" title="Dosya ekle">📎 Dosya</button><button id="aeJvScreen" type="button" aria-label="Seçili ekranı analiz et" title="Yalnızca seçtiğin tek kare analiz edilir">▣ Ekran</button><button id="aeJvMemory" type="button" aria-label="Kalıcı bellek ayarları" title="Kalıcı bellek ayarları">Bellek</button><button id="aeJvMic" type="button" aria-label="Sesle konuş">🎙️</button><button id="aeJvStopSpeech" type="button" aria-label="Sesli yanıtı durdur" title="Sesli yanıtı durdur">Durdur</button><select id="aeJvLanguage" aria-label="Ses dili" title="Ses tanıma ve yanıt dili"><option value="tr-TR" selected>TR</option><option value="en-US">EN</option><option value="de-DE">DE</option><option value="fr-FR">FR</option><option value="es-ES">ES</option><option value="ar-SA">AR</option></select><span id="aeJvFileLabel">Yanıtları önemli konularda doğrula.</span><button id="aeJvSend" type="submit">Gönder ↗</button></div></form><footer>AETHRION · Intelligence Without Limits</footer>';
+panel.innerHTML='<header class="ae-jv-head"><div><small>AETHRION INTELLIGENCE</small><h2 id="aeJvTitle">Sesli asistan</h2><p>Metin ve sesli sohbet</p></div><button id="aeJvClose" type="button" aria-label="Kapat">×</button></header><div class="ae-jv-modes"><button type="button" data-mode="normal" class="active" aria-pressed="true">AETHRION AI<small>Normal sohbet</small></button><button type="button" data-mode="agent" aria-pressed="false">AETHRION JARVIS<small>Görev asistanı</small></button></div><p id="aeJvNotice" class="ae-jv-notice">Mikrofon yalnızca ses düğmesine bastığında etkinleşir. Mesajın AI hizmetine gönderilebilir.</p><div id="aeJvStatus" class="ae-jv-status" role="status" aria-live="polite">Hazır. Mesajını yaz veya sesle konuş.</div><div id="aeJvMessages" class="ae-jv-messages"><div class="ae-jv-message ae-jv-assistant"><span class="ae-jv-label">AETHRION</span><p class="ae-jv-body">Merhaba! AETHRION AI ile sohbet edebilir veya JARVIS görev modunu seçebilirsin.</p></div></div><form id="aeJvForm" class="ae-jv-form"><textarea id="aeJvInput" maxlength="4000" rows="2" placeholder="Mesajını yaz…" aria-label="Mesajın"></textarea><div class="ae-jv-actions"><input id="aeJvFileInput" type="file" accept="image/*,application/pdf,audio/*,video/*,.docx,.xlsx,.xls,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.xml,.yaml,.yml,.log" hidden><button id="aeJvAttach" type="button" aria-label="Dosya ekle" title="Dosya ekle">📎 Dosya</button><button id="aeJvScreen" type="button" aria-label="Seçili ekranı analiz et" title="Yalnızca seçtiğin tek kare analiz edilir">▣ Ekran</button><button id="aeJvMemory" type="button" aria-label="Kalıcı bellek ayarları" title="Kalıcı bellek ayarları">Bellek</button><button id="aeJvMic" type="button" aria-label="Sesle konuş">🎙️</button><button id="aeJvRealtime" type="button" aria-label="Canlı yapay zeka sesli sohbeti başlat">Canlı Ses</button><button id="aeJvStopSpeech" type="button" aria-label="Sesli yanıtı durdur" title="Sesli yanıtı durdur">Durdur</button><select id="aeJvLanguage" aria-label="Ses dili" title="Ses tanıma ve yanıt dili"><option value="tr-TR" selected>TR</option><option value="en-US">EN</option><option value="de-DE">DE</option><option value="fr-FR">FR</option><option value="es-ES">ES</option><option value="ar-SA">AR</option></select><span id="aeJvFileLabel">Yanıtları önemli konularda doğrula.</span><button id="aeJvSend" type="submit">Gönder ↗</button></div></form><footer>AETHRION · Intelligence Without Limits</footer>';
 document.body.appendChild(launcher);document.body.appendChild(panel);
 launcher.addEventListener('click',function(){panel.hidden=!panel.hidden;launcher.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)document.getElementById('aeJvInput').focus();});
 document.getElementById('aeJvClose').addEventListener('click',function(){panel.hidden=true;launcher.setAttribute('aria-expanded','false');stopVoice();stopSpeech();});
@@ -63,6 +63,8 @@ document.getElementById('aeJvAttach').addEventListener('click',function(){docume
 document.getElementById('aeJvScreen').addEventListener('click',analyzeSelectedScreen);
 document.getElementById('aeJvMemory').addEventListener('click',manageMemory);
 document.getElementById('aeJvStopSpeech').addEventListener('click',stopSpeech);
+document.getElementById('aeJvRealtime').addEventListener('click',startRealtimeVoice);
+window.addEventListener('pagehide',function(){stopRealtimeVoice(true);});
 var languageSelect=document.getElementById('aeJvLanguage');if(languageSelect){var browserLanguage=(navigator.language||'').toLowerCase();var languageOptions=['tr-TR','en-US','de-DE','fr-FR','es-ES','ar-SA'];var detected=languageOptions.find(function(x){return browserLanguage===x.toLowerCase()||browserLanguage.indexOf(x.slice(0,2).toLowerCase()+'-')===0;});if(detected)languageSelect.value=detected;speechLanguage=languageSelect.value;languageSelect.addEventListener('change',function(){speechLanguage=languageOptions.indexOf(languageSelect.value)>=0?languageSelect.value:'tr-TR';status('Ses dili: '+speechLanguage+'.','success');});}
 document.getElementById('aeJvFileInput').addEventListener('change',function(){
  var f=this.files&&this.files[0];if(!f){selectedFile=null;return;}
@@ -125,6 +127,104 @@ function handleLocalCommand(raw){
     message('assistant','Hatırlatıcı kuruldu: “'+reminderText+'” — yaklaşık '+due+'. Sayfa açıkken kontrol edilir.');status('Hatırlatıcı kaydedildi.','success');return true;
   }
   return false;
+}
+
+var realtimePeer=null,realtimeMicStream=null,realtimeDataChannel=null,realtimeAudio=null,realtimeActive=false,realtimeStarting=false,realtimeAssistantText='';
+function handleRealtimeEvent(raw){
+ var event=raw;
+ if(typeof raw==='string'){try{event=JSON.parse(raw);}catch(e){return;}}
+ if(!event||typeof event.type!=='string')return;
+ if(event.type==='input_audio_buffer.speech_started'){
+  status('Seni dinliyorum…','listening');
+ }else if(event.type==='response.created'){
+  realtimeAssistantText='';status('Yanıtı düşünüyorum…','busy');
+ }else if(event.type==='response.output_audio.delta'){
+  status('AETHRION konuşuyor…','speaking');
+ }else if(event.type==='response.output_audio_transcript.delta'||event.type==='response.output_text.delta'){
+  realtimeAssistantText+=String(event.delta||'');
+  status('AETHRION konuşuyor…','speaking');
+ }else if(event.type==='response.output_audio_transcript.done'){
+  if(typeof event.transcript==='string')realtimeAssistantText=event.transcript;
+ }else if(event.type==='conversation.item.input_audio_transcription.completed'){
+  if(typeof event.transcript==='string'&&event.transcript.trim())message('user',event.transcript.trim());
+ }else if(event.type==='response.done'){
+  if(realtimeAssistantText.trim())message('assistant',realtimeAssistantText.trim());
+  realtimeAssistantText='';status('Canlı ses açık. Konuşabilirsin.','listening');
+ }else if(event.type==='error'){
+  status('Canlı ses sağlayıcısında bir hata oluştu.','error');
+ }
+}
+function stopRealtimeVoice(silent){
+ var peer=realtimePeer,channel=realtimeDataChannel,stream=realtimeMicStream,audio=realtimeAudio;
+ realtimePeer=null;realtimeDataChannel=null;realtimeMicStream=null;realtimeAudio=null;realtimeActive=false;realtimeStarting=false;realtimeAssistantText='';
+ if(channel){try{channel.close();}catch(e){}}
+ if(peer){try{peer.onconnectionstatechange=null;peer.close();}catch(e){}}
+ stopTracks(stream);
+ if(audio){try{audio.pause();audio.srcObject=null;if(audio.parentNode)audio.parentNode.removeChild(audio);}catch(e){}}
+ var button=document.getElementById('aeJvRealtime');if(button){button.disabled=false;button.textContent='Canlı Ses';button.classList.remove('is-active');}
+ if(!silent)status('Canlı ses oturumu kapatıldı. Mikrofon kapandı.','idle');
+}
+async function startRealtimeVoice(){
+ var P=window.Parse,button=document.getElementById('aeJvRealtime');
+ if(realtimePeer||realtimeStarting){stopRealtimeVoice(false);return;}
+ if(mode!=='normal'){status('Canlı ses şu anda normal sohbet modunda kullanılabilir.','error');return;}
+ if(!P||!P.Cloud||!P.User||!P.User.current||!P.User.current()){status('Canlı ses için önce AETHRION hesabına giriş yap.','error');return;}
+ if(!window.isSecureContext||!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function'||typeof window.RTCPeerConnection!=='function'){
+  status('Canlı ses için HTTPS ve WebRTC destekleyen bir tarayıcı gerekli.','error');return;
+ }
+ if(!window.confirm('Canlı Ses, bu oturum boyunca mikrofon izni ve sunucuda yapılandırılmış OpenAI Realtime API gerektirir. API kullanımı ücretlendirmeye tabi olabilir. Mikrofon yalnızca sen başlattığında açılır ve Bitir düğmesiyle kapatılır. Başlatılsın mı?'))return;
+ realtimeStarting=true;if(button){button.disabled=true;button.textContent='Bağlanıyor…';}
+ var stream=null,peer=null,channel=null,audio=null;
+ try{
+  status('Mikrofon izni bekleniyor…','listening');
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+  realtimeMicStream=stream;
+  status('Güvenli canlı ses anahtarı alınıyor…','busy');
+  var credential=await P.Cloud.run('jarvisCreateRealtimeClientSecret',{});
+  if(!credential||credential.success!==true||typeof credential.clientSecret!=='string')throw new Error(credential&&credential.error||'Canlı ses anahtarı alınamadı.');
+  peer=new RTCPeerConnection();realtimePeer=peer;
+  audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;audio.setAttribute('aria-hidden','true');audio.style.position='fixed';audio.style.width='1px';audio.style.height='1px';audio.style.opacity='0';audio.style.pointerEvents='none';document.body.appendChild(audio);realtimeAudio=audio;
+  peer.ontrack=function(event){if(event.streams&&event.streams[0]){audio.srcObject=event.streams[0];var playback=audio.play();if(playback&&typeof playback.catch==='function')playback.catch(function(){status('Ses çıkışı başlatılamadı. Cihazın ses iznini/çıkışını kontrol et.','error');});}};
+  stream.getAudioTracks().forEach(function(track){peer.addTrack(track,stream);});
+  channel=peer.createDataChannel('oai-events');realtimeDataChannel=channel;
+  channel.onmessage=function(event){handleRealtimeEvent(event.data);};
+  channel.onopen=function(){realtimeActive=true;realtimeStarting=false;if(button){button.disabled=false;button.textContent='Canlıyı Bitir';button.classList.add('is-active');}status('Canlı ses açık. Konuşabilirsin.','listening');};
+  channel.onerror=function(){status('Canlı ses veri kanalı hatası.','error');};
+  channel.onclose=function(){if(realtimePeer===peer)stopRealtimeVoice(false);};
+  peer.onconnectionstatechange=function(){
+   if(peer.connectionState==='failed'){status('Canlı ses bağlantısı kurulamadı.','error');if(realtimePeer===peer)stopRealtimeVoice(true);}
+   else if(peer.connectionState==='closed'&&realtimePeer===peer)stopRealtimeVoice(false);
+  };
+  var offer=await peer.createOffer();await peer.setLocalDescription(offer);
+  await new Promise(function(resolve){
+   if(peer.iceGatheringState==='complete'){resolve();return;}
+   var done=false;var timeout=window.setTimeout(finish,8000);
+   function finish(){if(done)return;done=true;window.clearTimeout(timeout);peer.removeEventListener('icegatheringstatechange',check);resolve();}
+   function check(){if(peer.iceGatheringState==='complete')finish();}
+   peer.addEventListener('icegatheringstatechange',check);
+  });
+  if(realtimePeer!==peer)throw new Error('Canlı ses bağlantısı kullanıcı tarafından iptal edildi.');
+  status('Canlı ses bağlantısı kuruluyor…','busy');
+  var sdpResponse=await fetch('https://api.openai.com/v1/realtime/calls',{
+   method:'POST',headers:{'Authorization':'Bearer '+credential.clientSecret,'Content-Type':'application/sdp'},body:peer.localDescription.sdp
+  });
+  var answerSdp=await sdpResponse.text();
+  if(!sdpResponse.ok||!answerSdp)throw new Error('Canlı ses bağlantısı kurulamadı (HTTP '+sdpResponse.status+').');
+  await peer.setRemoteDescription({type:'answer',sdp:answerSdp});
+  if(channel.readyState==='open'){realtimeActive=true;realtimeStarting=false;if(button){button.disabled=false;button.textContent='Canlıyı Bitir';button.classList.add('is-active');}status('Canlı ses açık. Konuşabilirsin.','listening');}
+ }catch(error){
+  stopRealtimeVoice(true);
+  status(String(error&&error.message||error||'Canlı ses başlatılamadı.').slice(0,190),'error');
+ }finally{
+  if(realtimePeer===null&&button){button.disabled=false;button.textContent='Canlı Ses';button.classList.remove('is-active');}
+ }
+}
+function sendRealtimeText(text){
+ if(!realtimeDataChannel||realtimeDataChannel.readyState!=='open')return false;
+ var item={type:'conversation.item.create',item:{type:'message',role:'user',content:[{type:'input_text',text:String(text).slice(0,4000)}]}};
+ realtimeDataChannel.send(JSON.stringify(item));
+ realtimeDataChannel.send(JSON.stringify({type:'response.create'}));
+ message('user',String(text));status('Canlı yanıt hazırlanıyor…','busy');return true;
 }
 
 async function manageMemory(){
@@ -217,6 +317,7 @@ if(selectedFile){
  selectedFile=null;var fi=document.getElementById('aeJvFileInput');if(fi)fi.value='';var fl=document.getElementById('aeJvFileLabel');if(fl)fl.textContent='Yanıtları önemli konularda doğrula.';
 }else{
  if(await handleMemoryCommand(P,text)){status('Bellek işlemi tamamlandı.','success');return;}
+ if(realtimePeer&&realtimeDataChannel&&realtimeDataChannel.readyState==='open'&&sendRealtimeText(text))return;
  var endpoint=mode==='agent'?'vizyonAlAgent':(source==='voice'?'vizyonAlVoiceChat':'vizyonAlChat');
  var params=endpoint==='vizyonAlAgent'?{message:text}:{message:text,mode:mode};
  var r=await P.Cloud.run(endpoint,params);answer=typeof r==='string'?r:r&&(r.reply||r.response||r.text||r.message);if(!answer&&r&&r.success===false)throw new Error(r.error||'AI isteği başarısız oldu.');answer=answer||'AI yanıt döndürmedi. Daha sonra tekrar dene.';
