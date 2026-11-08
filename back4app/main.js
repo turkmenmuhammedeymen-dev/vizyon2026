@@ -5852,17 +5852,14 @@ Parse.Cloud.define("vizyonSupportAI", async function (request) {
         return { reply: 'Destek mesajı sınırına ulaştınız. Birkaç dakika sonra tekrar deneyin.', rateLimited: true };
     }
 
-    var supportTerms = /giriş|giris|login|kayıt|kayit|şifre|sifre|parola|doğrula|dogrula|e.?posta|hesap|destek|hata|çalışmıyor|calismiyor|açılmıyor|acilmiyor|üyelik|uyelik|plan|özellik|ozellik|fatura|gizlilik|güvenlik|guvenlik|silme|veri|uygulama|panel|video|dosya|model/i;
+    var supportTerms = /giriş|giris|login|register|sign.?up|verification|password|account|support|error|issue|kayıt|kayit|şifre|sifre|parola|doğrula|dogrula|e.?posta|hesap|destek|hata|çalışmıyor|calismiyor|açılmıyor|acilmiyor|üyelik|uyelik|plan|özellik|ozellik|fatura|billing|privacy|security|gizlilik|güvenlik|guvenlik|silme|veri|uygulama|panel|video|dosya|model/i;
     if (!supportTerms.test(message)) {
         return { reply: 'Ben AETHRION Destek asistanıyım. Giriş, hesap, doğrulama, özellikler, hata bildirimi, gizlilik ve güvenlik konularında yardımcı olabilirim. Genel sorular için AETHRION AI panelini kullanabilirsin.' };
     }
 
     try {
-        var siteContent = '';
-        try { siteContent = await getSiteContent(); } catch (siteError) {
-            console.warn('[AETHRION Support] Site context unavailable:', siteError && siteError.message);
-        }
-        if (siteContent.length > 1800) siteContent = siteContent.slice(0, 1800);
+        // Static product context only: never scrape the active page, account panel or user-specific DOM.
+        var siteContent = 'AETHRION is an AI web application with account login and email verification, AI chat and JARVIS interfaces, model routing, file analysis, video and 3D tools, teams, Academy, API documentation and account settings. Actual availability depends on role, provider configuration and deployment status.';
         var prompt = [
             'Sen AETHRION Destek asistanısın. Yalnızca AETHRION ürününün kullanımı, hesap girişi, doğrulama, hata ayıklama, özellikler, gizlilik ve güvenlik hakkında yardım et.',
             'Güvenlik ve gizlilik sınırları:',
