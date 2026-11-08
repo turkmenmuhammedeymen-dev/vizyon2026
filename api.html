@@ -638,9 +638,12 @@ footer::before{
             <div class="code-block">
                 <span class="code-lang">JavaScript</span>
 <span class="comment">// AETHRION AI'ya soru sor</span>
-<span class="keyword">const</span> reply = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'aethrionChat'</span>, {
-  prompt: <span class="string">'Python'da hesap makinesi yaz'</span>
+<span class="keyword">const</span> result = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'aethrionChat'</span>, {
+  message: <span class="string">'Python'da hesap makinesi yaz'</span>,
+  mode: <span class="string">'normal'</span>
 });
+<span class="keyword">if</span> (!result.success) <span class="keyword">throw new</span> <span class="function">Error</span>(result.error);
+<span class="keyword">const</span> reply = result.reply;
 <span class="function">console.log</span>(reply);
             </div>
 
@@ -795,13 +798,16 @@ cevap = bot.<span class="function">sor</span>(<span class="string">'Python ile R
                 </div>
             </div>
 
-            <h3>⭐ superAI (Önerilen)</h3>
-            <p>Tüm modelleri sırayla dener, ilk başarılı cevabı getirir. <strong>Günlük 100 sorgu (Free) / 2000 sorgu (Pro) / Sınırsız (Team).</strong></p>
+            <h3>⭐ AETHRION AI (Önerilen)</h3>
+            <p>AETHRION AI, yetkili sohbet uç noktasını kullanır ve sunucu tarafında günlük hakları uygular. <strong>Günlük 100 sorgu (Free) / 2000 sorgu (Pro) / Sınırsız (Team).</strong></p>
             <div class="code-block">
                 <span class="code-lang">JavaScript</span>
-<span class="keyword">const</span> reply = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'aethrionChat'</span>, {
-  prompt: <span class="string">'Python'da REST API nasıl yazılır?'</span>
+<span class="keyword">const</span> result = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'aethrionChat'</span>, {
+  message: <span class="string">'Python'da REST API nasıl yazılır?'</span>,
+  mode: <span class="string">'normal'</span>
 });
+<span class="keyword">if</span> (!result.success) <span class="keyword">throw new</span> <span class="function">Error</span>(result.error);
+<span class="keyword">const</span> reply = result.reply;
             </div>
 
             <div class="info-box">
@@ -2425,9 +2431,12 @@ console.log(result.downloadUrl);  <span class="comment">// İndirilebilir dosya<
 <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'useQuery'</span>);
 
 <span class="comment">// AI'ya sor</span>
-<span class="keyword">const</span> reply = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'aethrionChat'</span>, {
-  prompt: <span class="string">'React hook nedir?'</span>
+<span class="keyword">const</span> aiResult = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'aethrionChat'</span>, {
+  message: <span class="string">'React hook nedir?'</span>,
+  mode: <span class="string">'normal'</span>
 });
+<span class="keyword">if</span> (!aiResult.success) <span class="keyword">throw new</span> <span class="function">Error</span>(aiResult.error);
+<span class="keyword">const</span> reply = aiResult.reply;
 
 <span class="comment">// Cevabı kaydet</span>
 <span class="keyword">const</span> project = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'saveProject'</span>, {
