@@ -69,8 +69,9 @@ const memoryDeleteAll = section(cloud, "Parse.Cloud.define('jarvisDeleteAllMemor
 const memoryChat = section(cloud, "var memoryContext = '';", "var selectedModel =");
 assert.match(memory, /_aethrionReadPrivateEnv\('JARVIS_MEMORY_ENCRYPTION_KEY'\)/, 'Memory encryption key must come only from private runtime env.');
 assert.match(memory, /secret.length < 32/, 'Memory encryption key must be at least 32 characters.');
-assert.match(memory, /aesEncrypt\(/, 'Memory contents must be encrypted at rest.');
+
 assert.match(memorySave, /jarvis_memory_enabled.*true/, 'Memory writes require explicit per-user opt-in.');
+assert.match(memorySave, /aesEncrypt\(/, 'Memory contents must be encrypted at rest.');
 assert.match(memorySave, /_jarvisContainsRestrictedMemory\(/, 'Sensitive credentials/PII must be rejected.');
 assert.match(memorySave, /record.setACL\(new Parse.ACL\(user\)\)/, 'Memory records must be ACL-protected.');
 assert.match(memorySave, /record.set\('user_id', user.id\)/, 'Memory records must be bound to the current user ID.');
