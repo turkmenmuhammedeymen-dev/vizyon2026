@@ -223,3 +223,12 @@ The 249 JARVIS/security-video entries remain acceptance criteria, not a statemen
 
 ### Remaining proof boundary
 These changes establish source-level permission boundaries and task outcome accounting. They do not prove live Back4App schema creation, database ACL behavior, provider credentials, real multi-account authorization, or browser/device interaction. Those require authenticated runtime tests against the deployed Back4App environment. The 62 specialists remain bounded text-model workers; the registry does not mean 62 separate persistent model sessions or 62 independently provisioned external tool accounts.
+
+
+## 2026-11-08 source hardening follow-up
+
+- The Back4App multimodal adapter no longer calls retired `gemini-2.0-flash-exp` model IDs. The text-provider fallback, screenshot analysis, live camera/screen frame analysis and file/media analysis now target the current stable `gemini-3.8-flash` model. This is a source migration; provider-key validity, quota and live API success still need verification in Back4App.
+- Single-frame and live camera capture now request the environment-facing camera as an **ideal** preference, not a hard requirement. Devices with only a front-facing webcam can fall back to their available camera. Audio remains disabled in the camera capture constraints.
+- The outbound configurable-gateway guard now limits IPv6 answers to global-unicast `2000::/3`, explicitly rejects special-purpose/documentation/transition ranges and rejects the `192.88.99.0/24` IPv4 relay range. This strengthens the URL policy but does not constitute a live network penetration test or eliminate DNS rebinding risk for administrator-configured endpoints.
+- The JARVIS script cache key and Back4App health build ID were advanced so the edited browser asset can be distinguished from a cached older copy.
+- New regression assertions cover retired Gemini model IDs, the current vision endpoint, camera fallback constraints, key Realtime credential/cleanup invariants and the outbound URL guard. These are static source assertions, not proof of microphone, camera, provider, cross-account or production behavior.
