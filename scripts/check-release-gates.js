@@ -1,0 +1,18 @@
+#!/usr/bin/env node
+/* Static release-gate checks (no network, no secrets). Run: node scripts/check-release-gates.js */
+const fs = require('fs');
+const rd = f => fs.readFileSync(f, 'utf8');
+const idx = rd('index.html'), panels = rd('aethrion-panels.js'), main = rd('back4app/main.js'), guard = rd('aethrion-session-guard.js');
+const checks = [
+  ['Login "AETHRION DESTEK" link opens support', /aethrionLoginSupportLink[^>]*openVizyonSupport/.test(idx)],
+  ['Support function defined in a shipped script', fs.readdirSync('.').filter(f => f.endsWith('.js')).some(f => /openVizyonSupport/.test(rd(f)) && /function openVizyonSupport|openVizyonSupport\s*=/.test(rd(f)))],
+  ['Support reply cloud function is rate limited', /getSupportReply[\s\S]{0,900}enforceRateLimitStrict/.test(main)],
+  ['Pro Video Tool routed to its own overlay', /Pro Video Stüdyosu'?:\s*{\s*overlay/.test(panels)],
+  ['Guest quota 25 / member 100 on server', /user \? 100 : 25/.test(main)],
+  ['Guest quota 25 in session guard', /GUEST_LIMIT = 25/.test(guard)],
+  ['Panel router and studio panels loaded by index.html', /aethrion-panels\.js/.test(idx) && /aethrion-studio-panels\.js/.test(idx)],
+  ['No private key literals in front-end scripts', !fs.readdirSync('.').filter(f => f.endsWith('.js')).some(f => /sk-[A-Za-z0-9]{32,}|AIza[0-9A-Za-z_-]{35}/.test(rd(f)))]
+];
+let bad = 0;
+for (const [n, ok] of checks) { console.log((ok ? 'PASS ' : 'FAIL ') + n); if (!ok) bad++; }
+process.exit(bad ? 1 : 0);

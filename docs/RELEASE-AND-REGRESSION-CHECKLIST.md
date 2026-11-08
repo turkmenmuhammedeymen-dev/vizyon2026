@@ -24,3 +24,6 @@
 - The GitHub connector returned an empty content field for the current index.html while providing a blob SHA. Do not replace that large file blindly; retrieve the complete current source before editing it.
 - This frontend voice surface uses the existing chat function. Computer control, live screen streaming, real web/tool execution, persistent project memory and advanced orchestration require further backend/provider integration.
 - A policy document is not proof of implementation or legal compliance. Verify the actual provider configuration and responsible-operator/contact details.
+
+## Automated static gate (2026-11-08)
+Run `node scripts/check-release-gates.js`. It checks the support link, support rate limit, Pro Video routing, 25/100 quotas and the absence of key literals in front-end scripts. It does not replace live tests of Back4App, voice, camera, QR pairing, desktop agent or UI-TARS, which still need a real environment.
