@@ -276,7 +276,24 @@
     };
     g.__aeConn = true; w.sendVizyonAlMessage = g;
   }
-  [0, 800, 2500, 6000].forEach(function (t) { w.setTimeout(vzWrap, t); }); w.setInterval(vzWrap, 5000);
+  function dashWrap() {
+    var f = w.sendDashboardAI;
+    if (typeof f !== 'function' || f.__aeConn) return;
+    var g = async function () {
+      var input = d.getElementById('dashboardAiInput'), t = input && String(input.value || '').trim();
+      if (!t || t.charAt(0) !== '@') return f.apply(this, arguments);
+      var chat = d.getElementById('dashboardAiMessages'); if (!chat) return f.apply(this, arguments);
+      input.value = '';
+      function mk(cls, who) { var it = d.createElement('div'); it.className = 'ai-message ' + cls; var r = d.createElement('div'); r.className = 'role'; r.textContent = who; var b = d.createElement('div'); b.className = 'ae-conn-body'; it.appendChild(r); it.appendChild(b); chat.appendChild(it); chat.scrollTop = chat.scrollHeight; return b; }
+      mk('user', 'SEN').textContent = t;
+      var bot = mk('bot', 'AETHRION AI · EKLENTİ');
+      var ok = await atCommand(t, function (html) { bot.innerHTML = html; chat.scrollTop = chat.scrollHeight; });
+      if (!ok) bot.textContent = 'Bilinmeyen eklenti. @eklentiler yaz.';
+      return true;
+    };
+    g.__aeConn = true; w.sendDashboardAI = g;
+  }
+  [0, 800, 2500, 6000].forEach(function (t) { w.setTimeout(vzWrap, t); w.setTimeout(dashWrap, t); }); w.setInterval(function () { vzWrap(); dashWrap(); }, 5000);
 
   w.AethrionConnectors = { catalog: CATALOG, run: run, connected: function (id) { return !!readCred(id); }, render: render };
 })(window, document);
