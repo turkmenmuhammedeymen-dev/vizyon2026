@@ -3168,7 +3168,7 @@ Parse.Cloud.define("aethrionWorkforceRun", async function (request) {
             '- Yanıtı Türkçe ver; sonuç, kanıt/varsayım ve sonraki adım başlıklarını kullan.'
         ].concat(contextParts).join('\\n') + '\\n\\nKullanıcı görevi: ' + task;
         try {
-            var result = await Parse.Cloud.run('vizyonAlAgent', { message: specialistPrompt }, { sessionToken: sessionToken });
+            var result = await Parse.Cloud.run('aethrionChat', { message: specialistPrompt, mode: 'agent' }, { sessionToken: sessionToken });
             if (!result || result.success !== true) return { workerId: worker.id, workerName: worker.name, success: false, error: 'Uzman yanıtı alınamadı.' };
             return { workerId: worker.id, workerName: worker.name, department: worker.department, success: true, reply: result.reply || '' };
         } catch (error) {
