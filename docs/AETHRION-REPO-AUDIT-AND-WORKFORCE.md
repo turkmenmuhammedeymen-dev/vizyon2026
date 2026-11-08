@@ -158,3 +158,15 @@ A feature is complete only when its code path, authorization, provider setup, fa
 - **AETHRION source validation: PASS.**
 - The latest-main ancestry is reconciled: `main` is an ancestor of the feature branch; comparison reports zero commits behind. PR #56 is mergeable and remains draft.
 - Vercel's separate status still reports a build-rate-limit/plan failure. No successful Vercel preview, live Back4App deployment, or production runtime test is claimed.
+
+
+### Legacy panel/function mapping review
+The archive-to-current comparison uses exact names as discovery signals, not as an instruction to copy the 2 MB monolith. Several apparent misses are already routed through newer modules or `install(name, handler)` compatibility registrations, which a simple declaration-name scan does not recognize:
+- Dashboard AI send, notification drawer and parent/security settings are installed by `aethrion-core.js`; the dashboard sender forwards into the canonical `vzInput` / `sendVizyonAlMessage` path.
+- Full AI panel, AETHRION Al/Vizyon Al panel and full-screen voice panel are routed by `aethrion-home-workspace.js`.
+- Market and contest functions are implemented in `aethrion-market-contest.js`; video editor/studio functions are in `aethrion-video-editor.js`.
+- Legacy V27/A27 quick-create and reveal functions have been superseded by the dedicated `aethrion-developer.html` + `aethrion-developer.js` flow: authenticated key creation, scoped permissions, one-time plaintext display, revocation, quota display and API test.
+- Parent/security settings route to `hesap-ve-oturum-guvenligi.html`; the page includes session/security and parent-control content. Coach history/share flows are in `aethrion-coach.js`.
+- JARVIS voice, speech and screen interactions are implemented in `aethrion-jarvis.js` and its authenticated Cloud Code endpoints; old `initJarvis`/screen helper names are not the current lifecycle API.
+
+These mappings mean the initial exact-name mismatch count must not be reported as 199 broken features. Remaining candidates must be classified individually as (a) current equivalent, (b) renamed/aliased, (c) intentionally retired, or (d) genuinely missing and requiring restoration. Old HTML/JS must not be copied wholesale because it predates current auth, routing, quota and security contracts.
