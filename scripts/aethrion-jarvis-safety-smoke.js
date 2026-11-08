@@ -89,4 +89,22 @@ assert.match(jarvis, /id="aeJvMemory"/, 'JARVIS memory controls must be visible.
 assert.match(jarvis, /id="aeJvLanguage"/, 'JARVIS speech language selection must be visible.');
 assert.match(jarvis, /var speechLanguage='tr-TR'/, 'JARVIS speech language must have a deterministic default.');
 
-console.log('AETHRION JARVIS safety smoke checks: PASS');
+
+ // AETHRION Workforce routing and safe specialist execution.
+const workforceUi = fs.readFileSync('aethrion-workforce.js', 'utf8');
+const indexHtml = fs.readFileSync('index.html', 'utf8');
+const panelsJs = fs.readFileSync('aethrion-panels.js', 'utf8');
+assert.match(cloud, /AETHRION_WORKFORCE_WORKERS = /, 'AETHRION workforce registry must exist.');
+assert.equal((cloud.match(/"id":"[a-z_]+","name":/g) || []).length, 62, 'Workforce registry must contain 62 specialist roles.');
+assert.match(cloud, /Parse\.Cloud\.define\("aethrionWorkforceCatalog"/, 'Workforce catalog endpoint must exist.');
+assert.match(cloud, /Parse\.Cloud\.define\("aethrionWorkforceRun"/, 'Workforce run endpoint must exist.');
+assert.match(cloud, /maxParallelWorkers: 3/, 'Workforce concurrency must be bounded to three specialists.');
+assert.match(cloud, /sessionToken: user\.getSessionToken\(\)/, 'Agent handoffs must preserve the authenticated user session.');
+assert.match(workforceUi, /aethrionWorkforceRun/, 'Workforce UI must call the authenticated run endpoint.');
+assert.match(workforceUi, /workerIds: selected\.slice\(0, 3\)/, 'Workforce UI must cap explicit worker selection.');
+assert.match(workforceUi, /Harici sistemlerde işlem yapılmadı/, 'UI must not claim external actions were executed.');
+assert.match(indexHtml, /aethrion-workforce\.js/, 'Workforce UI must be loaded by the homepage.');
+assert.match(panelsJs, /openAethrionWorkforcePanel: \['#aethrionWorkforcePanel'\]/, 'Workforce panel must be registered with the panel router.');
+assert.match(app, /AETHRION AI Workforce/, 'Workforce must be reachable from the workspace menu.');
+
+console.log('AETHRION JARVIS + Workforce safety smoke checks: PASS');
