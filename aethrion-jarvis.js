@@ -78,6 +78,61 @@ async function saveVoicePreferences(){
  }catch(e){status(String(e&&e.message||e||'Ses tercihleri kaydedilemedi.').slice(0,180),'error');}
 }
 var cameraCaptureBusy=false;
+var liveScreenStream=null,liveScreenTimer=null,liveScreenBusy=false,liveScreenDescription='',liveScreenStartedAt=0,liveScreenVideo=null;
+async function captureLiveScreenFrame(){
+ if(!liveScreenStream||liveScreenBusy||!liveScreenVideo||liveScreenVideo.readyState<2)return;
+ if(Date.now()-liveScreenStartedAt>10*60*1000){stopLiveScreenSession(false);status('Gizlilik için 10 dakikalık ekran paylaşımı otomatik durduruldu.','idle');return;}
+ var P=window.Parse;if(!P||!P.Cloud||!P.User||!P.User.current||!P.User.current()){stopLiveScreenSession(false);status('Oturum kapandı; ekran paylaşımı durduruldu.','error');return;}
+ liveScreenBusy=true;
+ try{
+  var video=liveScreenVideo,scale=Math.min(1,960/Math.max(video.videoWidth,video.videoHeight)),canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
+  var context=canvas.getContext('2d');if(!context)throw new Error('Ekran karesi işlenemedi.');
+  context.drawImage(video,0,0,canvas.width,canvas.height);
+  var blob=await new Promise(function(resolve){canvas.toBlob(resolve,'image/jpeg',0.62);});
+  if(!blob||blob.size>1500000)throw new Error('Ekran karesi 1,5 MB sınırını aşıyor.');
+  var dataUrl=await readBlobAsDataUrl(blob),imageBase64=dataUrl.split(',')[1];if(!imageBase64)throw new Error('Ekran karesi kodlanamadı.');
+  var result=await P.Cloud.run('vizyonAlLiveScreenStream',{imageBase64:imageBase64,previousDescription:liveScreenDescription,mode:'normal'});
+  if(!result||result.success!==true)throw new Error(result&&result.error||'Canlı ekran analizi başarısız.');
+  var reply=String(result.reply||'').trim();
+  if(reply&&reply!==liveScreenDescription){liveScreenDescription=reply;message('assistant','Canlı ekran: '+reply);}
+  status('Ekran paylaşımı açık · Son kare analiz edildi. Durdurmak için düğmeye bas.','listening');
+ }catch(e){status(String(e&&e.message||e||'Canlı ekran analizi başarısız.').slice(0,180),'error');}
+ finally{liveScreenBusy=false;}
+}
+function stopLiveScreenSession(silent){
+ if(liveScreenTimer){window.clearInterval(liveScreenTimer);liveScreenTimer=null;}
+ var stream=liveScreenStream;liveScreenStream=null;
+ if(stream){stream.getTracks().forEach(function(track){try{track.onended=null;track.stop();}catch(e){}});}
+ if(liveScreenVideo){try{liveScreenVideo.pause();liveScreenVideo.srcObject=null;if(liveScreenVideo.parentNode)liveScreenVideo.parentNode.removeChild(liveScreenVideo);}catch(e){}liveScreenVideo=null;}
+ liveScreenBusy=false;liveScreenDescription='';liveScreenStartedAt=0;
+ var button=document.getElementById('aeJvLiveScreen');if(button){button.textContent='Canlı Ekran';button.disabled=false;button.setAttribute('aria-pressed','false');button.classList.remove('is-active');}
+ if(!silent)status('Ekran paylaşımı durduruldu. Görüntü akışı kapatıldı.','idle');
+}
+async function startLiveScreenSession(){
+ var P=window.Parse,button=document.getElementById('aeJvLiveScreen');
+ if(liveScreenStream){stopLiveScreenSession(false);return;}
+ if(!P||!P.Cloud||!P.User||!P.User.current||!P.User.current()){status('Canlı ekran için önce AETHRION hesabına giriş yap.','error');return;}
+ if(!window.isSecureContext||!navigator.mediaDevices||typeof navigator.mediaDevices.getDisplayMedia!=='function'){status('Canlı ekran için HTTPS ve desteklenen tarayıcı gerekli.','error');return;}
+ if(!window.confirm('Ekran paylaşımı yalnızca bu oturum için başlatılacak. Seçtiğin ekran her 5 saniyede bir analiz için gönderilir; kayıt veya otomatik tıklama yapılmaz. Düğmeyle durdurabilir ya da sekmeyi gizleyebilirsin. Devam edilsin mi?'))return;
+ if(button)button.disabled=true;
+ try{
+  status('Ekran paylaşım izni bekleniyor…','listening');
+  var stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:1,max:2}},audio:false});
+  if(!stream||!stream.getVideoTracks().length)throw new Error('Ekran paylaşımı başlatılamadı.');
+  liveScreenStream=stream;liveScreenStartedAt=Date.now();
+  var video=document.createElement('video');video.muted=true;video.playsInline=true;video.srcObject=stream;video.setAttribute('aria-hidden','true');
+  video.style.position='fixed';video.style.width='1px';video.style.height='1px';video.style.opacity='0';video.style.pointerEvents='none';document.body.appendChild(video);liveScreenVideo=video;
+  await new Promise(function(resolve,reject){var timeout=window.setTimeout(function(){reject(new Error('Ekran paylaşımı zaman aşımına uğradı.'));},10000);video.onloadedmetadata=function(){window.clearTimeout(timeout);resolve();};video.onerror=function(){window.clearTimeout(timeout);reject(new Error('Ekran görüntüsü okunamadı.'));};});
+  await video.play();
+  var track=stream.getVideoTracks()[0];track.onended=function(){stopLiveScreenSession(false);};
+  if(button){button.disabled=false;button.textContent='Durdur';button.setAttribute('aria-pressed','true');button.classList.add('is-active');}
+  status('Ekran paylaşımı aktif. Durdur düğmesi görünür durumda.','listening');
+  await captureLiveScreenFrame();
+  if(liveScreenStream)liveScreenTimer=window.setInterval(captureLiveScreenFrame,5000);
+ }catch(e){stopLiveScreenSession(true);status(String(e&&e.message||e||'Ekran paylaşımı başlatılamadı.').slice(0,180),'error');}
+ finally{if(button&& !liveScreenStream){button.disabled=false;button.textContent='Canlı Ekran';}}
+}
 function stopTracks(stream){if(stream&&stream.getTracks)stream.getTracks().forEach(function(track){try{track.stop();}catch(e){}});}
 function readBlobAsDataUrl(blob){return new Promise(function(resolve,reject){var reader=new FileReader();reader.onload=function(){resolve(String(reader.result||''));};reader.onerror=function(){reject(new Error('Ekran görüntüsü okunamadı.'));};reader.readAsDataURL(blob);});}
 async function analyzeSelectedScreen(){
@@ -114,7 +169,7 @@ if(!document.querySelector('#mainSite,#splashScreen,#dashboard,#mainDashboard')|
 var css=document.createElement('link');css.rel='stylesheet';css.href='./aethrion-jarvis.css?v=20261108-memory1';document.head.appendChild(css);
 var launcher=node('button','ae-jv-launcher');launcher.type='button';launcher.setAttribute('aria-controls','aeJvPanel');launcher.setAttribute('aria-expanded','false');launcher.innerHTML='<span class="ae-jv-orb">A</span><span><b>AETHRION</b><small>AI · JARVIS</small></span>';
 var panel=node('section','ae-jv-panel');panel.id='aeJvPanel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','aeJvTitle');
-panel.innerHTML='<header class="ae-jv-head"><div><small>AETHRION INTELLIGENCE</small><h2 id="aeJvTitle">Sesli asistan</h2><p>Metin ve sesli sohbet</p></div><button id="aeJvClose" type="button" aria-label="Kapat">×</button></header><div class="ae-jv-modes"><button type="button" data-mode="normal" class="active" aria-pressed="true">AETHRION AI<small>Normal sohbet</small></button><button type="button" data-mode="agent" aria-pressed="false">AETHRION JARVIS<small>Görev asistanı</small></button></div><p id="aeJvNotice" class="ae-jv-notice">Mikrofon yalnızca ses düğmesine bastığında etkinleşir. Mesajın AI hizmetine gönderilebilir.</p><div id="aeJvStatus" class="ae-jv-status" role="status" aria-live="polite">Hazır. Mesajını yaz veya sesle konuş.</div><div id="aeJvMessages" class="ae-jv-messages"><div class="ae-jv-message ae-jv-assistant"><span class="ae-jv-label">AETHRION</span><p class="ae-jv-body">Merhaba! AETHRION AI ile sohbet edebilir veya JARVIS görev modunu seçebilirsin.</p></div></div><form id="aeJvForm" class="ae-jv-form"><textarea id="aeJvInput" maxlength="4000" rows="2" placeholder="Mesajını yaz…" aria-label="Mesajın"></textarea><div class="ae-jv-actions"><input id="aeJvFileInput" type="file" accept="image/*,application/pdf,audio/*,video/*,.docx,.xlsx,.xls,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.xml,.yaml,.yml,.log" hidden><button id="aeJvAttach" type="button" aria-label="Dosya ekle" title="Dosya ekle">📎 Dosya</button><button id="aeJvScreen" type="button" aria-label="Seçili ekranı analiz et" title="Yalnızca seçtiğin tek kare analiz edilir">▣ Ekran</button><button id="aeJvCamera" type="button" aria-label="Tek kare kamera analizi" title="Kamera yalnızca tek kare için açılır">◎ Kamera</button><button id="aeJvExport" type="button" aria-label="Konuşmayı dışa aktar">Dışa aktar</button><button id="aeJvClear" type="button" aria-label="Panel konuşmasını temizle">Temizle</button><button id="aeJvMemory" type="button" aria-label="Kalıcı bellek ayarları" title="Kalıcı bellek ayarları">Bellek</button><button id="aeJvMic" type="button" aria-label="Sesle konuş">🎙️</button><button id="aeJvRealtime" type="button" aria-label="Canlı yapay zeka sesli sohbeti başlat">Canlı Ses</button><button id="aeJvStopSpeech" type="button" aria-label="Sesli yanıtı durdur" title="Sesli yanıtı durdur">Durdur</button><select id="aeJvVoice" aria-label="Canlı ses tonu" title="Canlı ses sağlayıcısı sesi"><option value="marin">Marin</option><option value="cedar">Cedar</option><option value="alloy">Alloy</option><option value="ash">Ash</option><option value="ballad">Ballad</option><option value="coral">Coral</option><option value="echo">Echo</option><option value="sage">Sage</option><option value="shimmer">Shimmer</option><option value="verse">Verse</option></select><label class="ae-jv-auto-speak"><input id="aeJvAutoSpeak" type="checkbox" checked> Sesli yanıt</label><select id="aeJvLanguage" aria-label="Ses dili" title="Ses tanıma ve yanıt dili"><option value="tr-TR" selected>TR</option><option value="en-US">EN</option><option value="de-DE">DE</option><option value="fr-FR">FR</option><option value="es-ES">ES</option><option value="ar-SA">AR</option></select><span id="aeJvFileLabel">Yanıtları önemli konularda doğrula.</span><button id="aeJvSend" type="submit">Gönder ↗</button></div></form><footer>AETHRION · Intelligence Without Limits</footer>';
+panel.innerHTML='<header class="ae-jv-head"><div><small>AETHRION INTELLIGENCE</small><h2 id="aeJvTitle">Sesli asistan</h2><p>Metin ve sesli sohbet</p></div><button id="aeJvClose" type="button" aria-label="Kapat">×</button></header><div class="ae-jv-modes"><button type="button" data-mode="normal" class="active" aria-pressed="true">AETHRION AI<small>Normal sohbet</small></button><button type="button" data-mode="agent" aria-pressed="false">AETHRION JARVIS<small>Görev asistanı</small></button></div><p id="aeJvNotice" class="ae-jv-notice">Mikrofon yalnızca ses düğmesine bastığında etkinleşir. Mesajın AI hizmetine gönderilebilir.</p><div id="aeJvStatus" class="ae-jv-status" role="status" aria-live="polite">Hazır. Mesajını yaz veya sesle konuş.</div><div id="aeJvMessages" class="ae-jv-messages"><div class="ae-jv-message ae-jv-assistant"><span class="ae-jv-label">AETHRION</span><p class="ae-jv-body">Merhaba! AETHRION AI ile sohbet edebilir veya JARVIS görev modunu seçebilirsin.</p></div></div><form id="aeJvForm" class="ae-jv-form"><textarea id="aeJvInput" maxlength="4000" rows="2" placeholder="Mesajını yaz…" aria-label="Mesajın"></textarea><div class="ae-jv-actions"><input id="aeJvFileInput" type="file" accept="image/*,application/pdf,audio/*,video/*,.docx,.xlsx,.xls,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.xml,.yaml,.yml,.log" hidden><button id="aeJvAttach" type="button" aria-label="Dosya ekle" title="Dosya ekle">📎 Dosya</button><button id="aeJvScreen" type="button" aria-label="Seçili ekranı analiz et" title="Yalnızca seçtiğin tek kare analiz edilir">▣ Ekran</button><button id="aeJvLiveScreen" type="button" aria-label="Canlı ekran paylaşımını başlat veya durdur" aria-pressed="false">Canlı Ekran</button><button id="aeJvCamera" type="button" aria-label="Tek kare kamera analizi" title="Kamera yalnızca tek kare için açılır">◎ Kamera</button><button id="aeJvExport" type="button" aria-label="Konuşmayı dışa aktar">Dışa aktar</button><button id="aeJvClear" type="button" aria-label="Panel konuşmasını temizle">Temizle</button><button id="aeJvMemory" type="button" aria-label="Kalıcı bellek ayarları" title="Kalıcı bellek ayarları">Bellek</button><button id="aeJvMic" type="button" aria-label="Sesle konuş">🎙️</button><button id="aeJvRealtime" type="button" aria-label="Canlı yapay zeka sesli sohbeti başlat">Canlı Ses</button><button id="aeJvStopSpeech" type="button" aria-label="Sesli yanıtı durdur" title="Sesli yanıtı durdur">Durdur</button><select id="aeJvVoice" aria-label="Canlı ses tonu" title="Canlı ses sağlayıcısı sesi"><option value="marin">Marin</option><option value="cedar">Cedar</option><option value="alloy">Alloy</option><option value="ash">Ash</option><option value="ballad">Ballad</option><option value="coral">Coral</option><option value="echo">Echo</option><option value="sage">Sage</option><option value="shimmer">Shimmer</option><option value="verse">Verse</option></select><label class="ae-jv-auto-speak"><input id="aeJvAutoSpeak" type="checkbox" checked> Sesli yanıt</label><select id="aeJvLanguage" aria-label="Ses dili" title="Ses tanıma ve yanıt dili"><option value="tr-TR" selected>TR</option><option value="en-US">EN</option><option value="de-DE">DE</option><option value="fr-FR">FR</option><option value="es-ES">ES</option><option value="ar-SA">AR</option></select><span id="aeJvFileLabel">Yanıtları önemli konularda doğrula.</span><button id="aeJvSend" type="submit">Gönder ↗</button></div></form><footer>AETHRION · Intelligence Without Limits</footer>';
 document.body.appendChild(launcher);document.body.appendChild(panel);
 launcher.addEventListener('click',function(){panel.hidden=!panel.hidden;launcher.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)document.getElementById('aeJvInput').focus();});
 document.getElementById('aeJvClose').addEventListener('click',function(){panel.hidden=true;launcher.setAttribute('aria-expanded','false');stopVoice();stopSpeech();});
@@ -130,6 +185,8 @@ recognition.onerror=function(e){status(e.error==='not-allowed'?'Mikrofon izni ve
 
 document.getElementById('aeJvAttach').addEventListener('click',function(){document.getElementById('aeJvFileInput').click();});
 document.getElementById('aeJvScreen').addEventListener('click',analyzeSelectedScreen);
+document.getElementById('aeJvLiveScreen').addEventListener('click',startLiveScreenSession);
+document.addEventListener('visibilitychange',function(){if(document.hidden){stopLiveScreenSession(true);stopRealtimeVoice(true);}});
 document.getElementById('aeJvCamera').addEventListener('click',analyzeCameraSnapshot);
 document.getElementById('aeJvExport').addEventListener('click',exportTranscript);
 document.getElementById('aeJvClear').addEventListener('click',clearTranscript);
@@ -139,7 +196,7 @@ document.getElementById('aeJvAutoSpeak').addEventListener('change',saveVoicePref
 document.getElementById('aeJvMemory').addEventListener('click',manageMemory);
 document.getElementById('aeJvStopSpeech').addEventListener('click',function(){if(realtimePeer)interruptRealtimeResponse();else stopSpeech();});
 document.getElementById('aeJvRealtime').addEventListener('click',startRealtimeVoice);
-window.addEventListener('pagehide',function(){stopRealtimeVoice(true);});
+window.addEventListener('pagehide',function(){stopLiveScreenSession(true);stopRealtimeVoice(true);});
 var languageSelect=document.getElementById('aeJvLanguage');if(languageSelect){var browserLanguage=(navigator.language||'').toLowerCase();var languageOptions=['tr-TR','en-US','de-DE','fr-FR','es-ES','ar-SA'];var detected=languageOptions.find(function(x){return browserLanguage===x.toLowerCase()||browserLanguage.indexOf(x.slice(0,2).toLowerCase()+'-')===0;});if(detected)languageSelect.value=detected;speechLanguage=languageSelect.value;languageSelect.addEventListener('change',function(){speechLanguage=languageOptions.indexOf(languageSelect.value)>=0?languageSelect.value:'tr-TR';status('Ses dili: '+speechLanguage+'.','success');});}
 document.getElementById('aeJvFileInput').addEventListener('change',function(){
  var f=this.files&&this.files[0];if(!f){selectedFile=null;return;}
