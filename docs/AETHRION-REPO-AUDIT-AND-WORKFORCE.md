@@ -75,7 +75,7 @@ The registry is on-demand. It does not start 62 permanent model sessions. The us
 
 ### Current execution boundary
 
-The first working increment is a real, authenticated, multi-worker text-analysis pipeline with up to three parallel specialist LLM calls. It does **not** yet execute external tools, modify files, control the OS, publish content, send messages, upload videos, or browse authenticated websites. The UI explicitly reports that external actions were not executed.
+The current increment is a real, authenticated, multi-worker pipeline with up to three parallel specialist LLM calls. Research roles can call the existing read-only web-search endpoint, and the UI accepts a user-selected file (max 8 MB) for the authenticated file-analysis endpoint. File and web results are passed to workers as explicitly untrusted context. It still does **not** execute arbitrary external tools, modify files, control the OS, publish content, send messages, upload videos, or browse authenticated websites. The UI explicitly reports that external actions were not executed.
 
 ## Seven architecture tracks and implementation direction
 
