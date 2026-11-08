@@ -29,7 +29,7 @@
     'Logs Sistemi': { find: /SİSTEM LOG/i },
     'Admin Logs Paneli': { find: /SİSTEM LOG/i },
     'Video Stüdyosu': { find: /VİDEO STÜDYOSU/i },
-    'Pro Video Stüdyosu': { find: /VİDEO STÜDYOSU/i },
+    'Pro Video Stüdyosu': { overlay: 'openModeratorVideoTool' },
     'Ekran Okuma': { find: /AETHRION AI ASISTAN/i, then: 'startScreenReading' },
     'Sohbet ve İşlem Geçmişi': { find: /AETHRION AI ASISTAN/i, then: 'toggleConversationHistory' }
   };
@@ -358,6 +358,10 @@
     var threw = false;
     try {
       ok = fn.call(w, m[6]) !== false;
+      /* Bazı eski paneller (Destek gibi) açılırken DOM düğümünü dinamik üretir.
+         Hedefleri fonksiyon çağrısından sonra yeniden tara; aksi halde panel
+         çalışma alanına taşınmaz ve üst katmanlarda görünmez kalabilir. */
+      targets = targetOverlays(m[4]);
     } catch (e) {
       console.error('[AETHRION] Özellik açılamadı:', label, e);
       ok = false;
