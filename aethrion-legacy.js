@@ -5512,6 +5512,7 @@ function createJarvisUI() {
         <div style="position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 3; flex-wrap: wrap; justify-content: center;">
             <span class="koc-limit-badge" id="jarvisLimitBadge" style="display:inline-flex;">📅 – / – (günlük)</span>
             <button id="jarvisMicBtn" style="width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #d4af37, #b8c0d0, #7c5cff); border: none; color: #0a0a0e; font-size: 28px; cursor: pointer; box-shadow: 0 0 40px rgba(212,175,55,0.6); transition: all 0.25s;" title="Mikrofon">🎤</button>
+            <button id="jarvisWakeBtn" type="button" aria-pressed="false" style="padding:11px 16px;background:transparent;border:1px solid rgba(127,212,255,.5);color:#7fd4ff;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;">🔔 Uyandırma: Kapalı</button>
             <button id="jarvisMuteBtn" style="padding: 11px 22px; background: transparent; border: 1.5px solid rgba(212,175,55,0.5); color: var(--accent); border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.25s;">🔊 Sesi Aç/Kapat</button>
         </div>
     `;
@@ -5520,10 +5521,12 @@ function createJarvisUI() {
     // Event listener'lar
     document.getElementById('jarvisCloseBtn').onclick = closeJarvisPanel;
     document.getElementById('jarvisMicBtn').onclick = toggleJarvisListening;
+    document.getElementById('jarvisWakeBtn').onclick = toggleJarvisWakeWord;
     document.getElementById('jarvisMuteBtn').onclick = toggleJarvisMute;
 }
 if(typeof window.createJarvisUI!=="function"||__OVER.indexOf("createJarvisUI")>=0)window.createJarvisUI=createJarvisUI;
 function startJarvisWakeWordListening() {
+    if (!window.jarvisActive || !window.jarvisWakeWordEnabled) return false;
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
         showNotification('❌ Tarayıcınız sesli tanıma desteklemiyor!', 'error');
         return;
@@ -5555,11 +5558,15 @@ function startJarvisWakeWordListening() {
         // Wake word algılama
         if (combined.includes('jarvis') || combined.includes('hey jarvis') || combined.includes('hey jarvis')) {
             if (!window.jarvisListening) {
-                window.jarvisListening = true;
+                window.jarvisListening = false;
+                window.jarvisAwaitingCommand = true;
                 finalTranscript = '';
                 recognition.stop();
-                updateJarvisStatus('🔴 Sizi dinliyorum...', 'var(--danger)');
-                startJarvisCommandListening();
+                updateJarvisStatus('🔴 Komutunuzu söyleyin...', 'var(--danger)');
+                window.setTimeout(function () {
+                    window.jarvisAwaitingCommand = false;
+                    if (window.jarvisActive) startJarvisCommandListening();
+                }, 150);
                 return;
             }
         }
@@ -5578,8 +5585,8 @@ function startJarvisWakeWordListening() {
     };
 
     recognition.onend = function () {
-        if (window.jarvisActive && !window.jarvisListening) {
-            try { recognition.start(); } catch (e) {}
+        if (window.jarvisActive && window.jarvisWakeWordEnabled && !window.jarvisListening && !window.jarvisAwaitingCommand) {
+            window.setTimeout(function () { if (window.jarvisActive && window.jarvisWakeWordEnabled) startJarvisWakeWordListening(); }, 250);
         }
     };
 
@@ -5600,6 +5607,7 @@ function startJarvisCommandListening() {
     var recognition = new SpeechRecognition();
     recognition.lang = 'tr-TR';
     recognition.continuous = false;
+    window.jarvisRecognition = recognition;
     recognition.interimResults = true;
 
     var finalTranscript = '';
@@ -5627,18 +5635,17 @@ function startJarvisCommandListening() {
     recognition.onerror = function (event) {
         console.warn('JARVIS komut hatası:', event.error);
         window.jarvisListening = false;
-        updateJarvisStatus('🎤 Dinleniyor...', 'var(--ice)');
-        startJarvisWakeWordListening();
+        window.jarvisRecognition = null;
+        if (window.jarvisWakeWordEnabled && window.jarvisActive) startJarvisWakeWordListening();
+        else updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
     };
 
     recognition.onend = function () {
         window.jarvisListening = false;
-        if (finalTranscript.trim()) {
-            processJarvisCommand(finalTranscript.trim());
-        } else {
-            updateJarvisStatus('🎤 Dinleniyor...', 'var(--ice)');
-            startJarvisWakeWordListening();
-        }
+        window.jarvisRecognition = null;
+        if (finalTranscript.trim()) processJarvisCommand(finalTranscript.trim());
+        else if (window.jarvisWakeWordEnabled && window.jarvisActive) startJarvisWakeWordListening();
+        else updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
     };
 
     try { recognition.start(); } catch (e) {
@@ -5686,10 +5693,12 @@ async function processJarvisCommand(text) {
         window.jarvisFinalTranscript = '';
         updateJarvisStatus('🔴 Sizi dinliyorum...', 'var(--danger)');
 
-        // Tekrar dinlemeye başla (komut modu)
-        setTimeout(function () {
-            startJarvisCommandListening();
-        }, 1000);
+        // Mikrofon yalnızca kullanıcı uyandırma modunu açıkça etkinleştirdiyse yeniden başlar.
+        if (window.jarvisWakeWordEnabled && window.jarvisActive) {
+            setTimeout(function () { startJarvisWakeWordListening(); }, 1000);
+        } else {
+            updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
+        }
 
         if (typeof window.incrementUsage === 'function') {
             window.incrementUsage('voiceChatMinutesPerDay', 'day', 1);
@@ -5705,9 +5714,9 @@ async function processJarvisCommand(text) {
                 '<span style="color: var(--danger);">❌ Hata: ' + window.escapeHtml(e.message) + '</span>';
         }
         updateJarvisStatus('🎤 Dinleniyor...', 'var(--ice)');
-        setTimeout(function () {
-            startJarvisWakeWordListening();
-        }, 2000);
+        if (window.jarvisWakeWordEnabled && window.jarvisActive) {
+            setTimeout(function () { startJarvisWakeWordListening(); }, 2000);
+        } else updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
     } finally {
         window.jarvisProcessing = false;
     }
@@ -5737,6 +5746,96 @@ function updateJarvisLimitBadge() {
     }
 }
 if(typeof window.updateJarvisLimitBadge!=="function"||__OVER.indexOf("updateJarvisLimitBadge")>=0)window.updateJarvisLimitBadge=updateJarvisLimitBadge;
+
+function toggleJarvisListening() {
+    if (!window.jarvisActive) return false;
+    if (window.jarvisRecognition) {
+        try { window.jarvisRecognition.abort(); } catch (_) {}
+        window.jarvisRecognition = null;
+        window.jarvisListening = false;
+        updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
+        return true;
+    }
+    if (window.jarvisWakeWordEnabled) toggleJarvisWakeWord(false);
+    window.jarvisListening = false;
+    startJarvisCommandListening();
+    return true;
+}
+if(typeof window.toggleJarvisListening!=="function"||__OVER.indexOf("toggleJarvisListening")>=0)window.toggleJarvisListening=toggleJarvisListening;
+
+function toggleJarvisWakeWord(force) {
+    if (!window.jarvisActive) return false;
+    var enabled = typeof force === 'boolean' ? force : !window.jarvisWakeWordEnabled;
+    window.jarvisWakeWordEnabled = enabled;
+    var button = document.getElementById('jarvisWakeBtn');
+    if (button) {
+        button.textContent = enabled ? '🔔 Uyandırma: Açık' : '🔔 Uyandırma: Kapalı';
+        button.setAttribute('aria-pressed', String(enabled));
+    }
+    if (enabled) {
+        if (window.jarvisRecognition) { try { window.jarvisRecognition.abort(); } catch (_) {} }
+        window.jarvisRecognition = null;
+        window.jarvisListening = false;
+        updateJarvisStatus('Uyandırma kelimesi dinleniyor · Mikrofon açık', 'var(--ice)');
+        startJarvisWakeWordListening();
+    } else {
+        if (window.jarvisRecognition) { try { window.jarvisRecognition.abort(); } catch (_) {} }
+        window.jarvisRecognition = null;
+        window.jarvisListening = false;
+        updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
+    }
+    return true;
+}
+if(typeof window.toggleJarvisWakeWord!=="function"||__OVER.indexOf("toggleJarvisWakeWord")>=0)window.toggleJarvisWakeWord=toggleJarvisWakeWord;
+
+function openJarvisPanel() {
+    var user = window.currentUser || (window.Parse && window.Parse.User && window.Parse.User.current && window.Parse.User.current());
+    if (!user) { if (typeof window.showNotification === 'function') window.showNotification('JARVIS için önce giriş yapın.', 'warning'); return false; }
+    if (typeof window.checkFeatureLimit === 'function') {
+        var limit = window.checkFeatureLimit('voiceChatMinutesPerDay', 'day');
+        if (limit && limit.allowed === false) {
+            if (typeof window.showLimitModal === 'function') window.showLimitModal('voiceChatMinutesPerDay', limit);
+            return false;
+        }
+    }
+    createJarvisUI();
+    var overlay = document.getElementById('jarvisOverlay');
+    if (!overlay) return false;
+    overlay.style.display = 'flex';
+    window.jarvisActive = true;
+    window.jarvisWakeWordEnabled = false;
+    window.jarvisAwaitingCommand = false;
+    window.jarvisListening = false;
+    window.jarvisProcessing = false;
+    window.jarvisRecognition = null;
+    window.jarvisTranscriptEl = document.getElementById('jarvisTranscript');
+    window.jarvisStatusEl = document.getElementById('jarvisStatus');
+    window.jarvisFinalTranscript = '';
+    updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
+    updateJarvisLimitBadge();
+    if (typeof window.addLogInfo === 'function') window.addLogInfo('JARVIS paneli açıldı; mikrofon kullanıcı izni bekliyor.');
+    return true;
+}
+
+function closeJarvisPanel() {
+    window.jarvisActive = false;
+    window.jarvisWakeWordEnabled = false;
+    window.jarvisAwaitingCommand = false;
+    window.jarvisListening = false;
+    if (window.jarvisRecognition) {
+        try { window.jarvisRecognition.abort(); } catch (_) {}
+        window.jarvisRecognition = null;
+    }
+    if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+    var overlay = document.getElementById('jarvisOverlay');
+    if (overlay) overlay.style.display = 'none';
+    updateJarvisStatus('Kapalı', '#7fd4ff');
+    if (typeof window.addLogInfo === 'function') window.addLogInfo('JARVIS paneli kapatıldı.');
+    return true;
+}
+if(typeof window.openJarvisPanel!=="function"||__OVER.indexOf("openJarvisPanel")>=0)window.openJarvisPanel=openJarvisPanel;
+if(typeof window.closeJarvisPanel!=="function"||__OVER.indexOf("closeJarvisPanel")>=0)window.closeJarvisPanel=closeJarvisPanel;
+
 try{ if(typeof window.openJarvisPanel==="undefined") window.openJarvisPanel=openJarvisPanel;}catch(e){console.warn("[legacy] openJarvisPanel",e);}
 try{ if(typeof window.closeJarvisPanel==="undefined") window.closeJarvisPanel=closeJarvisPanel;}catch(e){console.warn("[legacy] closeJarvisPanel",e);}
 try{ if(typeof window.openPersonalAssistant!=="function"||__OVER.indexOf("openPersonalAssistant")>=0) window.openPersonalAssistant=function () {
