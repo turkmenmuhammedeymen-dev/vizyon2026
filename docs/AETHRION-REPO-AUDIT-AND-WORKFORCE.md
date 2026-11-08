@@ -170,3 +170,41 @@ The archive-to-current comparison uses exact names as discovery signals, not as 
 - JARVIS voice, speech and screen interactions are implemented in `aethrion-jarvis.js` and its authenticated Cloud Code endpoints; old `initJarvis`/screen helper names are not the current lifecycle API.
 
 These mappings mean the initial exact-name mismatch count must not be reported as 199 broken features. Remaining candidates must be classified individually as (a) current equivalent, (b) renamed/aliased, (c) intentionally retired, or (d) genuinely missing and requiring restoration. Old HTML/JS must not be copied wholesale because it predates current auth, routing, quota and security contracts.
+
+
+## 2026-11-08 additional defect fixes and recalled delivery rules
+
+### The seven delivery rules (the exact operating sequence)
+1. Preserve all existing work and PR #56; do not overwrite or discard earlier changes.
+2. Work only on the isolated safe development branch until reviewed.
+3. Treat the main website and Back4App backend as one integrated product, while keeping their deployments separate.
+4. Create every required source, configuration, service, test and documentation file; do not leave placeholder links or fake UI.
+5. Test each feature independently, including its failure and permission paths, before calling it complete.
+6. Production merge and Back4App deployment require separate explicit approval.
+7. Never label a feature working or complete until its real code path and tests prove it.
+
+### The researched 12-project architecture set
+These are reference projects/patterns, not twelve packages to blindly install into the static website:
+1. Paperclip — agent organization, tasks, budgets, approvals and audit.
+2. CrewSpace — team workspace / collaborative agent work pattern.
+3. LangGraph — stateful, checkpointed multi-step agent workflows.
+4. OpenAI Agents SDK — scoped tools, handoffs, guardrails and sessions.
+5. Microsoft Agent Framework — multi-turn, memory, workflows, human-in-the-loop and hosting.
+6. Hermes — reusable agent runtime / adapter integration.
+7. Pipecat — realtime audio/video pipeline pattern.
+8. LiveKit — realtime media transport and room/session infrastructure.
+9. UI-TARS — visual UI-agent research/reference; must not imply unrestricted OS control.
+10. OpenHands — isolated coding-agent workspace pattern.
+11. CrewAI — role-based multi-agent task collaboration.
+12. agent-browser — controlled browser automation with explicit session scope.
+
+The implementation should adapt compatible interfaces to the existing AETHRION stack, not embed every framework or import code without license and runtime review. Current research confirms the OpenAI Agents SDK's handoff/guardrail orchestration model, Microsoft Agent Framework's workflows/memory/checkpoint and human approval concepts, and Paperclip's external runtime adapters, budget governance and audit model. <https://developers.openai.com/tracks/building-agents> <https://learn.microsoft.com/en-us/agent-framework/> <https://docs.paperclip.ing/>
+
+### Confirmed follow-up UI routing defects fixed
+1. `aethrion-home-workspace.js` assigned `openFullAIPanel` twice; the final assignment silently discarded the first assignment's saved-conversation history loader. The final handler now retains the history load, marks successful initialization, and resets the marker if loading fails so a later open can retry.
+2. `aethrion-video-editor.js` overrode the core's correct `openVideoStudio` implementation and sent the user into the ordinary AETHRION AI chat prompt. It now routes to the dedicated `videoEditorOverlay` through `openVideoEditor`.
+3. `aethrion-core.js` installed `openVizyonSupport` as a hard navigation to `/iletisim.html`, preventing the legacy in-app support panel from being used even though the support panel and `vizyonSupportAI` Cloud Function exist. It now opens `openAethrionSupport` when available and retains the contact page as fallback.
+4. Regression smoke assertions now cover all three routing defects plus Workforce panel integrity and privileged moderator boundaries.
+
+### 249-item acceptance status
+The 249 JARVIS/security-video entries remain acceptance criteria, not a statement that all 249 are already implemented. Each must be marked only after its frontend path, backend/service dependency, authorization, error state, provider configuration and browser/device test are evidenced. The seven rules and 12-project reference set are additive and do not reduce or replace those 249 requirements or the user's 10 additional security findings.
