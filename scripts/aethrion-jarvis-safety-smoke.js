@@ -156,6 +156,11 @@ assert.match(supportFunction, /enforceRateLimitStrict\('vizyonSupportAI:/, 'Supp
 assert.doesNotMatch(supportFunction, /getAllUsers|assignAdmin|setUserRole|banUser|unbanUser|getTeamChatHistory|getPrivateFounderEmail/, 'Support must not expose private account/team data or execute admin commands.');
 assert.match(supportFunction, /UNTRUSTED_USER_MESSAGE/, 'Support must delimit untrusted user input.');
 assert.match(supportUi, /textContent = String\(text \|\| ''\)/, 'Support replies must render as text, not HTML.');
+
+assert.match(legacySource, /aethrionInitialized/, 'Support chat must not clear its current-session transcript every time the panel opens.');
+assert.match(legacySource, /forwardAethrionSupportToFounder/, 'Authenticated users must be able to explicitly escalate a support transcript to the founder.');
+assert.match(legacySource, /Parse\.Cloud\.run\('sendFounderMessage'/, 'Founder escalation must use the server-authorized founder inbox function.');
+
 assert.doesNotMatch(supportUi, /admin\.tr\.reis@gmail\.com/, 'Support frontend must not hardcode a founder identity.');
 
 
