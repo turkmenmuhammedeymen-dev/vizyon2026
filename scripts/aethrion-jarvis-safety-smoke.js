@@ -40,6 +40,15 @@ for (const state of ['listening', 'speaking', 'busy', 'error']) {
 
 // High-cost routes must fail closed through the strict limiter.
 assert.match(cloud, /async function enforceRateLimitStrict\(/, 'Strict fail-closed limiter is required.');
+assert.match(cloud, /async function _aethrionValidatePublicHttpsBaseUrl\(/, 'Configurable outbound gateways must reject unsafe destinations.');
+assert.match(cloud, /hostname !== 'script.google.com'/, 'Google Apps Script must use the exact approved host.');
+assert.match(cloud, /query.length > 400/, 'Web search input must be bounded.');
+assert.match(cloud, /webSearch:' \+ \(user \? user.id : 'internal-master'\)/, 'Web search must be authenticated or internal master-key only.');
+assert.match(cloud, /searchGif:' \+ user.id/, 'GIF search must be rate-limited per user.');
+assert.match(cloud, /translateWithDeepL:' \+ user.id/, 'DeepL translation must be rate-limited per user.');
+assert.match(cloud, /uploadedBytes.length > 8 \* 1024 \* 1024/, 'File analysis must validate decoded bytes server-side.');
+assert.match(cloud, /allowedMediaTypes = \[/, 'Media analysis must enforce an explicit MIME allowlist.');
+assert.match(cloud, /liveScreenBytes.length > 2 \* 1024 \* 1024/, 'Live screen frames must have a decoded-byte limit.');
 const voice = section(cloud, 'Parse.Cloud.define("vizyonAlVoiceChat"', 'Parse.Cloud.define("videoStudioProcess"');
 const screen = section(cloud, 'Parse.Cloud.define("vizyonAlScreenRead"', 'Parse.Cloud.define("vizyonAlLiveScreenStream"');
 const liveScreen = section(cloud, 'Parse.Cloud.define("vizyonAlLiveScreenStream"', 'Parse.Cloud.define("vizyonAlFileAnalyze"');
