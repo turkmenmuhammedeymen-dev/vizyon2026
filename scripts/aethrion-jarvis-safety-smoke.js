@@ -111,7 +111,7 @@ assert.match(workforceUi, /Harici sistemlerde işlem yapılmadı/, 'UI must not 
 assert.match(cloud, /Parse\.Cloud\.run\('webSearch'/, 'Research workers must use the read-only web search adapter.');
 assert.match(cloud, /Parse\.Cloud\.run\('vizyonAlFileAnalyze'/, 'Workforce must use the authenticated file-analysis adapter.');
 assert.match(workforceUi, /readAsDataURL/, 'Workforce UI must upload only a user-selected file.');
-assert.match(workforceUi, /file\.size > 8 \* 1024 \* 1024/, 'Workforce UI must enforce the 8 MB file limit.');
+assert.match(workforceUi, /selectedFile\.size > 8 \* 1024 \* 1024/, 'Workforce UI must enforce the 8 MB file limit.');
 assert.match(workforceUi, /researchUsed/, 'Workforce UI must disclose whether web research was used.');
 assert.match(workforceUi, /fileUsed/, 'Workforce UI must disclose whether file analysis was used.');
 
