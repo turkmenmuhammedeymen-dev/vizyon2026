@@ -59,6 +59,7 @@ assert.match(jarvis, /id="aeJvCaption"/, 'Realtime captions must have an accessi
 assert.match(jarvis, /id="aeJvExpand"/, 'JARVIS panel must provide an expand control.');
 assert.match(css, /prefers-contrast:more/, 'JARVIS must support high-contrast mode.');
 assert.match(css, /prefers-reduced-motion:reduce/, 'JARVIS must respect reduced-motion preferences.');
+assert.match(jarvis, /facingMode:\{ideal:'environment'\}/, 'Camera should fall back gracefully when a device has no environment-facing lens.');
 assert.match(jarvis, /async function analyzeCameraSnapshot\(/, 'User-initiated single-frame camera analysis must exist.');
 assert.match(jarvis, /async function startLiveScreenSession\(/, 'Explicit live screen session must exist.');
 assert.match(jarvis, /async function startLiveCameraSession\(/, 'Explicit live camera session must exist.');
@@ -75,6 +76,9 @@ assert.match(jarvis, /function exportTranscript\(/, 'Conversation export must ex
 assert.match(jarvis, /rows\.join\('\\n\\n'\)\+'\\n'/, 'Transcript export must use real line breaks.');
 assert.match(jarvis, /function clearTranscript\(/, 'User-controlled visible transcript deletion must exist.');
 assert.match(jarvis, /type:'response.cancel'/, 'Realtime response interruption must exist.');
+assert.match(backend, /transcription: \{ model: 'gpt-live-transcribe', language: transcriptionLanguage \}/, 'Realtime session must enable the transcription events consumed by the UI.');
+assert.match(backend, /\['tr', 'en', 'de', 'fr', 'es', 'ar'\]/, 'Realtime transcription language must be allowlisted.');
+assert.match(jarvis, /jarvisCreateRealtimeClientSecret',\{language:String\(speechLanguage\|\|'tr-TR'\)\.slice\(0,2\)\}/, 'Realtime session creation must pass the selected speech language.');
 assert.match(jarvis, /jarvisSavePreferences/, 'Voice preferences must be persisted to the signed-in account.');
 assert.match(jarvis, /u\.onstart=function\(\)\{status\(.+speaking/s, 'Speaking state must follow speech playback.');
 
@@ -187,7 +191,10 @@ const indexHtml = fs.readFileSync('index.html', 'utf8');
 const panelsJs = fs.readFileSync('aethrion-panels.js', 'utf8');
 assert.match(cloud, /"AethrionWorkforceAudit": \["user_id", "task_id", "worker_ids", "state", "worker_count", "successful_workers", "failed_workers", "research_used", "file_used", "memory_used", "created_at"\]/, 'Workforce audit class must be registered by initSchemas.');
 assert.match(cloud, /AETHRION_WORKFORCE_WORKERS = /, 'AETHRION workforce registry must exist.');
-assert.equal((cloud.match(/"id":"[a-z_]+","name":/g) || []).length, 62, 'Workforce registry must contain 62 specialist roles.');
+const workforceIds = [...cloud.matchAll(/\{"id":"([a-z_]+)","name":/g)].map(function (m) { return m[1]; });
+assert.ok(workforceIds.length >= 63, 'Workforce registry must contain more than 62 specialist roles.');
+assert.equal(new Set(workforceIds).size, workforceIds.length, 'Workforce specialist IDs must be unique.');
+assert.match(workforceCatalog, /workerCount: AETHRION_WORKFORCE_WORKERS\.length/, 'Catalog must disclose its actual worker count.');
 assert.match(cloud, /Parse\.Cloud\.define\("aethrionWorkforceCatalog"/, 'Workforce catalog endpoint must exist.');
 assert.match(cloud, /Parse\.Cloud\.define\("aethrionWorkforceRun"/, 'Workforce run endpoint must exist.');
 assert.match(cloud, /maxParallelWorkers: 3/, 'Workforce concurrency must be bounded to three specialists.');
@@ -288,8 +295,9 @@ assert.match(workforceRun, /AethrionWorkforceAudit/, 'Workforce task lifecycle m
 assert.match(workforceRun, /taskState: taskState/, 'Workforce response must expose completed/partial/failed task state.');
 assert.match(workforceRun, /auditSaved: auditSaved/, 'Workforce response must disclose audit persistence outcome.');
 
-assert.match(workforceUi, /result\.workers\.length !== 62/, 'UI must reject incomplete specialist catalogs.');
-assert.match(workforceUi, /new Set\(ids\)\.size !== 62/, 'UI must reject duplicate specialist catalog IDs.');
+assert.match(workforceUi, /result\.workers\.length < 63/, 'UI must require more than 62 specialist records.');
+assert.match(workforceUi, /result\.workerCount !== result\.workers\.length/, 'UI must validate the server-reported catalog count.');
+assert.match(workforceUi, /new Set\(ids\)\.size !== result\.workerCount/, 'UI must reject duplicate specialist catalog IDs.');
 assert.match(workforceUi, /worker\.usedTools/, 'UI must show tools used by each specialist.');
 
 // Privileged user-management endpoints must follow the role-access matrix.
