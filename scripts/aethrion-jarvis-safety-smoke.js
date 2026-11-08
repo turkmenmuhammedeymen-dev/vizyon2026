@@ -281,6 +281,8 @@ assert.match(workforceUi, /aewResponsiveStyles/, 'Workforce panel must have a na
 const workforceCatalog = section(cloud, 'Parse.Cloud.define("aethrionWorkforceCatalog"', 'Parse.Cloud.define("aethrionWorkforceRun"');
 const workforceRun = section(cloud, 'Parse.Cloud.define("aethrionWorkforceRun"', 'Parse.Cloud.define("vizyonAlDeveloper"');
 assert.match(cloud, /function _aethrionWorkforceAllowedTools\(worker\)/, 'Every specialist must resolve an explicit tool allowlist.');
+const workforceResearchAllowlist = section(cloud, 'var AETHRION_WORKFORCE_RESEARCH_TOOL_IDS = [', '];');
+assert.equal((workforceResearchAllowlist.match(/'[a-z_]+(?=,|\\s*$)/gm) || []).length, 8, 'Only the eight dedicated Research specialists may receive web-search context.');
 assert.match(workforceCatalog, /allowedTools: _aethrionWorkforceAllowedTools\(w\)/, 'Catalog must disclose each worker tool permission.');
 assert.match(workforceRun, /workerIds\.length > 3/, 'Server must reject more than three explicitly selected specialists.');
 assert.match(workforceRun, /new Set\(workerIds\)\.size/, 'Server must reject duplicate specialist IDs.');
