@@ -1987,7 +1987,7 @@ Parse.Cloud.define("callGemini", async function (request) {
     var key = await getAPIKey('GEMINI_KEY');
     if (!key) return null;
     try {
-        var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=' + key;
+        var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + key;
         var res = await fetch(url, {
             method: "POST",
             headers: { 'Content-Type': 'application/json' },
@@ -2318,7 +2318,7 @@ async function callCustomAIWithSingleKey(keyName, rawValue, prompt) {
         model = 'deepseek-chat';
         requestBody = { model: model, messages: [{ role: 'user', content: prompt }], temperature: 0.7, max_tokens: 1000 };
     } else if (lname.indexOf('gemini') !== -1 || lname.indexOf('google') !== -1) {
-        targetUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=' + rawValue;
+        targetUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + rawValue;
         authHeader = null;
         requestBody = { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.7, maxOutputTokens: 1000 } };
     } else if (lname.indexOf('openrouter') !== -1 || lname.indexOf('router') !== -1) {
@@ -3383,7 +3383,7 @@ Parse.Cloud.define("vizyonAlScreenRead", async function (request) {
     var key = await getAPIKey('GEMINI_KEY');
     if (!key) return { success: false, error: 'GEMINI_KEY Config\'de tanımlı değil!' };
 
-    var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=' + key;
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + key;
     try {
         var res = await fetch(url, {
             method: 'POST',
@@ -3434,7 +3434,7 @@ Parse.Cloud.define("vizyonAlLiveScreenStream", async function (request) {
     else if (mode === 'developer') question = 'Bu ' + subject + ' kod, terminal veya hata mesajı var mı? Varsa analiz et.';
     else question = 'Bu ' + subject + ' ne var? Çok kısa açıkla (max 2 cümle). Önceki: "' + previousDescription + '"';
 
-    var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=' + key;
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + key;
     try {
         var res = await fetch(url, {
             method: 'POST',
@@ -3447,7 +3447,7 @@ Parse.Cloud.define("vizyonAlLiveScreenStream", async function (request) {
         var data = await res.json();
         if (!res.ok || data.error) return { success: false, error: (data.error && data.error.message) || 'HTTP ' + res.status };
         if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
-            return { success: true, reply: data.candidates[0].content.parts[0].text, model: 'gemini-2.0-flash-live', source: source };
+            return { success: true, reply: data.candidates[0].content.parts[0].text, model: 'gemini-3.8-flash', source: source };
         }
         return { success: false, error: 'Beklenmedik format' };
     } catch (e) { return { success: false, error: e.message }; }
@@ -3493,7 +3493,7 @@ Parse.Cloud.define("vizyonAlFileAnalyze", async function (request) {
             var allowedMediaTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/mp4', 'video/mp4', 'video/webm', 'video/quicktime'];
             if (allowedMediaTypes.indexOf(fileType) === -1) return { success: false, error: 'Bu medya MIME türü güvenli analiz listesinde değil.' };
             var mimeType = fileType;
-            var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=' + key;
+            var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + key;
             var res = await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
