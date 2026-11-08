@@ -244,6 +244,28 @@ Status: implementation baseline and acceptance matrix. This document is not a cl
 - Existing file-analysis behavior, compatibility names, and the 28-model catalogue were not intentionally removed.
 - These are feature-branch changes only. They do not prove mobile pairing, live phone camera relay, OS-level desktop control, video rendering, YouTube upload, or provider availability.
 
+## Current feature-branch implementation status (2026-11-08)
+
+This checklist currently contains **249 acceptance items**. The checkboxes are intentionally not mass-checked: a source-code change or green static workflow is not proof that the end-to-end capability is working.
+
+### Implemented in this feature branch, pending separate deployment
+- [x] JARVIS agent chat mode is routed through the authenticated `vizyonAlAgent` Cloud Code endpoint. This endpoint currently remains an agent-prompt wrapper around `vizyonAlChat`; it is not an OS tool executor.
+- [x] Speech-recognized messages route through `vizyonAlVoiceChat`; duplicate user message rendering was removed.
+- [x] Browser speech UI has a selectable language set (Turkish, English, German, French, Spanish, Arabic), speech output cancellation, and visible listening/thinking/speaking/error orb colors. Full-duplex Realtime/WebRTC barge-in and wake-word are not implemented.
+- [x] User-started one-frame screen analysis uses the browser permission picker and stops the selected stream after one frame.
+- [x] Opt-in JARVIS memory backend and UI controls were added: private-env-only encryption key, AES-GCM encrypted values, per-user ACL/ownership filters, explicit consent, expiry, listing and deletion, plus a bounded cleanup job.
+- [x] Video 2–5 architecture/security criteria were documented; the JARVIS safety smoke workflow now statically checks memory consent/encryption/ownership/deletion rules.
+
+### Still not implemented or not yet verified end-to-end
+- [ ] Back4App must be configured with a private `JARVIS_MEMORY_ENCRYPTION_KEY` value (at least 32 characters), then `back4app/main.js` must be deployed separately. Expired-memory cleanup job must be scheduled.
+- [ ] Real user-account integration tests for memory isolation, opt-out, expiry, deletion, provider prompt inclusion, and key rotation.
+- [ ] QR pairing server, desktop companion installer, mobile app/QR scanner, authenticated device registry, WebRTC phone-camera relay, and `python jarvis_server.py`.
+- [ ] Native Windows/macOS/Linux app and browser agents with explicit permissions, sandboxing, signed updates and real OS task execution.
+- [ ] Actual FFprobe/Whisper/scene/silence analysis, editable EDL, FFmpeg render, output quality verification, YouTube OAuth, resumable upload and verified channel publication.
+- [ ] Real full-duplex audio, wake-word, interruption/barge-in, neural voice and speech-synchronized avatar.
+- [ ] Official social connectors and OAuth tokens, real notifications, weather provider, system resource bridge and approved local app/media controls.
+- [ ] Full static+dynamic penetration review for all legacy Cloud Functions, atomic distributed rate limiting, dependency and license audit, CORS/CSRF/SSRF tests, plus actual device and preview deployment regression tests.
+
 ## Release gate
 Do not mark the project complete until every checklist item has a status and evidence. A checked box requires an automated test, a verified provider configuration, or a documented manual test. A successful GitHub commit is not evidence of a successful production deployment.
 
