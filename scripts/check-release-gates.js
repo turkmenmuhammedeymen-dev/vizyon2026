@@ -14,6 +14,8 @@ const checks = [
   ['SENTRIX tracker pinned, never @main', !fs.readdirSync('.').filter(f=>f.endsWith('.html')).some(f=>/SENTRIX@main/.test(rd(f)))],
   ['Safe error helper used, no raw e.message returns', /function _aeSafeMsg/.test(main) && !/error: (e|err|error)\.message/.test(main)],
   ['CSP header present', /Content-Security-Policy/.test(rd('vercel.json'))],
+  ['Legacy pages use Parse 6.0.0', !fs.readdirSync('.').filter(f => f.endsWith('.html')).some(f => /parse\/5\.0\.0/.test(rd(f)))],
+  ['Chat history opens individual sessions', /data-open=/.test(rd('aethrion-studio-panels.js'))],
   ['No private key literals in front-end scripts', !fs.readdirSync('.').filter(f => f.endsWith('.js')).some(f => /sk-[A-Za-z0-9]{32,}|AIza[0-9A-Za-z_-]{35}/.test(rd(f)))]
 ];
 let bad = 0;
