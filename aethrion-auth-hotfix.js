@@ -259,6 +259,8 @@
     if(field('loginTermsCheck')&&!field('loginTermsCheck').checked){notify('Devam etmek için Kullanıcı Sözleşmesi’ni kabul et.','warning');return false}
     if(field('loginPrivacyCheck')&&!field('loginPrivacyCheck').checked){notify('Devam etmek için Gizlilik Politikası’nı kabul et.','warning');return false}
     if(!window.Parse||!window.Parse.User||!window.Parse.Cloud){notify('Hesap servisi hazır değil. Sayfayı yenileyip tekrar dene.','error');return false}
+    if(window.__aethrionLoginInFlight){notify('Giriş isteğin zaten işleniyor. Lütfen bekle.','warning');return false}
+    window.__aethrionLoginInFlight=true;
     try{
       var user=null,directError=null,cloudResult=null;
       // First use the Parse browser login. Older accounts with a non-email username
@@ -339,7 +341,7 @@
     }catch(e){
       notify('Giriş tamamlanamadı: '+String(e&&e.message||e),'error');
       return false;
-    }finally{finishLoginVideoStage();releaseAuth()}
+    }finally{window.__aethrionLoginInFlight=false;finishLoginVideoStage();releaseAuth()}
   };
   window.verifyAccount=async function(){
     var email=value('verifyEmail').toLowerCase(),code=value('verifyCode');
