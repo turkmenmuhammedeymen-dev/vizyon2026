@@ -7792,35 +7792,43 @@ try{ if(typeof window.sendVizyonSupportMessage!=="function"||__OVER.indexOf("sen
 };}catch(e){console.warn("[legacy] sendVizyonSupportMessage",e);}
 try{ if(typeof window.sendAethrionSupportMessage!=="function"||__OVER.indexOf("sendAethrionSupportMessage")>=0) window.sendAethrionSupportMessage=async function () {
     var input = document.getElementById('vizyonSupportInput');
-    if (!input) return;
-    var msg = input.value.trim();
-    if (!msg) return;
     var container = document.getElementById('vizyonSupportMessages');
-    if (!container) return;
-    container.innerHTML += '<div class="ai-message user">' + window.escapeHtml(msg) + '</div>';
-    input.value = '';
-    container.scrollTop = container.scrollHeight;
+    if (!input || !container || window.__aethrionSupportSending) return false;
+    var msg = String(input.value || '').trim();
+    if (!msg) return false;
+    if (msg.length > 2000) { if (typeof window.showNotification === 'function') window.showNotification('Destek mesajı en fazla 2.000 karakter olabilir.', 'warning'); return false; }
 
-    var isVizyonFounder = currentUser && currentUser.get('email') === 'admin.tr.reis@gmail.com';
+    function appendMessage(role, text) {
+        var row = document.createElement('div');
+        row.className = 'ai-message ' + role;
+        row.style.whiteSpace = 'pre-wrap';
+        row.textContent = String(text || '');
+        container.appendChild(row);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    window.__aethrionSupportSending = true;
+    var button = input.parentNode && input.parentNode.querySelector('button');
+    input.disabled = true;
+    if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
+    appendMessage('user', msg);
+    input.value = '';
 
     try {
         var result = await Parse.Cloud.run('vizyonSupportAI', { message: msg });
-        var reply = result.reply || 'Üzgünüm, şu anda cevap veremiyorum.';
-
-        if (isVizyonFounder) {
-            reply = '👑 Kurucu olarak size yardımcı olmaktan mutluluk duyarım. ' + reply;
-        }
-
-        if (result.forwardedToFounder) {
-            reply += '<br><br>📨 Bu talep kurucumuza iletilmiştir. En kısa sürede ilgilenecektir.';
-        }
-        container.innerHTML += '<div class="ai-message bot">' + window.escapeHtml(String(reply)).replace(/\\n/g, '<br>') + '</div>';
-        container.scrollTop = container.scrollHeight;
-    } catch (e) {
-        container.innerHTML += '<div class="ai-message bot">❌ Hata: ' + window.escapeHtml(e.message) + '</div>';
-        container.scrollTop = container.scrollHeight;
-        window.addLogError('AETHRION Destek hatası: ' + e.message);
+        appendMessage('bot', result && result.reply ? result.reply : 'Şu anda cevap veremiyorum.');
+        return !!(result && result.reply);
+    } catch (error) {
+        appendMessage('bot', 'Destek yanıtı alınamadı. Lütfen birkaç dakika sonra tekrar deneyin.');
+        try { if (typeof window.addLogError === 'function') window.addLogError('[AETHRION Support] Request failed: ' + String(error && error.message || error)); } catch (_) {}
+        return false;
+    } finally {
+        window.__aethrionSupportSending = false;
+        input.disabled = false;
+        if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
+        input.focus();
     }
+}
 };}catch(e){console.warn("[legacy] sendAethrionSupportMessage",e);}
 try{ if(typeof window.toggleVizyonPatrol!=="function"||__OVER.indexOf("toggleVizyonPatrol")>=0) window.toggleVizyonPatrol=function () {
     window.toggleAethrionPatrol();
