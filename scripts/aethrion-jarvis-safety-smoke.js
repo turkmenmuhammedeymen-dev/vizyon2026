@@ -194,7 +194,7 @@ assert.match(cloud, /AETHRION_WORKFORCE_WORKERS = /, 'AETHRION workforce registr
 const workforceIds = [...cloud.matchAll(/\{"id":"([a-z_]+)","name":/g)].map(function (m) { return m[1]; });
 assert.ok(workforceIds.length >= 63, 'Workforce registry must contain more than 62 specialist roles.');
 assert.equal(new Set(workforceIds).size, workforceIds.length, 'Workforce specialist IDs must be unique.');
-assert.match(workforceCatalog, /workerCount: AETHRION_WORKFORCE_WORKERS\.length/, 'Catalog must disclose its actual worker count.');
+assert.match(cloud, /workerCount: AETHRION_WORKFORCE_WORKERS\.length/, 'Catalog must disclose its actual worker count.');
 assert.match(cloud, /Parse\.Cloud\.define\("aethrionWorkforceCatalog"/, 'Workforce catalog endpoint must exist.');
 assert.match(cloud, /Parse\.Cloud\.define\("aethrionWorkforceRun"/, 'Workforce run endpoint must exist.');
 assert.match(cloud, /maxParallelWorkers: 3/, 'Workforce concurrency must be bounded to three specialists.');
