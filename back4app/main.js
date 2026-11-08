@@ -958,6 +958,7 @@ Parse.Cloud.define("initSchemas", async function (request) {
                     col === "createdAtClient" || col === "updatedAtClient" || col === "joined_at" ||
                     col === "submitted_at" || col === "expires_at" || col === "last_used_at" ||
                     col === "shared_at" || col === "last_message_at" || col === "created_at_client" ||
+                    col === "created_at" || col === "updated_at" ||
                     col === "week_start" || col === "last_reset" || col === "last_updated" ||
                     col === "deleted_at" || col === "edited_at") {
                     dummy.set(col, new Date());
@@ -1003,7 +1004,7 @@ Parse.Cloud.define("initSchemas", async function (request) {
 // ================================================================
 // ========== TEMEL FONKSİYONLAR ==================================
 // ================================================================
-var AETHRION_CLOUD_BUILD_ID = '2026-11-03-community-reliability-4';
+var AETHRION_CLOUD_BUILD_ID = '2026-11-08-jarvis-memory-1';
 Parse.Cloud.define("test", async function (request) {
     return {
         success: true,
@@ -11178,7 +11179,7 @@ Parse.Cloud.define('jarvisSaveMemory', async function(request) {
 Parse.Cloud.define('jarvisListMemory', async function(request) {
     var user = request.user;
     if (!user) throw new Error('Giriş yapmalısınız!');
-    if (user.get('jarvis_memory_enabled') !== true) throw new Error('Kalıcı bellek kapalı.');
+    // Inspection and deletion remain available after consent is switched off.
     var params = request.params || {};
     var scope = ['personal', 'project'].indexOf(params.scope) >= 0 ? params.scope : null;
     var projectId = String(params.projectId || '').trim();
