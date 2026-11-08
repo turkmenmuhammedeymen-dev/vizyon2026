@@ -137,6 +137,6 @@ Bu projelerden doğrudan kod kopyalanması hedeflenmez. Entegrasyon öncesi lisa
 - Node.js security best practices: https://nodejs.org/learn/getting-started/security-best-practices
 - npm dependency audit: https://docs.npmjs.com/auditing-package-dependencies-for-security-vulnerabilities
 
-## 7. Release condition
+## 8. Release condition
 
 Bu dokümandaki her madde; kod, CI kanıtı, sağlayıcı yapılandırması veya belgelenmiş gerçek cihaz testiyle doğrulanmadan tamamlandı sayılmaz. GitHub CI başarısı, PR commit'i veya statik tarama tek başına canlı sistemin çalıştığını kanıtlamaz.
