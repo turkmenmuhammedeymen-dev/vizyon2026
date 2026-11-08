@@ -235,14 +235,14 @@ Status: implementation baseline and acceptance matrix. This document is not a cl
 
 ## Implementation changes on the feature branch (not yet production deployed)
 - Agent mode routes through the authenticated `vizyonAlAgent` Cloud Code endpoint; the server prompt was tightened so it does not claim nonexistent tools or unrestricted permissions.
-- Voice-recognized messages use `vizyonAlVoiceChat`; the frontend avoids duplicate user-message bubbles.
+- Voice-recognized messages use `vizyonAlVoiceChat`; the frontend avoids duplicate user-message bubbles. The panel also contains an OpenAI Realtime WebRTC path using a short-lived server-minted client secret, DataChannel captions/events and interruption controls; provider/device behavior remains a live-test gate.
 - Orb state colors now distinguish listening (green), thinking (yellow), speaking (blue), and error (red); a stop-speech control was added.
-- A user-clicked, browser-native one-frame screen-analysis action was added. It requires HTTPS/browser support and the browser's screen-selection permission; the selected stream is stopped immediately after one frame is captured and sent to `vizyonAlScreenRead`.
-- Cloud Code voice, single-frame screen, live-screen and reminder routes use a strict fail-closed rate-limit wrapper. Existing unrelated routes still require a wider rate-limit audit.
+- User-clicked, browser-native one-frame screen and camera analysis are present. Live screen and live camera sessions also capture a frame every five seconds, require explicit browser permission, keep camera audio disabled, expose a stop control and stop on page hide or after ten minutes. Single-camera capture prefers (but does not require) a rear camera.
+- Cloud Code voice, Realtime client-secret creation, single-frame screen, live-screen/camera and reminder routes use strict fail-closed rate limits. Existing unrelated routes still require a wider rate-limit audit.
 - Screen and document inputs now carry explicit untrusted-content boundaries. FileCreate HTML output escapes user-supplied title/content to address an XSS injection risk.
 - Reminder creation now validates calendar dates/time strings, caps titles, and applies a strict per-account request limit.
 - Existing file-analysis behavior, compatibility names, and the 28-model catalogue were not intentionally removed.
-- These are feature-branch changes only. They do not prove mobile pairing, live phone camera relay, OS-level desktop control, video rendering, YouTube upload, or provider availability.
+- The source now targets the current stable `gemini-3.8-flash` model for screen/camera and multimodal file analysis; the retired Gemini 2.0 Flash endpoints are guarded by regression tests. These are feature-branch changes only. They do not prove provider credentials, mobile pairing, live phone camera relay, OS-level desktop control, video rendering or upload availability.
 
 ## Current feature-branch implementation status (2026-11-08)
 
@@ -250,9 +250,9 @@ This checklist currently contains **249 acceptance items**. The checkboxes are i
 
 ### Implemented in this feature branch, pending separate deployment
 - [x] JARVIS agent chat mode is routed through the authenticated `vizyonAlAgent` Cloud Code endpoint. This endpoint currently remains an agent-prompt wrapper around `vizyonAlChat`; it is not an OS tool executor.
-- [x] Speech-recognized messages route through `vizyonAlVoiceChat`; duplicate user message rendering was removed.
+- [x] Speech-recognized messages route through `vizyonAlVoiceChat`; duplicate user message rendering was removed. Full-duplex Realtime/WebRTC source is also present, but its real account/provider/browser behavior still needs end-to-end testing.
 - [x] Browser speech UI has a selectable language set (Turkish, English, German, French, Spanish, Arabic), speech output cancellation, and visible listening/thinking/speaking/error orb colors. Full-duplex Realtime/WebRTC barge-in and wake-word are not implemented.
-- [x] User-started one-frame screen analysis uses the browser permission picker and stops the selected stream after one frame.
+- [x] User-started one-frame screen analysis uses the browser permission picker and stops the selected stream after one frame. One-frame camera and bounded live screen/camera frame streams are present in source; hardware/provider tests remain pending.
 - [x] Opt-in JARVIS memory backend and UI controls were added: private-env-only encryption key, AES-GCM encrypted values, per-user ACL/ownership filters, explicit consent, expiry, listing and deletion, plus a bounded cleanup job.
 - [x] Video 2–5 architecture/security criteria were documented; the JARVIS safety smoke workflow now statically checks memory consent/encryption/ownership/deletion rules.
 
@@ -262,7 +262,7 @@ This checklist currently contains **249 acceptance items**. The checkboxes are i
 - [ ] QR pairing server, desktop companion installer, mobile app/QR scanner, authenticated device registry, WebRTC phone-camera relay, and `python jarvis_server.py`.
 - [ ] Native Windows/macOS/Linux app and browser agents with explicit permissions, sandboxing, signed updates and real OS task execution.
 - [ ] Actual FFprobe/Whisper/scene/silence analysis, editable EDL, FFmpeg render, output quality verification, YouTube OAuth, resumable upload and verified channel publication.
-- [ ] Real full-duplex audio, wake-word, interruption/barge-in, neural voice and speech-synchronized avatar.
+- [ ] Live provider/browser/device verification for full-duplex audio, interruption/barge-in, voice stability, reconnect and microphone failure paths. A legacy opt-in wake-word toggle exists but is not an always-on wake-word service; neural voice and speech-synchronized avatar are not verified.
 - [ ] Official social connectors and OAuth tokens, real notifications, weather provider, system resource bridge and approved local app/media controls.
 - [ ] Full static+dynamic penetration review for all legacy Cloud Functions, atomic distributed rate limiting, dependency and license audit, CORS/CSRF/SSRF tests, plus actual device and preview deployment regression tests.
 
@@ -348,3 +348,12 @@ Do not mark the project complete until every checklist item has a status and evi
 - HTML output escaping and untrusted-document/screen prompt boundaries are implemented on the feature branch; they are defense-in-depth and do not guarantee prompt-injection immunity.
 - No `jarvis_server.py`, native desktop companion, QR pairing broker, WebRTC phone-camera relay, FFmpeg execution service or YouTube OAuth/upload connector has been claimed as implemented.
 - Current public JARVIS pages and backend functions require end-to-end account/provider tests before any capability is labelled live.
+
+
+## Source state on 2026-11-08 after follow-up changes
+
+The current feature branch contains the following additional source changes: migration away from retired Gemini 2.0 Flash model IDs to the stable Gemini 3.8 Flash model; preferred-not-required rear-camera constraints for laptop/mobile compatibility; stricter global-unicast IPv6 validation for configurable outbound gateways; Realtime session and camera URL-guard regression assertions; a refreshed JARVIS browser cache key and Back4App build identifier.
+
+The Realtime browser path follows the current OpenAI WebRTC client-secret flow (server-minted short-lived credential, browser-side peer connection, SDP exchange and DataChannel event handling). References: [OpenAI Realtime WebRTC](https://developers.openai.com/api/docs/guides/voice-webrtc) and [Gemini 3.8 Flash model](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash).
+
+**Do not mark the 249-item baseline complete.** These new checks are static regression assertions. They do not replace a real authenticated Back4App deployment, valid provider credentials, browser permission tests, multi-account memory isolation tests, microphone/camera hardware tests, or a full security review. Video creation/rendering/YouTube publishing remains outside the current assignment.
