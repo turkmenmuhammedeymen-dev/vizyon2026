@@ -106,6 +106,13 @@ assert.match(cloud, /sessionToken: user\.getSessionToken\(\)/, 'Agent handoffs m
 assert.match(workforceUi, /aethrionWorkforceRun/, 'Workforce UI must call the authenticated run endpoint.');
 assert.match(workforceUi, /workerIds: selected\.slice\(0, 3\)/, 'Workforce UI must cap explicit worker selection.');
 assert.match(workforceUi, /Harici sistemlerde işlem yapılmadı/, 'UI must not claim external actions were executed.');
+assert.match(cloud, /Parse\.Cloud\.run\('webSearch'/, 'Research workers must use the read-only web search adapter.');
+assert.match(cloud, /Parse\.Cloud\.run\('vizyonAlFileAnalyze'/, 'Workforce must use the authenticated file-analysis adapter.');
+assert.match(workforceUi, /readAsDataURL/, 'Workforce UI must upload only a user-selected file.');
+assert.match(workforceUi, /file\.size > 8 \* 1024 \* 1024/, 'Workforce UI must enforce the 8 MB file limit.');
+assert.match(workforceUi, /researchUsed/, 'Workforce UI must disclose whether web research was used.');
+assert.match(workforceUi, /fileUsed/, 'Workforce UI must disclose whether file analysis was used.');
+
 assert.match(indexHtml, /aethrion-workforce\.js/, 'Workforce UI must be loaded by the homepage.');
 assert.match(panelsJs, /openAethrionWorkforcePanel: \['#aethrionWorkforcePanel'\]/, 'Workforce panel must be registered with the panel router.');
 assert.match(app, /AETHRION AI Workforce/, 'Workforce must be reachable from the workspace menu.');
