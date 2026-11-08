@@ -11238,6 +11238,25 @@ Parse.Cloud.define('jarvisDeleteAllMemory', async function(request) {
     var records = await query.find({ useMasterKey: true });
     for (var i = 0; i < records.length; i++) await records[i].destroy({ useMasterKey: true });
     return { success: true, deletedCount: records.length };
+Parse.Cloud.job('cleanupExpiredJarvisMemory', async function(request) {
+    var Memory = Parse.Object.extend('JarvisMemory');
+    var cutoff = new Date();
+    var deleted = 0;
+    // Bounded batches keep a scheduled cleanup job predictable.
+    for (var batch = 0; batch < 10; batch++) {
+        var query = new Parse.Query(Memory);
+        query.lessThanOrEqualTo('expires_at', cutoff);
+        query.ascending('expires_at');
+        query.limit(100);
+        var records = await query.find({ useMasterKey: true });
+        if (!records.length) break;
+        for (var i = 0; i < records.length; i++) {
+            await records[i].destroy({ useMasterKey: true });
+            deleted++;
+        }
+        if (records.length < 100) break;
+    }
+    return { success: true, deletedCount: deleted, batchLimit: 1000 };
 });
 
 // ================================================================
