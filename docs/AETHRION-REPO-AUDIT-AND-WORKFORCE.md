@@ -101,6 +101,10 @@ Additional reviewed ecosystems include CrewAI, Open Interpreter, OpenAI/Claude C
 - Record action outcome and approval metadata without logging secret payloads.
 - A failed provider or rate limiter must fail closed for privileged/high-cost actions.
 
+## Authentication transition finding
+
+The login handler awaited a 12-second success video. If a browser left the video playback promise pending without firing a `playing` or `error` event, the authenticated session could remain stuck before the dashboard transition. A 15-second hard fallback now removes the transition overlay and allows the authenticated dashboard flow to continue; successful playback clears the fallback and retains the intended 12-second experience.
+
 ## Next validation and integration gates
 
 - Run Node syntax checks for `app.js`, `aethrion-panels.js`, `aethrion-workforce.js`, `aethrion-legacy.js` and `back4app/main.js`.
