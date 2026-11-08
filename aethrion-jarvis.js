@@ -23,7 +23,7 @@ function exportTranscript(){
   var body=item.querySelector('.ae-jv-body');return role+': '+(body?body.textContent:'');
  });
  if(!rows.length){status('Dışa aktarılacak konuşma yok.','idle');return;}
- var blob=new Blob([rows.join('\\n\\n')+'\\n'],{type:'text/plain;charset=utf-8'});
+ var blob=new Blob([rows.join('\n\n')+'\n'],{type:'text/plain;charset=utf-8'});
  var url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='aethrion-jarvis-konusma-'+new Date().toISOString().slice(0,10)+'.txt';
  document.body.appendChild(link);link.click();link.remove();window.setTimeout(function(){URL.revokeObjectURL(url);},1000);
  status('Konuşma metni cihazına indirildi.','success');
