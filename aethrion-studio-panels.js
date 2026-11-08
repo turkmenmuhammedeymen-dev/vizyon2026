@@ -1478,15 +1478,45 @@
         { id: 'act', label: '🧾 İşlem geçmişi', render: actPane }
       ]);
       function chatPane(p) {
-        p.innerHTML = '<div class="aep-card"><h3>💬 Sohbet geçmişi</h3><div class="aes-chat" id="aesHsC" style="max-height:480px"><p class="aep-muted">Yükleniyor…</p></div>' +
+        p.innerHTML = '<div class="aep-card"><h3>💬 Sohbet geçmişi</h3><div id="aesHsC" style="max-height:520px;overflow:auto"><p class="aep-muted">Yükleniyor…</p></div>' +
           '<div class="aep-row"><button type="button" class="aep-btn aep-primary" data-go="AETHRION AI">AETHRION AI\'da devam et</button></div></div>';
+        var box = $('#aesHsC', p);
+        function ts(x) { var t = new Date(x.time || x.createdAt || 0).getTime(); return isFinite(t) ? t : 0; }
+        function group(ms) {
+          var out = [], cur = null, GAP = 30 * 60 * 1000;
+          ms.forEach(function (x) {
+            if (!cur || (ts(x) && cur.last && ts(x) - cur.last > GAP)) { cur = { items: [], last: 0 }; out.push(cur); }
+            cur.items.push(x); if (ts(x)) cur.last = ts(x);
+          });
+          return out.reverse();
+        }
+        function msgHtml(x) {
+          var me = x.role === 'user' || x.sender === 'user';
+          return '<div class="aes-msg' + (me ? ' me' : '') + '"><small>' + (me ? 'Sen' : 'AETHRION') + (ts(x) ? ' · ' + esc(fdate(x.time || x.createdAt)) : '') + '</small>' +
+            esc(String(x.content || x.text || x.message || '')).replace(/\n/g, '<br>') + '</div>';
+        }
         call('getChatHistory').then(function (r) {
           var ms = (r && r.messages) || [];
-          $('#aesHsC', p).innerHTML = ms.length ? ms.slice(-80).map(function (x) {
-            var me = x.role === 'user' || x.sender === 'user';
-            return '<div class="aes-msg' + (me ? ' me' : '') + '"><small>' + (me ? 'Sen' : 'AETHRION') + (x.time || x.createdAt ? ' · ' + esc(fdate(x.time || x.createdAt)) : '') + '</small>' + esc(x.content || x.text || x.message || '') + '</div>';
-          }).join('') : empty('Kayıtlı sohbet bulunamadı.');
-        }, function (e) { $('#aesHsC', p).innerHTML = empty('Geçmiş yüklenemedi: ' + msgOf(e)); });
+          if (!ms.length) { box.innerHTML = empty('Kayıtlı sohbet bulunamadı.'); return; }
+          var sessions = group(ms);
+          function list() {
+            box.innerHTML = sessions.map(function (g, i) {
+              var first = g.items.filter(function (x) { return x.role === 'user' || x.sender === 'user'; })[0] || g.items[0];
+              var title = String(first.content || first.text || first.message || 'Sohbet').slice(0, 70);
+              return '<div class="aep-item" data-open="' + i + '" style="cursor:pointer"><span class="aep-item-name">' + esc(title) + '</span><small class="aep-muted">' +
+                g.items.length + ' mesaj' + (g.last ? ' · ' + esc(fdate(g.last)) : '') + '</small></div>';
+            }).join('');
+          }
+          function openSession(i) {
+            var g = sessions[i];
+            box.innerHTML = '<button type="button" class="aep-btn" data-back="1">← Sohbet listesi</button><div class="aes-chat">' + g.items.map(msgHtml).join('') + '</div>';
+          }
+          list();
+          box.addEventListener('click', function (e) {
+            var o = e.target.closest('[data-open]'); if (o) return openSession(+o.getAttribute('data-open'));
+            if (e.target.closest('[data-back]')) list();
+          });
+        }, function (e) { box.innerHTML = empty('Geçmiş yüklenemedi: ' + msgOf(e)); });
         p.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) P.openFeature(b.getAttribute('data-go')); });
       }
       function actPane(p) {
