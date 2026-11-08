@@ -9,3 +9,6 @@
 
 .ae-jv-actions #aeJvMemory{padding:0 9px;border:1px solid #85a9e044;background:#ffffff08;color:#d8e9fb;font-size:10px;font-weight:700;white-space:nowrap}
 .ae-jv-actions #aeJvMemory:disabled{opacity:.55;cursor:wait}
+
+.ae-jv-actions #aeJvLanguage{min-height:36px;max-width:62px;padding:0 5px;border:1px solid #85a9e044;border-radius:10px;background:#ffffff08;color:#d8e9fb;font:600 10px Inter,system-ui,sans-serif;color-scheme:dark}
+.ae-jv-actions #aeJvLanguage option{background:#0b1223;color:#f3f6ff}
