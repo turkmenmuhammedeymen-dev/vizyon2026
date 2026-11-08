@@ -179,3 +179,13 @@ assert.match(workforceUi, /className: 'aew-status'/, 'Workforce status node must
 assert.match(workforceUi, /panel\.querySelector\('\.aew-status'\)/, 'Catalog loading must update only the status node.');
 assert.doesNotMatch(workforceUi, /aew-shell > div > div:last-child > div:nth-child\(3\)/, 'Catalog loading must not target and erase the controls container.');
 assert.match(workforceUi, /aewResponsiveStyles/, 'Workforce panel must have a narrow-screen layout.');
+
+
+// Privileged user-management endpoints must follow the role-access matrix.
+const userDirectory = section(cloud, 'Parse.Cloud.define("getAllUsers"', '// ================================================================\\n// ========== AETHRION LOG');
+assert.match(userDirectory, /\['admin', 'founder'\]/, 'User directory must be limited to admin/founder.');
+assert.doesNotMatch(userDirectory, /moderator/, 'Moderators must not receive the unrestricted user directory.');
+const banEndpoint = section(cloud, 'Parse.Cloud.define("banUser"', 'Parse.Cloud.define("unbanUser"');
+assert.match(banEndpoint, /\['admin', 'founder'\]/, 'Unscoped user bans must be admin/founder only.');
+assert.match(banEndpoint, /target\.id === user\.id/, 'Self-ban must be rejected.');
+assert.match(banEndpoint, /targetRole/, 'Admin must not ban admin/founder accounts.');
