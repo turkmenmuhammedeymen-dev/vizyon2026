@@ -40,7 +40,7 @@ The known baseline is **259 requirements**: the existing 249-item JARVIS matrix 
 - Support replies are rendered with textContent. Guest support is allowed with strict rate limits; both support endpoints use static product context, and neither can list users, read private team chats, change roles, ban accounts or access other users' records.
 - The legacy full-screen JARVIS panel was restored with working open/close and microphone controls. It opens with the microphone off; wake-word mode requires a separate explicit user action, and closing the panel stops recognition and speech.
 - Deep-think, agent and developer Cloud Code wrappers now forward the authenticated session token to `vizyonAlChat`; the earlier master-key-only nested call did not carry the user's request identity.
-- AETHRION AI Workforce has a 62-role specialist registry, an authenticated catalog endpoint, a bounded three-worker parallel task endpoint, and a dedicated UI panel.
+- AETHRION AI Workforce has a 74-role specialist registry, an authenticated catalog endpoint, a bounded three-worker parallel task endpoint, and a dedicated UI panel.
 
 ### User-reported defects that remain release gates
 
@@ -57,9 +57,9 @@ The known baseline is **259 requirements**: the existing 249-item JARVIS matrix 
 
 These are not marked complete merely because their functions or DOM IDs exist.
 
-## AETHRION AI Workforce — 62 specialist roles
+## AETHRION AI Workforce — 74 specialist roles
 
-The registry is on-demand. It does not start 62 permanent model sessions. The user can request automatic routing or choose up to three specialists for a task. Each specialist runs through the authenticated AETHRION AI chat backend in agent mode, so the existing per-user daily AI quota and rate limits apply.
+The registry is on-demand. It does not start 74 permanent model sessions. The user can request automatic routing or choose up to three specialists for a task. Each specialist runs through the authenticated AETHRION AI chat backend in agent mode, so the existing per-user daily AI quota and rate limits apply.
 
 | Department | Specialist roles |
 |---|---|
@@ -72,6 +72,7 @@ The registry is on-demand. It does not start 62 permanent model sessions. The us
 | Data | Data Analyst, Metrics Analyst, Experiment Designer, Knowledge Curator |
 | Education | Learning Coach, Curriculum Designer, Assessment Designer, Language Tutor, Math & Science Tutor |
 | Integrations | Connector Specialist, Email & Calendar Specialist, Cloud Storage Specialist, Browser Agent Specialist, Social API Specialist, MCP Tool Specialist |
+| Additional quality & governance | Voice Interaction Engineer, Vision Quality Analyst, Realtime QA Engineer, API Contract Tester, Accessibility Auditor, Data Retention Auditor, Cloud Operations Analyst, Localization QA, Prompt Injection Reviewer, Identity & Session Engineer, Incident Postmortem Analyst, Browser Compatibility Tester |
 
 ### Current execution boundary
 
@@ -212,7 +213,7 @@ The 249 JARVIS/security-video entries remain acceptance criteria, not a statemen
 
 ## 2026-11-08 Workforce permission and task-flow hardening
 
-- Added a server-owned per-specialist tool allowlist. All 62 specialists may receive an explicitly user-selected file-analysis context; only the eight Research specialists are allowed to receive the read-only web-search context. No specialist receives arbitrary shell, desktop, browser-control, messaging, publishing, file-write or account-administration tools.
+- Added a server-owned per-specialist tool allowlist. All 74 specialists may receive an explicitly user-selected file-analysis context; only the eight Research specialists are allowed to receive the read-only web-search context. No specialist receives arbitrary shell, desktop, browser-control, messaging, publishing, file-write or account-administration tools.
 - The authenticated catalog now returns each specialist's allowed tools and declares the three-worker concurrency cap and text-only execution mode.
 - Explicit worker selections are rejected if they contain more than three IDs, malformed IDs, duplicates or IDs outside the registry. Invalid selections no longer silently fall back to automatic routing.
 - Research context is delivered only to specialists whose allowlist includes web search. Uploaded files are checked server-side for strict Base64 form and decoded byte size (8 MB) before the authenticated file-analysis handoff. The browser still enforces its own 8 MB selection limit.
@@ -222,7 +223,7 @@ The 249 JARVIS/security-video entries remain acceptance criteria, not a statemen
 - Static regression assertions now cover the selection boundary, allowlist, file-size enforcement, user-scoped audit record, task state, catalog integrity and tool-use disclosure.
 
 ### Remaining proof boundary
-These changes establish source-level permission boundaries and task outcome accounting. They do not prove live Back4App schema creation, database ACL behavior, provider credentials, real multi-account authorization, or browser/device interaction. Those require authenticated runtime tests against the deployed Back4App environment. The 62 specialists remain bounded text-model workers; the registry does not mean 62 separate persistent model sessions or 62 independently provisioned external tool accounts.
+These changes establish source-level permission boundaries and task outcome accounting. They do not prove live Back4App schema creation, database ACL behavior, provider credentials, real multi-account authorization, or browser/device interaction. Those require authenticated runtime tests against the deployed Back4App environment. The 74 specialists remain bounded text-model workers; the registry does not mean 62 separate persistent model sessions or 62 independently provisioned external tool accounts.
 
 
 ## 2026-11-08 source hardening follow-up
