@@ -162,7 +162,7 @@
       if (response.researchUsed) usedTools.push('web araştırması');
       if (response.fileUsed) usedTools.push('dosya analizi');
       if (response.memoryUsed) usedTools.push('izinli kişisel bellek');
-      status.textContent = 'Görev analizi tamamlandı' + (usedTools.length ? ' · Kullanılan kaynaklar: ' + usedTools.join(', ') : '') + '. Harici sistemlerde işlem yapılmadı; çıktılar uzman değerlendirmesidir.';
+      status.textContent = 'Görev ' + (response.taskState || 'tamamlandı') + ' · ' + response.workers.length + ' uzman sonucu' + (usedTools.length ? ' · Kullanılan kaynaklar: ' + usedTools.join(', ') : '') + (response.auditSaved ? ' · Denetim kaydı oluşturuldu' : ' · Denetim kaydı yazılamadı') + '. Harici sistemlerde işlem yapılmadı; çıktılar uzman değerlendirmesidir.';
     } catch (error) {
       status.textContent = 'Görev tamamlanamadı: ' + String(error && error.message || error).slice(0, 180);
       notify(status.textContent, 'error');
