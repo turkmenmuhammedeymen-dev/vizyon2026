@@ -932,6 +932,7 @@ Parse.Cloud.define("initSchemas", async function (request) {
         "AethrionAIUsage": ["user_email", "visitorKey", "date", "count"],
         "AethrionProjectAudit": ["team_id", "actor_id", "actor_role", "action", "target_id", "target_label", "source", "privacy_scrubbed", "created_at_server", "previous_role", "new_role"],
         "Reminder": ["user_email", "title", "date", "time", "is_sent", "created_at_client"],
+        "AethrionWorkforceAudit": ["user_id", "task_id", "worker_ids", "state", "worker_count", "successful_workers", "failed_workers", "research_used", "file_used", "memory_used", "created_at"],
         "JarvisMemory": ["user_id", "scope", "project_id", "memory_key", "encrypted_value", "source", "created_at", "updated_at", "expires_at"],
         // ✅ [YENİ] İş İlanları Mağazası
         "JobListing": ["job_number", "title", "owner_email", "owner_name", "job_type", "description", "salary", "payment_method", "image_url", "status", "accepted_by", "accepted_at", "views", "is_active"],
