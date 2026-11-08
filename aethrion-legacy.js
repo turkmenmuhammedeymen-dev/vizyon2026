@@ -7672,8 +7672,9 @@ try{ if(typeof window.openAethrionSupport!=="function"||__OVER.indexOf("openAeth
         input.value = '';
         input.focus();
     }
-    window.applyTranslations(currentLanguage);
-    window.addLogInfo('AETHRION Destek paneli açıldı');
+    try { if (typeof window.applyTranslations === 'function') window.applyTranslations(window.currentLanguage || 'tr'); } catch (translationError) { console.warn('[AETHRION Support] Translation unavailable:', translationError); }
+    try { if (typeof window.addLogInfo === 'function') window.addLogInfo('AETHRION Destek paneli açıldı'); } catch (logError) { console.warn('[AETHRION Support] Log unavailable:', logError); }
+    return true;
 };}catch(e){console.warn("[legacy] openAethrionSupport",e);}
 try{ if(typeof window.closeVizyonSupport!=="function"||__OVER.indexOf("closeVizyonSupport")>=0) window.closeVizyonSupport=function () {
     window.closeAethrionSupport();
@@ -7712,7 +7713,7 @@ try{ if(typeof window.sendAethrionSupportMessage!=="function"||__OVER.indexOf("s
         if (result.forwardedToFounder) {
             reply += '<br><br>📨 Bu talep kurucumuza iletilmiştir. En kısa sürede ilgilenecektir.';
         }
-        container.innerHTML += '<div class="ai-message bot">' + reply + '</div>';
+        container.innerHTML += '<div class="ai-message bot">' + window.escapeHtml(String(reply)).replace(/\\n/g, '<br>') + '</div>';
         container.scrollTop = container.scrollHeight;
     } catch (e) {
         container.innerHTML += '<div class="ai-message bot">❌ Hata: ' + window.escapeHtml(e.message) + '</div>';
