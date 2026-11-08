@@ -44,7 +44,7 @@ if(!document.querySelector('#mainSite,#splashScreen,#dashboard,#mainDashboard')|
 var css=document.createElement('link');css.rel='stylesheet';css.href='/aethrion-jarvis.css?v=20261022-1';document.head.appendChild(css);
 var launcher=node('button','ae-jv-launcher');launcher.type='button';launcher.setAttribute('aria-controls','aeJvPanel');launcher.setAttribute('aria-expanded','false');launcher.innerHTML='<span class="ae-jv-orb">A</span><span><b>AETHRION</b><small>AI · JARVIS</small></span>';
 var panel=node('section','ae-jv-panel');panel.id='aeJvPanel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','aeJvTitle');
-panel.innerHTML='<header class="ae-jv-head"><div><small>AETHRION INTELLIGENCE</small><h2 id="aeJvTitle">Sesli asistan</h2><p>Metin ve sesli sohbet</p></div><button id="aeJvClose" type="button" aria-label="Kapat">×</button></header><div class="ae-jv-modes"><button type="button" data-mode="normal" class="active" aria-pressed="true">AETHRION AI<small>Normal sohbet</small></button><button type="button" data-mode="agent" aria-pressed="false">AETHRION JARVIS<small>Görev asistanı</small></button></div><p id="aeJvNotice" class="ae-jv-notice">Mikrofon yalnızca ses düğmesine bastığında etkinleşir. Mesajın AI hizmetine gönderilebilir.</p><div id="aeJvStatus" class="ae-jv-status" role="status" aria-live="polite">Hazır. Mesajını yaz veya sesle konuş.</div><div id="aeJvMessages" class="ae-jv-messages"><div class="ae-jv-message ae-jv-assistant"><span class="ae-jv-label">AETHRION</span><p class="ae-jv-body">Merhaba! AETHRION AI ile sohbet edebilir veya JARVIS görev modunu seçebilirsin.</p></div></div><form id="aeJvForm" class="ae-jv-form"><textarea id="aeJvInput" maxlength="4000" rows="2" placeholder="Mesajını yaz…" aria-label="Mesajın"></textarea><div class="ae-jv-actions"><input id="aeJvFileInput" type="file" accept="image/*,application/pdf,audio/*,video/*,.docx,.xlsx,.xls,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.xml,.yaml,.yml,.log" hidden><button id="aeJvAttach" type="button" aria-label="Dosya ekle" title="Dosya ekle">📎 Dosya</button><button id="aeJvScreen" type="button" aria-label="Seçili ekranı analiz et" title="Yalnızca seçtiğin tek kare analiz edilir">▣ Ekran</button><button id="aeJvMic" type="button" aria-label="Sesle konuş">🎙️</button><button id="aeJvStopSpeech" type="button" aria-label="Sesli yanıtı durdur" title="Sesli yanıtı durdur">Durdur</button><span id="aeJvFileLabel">Yanıtları önemli konularda doğrula.</span><button id="aeJvSend" type="submit">Gönder ↗</button></div></form><footer>AETHRION · Intelligence Without Limits</footer>';
+panel.innerHTML='<header class="ae-jv-head"><div><small>AETHRION INTELLIGENCE</small><h2 id="aeJvTitle">Sesli asistan</h2><p>Metin ve sesli sohbet</p></div><button id="aeJvClose" type="button" aria-label="Kapat">×</button></header><div class="ae-jv-modes"><button type="button" data-mode="normal" class="active" aria-pressed="true">AETHRION AI<small>Normal sohbet</small></button><button type="button" data-mode="agent" aria-pressed="false">AETHRION JARVIS<small>Görev asistanı</small></button></div><p id="aeJvNotice" class="ae-jv-notice">Mikrofon yalnızca ses düğmesine bastığında etkinleşir. Mesajın AI hizmetine gönderilebilir.</p><div id="aeJvStatus" class="ae-jv-status" role="status" aria-live="polite">Hazır. Mesajını yaz veya sesle konuş.</div><div id="aeJvMessages" class="ae-jv-messages"><div class="ae-jv-message ae-jv-assistant"><span class="ae-jv-label">AETHRION</span><p class="ae-jv-body">Merhaba! AETHRION AI ile sohbet edebilir veya JARVIS görev modunu seçebilirsin.</p></div></div><form id="aeJvForm" class="ae-jv-form"><textarea id="aeJvInput" maxlength="4000" rows="2" placeholder="Mesajını yaz…" aria-label="Mesajın"></textarea><div class="ae-jv-actions"><input id="aeJvFileInput" type="file" accept="image/*,application/pdf,audio/*,video/*,.docx,.xlsx,.xls,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.xml,.yaml,.yml,.log" hidden><button id="aeJvAttach" type="button" aria-label="Dosya ekle" title="Dosya ekle">📎 Dosya</button><button id="aeJvScreen" type="button" aria-label="Seçili ekranı analiz et" title="Yalnızca seçtiğin tek kare analiz edilir">▣ Ekran</button><button id="aeJvMemory" type="button" aria-label="Kalıcı bellek ayarları" title="Kalıcı bellek ayarları">Bellek</button><button id="aeJvMic" type="button" aria-label="Sesle konuş">🎙️</button><button id="aeJvStopSpeech" type="button" aria-label="Sesli yanıtı durdur" title="Sesli yanıtı durdur">Durdur</button><span id="aeJvFileLabel">Yanıtları önemli konularda doğrula.</span><button id="aeJvSend" type="submit">Gönder ↗</button></div></form><footer>AETHRION · Intelligence Without Limits</footer>';
 document.body.appendChild(launcher);document.body.appendChild(panel);
 launcher.addEventListener('click',function(){panel.hidden=!panel.hidden;launcher.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)document.getElementById('aeJvInput').focus();});
 document.getElementById('aeJvClose').addEventListener('click',function(){panel.hidden=true;launcher.setAttribute('aria-expanded','false');stopVoice();stopSpeech();});
@@ -59,6 +59,7 @@ recognition.onerror=function(e){status(e.error==='not-allowed'?'Mikrofon izni ve
 
 document.getElementById('aeJvAttach').addEventListener('click',function(){document.getElementById('aeJvFileInput').click();});
 document.getElementById('aeJvScreen').addEventListener('click',analyzeSelectedScreen);
+document.getElementById('aeJvMemory').addEventListener('click',manageMemory);
 document.getElementById('aeJvStopSpeech').addEventListener('click',stopSpeech);
 document.getElementById('aeJvFileInput').addEventListener('change',function(){
  var f=this.files&&this.files[0];if(!f){selectedFile=null;return;}
@@ -123,6 +124,76 @@ function handleLocalCommand(raw){
   return false;
 }
 
+async function manageMemory(){
+ var P=window.Parse;
+ if(!P||!P.Cloud||!P.User||!P.User.current||!P.User.current()){status('Bellek ayarları için önce AETHRION hesabına giriş yap.','error');return;}
+ var button=document.getElementById('aeJvMemory');if(button)button.disabled=true;
+ try{
+  var settings=await P.Cloud.run('jarvisGetMemorySettings',{});
+  if(!settings||settings.success!==true)throw new Error(settings&&settings.error||'Bellek ayarları alınamadı.');
+  if(settings.enabled){
+   if(!window.confirm('JARVIS kalıcı belleği kapatılsın mı? Kayıtlar silinmez; sohbetlerde kullanılmaları durur.'))return;
+   var off=await P.Cloud.run('jarvisSetMemoryConsent',{enabled:false});
+   if(!off||off.success!==true)throw new Error(off&&off.error||'Bellek kapatılamadı.');
+   status('Kalıcı bellek kapatıldı. Kayıtlar silinmedi.','success');
+   if(window.confirm('Tüm JARVIS bellek kayıtlarını kalıcı olarak silmek ister misin? Bu işlem geri alınamaz.')){
+    var phrase=window.prompt('Onay için DELETE_ALL_JARVIS_MEMORY yaz:');
+    if(phrase==='DELETE_ALL_JARVIS_MEMORY'){
+     var gone=await P.Cloud.run('jarvisDeleteAllMemory',{confirm:'DELETE_ALL_JARVIS_MEMORY'});
+     status(gone&&gone.success?'Bellek kayıtları silindi ('+gone.deletedCount+').':'Bellek kayıtları silinemedi.','success');
+    }else status('Silme işlemi iptal edildi.','idle');
+   }
+   return;
+  }
+  if(!settings.encryptionConfigured)throw new Error('Sunucu belleği henüz yapılandırılmamış. Back4App özel ortam değişkeni JARVIS_MEMORY_ENCRYPTION_KEY (en az 32 karakter) gerekli.');
+  if(!window.confirm('JARVIS kalıcı belleği açılsın mı? Yalnızca açıkça “Bunu hatırla:” diye kaydettiğin uygun kayıtlar şifrelenerek saklanır. Parola, anahtar ve hassas kişisel bilgiler reddedilir. Belleği istediğin zaman kapatabilir veya silebilirsin.'))return;
+  var on=await P.Cloud.run('jarvisSetMemoryConsent',{enabled:true});
+  if(!on||on.success!==true)throw new Error(on&&on.error||'Bellek etkinleştirilemedi.');
+  status('Kalıcı bellek etkin. “Bunu hatırla: …” komutuyla kayıt ekleyebilirsin.','success');
+ }catch(e){status(String(e&&e.message||e||'Bellek ayarı başarısız.').slice(0,220),'error');}
+ finally{if(button)button.disabled=false;}
+}
+async function handleMemoryCommand(P,raw){
+ var text=String(raw||'').trim();
+ var saveMatch=/^(?:bunu hatırla|şunu hatırla|hafızana kaydet|belleğe kaydet)\s*[:：-]\s*(.+)$/i.exec(text);
+ var listMatch=/^(?:neyi hatırlıyorsun|neleri hatırlıyorsun|belleğindeki kayıtları göster|hafızanı göster)\??$/i.test(text);
+ var forgetMatch=/^(?:bunu unut|şunu unut|bellekten sil|hafızandan sil)\s*[:：-]\s*(.+)$/i.exec(text);
+ if(!saveMatch&&!listMatch&&!forgetMatch)return false;
+ if(!P||!P.Cloud||!P.User||!P.User.current||!P.User.current()){
+  message('assistant','Kalıcı bellek için önce AETHRION hesabına giriş yap.');return true;
+ }
+ if(saveMatch){
+  var content=saveMatch[1].trim();
+  if(!content){message('assistant','Kaydetmek istediğin bilgiyi “Bunu hatırla: …” şeklinde yaz.');return true;}
+  var settings=await P.Cloud.run('jarvisGetMemorySettings',{});
+  if(!settings||settings.enabled!==true){
+   message('assistant','Bellek şu anda kapalı. Önce JARVIS panelindeki Bellek düğmesinden açıkça etkinleştir.');return true;
+  }
+  var result=await P.Cloud.run('jarvisSaveMemory',{
+   key:content.slice(0,80).replace(/\s+/g,' ').trim(),
+   content:content,scope:'personal',source:'explicit-user-command',expiryDays:180
+  });
+  if(!result||result.success!==true)throw new Error(result&&result.error||'Bellek kaydı tamamlanamadı.');
+  message('assistant','Bilgi şifreli JARVIS belleğine kaydedildi. Süre: 180 gün.');return true;
+ }
+ var listed=await P.Cloud.run('jarvisListMemory',{});
+ if(!listed||listed.success!==true)throw new Error(listed&&listed.error||'Bellek kayıtları alınamadı.');
+ var memories=Array.isArray(listed.memories)?listed.memories:[];
+ if(listMatch){
+  if(!memories.length){message('assistant','Gösterilecek etkin bellek kaydı bulunamadı.');return true;}
+  var lines=memories.slice(0,30).map(function(item,i){return (i+1)+'. ['+(item.scope==='project'?'Proje':'Kişisel')+'] '+String(item.key||'Kayıt')+': '+String(item.content||'');});
+  message('assistant','JARVIS belleğinde bulunan kayıtlar:\n'+lines.join('\n'));return true;
+ }
+ var term=forgetMatch[1].trim().toLocaleLowerCase('tr-TR');
+ var matches=memories.filter(function(item){return String(item.key||'').toLocaleLowerCase('tr-TR')===term;});
+ if(matches.length!==1){
+  message('assistant',matches.length>1?'Birden fazla aynı adlı kayıt var. Bellek düğmesinden tüm belleği gözden geçirip yönet.':'Bu ada sahip bir kayıt bulunamadı. “Neyi hatırlıyorsun?” komutuyla kayıt adlarını görebilirsin.');return true;
+ }
+ var removed=await P.Cloud.run('jarvisDeleteMemory',{memoryId:matches[0].id});
+ if(!removed||removed.success!==true)throw new Error(removed&&removed.error||'Bellek kaydı silinemedi.');
+ message('assistant','Seçtiğin bellek kaydı silindi.');return true;
+}
+
 async function send(){
 if(busy)return;var input=document.getElementById('aeJvInput'),button=document.getElementById('aeJvSend'),text=input?input.value.trim():'';if(!text&&!selectedFile)return;var source=inputSource;inputSource='text';
 if(!selectedFile&&handleLocalCommand(text)){input.value='';return;}
@@ -142,6 +213,7 @@ if(selectedFile){
  answer=fr.reply||'Dosya analiz edildi ancak metin yanıtı dönmedi.';
  selectedFile=null;var fi=document.getElementById('aeJvFileInput');if(fi)fi.value='';var fl=document.getElementById('aeJvFileLabel');if(fl)fl.textContent='Yanıtları önemli konularda doğrula.';
 }else{
+ if(await handleMemoryCommand(P,text)){status('Bellek işlemi tamamlandı.','success');return;}
  var endpoint=mode==='agent'?'vizyonAlAgent':(source==='voice'?'vizyonAlVoiceChat':'vizyonAlChat');
  var params=endpoint==='vizyonAlAgent'?{message:text}:{message:text,mode:mode};
  var r=await P.Cloud.run(endpoint,params);answer=typeof r==='string'?r:r&&(r.reply||r.response||r.text||r.message);if(!answer&&r&&r.success===false)throw new Error(r.error||'AI isteği başarısız oldu.');answer=answer||'AI yanıt döndürmedi. Daha sonra tekrar dene.';
