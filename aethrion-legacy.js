@@ -7828,7 +7828,6 @@ try{ if(typeof window.sendAethrionSupportMessage!=="function"||__OVER.indexOf("s
         if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
         input.focus();
     }
-}
 };}catch(e){console.warn("[legacy] sendAethrionSupportMessage",e);}
 try{ if(typeof window.toggleVizyonPatrol!=="function"||__OVER.indexOf("toggleVizyonPatrol")>=0) window.toggleVizyonPatrol=function () {
     window.toggleAethrionPatrol();
