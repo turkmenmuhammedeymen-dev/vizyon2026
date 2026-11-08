@@ -154,7 +154,18 @@
     }
     return opened;
   };
-  w.openFullAIPanel = function () { return showChat('ai'); };
+  w.openFullAIPanel = function () {
+    var opened = showChat('ai');
+    if (opened && !w.__aethrionAIHistoryLoaded && typeof w.loadConversationHistory === 'function') {
+      w.__aethrionAIHistoryLoaded = true;
+      w.__aethrionAIHistoryPromise = Promise.resolve(w.loadConversationHistory()).catch(function (error) {
+        w.__aethrionAIHistoryLoaded = false;
+        console.warn('[AETHRION AI] Conversation history could not be loaded:', error);
+        return false;
+      });
+    }
+    return opened;
+  };
   w.openAethrionAI = w.openFullAIPanel;
   w.openAethrionAlPanel = w.openFullAIPanel;
   w.openVizyonAlPanel = w.openAethrionAlPanel;
