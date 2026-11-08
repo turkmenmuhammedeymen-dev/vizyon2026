@@ -16,6 +16,8 @@ const checks = [
   ['CSP header present', /Content-Security-Policy/.test(rd('vercel.json'))],
   ['Legacy pages use Parse 6.0.0', !fs.readdirSync('.').filter(f => f.endsWith('.html')).some(f => /parse\/5\.0\.0/.test(rd(f)))],
   ['Chat history opens individual sessions', /data-open=/.test(rd('aethrion-studio-panels.js'))],
+  ['JARVIS live module and QR encoder shipped', /aethrion-jarvis-live\.js/.test(idx) && /aethrion-qr\.js/.test(idx)],
+  ['Pairing cloud functions exist and are private (ACL)', ['Create','Claim','Send','Pull','Reply','Poll','Close','Status'].every(n => main.includes("'aethrionPair" + n + "'")) && /setACL\(new Parse\.ACL\(\)\)/.test(main)],
   ['No private key literals in front-end scripts', !fs.readdirSync('.').filter(f => f.endsWith('.js')).some(f => /sk-[A-Za-z0-9]{32,}|AIza[0-9A-Za-z_-]{35}/.test(rd(f)))]
 ];
 let bad = 0;

@@ -12304,3 +12304,98 @@ async function _aeWriteTeamAudit(user, teamId, action, targetId, targetLabel) {
     }
 }
 
+
+
+// ================================================================
+// AETHRION JARVIS — telefon ↔ bilgisayar eşleştirme (QR / kod)
+// Aynı hesapla giriş yapmış iki cihaz: PC kod üretir, telefon kodu okutur/yazar,
+// telefondan gelen METİN komutları PC'deki JARVIS'e iletilir. İşletim sistemi kontrolü yoktur.
+// ================================================================
+var _PAIR_CLASS = 'AethrionPairing';
+var _PAIR_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function _pairNewCode() {
+    var bytes = require('crypto').randomBytes(8), s = '';
+    for (var i = 0; i < 8; i++) s += _PAIR_ALPHABET[bytes[i] % _PAIR_ALPHABET.length];
+    return s.slice(0, 4) + '-' + s.slice(4);
+}
+function _pairNormalize(code) {
+    var c = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (c.length !== 8) throw new Error('Eşleştirme kodu geçersiz.');
+    return c.slice(0, 4) + '-' + c.slice(4);
+}
+async function _pairLoad(request, role) {
+    var user = request.user;
+    if (!user) throw new Error('Giriş yapmalısınız!');
+    var code = _pairNormalize(request.params && request.params.code);
+    var q = new Parse.Query(_PAIR_CLASS);
+    q.equalTo('code', code);
+    var rec = await q.first({ useMasterKey: true });
+    if (!rec || rec.get('owner_id') !== user.id) throw new Error('Eşleştirme bulunamadı.');
+    if (rec.get('closed') || new Date(rec.get('expires_at')).getTime() < Date.now()) throw new Error('Eşleştirme süresi doldu.');
+    return rec;
+}
+Parse.Cloud.define('aethrionPairCreate', async function (request) {
+    var user = request.user;
+    if (!user) throw new Error('Giriş yapmalısınız!');
+    await enforceRateLimitStrict('aethrionPairCreate:' + user.id, 10, 10 * 60 * 1000);
+    var Cls = Parse.Object.extend(_PAIR_CLASS), rec = new Cls(), code = _pairNewCode();
+    rec.set('code', code); rec.set('owner_id', user.id); rec.set('paired', false); rec.set('closed', false);
+    rec.set('commands', []); rec.set('replies', []); rec.set('seq', 0);
+    rec.set('expires_at', new Date(Date.now() + 10 * 60 * 1000));
+    rec.setACL(new Parse.ACL()); // yalnızca sunucu (master key) erişir; istemci doğrudan okuyamaz
+    await rec.save(null, { useMasterKey: true });
+    return { success: true, code: code, expiresInSeconds: 600 };
+});
+Parse.Cloud.define('aethrionPairClaim', async function (request) {
+    await enforceRateLimitStrict('aethrionPairClaim:' + (request.user && request.user.id || 'x'), 20, 10 * 60 * 1000);
+    var rec = await _pairLoad(request);
+    var label = String((request.params && request.params.label) || 'Telefon').replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 40) || 'Telefon';
+    rec.set('paired', true); rec.set('device_label', label);
+    rec.set('expires_at', new Date(Date.now() + 2 * 60 * 60 * 1000));
+    await rec.save(null, { useMasterKey: true });
+    return { success: true, paired: true, label: label };
+});
+Parse.Cloud.define('aethrionPairStatus', async function (request) {
+    var rec = await _pairLoad(request);
+    return { success: true, paired: !!rec.get('paired'), label: rec.get('device_label') || '', expiresAt: rec.get('expires_at') };
+});
+Parse.Cloud.define('aethrionPairSend', async function (request) {
+    await enforceRateLimitStrict('aethrionPairSend:' + (request.user && request.user.id || 'x'), 40, 60 * 1000);
+    var rec = await _pairLoad(request);
+    if (!rec.get('paired')) throw new Error('Önce eşleştirmeyi tamamlayın.');
+    var text = String((request.params && request.params.text) || '').trim();
+    if (!text) throw new Error('Komut boş olamaz.');
+    if (text.length > 1000) throw new Error('Komut en fazla 1000 karakter olabilir.');
+    var cmds = (rec.get('commands') || []).slice(-19), seq = (rec.get('seq') || 0) + 1;
+    cmds.push({ id: seq, text: text, at: Date.now() });
+    rec.set('commands', cmds); rec.set('seq', seq);
+    await rec.save(null, { useMasterKey: true });
+    return { success: true, id: seq };
+});
+Parse.Cloud.define('aethrionPairPull', async function (request) {
+    var rec = await _pairLoad(request);
+    var cmds = rec.get('commands') || [];
+    if (cmds.length) { rec.set('commands', []); await rec.save(null, { useMasterKey: true }); }
+    return { success: true, paired: !!rec.get('paired'), label: rec.get('device_label') || '', commands: cmds };
+});
+Parse.Cloud.define('aethrionPairReply', async function (request) {
+    var rec = await _pairLoad(request);
+    var text = String((request.params && request.params.text) || '').slice(0, 4000);
+    var forId = parseInt(request.params && request.params.forId, 10) || 0;
+    var seq = (rec.get('seq') || 0) + 1, replies = (rec.get('replies') || []).slice(-9);
+    replies.push({ id: seq, forId: forId, text: text, at: Date.now() });
+    rec.set('replies', replies); rec.set('seq', seq);
+    await rec.save(null, { useMasterKey: true });
+    return { success: true };
+});
+Parse.Cloud.define('aethrionPairPoll', async function (request) {
+    var rec = await _pairLoad(request);
+    var after = parseInt(request.params && request.params.after, 10) || 0;
+    return { success: true, replies: (rec.get('replies') || []).filter(function (r) { return r.id > after; }) };
+});
+Parse.Cloud.define('aethrionPairClose', async function (request) {
+    var rec = await _pairLoad(request);
+    rec.set('closed', true); rec.set('commands', []); rec.set('replies', []);
+    await rec.save(null, { useMasterKey: true });
+    return { success: true };
+});

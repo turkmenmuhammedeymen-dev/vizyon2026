@@ -2071,7 +2071,7 @@ var CORE=[
 ['YAPAY ZEKÂ','🤖','AI Kişisel Asistan','Günlük özet, hatırlatıcı ve kişisel yardımcı','openPersonalAssistant','./aethrion-assistant.html'],
 ['YAPAY ZEKÂ','🧠','JARVIS','Ayrı sesli asistan çalışma alanı','startJarvisMode','./aethrion-jarvis.html'],
 ['YAPAY ZEKÂ','◉','JARVIS Classic','Eski tam ekran JARVIS paneli · mikrofon varsayılan kapalı','openJarvisPanel',''],
-['YAPAY ZEKÂ','◈','AETHRION AI Workforce','62 uzman çalışanla çoklu ajan görev analizi','openAethrionWorkforcePanel',''],
+['YAPAY ZEKÂ','◈','AETHRION AI Workforce','74 uzman çalışanla çoklu ajan görev analizi','openAethrionWorkforcePanel',''],
 ['KATEGORİLER','🤖','AI Asistan Kategorisi','Asistan ve günlük yardımcı modülleri','openCategoryPanel','','assistant'],
 ['KATEGORİLER','📚','Eğitim ve Öğrenme','Dil, sınav, ödev ve öğrenme araçları','openCategoryPanel','','education'],
 ['KATEGORİLER','🎮','Oyunlaştırma','Meydan okuma, düello ve takım etkinlikleri','openCategoryPanel','','gamification'],

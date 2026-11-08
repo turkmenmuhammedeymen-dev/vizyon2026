@@ -361,3 +361,10 @@ The current feature branch contains the following additional source changes: mig
 The Realtime browser path follows the current OpenAI WebRTC client-secret flow (server-minted short-lived credential, browser-side peer connection, SDP exchange and DataChannel event handling). References: [OpenAI Realtime WebRTC](https://developers.openai.com/api/docs/guides/voice-webrtc) and [Gemini 3.8 Flash model](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash).
 
 **Do not mark the 249-item baseline complete.** These new checks are static regression assertions. They do not replace a real authenticated Back4App deployment, valid provider credentials, browser permission tests, multi-account memory isolation tests, microphone/camera hardware tests, or a full security review. Video creation/rendering/YouTube publishing remains outside the current assignment.
+
+## Implementation update — 2026-11-08 (live voice and phone pairing)
+Source-level and simulated-backend verified (headless browser with a fake Parse backend and fake speech recognition), **not yet verified on a real phone or live Back4App**:
+- Continuous listening: "Aktif et" keeps the microphone open until "kapat"/the button; visible green indicator; recognition pauses while the assistant speaks (echo guard); queued utterances.
+- Voice output: best available language voice auto-selected (or user choice), text cleaned of markdown/URLs and split into sentences so long replies are not cut off.
+- Phone ↔ PC pairing (section N): QR (own encoder, decode-verified with an independent decoder) and 8-character code, same-account only, 10-minute pairing window then 2-hour session, ACL-private server records, rate limited. Phone sends text commands; replies return to the phone. No operating-system control.
+- Still not implemented (needs external services or a separately installed program): desktop companion/OS control, UI-TARS, social/e-mail/calendar connectors, video/YouTube (excluded by the owner).
