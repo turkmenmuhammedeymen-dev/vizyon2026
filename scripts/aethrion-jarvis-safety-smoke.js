@@ -25,6 +25,11 @@ assert.match(jarvis, /Cloud\.run\('vizyonAlScreenRead'/, 'Screen analysis must u
 assert.match(jarvis, /finally\{stopTracks\(stream\)/, 'The selected screen stream must always stop in finally.');
 assert.match(jarvis, /function stopSpeech\(/, 'Speech interruption control must exist.');
 assert.match(jarvis, /async function analyzeCameraSnapshot\(/, 'User-initiated single-frame camera analysis must exist.');
+assert.match(jarvis, /async function startLiveScreenSession\(/, 'Explicit live screen session must exist.');
+assert.match(jarvis, /getDisplayMedia\(\{video:\{frameRate:\{ideal:1,max:2\}\},audio:false\}\)/, 'Live screen capture must be video-only and user initiated.');
+assert.match(jarvis, /window\.setInterval\(captureLiveScreenFrame,5000\)/, 'Live screen sampling must be bounded to five-second intervals.');
+assert.match(jarvis, /10\*60\*1000/, 'Live screen sharing must have an automatic maximum duration.');
+assert.match(jarvis, /function stopLiveScreenSession\(/, 'Live screen sharing must have a stop path.');
 assert.match(jarvis, /getUserMedia\(\{video:\{facingMode:'environment'\},audio:false\}\)/, 'Camera access must be video-only.');
 assert.match(jarvis, /finally\{stopTracks\(stream\);cameraCaptureBusy=false/, 'Camera stream must always stop after one frame.');
 assert.match(jarvis, /function exportTranscript\(/, 'Conversation export must exist.');
