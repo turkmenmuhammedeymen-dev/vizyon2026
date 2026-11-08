@@ -932,7 +932,7 @@
         call('getInboxItems').then(function (it) {
           it = Array.isArray(it) ? it : [];
           box.innerHTML = it.length ? it.map(function (x) {
-            var inv = x.type === 'team_invite';
+            var inv = x.type === 'team_invite', req = x.type === 'gift_request' || x.type === 'role_request';
             return '<div class="aep-item" style="align-items:flex-start"><span class="aep-item-name"><span class="aes-pill">' + esc(x.type) + '</span> ' +
               esc(x.message || x.project_title || x.team_name || '') + '<br><small class="aep-muted">' + esc(x.sender_email) + ' · ' + esc(fdate(x.created_at)) + '</small></span>' +
               (inv ? '<span class="aep-item-act"><button type="button" class="aep-btn aep-primary" data-a="acc" data-id="' + esc(x.id) + '" data-team="' + esc(x.team_id || '') + '">Kabul</button><button type="button" class="aep-btn" data-a="rej" data-id="' + esc(x.id) + '">Reddet</button></span>' : '') + '</div>';
@@ -941,7 +941,12 @@
       }
       box.addEventListener('click', function (ev) {
         var b = ev.target.closest('button[data-a]'); if (!b) return;
-        var fn = b.getAttribute('data-a') === 'acc' ? 'acceptTeamInvite' : 'rejectTeamInvite';
+        var act = b.getAttribute('data-a');
+        if (act === 'raccept' || act === 'rreject') {
+          busyBtn(b, call('handleRequest', { requestId: b.getAttribute('data-id'), action: act === 'raccept' ? 'accept' : 'reject' })).then(function (r) { note((r && r.message) || 'Tamam.'); load(); }, function (e) { err(msgOf(e)); });
+          return;
+        }
+        var fn = act === 'acc' ? 'acceptTeamInvite' : 'rejectTeamInvite';
         busyBtn(b, call(fn, { inboxId: b.getAttribute('data-id'), teamId: b.getAttribute('data-team') || '' })).then(function (r) { note((r && r.message) || 'Tamam.'); load(); }, function (e) { err(msgOf(e)); });
       });
       $('#aesInbRef', body).addEventListener('click', load);
@@ -1377,6 +1382,122 @@
       return true;
     }
 
+    /* ======================================================================
+     *  LOGS SİSTEMİ  (5 seviye + sunucuya eşitleme)
+     * ==================================================================== */
+    function readLogs() {
+      var arr = [];
+      try {
+        var st = w.localStorage.getItem('aethrion_logs_v1') || w.localStorage.getItem('v27_logs_v8');
+        if (st) arr = JSON.parse(st) || [];
+      } catch (_) {}
+      if (!arr.length && Array.isArray(w.logsCache)) arr = w.logsCache;
+      return Array.isArray(arr) ? arr : [];
+    }
+    function buildLogs(label, m) {
+      styles();
+      var body = open(label, m, 'Tarayıcıda tutulan sistem kayıtları; filtrele, indir, sunucuya eşitle');
+      if (!user()) { loginCard(body, 'Logs sistemini kullanmak'); return true; }
+      try { if (typeof w.addLog === 'function') w.addLog('info', 'Logs paneli açıldı'); } catch (_) {}
+      var LV = ['all', 'info', 'success', 'warning', 'error', 'critical'], cur = 'all';
+      var LB = { all: 'Hepsi', info: 'Bilgi', success: 'Başarılı', warning: 'Uyarı', error: 'Hata', critical: 'Kritik' };
+      body.innerHTML = '<div class="aes-wrap"><div class="aep-card"><h3>📋 Logs Sistemi</h3><div class="aes-tabs" id="aesLgF"></div>' +
+        '<div class="aep-row"><button type="button" class="aep-btn" id="aesLgRef">↻ Yenile</button><button type="button" class="aep-btn" id="aesLgDl">⬇ İndir</button>' +
+        '<button type="button" class="aep-btn" id="aesLgSync">☁ Sunucuya eşitle</button><button type="button" class="aep-btn" id="aesLgClr">🗑 Temizle</button></div>' +
+        '<p class="aep-muted" id="aesLgCnt"></p><div class="aep-list" id="aesLgL"></div></div></div>';
+      var bar = $('#aesLgF', body), list = $('#aesLgL', body);
+      LV.forEach(function (l) {
+        var b = d.createElement('button'); b.type = 'button'; b.className = 'aes-tab' + (l === cur ? ' on' : ''); b.textContent = LB[l]; b.dataset.l = l;
+        b.addEventListener('click', function () { cur = l; $$('.aes-tab', bar).forEach(function (x) { x.classList.toggle('on', x.dataset.l === l); }); render(); });
+        bar.appendChild(b);
+      });
+      function render() {
+        var all = readLogs(), rows = all.slice().reverse().filter(function (x) { return cur === 'all' || x.level === cur; }).slice(0, 300);
+        $('#aesLgCnt', body).textContent = 'Toplam ' + all.length + ' kayıt' + (cur !== 'all' ? ' · filtrelenen: ' + rows.length : '');
+        list.innerHTML = rows.length ? rows.map(function (x) {
+          var lv = x.level || 'info';
+          return '<div class="aep-item" style="align-items:flex-start"><span class="aep-item-name"><span class="aes-pill ' + (lv === 'error' || lv === 'critical' ? 'bad' : lv === 'success' ? 'ok' : '') + '">' + esc(LB[lv] || lv) + '</span> ' +
+            esc(x.message || '') + '<br><small class="aep-muted" style="font-weight:500">' + esc(fdate(x.time)) + '</small></span></div>';
+        }).join('') : empty('Bu filtrede log kaydı yok.');
+      }
+      $('#aesLgRef', body).addEventListener('click', function () { render(); note('Loglar yenilendi.'); });
+      $('#aesLgClr', body).addEventListener('click', function () {
+        if (!w.confirm('Tüm log kayıtları temizlensin mi?')) return;
+        try { w.localStorage.removeItem('aethrion_logs_v1'); w.localStorage.removeItem('v27_logs_v8'); } catch (_) {}
+        w.logsCache = []; render(); note('Loglar temizlendi.');
+      });
+      $('#aesLgDl', body).addEventListener('click', function () {
+        var all = readLogs(); if (!all.length) { err('İndirilecek log yok.'); return; }
+        var t = 'AETHRION — SİSTEM LOGLARI\nTarih: ' + new Date().toLocaleString('tr-TR') + '\nToplam: ' + all.length + '\n' + new Array(50).join('=') + '\n\n' +
+          all.map(function (x) { return '[' + x.time + '] [' + String(x.level || 'info').toUpperCase() + '] ' + x.message + (x.meta ? '\n   Meta: ' + JSON.stringify(x.meta) : ''); }).join('\n---\n');
+        var a = d.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain;charset=utf-8' }));
+        a.download = 'aethrion-logs-' + new Date().toISOString().slice(0, 10) + '.txt'; d.body.appendChild(a); a.click(); a.remove();
+      });
+      $('#aesLgSync', body).addEventListener('click', function () {
+        var errs = readLogs().filter(function (x) { return x.level === 'error' || x.level === 'critical' || x.level === 'warning'; }).slice(-50);
+        if (!errs.length) { err('Eşitlenecek uyarı/hata kaydı yok.'); return; }
+        busyBtn(this, call('syncClientLogs', { logs: errs.map(function (x) { return { level: x.level, message: x.message, meta: x.meta || null, url: x.url || '', userAgent: x.userAgent || '' }; }) }))
+          .then(function () { note(errs.length + ' kayıt sunucuya eşitlendi.'); }, function (e) { err(msgOf(e)); });
+      });
+      render();
+      return true;
+    }
+
+    /* ======================================================================
+     *  HESAP BİLGİLERİM
+     * ==================================================================== */
+    function buildAccount(label, m) {
+      styles();
+      var body = open(label, m, 'Üyelik, cihaz ve oturum bilgilerin');
+      var u = user(); if (!u) { loginCard(body, 'Hesap bilgilerini görmek'); return true; }
+      function g(k) { try { return u.get(k); } catch (_) { return null; } }
+      var nav = w.navigator || {}, rows = [
+        ['Ad', g('name') || g('username_display') || '—'], ['E-posta', g('email') || '—'], ['Kullanıcı adı', g('username_display') || g('username') || '—'],
+        ['Rol', g('role') || 'üye'], ['Paket', g('plan') || 'free'], ['Puan', g('points') != null ? g('points') : '—'],
+        ['E-posta doğrulandı', g('emailVerified') ? 'Evet' : 'Hayır'], ['Kayıt tarihi', u.createdAt ? fdate(u.createdAt) : '—'],
+        ['Tarayıcı', String(nav.userAgent || '').slice(0, 110)], ['Platform', nav.platform || '—'], ['Dil', nav.language || '—'],
+        ['Saat dilimi', (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (_) { return '—'; } })()],
+        ['Ekran', (w.screen ? w.screen.width + '×' + w.screen.height : '—')]
+      ];
+      body.innerHTML = '<div class="aes-wrap"><div class="aep-card"><h3>📋 Hesap bilgilerim</h3><div class="aep-list">' + rows.map(function (r) {
+        return '<div class="aep-item"><span class="aep-item-name">' + esc(r[0]) + '</span><span style="font:600 13px Inter,system-ui,sans-serif;color:#35506b;text-align:right;overflow-wrap:anywhere">' + esc(r[1]) + '</span></div>';
+      }).join('') + '</div><div class="aep-row"><button type="button" class="aep-btn" data-go="Profilim">Profilimi düzenle</button><button type="button" class="aep-btn" data-go="Güvenlik ve Ebeveyn Ayarları">Güvenlik ayarları</button></div></div></div>';
+      body.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) P.openFeature(b.getAttribute('data-go')); });
+      return true;
+    }
+
+    /* ======================================================================
+     *  SOHBET VE İŞLEM GEÇMİŞİ
+     * ==================================================================== */
+    function buildHistory(label, m) {
+      styles();
+      var body = open(label, m, 'Kayıtlı AI sohbetlerin ve hesap işlemlerin');
+      if (!user()) { loginCard(body, 'sohbet geçmişini görmek'); return true; }
+      tabs(body, [
+        { id: 'chat', label: '💬 Sohbet geçmişi', render: chatPane },
+        { id: 'act', label: '🧾 İşlem geçmişi', render: actPane }
+      ]);
+      function chatPane(p) {
+        p.innerHTML = '<div class="aep-card"><h3>💬 Sohbet geçmişi</h3><div class="aes-chat" id="aesHsC" style="max-height:480px"><p class="aep-muted">Yükleniyor…</p></div>' +
+          '<div class="aep-row"><button type="button" class="aep-btn aep-primary" data-go="AETHRION AI">AETHRION AI\'da devam et</button></div></div>';
+        call('getChatHistory').then(function (r) {
+          var ms = (r && r.messages) || [];
+          $('#aesHsC', p).innerHTML = ms.length ? ms.slice(-80).map(function (x) {
+            var me = x.role === 'user' || x.sender === 'user';
+            return '<div class="aes-msg' + (me ? ' me' : '') + '"><small>' + (me ? 'Sen' : 'AETHRION') + (x.time || x.createdAt ? ' · ' + esc(fdate(x.time || x.createdAt)) : '') + '</small>' + esc(x.content || x.text || x.message || '') + '</div>';
+          }).join('') : empty('Kayıtlı sohbet bulunamadı.');
+        }, function (e) { $('#aesHsC', p).innerHTML = empty('Geçmiş yüklenemedi: ' + msgOf(e)); });
+        p.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) P.openFeature(b.getAttribute('data-go')); });
+      }
+      function actPane(p) {
+        var ls = readLogs().filter(function (x) { return x.level === 'success' || x.level === 'info'; }).slice(-60).reverse();
+        p.innerHTML = '<div class="aep-card"><h3>🧾 İşlem geçmişi</h3><div class="aep-list">' + (ls.length ? ls.map(function (x) {
+          return '<div class="aep-item"><span class="aep-item-name">' + esc(x.message || '') + '</span><small class="aep-muted">' + esc(fdate(x.time)) + '</small></div>';
+        }).join('') : empty('Bu tarayıcıda kayıtlı işlem yok.')) + '</div></div>';
+      }
+      return true;
+    }
+
     /* ---------- kayıt ---------- */
     var B = P.builtin;
     B['3D Studio'] = build3D;
@@ -1391,6 +1512,15 @@
     B['Duyurular'] = buildAnnouncements;
     B['Topluluk ve Takımlar'] = buildTeam;
     B['Aylık Yarışma'] = buildContest;
+    B['Aethrion 3D Studio'] = build3D;
+    B['Aethrion Academy'] = buildAcademy;
+    B['Aethrion Community'] = buildTeam;
+    B['A27 Puan Mağazası'] = buildStore;
+    B['Logs Sistemi'] = buildLogs;
+    B['Admin Logs Paneli'] = buildLogs;
+    B['Hesap Bilgilerim'] = buildAccount;
+    B['Sohbet ve İşlem Geçmişi'] = buildHistory;
+    B['Gelen Kutusu'] = buildInbox;
     B['Davet Liderlik Tablosu'] = buildReferral;
     B['Anketler'] = buildPolls;
     B['Proje Talepleri'] = buildStaffProjectRequests;
