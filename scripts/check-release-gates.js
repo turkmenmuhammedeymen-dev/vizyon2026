@@ -11,6 +11,9 @@ const checks = [
   ['Guest quota 25 / member 100 on server', /user \? 100 : 25/.test(main)],
   ['Guest quota 25 in session guard', /GUEST_LIMIT = 25/.test(guard)],
   ['Panel router and studio panels loaded by index.html', /aethrion-panels\.js/.test(idx) && /aethrion-studio-panels\.js/.test(idx)],
+  ['SENTRIX tracker pinned, never @main', !fs.readdirSync('.').filter(f=>f.endsWith('.html')).some(f=>/SENTRIX@main/.test(rd(f)))],
+  ['Safe error helper used, no raw e.message returns', /function _aeSafeMsg/.test(main) && !/error: (e|err|error)\.message/.test(main)],
+  ['CSP header present', /Content-Security-Policy/.test(rd('vercel.json'))],
   ['No private key literals in front-end scripts', !fs.readdirSync('.').filter(f => f.endsWith('.js')).some(f => /sk-[A-Za-z0-9]{32,}|AIza[0-9A-Za-z_-]{35}/.test(rd(f)))]
 ];
 let bad = 0;

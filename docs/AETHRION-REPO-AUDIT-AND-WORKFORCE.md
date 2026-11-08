@@ -32,13 +32,13 @@ These ten requirements are retained from the user's security brief. Status below
 | 1 | Authentication and session integrity | **Partial** — JARVIS, Workforce, support and selected high-value routes check authenticated Parse sessions | Audit every Cloud Function; verify guest/user/moderator/admin/founder sessions against live Back4App |
 | 2 | Input validation | **Partial** — selected paths bound strings, enums, file MIME/size and worker IDs | Inventory all routes; test malformed, oversized and wrong-type inputs |
 | 3 | Injection prevention | **Partial** — generated HTML escaping and untrusted document/web/screen boundaries exist | Complete legacy XSS/NoSQL/template review and browser tests |
-| 4 | CSRF protection | **Pending verification** — no whole-site CSRF proof is recorded | Review Parse session transport and every state-changing browser flow |
+| 4 | CSRF protection | **Mitigated by design (source)** — Parse authenticates with the `X-Parse-Session-Token` header and request-body session token, not ambient cookies, so cross-site form posts carry no credential; `form-action 'self'` and `frame-ancestors 'self'` are now sent by Vercel | Review Parse session transport and every state-changing browser flow |
 | 5 | CORS policy | **Pending verification** — source inspection does not establish deployed origin policy | Inspect live Parse/Back4App allowed origins and test disallowed origins |
-| 6 | Rate limiting | **Partial** — strict fail-closed limits cover selected AI, voice, screen, file, memory and Workforce routes | Review remaining routes and prove atomic/distributed limiter behavior under concurrency |
+| 6 | Rate limiting | **Partial** — strict fail-closed limits cover selected AI, voice, screen, file, memory and Workforce routes; `subscribeToBlog` now limited (5 per 10 min); provider call functions are internal-only via `_aethrionRequireInternalProvider` | Review remaining routes and prove atomic/distributed limiter behavior under concurrency |
 | 7 | SSRF and path traversal | **Partial** — configurable public HTTPS gateway validation and upload filename normalization exist | Audit all outbound URL/file-path sinks and verify runtime DNS rebinding protections |
 | 8 | Secret handling | **Partial** — provider keys are read server-side; JARVIS memory uses a private environment key | Scan full Git history, confirm private environment configuration and rotate any exposed credentials |
-| 9 | Dependency and supply-chain security | **Pending verification** — no complete lockfile/license/advisory report is attached | Produce dependency inventory, license review and dependency vulnerability results |
-| 10 | Exception hygiene and monitoring | **Partial** — selected routes return safe errors and audit/log facilities exist | Audit raw error returns/log redaction and test alerting/retention on deployed services |
+| 9 | Dependency and supply-chain security | **Partial** — `docs/DEPENDENCY-INVENTORY.md` lists every third-party script; the SENTRIX tracker is now pinned to one commit in all 17 pages instead of `@main` | Produce dependency inventory, license review and dependency vulnerability results |
+| 10 | Exception hygiene and monitoring | **Partial** — all 31 raw `e.message` returns in `back4app/main.js` now pass `_aeSafeMsg()` (URLs, tokens, paths, stack text redacted, 200-char cap) | Audit raw error returns/log redaction and test alerting/retention on deployed services |
 
 **Test boundary:** GitHub checks currently cover JavaScript syntax, source validation, targeted regression assertions and security/legal static checks. No live penetration test, multi-account isolation test or production Back4App security exercise was performed in this pass.
 
@@ -268,3 +268,9 @@ These changes establish source-level permission boundaries and task outcome acco
 - Video rendering, export, YouTube/social publication and the combined HeyGen/Runway production pipeline remain outside this non-video pass and are not marked complete.
 
 **Release truth:** PR #56 source integration is merged. That does not mean all 249 historical requirements, all ten security findings, live provider flows or production deployment are complete.
+
+
+## Update 2026-11-08 — security and workforce reconciliation
+- **Workforce count:** the user's brief says 62 workers; the registry has 74 roles. The 74 is a superset: every role in the 62-worker brief is covered by a registry role and the extra 12 are the "Additional quality and governance" and integration roles. Nothing was removed; users still pick up to 3 per task.
+- Items 1-10 above were improved at source level only. Items 4, 5 and 8 still need live Back4App checks (allowed origins, secret scan of full history). No penetration test was run.
+- `node scripts/check-release-gates.js` now also asserts the pinned tracker, safe-error helper and CSP header.

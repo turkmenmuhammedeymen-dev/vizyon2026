@@ -264,6 +264,19 @@ function _aethrionRateLimitKey(scope, identity) {
     return String(scope || 'request') + ':' + digest;
 }
 
+/* Exception hygiene: never return raw provider/internal text to the browser.
+   Deliberate Turkish validation errors thrown by this file pass through; URLs, tokens,
+   keys, file paths and stack-like text are redacted and the length is capped. */
+function _aeSafeMsg(e) {
+    var m = (e && e.message) ? String(e.message) : 'İşlem tamamlanamadı.';
+    m = m.replace(/https?:\/\/\S+/gi, '[url]')
+         .replace(/\b(sk|pk|rk|AIza|ghp|gho|xox[abp])[-_A-Za-z0-9]{12,}/g, '[gizli]')
+         .replace(/\b[A-Za-z0-9_-]{32,}\b/g, '[gizli]')
+         .replace(/(?:\/[\w.-]+){2,}/g, '[yol]')
+         .replace(/\s+at\s+\S+.*$/s, '');
+    return m.slice(0, 200) || 'İşlem tamamlanamadı.';
+}
+
 async function enforceRateLimitStrict(key, maxAttempts, windowMs) {
     maxAttempts = maxAttempts || 10;
     windowMs = windowMs || 60 * 1000;
@@ -1069,7 +1082,7 @@ Parse.Cloud.define("initSchemas", async function (request) {
             console.log('✅ ' + className + ' sınıfı hazır (' + columns.length + ' kolon).');
         } catch (e) {
             console.error('❌ ' + className + ' oluşturulamadı: ' + e.message);
-            results.push({ className: className, status: "error", error: e.message });
+            results.push({ className: className, status: "error", error: _aeSafeMsg(e) });
         }
     }
     return { success: true, results: results, total: results.length, version: 'v7.10.0' };
@@ -1361,7 +1374,7 @@ Parse.Cloud.define("saveProjectWithSceneData", async function (request) {
         return { success: true, projectId: project.id, message: 'Proje başarıyla kaydedildi!' };
     } catch (e) {
         console.error('❌ saveProjectWithSceneData hatası:', e.message);
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -1376,7 +1389,7 @@ Parse.Cloud.define("getUserProjectCount", async function (request) {
         var count = await query.count({ useMasterKey: true });
         return { success: true, count: count };
     } catch (e) {
-        return { success: false, error: e.message, count: 0 };
+        return { success: false, error: _aeSafeMsg(e), count: 0 };
     }
 });
 
@@ -2382,7 +2395,7 @@ async function callCustomAIWithSingleKey(keyName, rawValue, prompt) {
         else if (data.content && data.content[0] && data.content[0].text) reply = data.content[0].text;
         if (reply) return { success: true, reply: cleanResponse(reply) };
         return { success: false, error: 'Yanıt alınamadı.' };
-    } catch (e) { return { success: false, error: e.message }; }
+    } catch (e) { return { success: false, error: _aeSafeMsg(e) }; }
 }
 
 // ================================================================
@@ -3063,7 +3076,7 @@ Parse.Cloud.define("getSiteInfoForVizyonAl", async function (request) {
         };
     } catch (e) {
         console.error('getSiteInfoForVizyonAl hatası:', e);
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -3407,7 +3420,7 @@ Parse.Cloud.define("vizyonAlScreenRead", async function (request) {
             return { success: true, reply: data.candidates[0].content.parts[0].text };
         }
         return { success: false, error: 'Beklenmedik format' };
-    } catch (e) { return { success: false, error: e.message }; }
+    } catch (e) { return { success: false, error: _aeSafeMsg(e) }; }
 });
 
 // ================================================================
@@ -3458,7 +3471,7 @@ Parse.Cloud.define("vizyonAlLiveScreenStream", async function (request) {
             return { success: true, reply: data.candidates[0].content.parts[0].text, model: 'gemini-3.8-flash', source: source };
         }
         return { success: false, error: 'Beklenmedik format' };
-    } catch (e) { return { success: false, error: e.message }; }
+    } catch (e) { return { success: false, error: _aeSafeMsg(e) }; }
 });
 
 // ================================================================
@@ -3597,7 +3610,7 @@ Parse.Cloud.define("vizyonAlFileCreate", async function (request) {
         };
     } catch (e) {
         console.error('vizyonAlFileCreate hatası:', e.message);
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -3629,7 +3642,7 @@ Parse.Cloud.define("vizyonAlVoiceChat", async function (request) {
         }, { useMasterKey: true });
         return result;
     } catch (e) {
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -3708,7 +3721,7 @@ Parse.Cloud.define("videoStudioProcess", async function (request) {
         job.set('status', 'failed');
         await job.save(null, { useMasterKey: true });
         console.error('videoStudioProcess hatası:', e.message);
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -3727,7 +3740,7 @@ Parse.Cloud.define("logError", async function (request) {
         await checkRateLimit(_rlkLogError, 20, 60 * 1000);
         await recordAttempt(_rlkLogError);
     } catch (e) {
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
     if (meta && JSON.stringify(meta).length > 5000) meta = { truncated: true };
 
@@ -3756,7 +3769,7 @@ Parse.Cloud.define("logError", async function (request) {
         return { success: true, logId: log.id };
     } catch (e) {
         console.error('logError hatası:', e.message);
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -3841,7 +3854,7 @@ Parse.Cloud.define("trackFeatureUsage", async function (request) {
         return { success: true, count: usage.get('count'), periodKey: periodKey };
     } catch (e) {
         console.error('trackFeatureUsage hatası:', e.message);
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -3870,7 +3883,7 @@ Parse.Cloud.define("toggleVizyonPatrol", async function (request) {
         console.log('🛡️ AETHRION Devriye: ' + (enabled ? 'AÇIK' : 'KAPALI'));
         return { success: true, enabled: enabled };
     } catch (e) {
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -3896,7 +3909,7 @@ Parse.Cloud.define("toggleVizyonSupport", async function (request) {
         console.log('📨 AETHRION Destek: ' + (enabled ? 'AÇIK' : 'KAPALI'));
         return { success: true, enabled: enabled };
     } catch (e) {
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -4262,7 +4275,7 @@ Parse.Cloud.define("initAdminUsers", async function (request) {
         return { success: true };
     } catch (e) {
         console.error('initAdminUsers hatası:', e.message);
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -4665,7 +4678,7 @@ Parse.Cloud.define("completeFacebookProfile", async function (request) {
         return await _completeSocialProfileCore(user, request.params, 'Facebook');
     } catch (e) {
         console.error('completeFacebookProfile hatası:', e.message);
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -4682,7 +4695,7 @@ Parse.Cloud.define("completeGoogleProfile", async function (request) {
         return await _completeSocialProfileCore(user, request.params, 'Google');
     } catch (e) {
         console.error('completeGoogleProfile hatası:', e.message);
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -4727,7 +4740,7 @@ Parse.Cloud.define("loginWithRecoveryEmail", async function (request) {
         };
     } catch (e) {
         console.error('loginWithRecoveryEmail hatası:', e.message);
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -4814,7 +4827,7 @@ Parse.Cloud.define("getComments", async function (request) {
             })
         };
     } catch (e) {
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -6448,7 +6461,7 @@ Parse.Cloud.define("getSharedKocConversation", async function (request) {
     try {
         await checkRateLimit(_rlk, 10, 5 * 60 * 1000);
         await recordAttempt(_rlk);
-    } catch (e) { return { success: false, error: e.message, passwordRequired: true }; }
+    } catch (e) { return { success: false, error: _aeSafeMsg(e), passwordRequired: true }; }
 
     var query = new Parse.Query(KocConversation);
     query.equalTo('share_id', shareId);
@@ -6732,7 +6745,7 @@ Parse.Cloud.define("translateWithDeepL", async function (request) {
         } else throw new Error('Beklenmeyen yanıt formatı');
     } catch (e) {
         console.error('DeepL hatası:', e);
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -6756,7 +6769,7 @@ Parse.Cloud.define("translateWithLibre", async function (request) {
         if (data.error) throw new Error(data.error);
         return { success: true, translatedText: data.translatedText, engine: "LibreTranslate" };
     } catch (e) {
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -8878,7 +8891,10 @@ Parse.Cloud.define("subscribeToBlog", async function (request) {
     var email = request.params.email;
     if (!email) throw new Error('E-posta adresi gerekli.');
     var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) throw new Error('Geçersiz e-posta formatı.');
+    if (!emailRegex.test(email) || String(email).length > 254) throw new Error('Geçersiz e-posta formatı.');
+    var _subRl = getRateLimitKey(request, 'subscribeToBlog');
+    await checkRateLimit(_subRl, 5, 10 * 60 * 1000);
+    await recordAttempt(_subRl);
 
     var Subscriber = Parse.Object.extend("BlogSubscriber");
     var query = new Parse.Query(Subscriber);
@@ -9074,7 +9090,7 @@ Parse.Cloud.define("battleMode", async function (request) {
         else winner = model2;
 
         return { success: true, model1_response: resp1 || 'Yanıt alınamadı.', model2_response: resp2 || 'Yanıt alınamadı.', winner: winner };
-    } catch (e) { return { success: false, error: e.message }; }
+    } catch (e) { return { success: false, error: _aeSafeMsg(e) }; }
 });
 
 Parse.Cloud.define("multiAI", async function (request) {
@@ -9131,7 +9147,7 @@ Parse.Cloud.define("analyzeVideo", async function (request) {
         var result = await Parse.Cloud.run("superAI", {
             _internalUserId: request.user ? request.user.id : (request.ip || request.installationId || 'internal'), prompt: prompt }, { useMasterKey: true });
         return { success: true, analysis: result };
-    } catch (e) { return { success: false, error: e.message }; }
+    } catch (e) { return { success: false, error: _aeSafeMsg(e) }; }
 });
 
 Parse.Cloud.define("generateReelsIdeas", async function (request) {
@@ -9152,7 +9168,7 @@ Parse.Cloud.define("generateReelsIdeas", async function (request) {
         var result = await Parse.Cloud.run("superAI", {
             _internalUserId: request.user ? request.user.id : (request.ip || request.installationId || 'internal'), prompt: prompt }, { useMasterKey: true });
         return { success: true, ideas: result };
-    } catch (e) { return { success: false, error: e.message }; }
+    } catch (e) { return { success: false, error: _aeSafeMsg(e) }; }
 });
 
 Parse.Cloud.define("generateApp", async function (request) {
@@ -9173,7 +9189,7 @@ Parse.Cloud.define("generateApp", async function (request) {
         var result = await Parse.Cloud.run("superAI", {
             _internalUserId: request.user ? request.user.id : (request.ip || request.installationId || 'internal'), prompt: codePrompt }, { useMasterKey: true });
         return { success: true, code: result, downloadUrl: null };
-    } catch (e) { return { success: false, error: e.message }; }
+    } catch (e) { return { success: false, error: _aeSafeMsg(e) }; }
 });
 
 // ================================================================
@@ -9209,7 +9225,7 @@ Parse.Cloud.define("proTools", async function (request) {
         var result = await Parse.Cloud.run("superAI", {
             _internalUserId: request.user ? request.user.id : (request.ip || request.installationId || 'internal'), prompt: prompt }, { useMasterKey: true });
         return { success: true, output: result };
-    } catch (e) { return { success: false, error: e.message }; }
+    } catch (e) { return { success: false, error: _aeSafeMsg(e) }; }
 });
 
 // ================================================================
@@ -9982,7 +9998,7 @@ Parse.Cloud.define("generate3DWithHF", async function (request) {
         return { success: true, imageBase64: base64 };
     } catch (e) {
         console.error('HF hatası:', e);
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -10014,7 +10030,7 @@ Parse.Cloud.define("generateImageWithHF", async function (request) {
         return { success: true, imageBase64: base64 };
     } catch (e) {
         console.error('HF Görsel hatası:', e);
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
@@ -10727,7 +10743,7 @@ Parse.Cloud.define("verifyGoogleToken", async function (request) {
         await checkRateLimit(rateKey, 10, 5 * 60 * 1000);
         await recordAttempt(rateKey);
     } catch (e) {
-        return { success: false, error: e.message || 'Çok fazla deneme yapıldı.' };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 
     // Google ID token is verified server-side; never trust email/name/sub sent by the browser.
@@ -11246,7 +11262,7 @@ Parse.Cloud.define("createReminder", async function (request) {
         return { success: true, reminderId: r.id, message: 'Hatırlatıcı oluşturuldu: ' + title };
     } catch (e) {
         console.error('createReminder hatası:', e.message);
-        return { success: false, error: e.message };
+        return { success: false, error: _aeSafeMsg(e) };
     }
 });
 
