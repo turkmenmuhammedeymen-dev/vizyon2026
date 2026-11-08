@@ -155,6 +155,12 @@ assert.match(supportFunction, /UNTRUSTED_USER_MESSAGE/, 'Support must delimit un
 assert.match(supportUi, /textContent = String\(text \|\| ''\)/, 'Support replies must render as text, not HTML.');
 assert.doesNotMatch(supportUi, /admin\.tr\.reis@gmail\.com/, 'Support frontend must not hardcode a founder identity.');
 
+
+assert.match(authHotfix, /window\.__aethrionLoginInFlight=true/, 'Login handler must reject duplicate concurrent submissions.');
+assert.match(authHotfix, /window\.__aethrionLoginInFlight=false/, 'Login in-flight guard must always reset.');
+assert.match(app, /}, 70000\)/, 'Outer auth timeout must allow the bounded video and session restoration path.');
+assert.doesNotMatch(indexHtml, /onkeypress="if\(event\.key===.Enter.\) window\.handleLogin\(\)"/, 'Login form must use one Enter-key submission path.');
+
 assert.match(authHotfix, /fallbackTimer=setTimeout\(cleanup,15000\)/, 'Login transition must have a hard fallback so a stalled video cannot trap valid sign-in.');
 assert.match(authHotfix, /if\(fallbackTimer\)clearTimeout\(fallbackTimer\)/, 'Successful video playback must clear the login fallback timer.');
 console.log('AETHRION JARVIS + Workforce + Conversation + Support + Auth safety smoke checks: PASS');
