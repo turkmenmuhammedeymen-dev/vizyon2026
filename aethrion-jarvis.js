@@ -129,7 +129,7 @@ function handleLocalCommand(raw){
   return false;
 }
 
-var realtimePeer=null,realtimeMicStream=null,realtimeDataChannel=null,realtimeAudio=null,realtimeActive=false,realtimeStarting=false,realtimeAssistantText='';
+var realtimePeer=null,realtimeMicStream=null,realtimeDataChannel=null,realtimeAudio=null,realtimeActive=false,realtimeStarting=false,realtimeCancelled=false,realtimeAssistantText='';
 function handleRealtimeEvent(raw){
  var event=raw;
  if(typeof raw==='string'){try{event=JSON.parse(raw);}catch(e){return;}}
@@ -140,7 +140,7 @@ function handleRealtimeEvent(raw){
   realtimeAssistantText='';status('Yanıtı düşünüyorum…','busy');
  }else if(event.type==='response.output_audio.delta'){
   status('AETHRION konuşuyor…','speaking');
- }else if(event.type==='response.output_audio_transcript.delta'||event.type==='response.output_text.delta'){
+ }else if(event.type==='response.output_audio_transcript.delta'){
   realtimeAssistantText+=String(event.delta||'');
   status('AETHRION konuşuyor…','speaking');
  }else if(event.type==='response.output_audio_transcript.done'){
@@ -156,7 +156,7 @@ function handleRealtimeEvent(raw){
 }
 function stopRealtimeVoice(silent){
  var peer=realtimePeer,channel=realtimeDataChannel,stream=realtimeMicStream,audio=realtimeAudio;
- realtimePeer=null;realtimeDataChannel=null;realtimeMicStream=null;realtimeAudio=null;realtimeActive=false;realtimeStarting=false;realtimeAssistantText='';
+ realtimePeer=null;realtimeDataChannel=null;realtimeMicStream=null;realtimeAudio=null;realtimeActive=false;realtimeStarting=false;realtimeCancelled=true;realtimeAssistantText='';
  if(channel){try{channel.close();}catch(e){}}
  if(peer){try{peer.onconnectionstatechange=null;peer.close();}catch(e){}}
  stopTracks(stream);
@@ -173,15 +173,18 @@ async function startRealtimeVoice(){
   status('Canlı ses için HTTPS ve WebRTC destekleyen bir tarayıcı gerekli.','error');return;
  }
  if(!window.confirm('Canlı Ses, bu oturum boyunca mikrofon izni ve sunucuda yapılandırılmış OpenAI Realtime API gerektirir. API kullanımı ücretlendirmeye tabi olabilir. Mikrofon yalnızca sen başlattığında açılır ve Bitir düğmesiyle kapatılır. Başlatılsın mı?'))return;
- realtimeStarting=true;if(button){button.disabled=true;button.textContent='Bağlanıyor…';}
+ realtimeStarting=true;realtimeCancelled=false;if(button){button.disabled=false;button.textContent='Bağlantıyı Kes';}
  var stream=null,peer=null,channel=null,audio=null;
  try{
   status('Mikrofon izni bekleniyor…','listening');
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+  if(realtimeCancelled){stopTracks(stream);return;}
   realtimeMicStream=stream;
   status('Güvenli canlı ses anahtarı alınıyor…','busy');
   var credential=await P.Cloud.run('jarvisCreateRealtimeClientSecret',{});
+  if(realtimeCancelled){stopTracks(stream);return;}
   if(!credential||credential.success!==true||typeof credential.clientSecret!=='string')throw new Error(credential&&credential.error||'Canlı ses anahtarı alınamadı.');
+  if(realtimeCancelled){stopTracks(stream);return;}
   peer=new RTCPeerConnection();realtimePeer=peer;
   audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;audio.setAttribute('aria-hidden','true');audio.style.position='fixed';audio.style.width='1px';audio.style.height='1px';audio.style.opacity='0';audio.style.pointerEvents='none';document.body.appendChild(audio);realtimeAudio=audio;
   peer.ontrack=function(event){if(event.streams&&event.streams[0]){audio.srcObject=event.streams[0];var playback=audio.play();if(playback&&typeof playback.catch==='function')playback.catch(function(){status('Ses çıkışı başlatılamadı. Cihazın ses iznini/çıkışını kontrol et.','error');});}};
@@ -224,7 +227,7 @@ function sendRealtimeText(text){
  var item={type:'conversation.item.create',item:{type:'message',role:'user',content:[{type:'input_text',text:String(text).slice(0,4000)}]}};
  realtimeDataChannel.send(JSON.stringify(item));
  realtimeDataChannel.send(JSON.stringify({type:'response.create'}));
- message('user',String(text));status('Canlı yanıt hazırlanıyor…','busy');return true;
+ status('Canlı yanıt hazırlanıyor…','busy');return true;
 }
 
 async function manageMemory(){
