@@ -172,3 +172,10 @@ assert.doesNotMatch(indexHtml, /onkeypress="if\(event\.key===.Enter.\) window\.h
 assert.match(authHotfix, /fallbackTimer=setTimeout\(cleanup,15000\)/, 'Login transition must have a hard fallback so a stalled video cannot trap valid sign-in.');
 assert.match(authHotfix, /if\(fallbackTimer\)clearTimeout\(fallbackTimer\)/, 'Successful video playback must clear the login fallback timer.');
 console.log('AETHRION JARVIS + Workforce + Conversation + Support + Auth safety smoke checks: PASS');
+
+
+// Workforce regression: loading the catalog must not erase the task controls.
+assert.match(workforceUi, /className: 'aew-status'/, 'Workforce status node must have a stable selector.');
+assert.match(workforceUi, /panel\.querySelector\('\.aew-status'\)/, 'Catalog loading must update only the status node.');
+assert.doesNotMatch(workforceUi, /aew-shell > div > div:last-child > div:nth-child\(3\)/, 'Catalog loading must not target and erase the controls container.');
+assert.match(workforceUi, /aewResponsiveStyles/, 'Workforce panel must have a narrow-screen layout.');
