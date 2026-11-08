@@ -192,13 +192,19 @@ assert.match(banEndpoint, /targetRole/, 'Admin must not ban admin/founder accoun
 
 
 // Regression: opening the AI panel must load its conversation history after the final override.
-const homeWorkspace = fs.readFileSync(path.join(root, 'aethrion-home-workspace.js'), 'utf8');
+const homeWorkspace = fs.readFileSync('aethrion-home-workspace.js', 'utf8');
 const finalAiOpen = homeWorkspace.slice(homeWorkspace.lastIndexOf('w.openFullAIPanel = function'));
 assert.match(finalAiOpen, /loadConversationHistory/, 'The final AI panel handler must load saved conversation history.');
 assert.match(finalAiOpen, /__aethrionAIHistoryLoaded/, 'AI conversation history must not reload on every open.');
 
 // Regression: Video Studio must open the dedicated editor and never inject a prompt into normal AI chat.
-const videoEditor = fs.readFileSync(path.join(root, 'aethrion-video-editor.js'), 'utf8');
+const videoEditor = fs.readFileSync('aethrion-video-editor.js', 'utf8');
 const videoStudioOpen = videoEditor.slice(videoEditor.lastIndexOf('w.openVideoStudio = function'));
 assert.match(videoStudioOpen, /w\.openVideoEditor\(\)/, 'Video Studio must route to the dedicated video editor.');
 assert.doesNotMatch(videoStudioOpen, /openFullAIPanel|vzInput/, 'Video Studio must not route into normal AI chat.');
+
+// Support must open the in-app conversation before falling back to the contact page.
+const coreForSupport = fs.readFileSync('aethrion-core.js', 'utf8');
+const supportRoute = coreForSupport.slice(coreForSupport.indexOf("install('openVizyonSupport'"), coreForSupport.indexOf("install('togglePassword'"));
+assert.match(supportRoute, /openAethrionSupport/, 'Support route must call the in-app support panel.');
+assert.match(supportRoute, /\/iletisim\.html/, 'Contact page must remain as a fallback.');
