@@ -7,6 +7,8 @@ const jarvis = fs.readFileSync('aethrion-jarvis.js', 'utf8');
 const styles = fs.readFileSync('aethrion-jarvis.css', 'utf8');
 const cloud = fs.readFileSync('back4app/main.js', 'utf8');
 const app = fs.readFileSync('app.js', 'utf8');
+const recovery = fs.readFileSync('aethrion-interaction-recovery.js', 'utf8');
+const coreSource = fs.readFileSync('aethrion-core.js', 'utf8');
 
 function section(source, startMarker, endMarker) {
   const start = source.indexOf(startMarker);
@@ -108,4 +110,11 @@ assert.match(indexHtml, /aethrion-workforce\.js/, 'Workforce UI must be loaded b
 assert.match(panelsJs, /openAethrionWorkforcePanel: \['#aethrionWorkforcePanel'\]/, 'Workforce panel must be registered with the panel router.');
 assert.match(app, /AETHRION AI Workforce/, 'Workforce must be reachable from the workspace menu.');
 
-console.log('AETHRION JARVIS + Workforce safety smoke checks: PASS');
+
+assert.match(recovery, /startConversation/, 'The active legacy chat handler must create a conversation for signed-in users.');
+assert.match(recovery, /sendMessage/, 'The active legacy chat handler must persist user messages.');
+assert.match(recovery, /sendAIMessage/, 'The active legacy chat handler must persist AI replies.');
+assert.match(recovery, /fullAIConversationId \|\| w\.currentConversationId/, 'The active chat handler must continue the selected conversation.');
+assert.match(coreSource, /w\.refreshAethrionAIHistory = aiRenderHistoryList/, 'Conversation history refresh must be exposed to the active chat handler.');
+
+console.log('AETHRION JARVIS + Workforce + Conversation safety smoke checks: PASS');
