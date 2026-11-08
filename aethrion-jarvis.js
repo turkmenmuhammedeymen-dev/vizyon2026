@@ -43,7 +43,7 @@ async function analyzeCameraSnapshot(){
  cameraCaptureBusy=true;if(button)button.disabled=true;
  try{
   status('Kamera izni bekleniyor…','listening');
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
   var video=document.createElement('video');video.muted=true;video.playsInline=true;video.srcObject=stream;
   await new Promise(function(resolve,reject){var timeout=window.setTimeout(function(){reject(new Error('Kamera görüntüsü zaman aşımına uğradı.'));},10000);video.onloadedmetadata=function(){window.clearTimeout(timeout);resolve();};video.onerror=function(){window.clearTimeout(timeout);reject(new Error('Kamera görüntüsü okunamadı.'));};});
   await video.play();if(!video.videoWidth||!video.videoHeight)throw new Error('Kameradan görüntü alınamadı.');
@@ -173,7 +173,7 @@ async function startLiveCameraSession(){
  if(button)button.disabled=true;
  try{
   status('Kamera izni bekleniyor…','listening');
-  var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',frameRate:{ideal:1,max:2}},audio:false});
+  var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},frameRate:{ideal:1,max:2}},audio:false});
   if(!stream||!stream.getVideoTracks().length)throw new Error('Kamera başlatılamadı.');
   liveCameraStream=stream;liveCameraStartedAt=Date.now();
   var video=document.createElement('video');video.muted=true;video.playsInline=true;video.srcObject=stream;video.setAttribute('aria-hidden','true');
