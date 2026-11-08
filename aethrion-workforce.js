@@ -3,7 +3,7 @@
   if (w.__aethrionWorkforceReady) return;
   w.__aethrionWorkforceReady = true;
 
-  var panel = null, catalog = [], selected = [], busy = false;
+  var panel = null, catalog = [], selected = [], busy = false, selectedFile = null;
 
   function currentUser() {
     try { return w.Parse && w.Parse.User && w.Parse.User.current ? w.Parse.User.current() : null; }
@@ -47,6 +47,12 @@
     var list = el('div', { style: 'overflow:auto;min-height:0;border:1px solid #9bbce322;border-radius:12px;padding:8px' });
     var right = el('div', { style: 'display:flex;flex-direction:column;gap:10px;min-height:0' });
     var task = el('textarea', { placeholder: 'Yapılmasını istediğin görevi ayrıntılı yaz…', style: 'width:100%;min-height:130px;max-height:220px;resize:vertical;padding:13px;border:1px solid #9bbce344;border-radius:12px;background:#ffffff09;color:#fff;font:inherit;outline:none' });
+    var fileInput = el('input', { type: 'file', 'aria-label': 'Analiz edilecek dosya', style: 'width:100%;padding:10px;border:1px dashed #9bbce344;border-radius:10px;background:#ffffff05;color:#cbd8eb;font-size:11px' });
+    fileInput.setAttribute('accept', '.pdf,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.xml,.yaml,.yml,.log,.sql,.sh,image/*,audio/*,video/*');
+    fileInput.addEventListener('change', function () {
+      selectedFile = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+      if (selectedFile && selectedFile.size > 8 * 1024 * 1024) { selectedFile = null; fileInput.value = ''; notify('Dosya en fazla 8 MB olabilir.'); }
+    });
     var controls = el('div', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap' });
     var auto = el('button', { type: 'button', style: 'padding:9px 12px;border:1px solid #75ddff66;border-radius:10px;background:#75ddff18;color:#c7f4ff;cursor:pointer;font-weight:700' }, 'Otomatik uzman seçimi');
     auto.addEventListener('click', function () { selected = []; renderWorkers(search.value); });
@@ -56,7 +62,7 @@
     var status = el('div', { style: 'padding:9px 11px;border:1px solid #9bbce322;border-radius:10px;color:#aebdd4;font-size:11px' }, 'Uzman kataloğu yükleniyor…');
     var results = el('div', { style: 'flex:1;min-height:0;overflow:auto;border:1px solid #9bbce322;border-radius:12px;padding:12px' });
     results.appendChild(el('p', { style: 'margin:0;color:#9fb1ca' }, 'Görev çıktıları burada gösterilecek.'));
-    right.append(task, controls, status, results);
+    right.append(task, fileInput, controls, status, results);
     left.append(search, hint, list);
     body.append(left, right);
     shell.append(header, body);
@@ -98,6 +104,19 @@
     catalog = result.workers;
     renderWorkers('');
   }
+  function readFileAsBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var dataUrl = String(reader.result || '');
+        var comma = dataUrl.indexOf(',');
+        if (comma < 0) reject(new Error('Dosya okunamadı.'));
+        else resolve(dataUrl.slice(comma + 1));
+      };
+      reader.onerror = function () { reject(new Error('Dosya okunamadı.')); };
+      reader.readAsDataURL(file);
+    });
+  }
   async function runTask(taskInput, button, results, status) {
     if (busy) return;
     var user = currentUser();
@@ -108,7 +127,13 @@
     busy = true; button.disabled = true; button.textContent = 'Çalışıyor…';
     status.textContent = 'Uzmanlar görevi değerlendiriyor…'; results.textContent = '';
     try {
-      var response = await w.Parse.Cloud.run('aethrionWorkforceRun', { task: task, workerIds: selected.slice(0, 3) });
+      var runParams = { task: task, workerIds: selected.slice(0, 3) };
+      if (selectedFile) {
+        runParams.fileBase64 = await readFileAsBase64(selectedFile);
+        runParams.fileName = selectedFile.name;
+        runParams.fileType = selectedFile.type || 'application/octet-stream';
+      }
+      var response = await w.Parse.Cloud.run('aethrionWorkforceRun', runParams);
       if (!response || response.success !== true || !Array.isArray(response.workers)) throw new Error('Çalışanlardan geçerli sonuç alınamadı.');
       response.workers.forEach(function (worker) {
         var card = el('article', { style: 'padding:12px;margin-bottom:10px;border:1px solid #9bbce32b;border-radius:12px;background:#ffffff06' });
@@ -116,7 +141,10 @@
         card.appendChild(el('p', { style: 'margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dce8f7;font-size:12px;line-height:1.65' }, worker.success ? worker.reply : (worker.error || 'Uzman başarısız oldu.')));
         results.appendChild(card);
       });
-      status.textContent = 'Görev analizi tamamlandı. Harici sistemlerde işlem yapılmadı; çıktılar uzman değerlendirmesidir.';
+      var usedTools = [];
+      if (response.researchUsed) usedTools.push('web araştırması');
+      if (response.fileUsed) usedTools.push('dosya analizi');
+      status.textContent = 'Görev analizi tamamlandı' + (usedTools.length ? ' · Kullanılan kaynaklar: ' + usedTools.join(', ') : '') + '. Harici sistemlerde işlem yapılmadı; çıktılar uzman değerlendirmesidir.';
     } catch (error) {
       status.textContent = 'Görev tamamlanamadı: ' + String(error && error.message || error).slice(0, 180);
       notify(status.textContent, 'error');
