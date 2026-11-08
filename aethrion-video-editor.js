@@ -248,13 +248,16 @@
     return result;
   };
   w.openVideoStudio = function () {
-    if (typeof w.openFullAIPanel === 'function') w.openFullAIPanel();
-    var input = byId('vzInput');
-    if (input) {
-      input.value = 'AETHRION Video Stüdyosu: Bana video hedefimi ve platformumu sor. Ardından özgün senaryo, sahne planı, çekim listesi, altyazı ve kurgu akışı hazırla.';
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-      input.focus();
+    // Video Studio must stay in the dedicated video workspace; never route it into normal AI chat.
+    if (typeof w.openVideoEditor === 'function') return w.openVideoEditor();
+    var panel = byId('videoEditorOverlay');
+    if (!panel) {
+      notify('Video Stüdyosu paneli yüklenemedi. Video editör bileşeni bulunamadı.', 'error');
+      return false;
     }
+    panel.style.setProperty('display', 'flex', 'important');
+    panel.setAttribute('aria-hidden', 'false');
+    d.body.style.overflow = 'hidden';
     return true;
   };
   w.closeVideoEditor = w.closeVideoEditor || function () {

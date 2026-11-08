@@ -5469,6 +5469,10 @@ function createJarvisUI() {
 
     var overlay = document.createElement('div');
     overlay.id = 'jarvisOverlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'JARVIS Classic asistan paneli');
+    overlay.setAttribute('aria-hidden', 'true');
     overlay.style.cssText = `
         position: fixed; inset: 0; z-index: 9999998;
         background: radial-gradient(ellipse at 50% 40%, #0f0f14 0%, #050507 60%, #000 100%);
@@ -5512,6 +5516,7 @@ function createJarvisUI() {
         <div style="position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 3; flex-wrap: wrap; justify-content: center;">
             <span class="koc-limit-badge" id="jarvisLimitBadge" style="display:inline-flex;">📅 – / – (günlük)</span>
             <button id="jarvisMicBtn" style="width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #d4af37, #b8c0d0, #7c5cff); border: none; color: #0a0a0e; font-size: 28px; cursor: pointer; box-shadow: 0 0 40px rgba(212,175,55,0.6); transition: all 0.25s;" title="Mikrofon">🎤</button>
+            <button id="jarvisWakeBtn" type="button" aria-pressed="false" style="padding:11px 16px;background:transparent;border:1px solid rgba(127,212,255,.5);color:#7fd4ff;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;">🔔 Uyandırma: Kapalı</button>
             <button id="jarvisMuteBtn" style="padding: 11px 22px; background: transparent; border: 1.5px solid rgba(212,175,55,0.5); color: var(--accent); border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.25s;">🔊 Sesi Aç/Kapat</button>
         </div>
     `;
@@ -5520,13 +5525,19 @@ function createJarvisUI() {
     // Event listener'lar
     document.getElementById('jarvisCloseBtn').onclick = closeJarvisPanel;
     document.getElementById('jarvisMicBtn').onclick = toggleJarvisListening;
+    document.getElementById('jarvisWakeBtn').onclick = toggleJarvisWakeWord;
     document.getElementById('jarvisMuteBtn').onclick = toggleJarvisMute;
 }
 if(typeof window.createJarvisUI!=="function"||__OVER.indexOf("createJarvisUI")>=0)window.createJarvisUI=createJarvisUI;
 function startJarvisWakeWordListening() {
+    if (!window.jarvisActive || !window.jarvisWakeWordEnabled) return false;
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-        showNotification('❌ Tarayıcınız sesli tanıma desteklemiyor!', 'error');
-        return;
+        window.jarvisWakeWordEnabled = false;
+        var unavailableWakeBtn = document.getElementById('jarvisWakeBtn');
+        if (unavailableWakeBtn) { unavailableWakeBtn.textContent = '🔔 Uyandırma: Kapalı'; unavailableWakeBtn.setAttribute('aria-pressed', 'false'); }
+        updateJarvisStatus('Tarayıcı ses tanımayı desteklemiyor.', '#ef7777');
+        showNotification('Tarayıcınız sesli tanımayı desteklemiyor.', 'warning');
+        return false;
     }
     var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     var recognition = new SpeechRecognition();
@@ -5555,11 +5566,15 @@ function startJarvisWakeWordListening() {
         // Wake word algılama
         if (combined.includes('jarvis') || combined.includes('hey jarvis') || combined.includes('hey jarvis')) {
             if (!window.jarvisListening) {
-                window.jarvisListening = true;
+                window.jarvisListening = false;
+                window.jarvisAwaitingCommand = true;
                 finalTranscript = '';
                 recognition.stop();
-                updateJarvisStatus('🔴 Sizi dinliyorum...', 'var(--danger)');
-                startJarvisCommandListening();
+                updateJarvisStatus('🔴 Komutunuzu söyleyin...', 'var(--danger)');
+                window.setTimeout(function () {
+                    window.jarvisAwaitingCommand = false;
+                    if (window.jarvisActive) startJarvisCommandListening();
+                }, 150);
                 return;
             }
         }
@@ -5572,14 +5587,19 @@ function startJarvisWakeWordListening() {
 
     recognition.onerror = function (event) {
         console.warn('JARVIS uyandırma hatası:', event.error);
-        if (event.error === 'not-allowed') {
-            showNotification('❌ Mikrofon izni gerekli!', 'error');
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            window.jarvisWakeWordEnabled = false;
+            window.jarvisRecognition = null;
+            var wakeBtn = document.getElementById('jarvisWakeBtn');
+            if (wakeBtn) { wakeBtn.textContent = '🔔 Uyandırma: Kapalı'; wakeBtn.setAttribute('aria-pressed', 'false'); }
+            updateJarvisStatus('Mikrofon izni verilmedi · Mikrofon kapalı', '#ef7777');
+            showNotification('Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verirsen yeniden deneyebilirsin.', 'warning');
         }
     };
 
     recognition.onend = function () {
-        if (window.jarvisActive && !window.jarvisListening) {
-            try { recognition.start(); } catch (e) {}
+        if (window.jarvisActive && window.jarvisWakeWordEnabled && !window.jarvisListening && !window.jarvisAwaitingCommand) {
+            window.setTimeout(function () { if (window.jarvisActive && window.jarvisWakeWordEnabled) startJarvisWakeWordListening(); }, 250);
         }
     };
 
@@ -5600,6 +5620,7 @@ function startJarvisCommandListening() {
     var recognition = new SpeechRecognition();
     recognition.lang = 'tr-TR';
     recognition.continuous = false;
+    window.jarvisRecognition = recognition;
     recognition.interimResults = true;
 
     var finalTranscript = '';
@@ -5627,18 +5648,22 @@ function startJarvisCommandListening() {
     recognition.onerror = function (event) {
         console.warn('JARVIS komut hatası:', event.error);
         window.jarvisListening = false;
-        updateJarvisStatus('🎤 Dinleniyor...', 'var(--ice)');
-        startJarvisWakeWordListening();
+        window.jarvisRecognition = null;
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            window.jarvisWakeWordEnabled = false;
+            var wakeBtn = document.getElementById('jarvisWakeBtn');
+            if (wakeBtn) { wakeBtn.textContent = '🔔 Uyandırma: Kapalı'; wakeBtn.setAttribute('aria-pressed', 'false'); }
+            updateJarvisStatus('Mikrofon izni verilmedi · Mikrofon kapalı', '#ef7777');
+        } else if (window.jarvisWakeWordEnabled && window.jarvisActive) startJarvisWakeWordListening();
+        else updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
     };
 
     recognition.onend = function () {
         window.jarvisListening = false;
-        if (finalTranscript.trim()) {
-            processJarvisCommand(finalTranscript.trim());
-        } else {
-            updateJarvisStatus('🎤 Dinleniyor...', 'var(--ice)');
-            startJarvisWakeWordListening();
-        }
+        window.jarvisRecognition = null;
+        if (finalTranscript.trim()) processJarvisCommand(finalTranscript.trim());
+        else if (window.jarvisWakeWordEnabled && window.jarvisActive) startJarvisWakeWordListening();
+        else updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
     };
 
     try { recognition.start(); } catch (e) {
@@ -5686,10 +5711,12 @@ async function processJarvisCommand(text) {
         window.jarvisFinalTranscript = '';
         updateJarvisStatus('🔴 Sizi dinliyorum...', 'var(--danger)');
 
-        // Tekrar dinlemeye başla (komut modu)
-        setTimeout(function () {
-            startJarvisCommandListening();
-        }, 1000);
+        // Mikrofon yalnızca kullanıcı uyandırma modunu açıkça etkinleştirdiyse yeniden başlar.
+        if (window.jarvisWakeWordEnabled && window.jarvisActive) {
+            setTimeout(function () { startJarvisWakeWordListening(); }, 1000);
+        } else {
+            updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
+        }
 
         if (typeof window.incrementUsage === 'function') {
             window.incrementUsage('voiceChatMinutesPerDay', 'day', 1);
@@ -5705,9 +5732,9 @@ async function processJarvisCommand(text) {
                 '<span style="color: var(--danger);">❌ Hata: ' + window.escapeHtml(e.message) + '</span>';
         }
         updateJarvisStatus('🎤 Dinleniyor...', 'var(--ice)');
-        setTimeout(function () {
-            startJarvisWakeWordListening();
-        }, 2000);
+        if (window.jarvisWakeWordEnabled && window.jarvisActive) {
+            setTimeout(function () { startJarvisWakeWordListening(); }, 2000);
+        } else updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
     } finally {
         window.jarvisProcessing = false;
     }
@@ -5737,6 +5764,100 @@ function updateJarvisLimitBadge() {
     }
 }
 if(typeof window.updateJarvisLimitBadge!=="function"||__OVER.indexOf("updateJarvisLimitBadge")>=0)window.updateJarvisLimitBadge=updateJarvisLimitBadge;
+
+function toggleJarvisListening() {
+    if (!window.jarvisActive) return false;
+    if (window.jarvisWakeWordEnabled) toggleJarvisWakeWord(false);
+    if (window.jarvisRecognition && window.jarvisListening) {
+        try { window.jarvisRecognition.abort(); } catch (_) {}
+        window.jarvisRecognition = null;
+        window.jarvisListening = false;
+        updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
+        return true;
+    }
+    if (window.jarvisRecognition) { try { window.jarvisRecognition.abort(); } catch (_) {} }
+    window.jarvisRecognition = null;
+    window.jarvisListening = false;
+    startJarvisCommandListening();
+    return true;
+}
+if(typeof window.toggleJarvisListening!=="function"||__OVER.indexOf("toggleJarvisListening")>=0)window.toggleJarvisListening=toggleJarvisListening;
+
+function toggleJarvisWakeWord(force) {
+    if (!window.jarvisActive) return false;
+    var enabled = typeof force === 'boolean' ? force : !window.jarvisWakeWordEnabled;
+    window.jarvisWakeWordEnabled = enabled;
+    var button = document.getElementById('jarvisWakeBtn');
+    if (button) {
+        button.textContent = enabled ? '🔔 Uyandırma: Açık' : '🔔 Uyandırma: Kapalı';
+        button.setAttribute('aria-pressed', String(enabled));
+    }
+    if (enabled) {
+        if (window.jarvisRecognition) { try { window.jarvisRecognition.abort(); } catch (_) {} }
+        window.jarvisRecognition = null;
+        window.jarvisListening = false;
+        updateJarvisStatus('Uyandırma kelimesi dinleniyor · Mikrofon açık', 'var(--ice)');
+        startJarvisWakeWordListening();
+    } else {
+        if (window.jarvisRecognition) { try { window.jarvisRecognition.abort(); } catch (_) {} }
+        window.jarvisRecognition = null;
+        window.jarvisListening = false;
+        updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
+    }
+    return true;
+}
+if(typeof window.toggleJarvisWakeWord!=="function"||__OVER.indexOf("toggleJarvisWakeWord")>=0)window.toggleJarvisWakeWord=toggleJarvisWakeWord;
+
+function openJarvisPanel() {
+    var user = window.currentUser || (window.Parse && window.Parse.User && window.Parse.User.current && window.Parse.User.current());
+    if (!user) { if (typeof window.showNotification === 'function') window.showNotification('JARVIS için önce giriş yapın.', 'warning'); return false; }
+    if (typeof window.checkFeatureLimit === 'function') {
+        var limit = window.checkFeatureLimit('voiceChatMinutesPerDay', 'day');
+        if (limit && limit.allowed === false) {
+            if (typeof window.showLimitModal === 'function') window.showLimitModal('voiceChatMinutesPerDay', limit);
+            return false;
+        }
+    }
+    createJarvisUI();
+    var overlay = document.getElementById('jarvisOverlay');
+    if (!overlay) return false;
+    overlay.style.display = 'flex';
+    overlay.setAttribute('aria-hidden', 'false');
+    window.jarvisActive = true;
+    window.jarvisWakeWordEnabled = false;
+    window.jarvisAwaitingCommand = false;
+    window.jarvisListening = false;
+    window.jarvisProcessing = false;
+    window.jarvisRecognition = null;
+    window.jarvisTranscriptEl = document.getElementById('jarvisTranscript');
+    window.jarvisStatusEl = document.getElementById('jarvisStatus');
+    window.jarvisFinalTranscript = '';
+    updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
+    updateJarvisLimitBadge();
+    if (typeof window.addLogInfo === 'function') window.addLogInfo('JARVIS paneli açıldı; mikrofon kullanıcı izni bekliyor.');
+    return true;
+}
+
+function closeJarvisPanel() {
+    window.jarvisActive = false;
+    window.jarvisWakeWordEnabled = false;
+    window.jarvisAwaitingCommand = false;
+    window.jarvisListening = false;
+    if (window.jarvisRecognition) {
+        try { window.jarvisRecognition.abort(); } catch (_) {}
+        window.jarvisRecognition = null;
+    }
+    if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+    var overlay = document.getElementById('jarvisOverlay');
+    if (overlay) { overlay.style.display = 'none'; overlay.setAttribute('aria-hidden', 'true'); }
+    if (document.body) document.body.classList.remove('aep-panel-on');
+    updateJarvisStatus('Kapalı', '#7fd4ff');
+    if (typeof window.addLogInfo === 'function') window.addLogInfo('JARVIS paneli kapatıldı.');
+    return true;
+}
+if(typeof window.openJarvisPanel!=="function"||__OVER.indexOf("openJarvisPanel")>=0)window.openJarvisPanel=openJarvisPanel;
+if(typeof window.closeJarvisPanel!=="function"||__OVER.indexOf("closeJarvisPanel")>=0)window.closeJarvisPanel=closeJarvisPanel;
+
 try{ if(typeof window.openJarvisPanel==="undefined") window.openJarvisPanel=openJarvisPanel;}catch(e){console.warn("[legacy] openJarvisPanel",e);}
 try{ if(typeof window.closeJarvisPanel==="undefined") window.closeJarvisPanel=closeJarvisPanel;}catch(e){console.warn("[legacy] closeJarvisPanel",e);}
 try{ if(typeof window.openPersonalAssistant!=="function"||__OVER.indexOf("openPersonalAssistant")>=0) window.openPersonalAssistant=function () {
@@ -7652,6 +7773,7 @@ try{ if(typeof window.openAethrionSupport!=="function"||__OVER.indexOf("openAeth
                         <div style="display:flex;gap:8px;margin-top:12px;flex-shrink:0;">
                             <input type="text" id="vizyonSupportInput" placeholder="Şikayet, öneri veya talebinizi yazın..." class="glow-input" style="flex:1;" onkeypress="if(event.key==='Enter') window.sendAethrionSupportMessage()">
                             <button class="btn-primary btn-sm" onclick="window.sendAethrionSupportMessage()" data-i18n="Gönder">Gönder</button>
+                            <button class="btn-secondary btn-sm" type="button" onclick="window.forwardAethrionSupportToFounder()" data-i18n="Kurucuya İlet">Kurucuya İlet</button>
                         </div>
                     </div>
                     <div style="font-size:12px;color:var(--text3);text-align:center;border-top:1px solid var(--border);padding-top:8px;line-height:1.7;">
@@ -7666,14 +7788,22 @@ try{ if(typeof window.openAethrionSupport!=="function"||__OVER.indexOf("openAeth
     panel.style.display = 'flex';
     panel.classList.add('open');
     var msgContainer = document.getElementById('vizyonSupportMessages');
-    if (msgContainer) msgContainer.innerHTML = '<div class="ai-message bot">📢 AETHRION Destek\'e hoş geldiniz. Her türlü sorunuzu cevaplayabilirim. Yardımcı olmaya çalışacağım.</div>';
+    if (msgContainer && !msgContainer.dataset.aethrionInitialized) {
+        msgContainer.textContent = '';
+        var welcome = document.createElement('div');
+        welcome.className = 'ai-message bot';
+        welcome.textContent = '📢 AETHRION Destek\'e hoş geldiniz. Sorununu yazabilirsin. Gerekirse Kurucuya İlet düğmesini kullan.';
+        msgContainer.appendChild(welcome);
+        msgContainer.dataset.aethrionInitialized = 'true';
+    }
     var input = document.getElementById('vizyonSupportInput');
     if (input) {
         input.value = '';
         input.focus();
     }
-    window.applyTranslations(currentLanguage);
-    window.addLogInfo('AETHRION Destek paneli açıldı');
+    try { if (typeof window.applyTranslations === 'function') window.applyTranslations(window.currentLanguage || 'tr'); } catch (translationError) { console.warn('[AETHRION Support] Translation unavailable:', translationError); }
+    try { if (typeof window.addLogInfo === 'function') window.addLogInfo('AETHRION Destek paneli açıldı'); } catch (logError) { console.warn('[AETHRION Support] Log unavailable:', logError); }
+    return true;
 };}catch(e){console.warn("[legacy] openAethrionSupport",e);}
 try{ if(typeof window.closeVizyonSupport!=="function"||__OVER.indexOf("closeVizyonSupport")>=0) window.closeVizyonSupport=function () {
     window.closeAethrionSupport();
@@ -7685,39 +7815,65 @@ try{ if(typeof window.closeAethrionSupport!=="function"||__OVER.indexOf("closeAe
         panel.classList.remove('open');
     }
 };}catch(e){console.warn("[legacy] closeAethrionSupport",e);}
+try{ if(typeof window.forwardAethrionSupportToFounder!=="function"||__OVER.indexOf("forwardAethrionSupportToFounder")>=0) window.forwardAethrionSupportToFounder=async function () {
+    var user = window.Parse && window.Parse.User && window.Parse.User.current ? window.Parse.User.current() : null;
+    if (!user) { if (typeof window.showNotification === 'function') window.showNotification('Kurucuya mesaj iletmek için önce giriş yapmalısın.', 'warning'); return false; }
+    var container = document.getElementById('vizyonSupportMessages');
+    if (!container) return false;
+    var transcript = Array.prototype.slice.call(container.querySelectorAll('.ai-message')).slice(-12).map(function (node) {
+        return (node.classList.contains('user') ? 'Kullanıcı: ' : 'Destek: ') + String(node.textContent || '').slice(0, 500);
+    }).join('\\n');
+    if (!transcript.trim()) { if (typeof window.showNotification === 'function') window.showNotification('Önce destek sohbetine bir mesaj yaz.', 'warning'); return false; }
+    try {
+        var result = await window.Parse.Cloud.run('sendFounderMessage', { message: ('AETHRION Destek görüşmesi\\n' + transcript).slice(0, 1900) });
+        if (!result || result.success !== true) throw new Error(result && result.message || 'Kurucuya iletilemedi.');
+        if (typeof window.showNotification === 'function') window.showNotification(result.message || 'Destek görüşmesi kurucuya iletildi.', 'success');
+        return true;
+    } catch (error) {
+        if (typeof window.showNotification === 'function') window.showNotification(String(error && error.message || 'Kurucuya iletilemedi.'), 'error');
+        return false;
+    }
+};}catch(e){console.warn("[legacy] forwardAethrionSupportToFounder",e);}
 try{ if(typeof window.sendVizyonSupportMessage!=="function"||__OVER.indexOf("sendVizyonSupportMessage")>=0) window.sendVizyonSupportMessage=function () {
     window.sendAethrionSupportMessage();
 };}catch(e){console.warn("[legacy] sendVizyonSupportMessage",e);}
 try{ if(typeof window.sendAethrionSupportMessage!=="function"||__OVER.indexOf("sendAethrionSupportMessage")>=0) window.sendAethrionSupportMessage=async function () {
     var input = document.getElementById('vizyonSupportInput');
-    if (!input) return;
-    var msg = input.value.trim();
-    if (!msg) return;
     var container = document.getElementById('vizyonSupportMessages');
-    if (!container) return;
-    container.innerHTML += '<div class="ai-message user">' + window.escapeHtml(msg) + '</div>';
-    input.value = '';
-    container.scrollTop = container.scrollHeight;
+    if (!input || !container || window.__aethrionSupportSending) return false;
+    var msg = String(input.value || '').trim();
+    if (!msg) return false;
+    if (msg.length > 2000) { if (typeof window.showNotification === 'function') window.showNotification('Destek mesajı en fazla 2.000 karakter olabilir.', 'warning'); return false; }
 
-    var isVizyonFounder = currentUser && currentUser.get('email') === 'admin.tr.reis@gmail.com';
+    function appendMessage(role, text) {
+        var row = document.createElement('div');
+        row.className = 'ai-message ' + role;
+        row.style.whiteSpace = 'pre-wrap';
+        row.textContent = String(text || '');
+        container.appendChild(row);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    window.__aethrionSupportSending = true;
+    var button = input.parentNode && input.parentNode.querySelector('button');
+    input.disabled = true;
+    if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
+    appendMessage('user', msg);
+    input.value = '';
 
     try {
         var result = await Parse.Cloud.run('vizyonSupportAI', { message: msg });
-        var reply = result.reply || 'Üzgünüm, şu anda cevap veremiyorum.';
-
-        if (isVizyonFounder) {
-            reply = '👑 Kurucu olarak size yardımcı olmaktan mutluluk duyarım. ' + reply;
-        }
-
-        if (result.forwardedToFounder) {
-            reply += '<br><br>📨 Bu talep kurucumuza iletilmiştir. En kısa sürede ilgilenecektir.';
-        }
-        container.innerHTML += '<div class="ai-message bot">' + reply + '</div>';
-        container.scrollTop = container.scrollHeight;
-    } catch (e) {
-        container.innerHTML += '<div class="ai-message bot">❌ Hata: ' + window.escapeHtml(e.message) + '</div>';
-        container.scrollTop = container.scrollHeight;
-        window.addLogError('AETHRION Destek hatası: ' + e.message);
+        appendMessage('bot', result && result.reply ? result.reply : 'Şu anda cevap veremiyorum.');
+        return !!(result && result.reply);
+    } catch (error) {
+        appendMessage('bot', 'Destek yanıtı alınamadı. Lütfen birkaç dakika sonra tekrar deneyin.');
+        try { if (typeof window.addLogError === 'function') window.addLogError('[AETHRION Support] Request failed: ' + String(error && error.message || error)); } catch (_) {}
+        return false;
+    } finally {
+        window.__aethrionSupportSending = false;
+        input.disabled = false;
+        if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
+        input.focus();
     }
 };}catch(e){console.warn("[legacy] sendAethrionSupportMessage",e);}
 try{ if(typeof window.toggleVizyonPatrol!=="function"||__OVER.indexOf("toggleVizyonPatrol")>=0) window.toggleVizyonPatrol=function () {

@@ -33,3 +33,8 @@ GitHub Actions runs JavaScript syntax checks on the Cloud Code and browser secur
 - The current frontend uses the existing vizyonAlChat Cloud Code function. Full screen streaming, desktop control, web/tool automation, persistent project memory and advanced agent orchestration require separate backend/provider work; they are not claimed as live in this frontend phase.
 - The role policy and release checklist are in docs/ROLE-ACCESS-MATRIX.md and docs/RELEASE-AND-REGRESSION-CHECKLIST.md.
 - See docs/AETHRION-ECOSYSTEM-JARVIS.md for the implementation contract.
+
+
+## AETHRION AI Workforce
+
+The 62-role specialist workforce and its current execution boundaries are documented in [AETHRION repository audit and workforce delivery status](docs/AETHRION-REPO-AUDIT-AND-WORKFORCE.md). The interface and authenticated specialist endpoints are present on the feature branch; external tool execution remains a separately gated integration task.

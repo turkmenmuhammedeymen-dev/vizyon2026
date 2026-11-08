@@ -29,7 +29,7 @@
     'Logs Sistemi': { find: /SİSTEM LOG/i },
     'Admin Logs Paneli': { find: /SİSTEM LOG/i },
     'Video Stüdyosu': { find: /VİDEO STÜDYOSU/i },
-    'Pro Video Stüdyosu': { find: /VİDEO STÜDYOSU/i },
+    'Pro Video Stüdyosu': { overlay: 'openModeratorVideoTool' },
     'Ekran Okuma': { find: /AETHRION AI ASISTAN/i, then: 'startScreenReading' },
     'Sohbet ve İşlem Geçmişi': { find: /AETHRION AI ASISTAN/i, then: 'toggleConversationHistory' }
   };
@@ -40,10 +40,10 @@
   /* Bu özellikler için uygulamanın kendi kapatma fonksiyonları (varsa). */
   var CLOSERS = ['closeJarvisMode', 'closeVideoEditor', 'closeModelsShowcase', 'closeJobMarket', 'closeJobCreateForm',
     'closeJobDetail', 'closeCategoryPanel', 'closeKocPanel', 'closeVizyonAlPanel', 'closeAethrionAlPanel', 'closeContestPage',
-    'closeMarket', 'closeVoiceChatFullscreen', 'closeNotificationPanel', 'closeSettingsModal', 'closeAethrionInbox'];
+    'closeMarket', 'closeVoiceChatFullscreen', 'closeNotificationPanel', 'closeSettingsModal', 'closeAethrionInbox', 'closeAethrionWorkforcePanel', 'closeJarvisPanel'];
   var OVERLAY_SELECTORS = '#vizyonAlPanel,#aethrionAlPanel,#vizyonAlBackdrop,#aaVoiceFullscreen,#voiceChatFullscreen,#videoEditorOverlay,#videoStudioOverlay,#modelsShowcaseOverlay,' +
     '#aethrionJarvisOverlay,#jobMarketOverlay,#jobCreateOverlay,#jobDetailOverlay,#categoryPanelModal,#kocPanelOverlay,' +
-    '#gifPickerModal,#vizyonSupportPanel,#teamPage,#fullAIPanel,#aethrionAiPanel,#contestPage,#marketModal,#marketOverlay,#downloadModal,#aethrionNotificationPanel,#aethrionInboxPanel,#settingsModal,#moderatorVideoToolModal,#aethrionAccountProfileModal,#profileModal';
+    '#gifPickerModal,#vizyonSupportPanel,#teamPage,#fullAIPanel,#aethrionAiPanel,#contestPage,#marketModal,#marketOverlay,#downloadModal,#aethrionNotificationPanel,#aethrionInboxPanel,#settingsModal,#moderatorVideoToolModal,#aethrionWorkforcePanel,#aethrionAccountProfileModal,#profileModal';
 
   function $(s, r) { return (r || d).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
@@ -330,7 +330,9 @@
     openSettingsModal: ['#settingsModal'],
     openAethrionInbox: ['#aethrionInboxPanel'],
     openVizyonSupport: ['#vizyonSupportPanel'],
+    openJarvisPanel: ['#jarvisOverlay'],
     openModeratorVideoTool: ['#moderatorVideoToolModal'],
+    openAethrionWorkforcePanel: ['#aethrionWorkforcePanel'],
     openAccountInfo: ['#aethrionAccountProfileModal', '#profileModal'],
     openProfileModal: ['#profileModal', '#aethrionAccountProfileModal'],
     showDownloadOptions: ['#downloadModal']

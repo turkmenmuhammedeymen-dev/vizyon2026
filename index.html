@@ -315,7 +315,7 @@
 
     <script defer src="./aethrion-schema.js?v=20261028-restore1"></script>
 <link rel="stylesheet" href="./aethrion-corporate-polish.css?v=20261029-runtimefix1">
-<link rel="stylesheet" href="./aethrion-jarvis.css?v=20261104-jarvis-boot1">
+<link rel="stylesheet" href="./aethrion-jarvis.css?v=20261108-memory1">
 <style>
 /* AETHRION official video guide */
 .ae-video-shell{padding:16px;border:1px solid rgba(232,197,85,.27);border-radius:26px;background:linear-gradient(135deg,rgba(20,20,31,.98),rgba(7,8,17,.98));box-shadow:0 28px 90px rgba(0,0,0,.42),0 0 70px rgba(139,107,255,.10)}
@@ -1685,7 +1685,7 @@ def root():
             <div id="formLogin" style="display:none;">
                 <input id="lEmail" type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="E-posta" class="form-input">
                 <div style="display:flex;align-items:center;gap:8px;">
-                    <input id="lPass" type="password" placeholder="Şifre" class="form-input" style="flex:1;" onkeypress="if(event.key==='Enter') window.handleLogin()">
+                    <input id="lPass" type="password" placeholder="Şifre" class="form-input" style="flex:1;">
                     <button type="button" class="password-toggle-btn" onclick="window.togglePassword('lPass', this)"><i class="fas fa-eye"></i></button>
                 </div>
                 <label style="display:flex;align-items:flex-start;gap:10px;margin:12px 0;cursor:pointer;">
@@ -1699,6 +1699,9 @@ def root():
                 <button class="btn-primary" type="button" onclick="window.__aethrionSafeAuthAction('login', this)" style="width:100%;">Giriş Yap</button>
                 <div style="text-align:center;margin-top:14px;">
                     <a href="javascript:void(0)" onclick="window.openResetPasswordModal()" style="color:var(--accent);font-size:13px;">Şifremi unuttum</a>
+                </div>
+                <div style="text-align:center;margin-top:12px;">
+                    <a id="aethrionLoginSupportLink" href="javascript:void(0)" onclick="window.closeModal('authModal');window.openVizyonSupport()" style="color:var(--accent2);font-size:13px;font-weight:700;">📢 AETHRION DESTEK</a>
                 </div>
                 <div style="text-align:center;margin-top:10px;">
                     <a href="javascript:void(0)" onclick="window.closeModal('authModal');window.openRecoveryLoginModal()" style="color:var(--accent2);font-size:12px;">📧 Kurtarma maili ile giriş yap</a>
@@ -3487,7 +3490,7 @@ def root():
     <!-- Full-screen AI/Coach/Agents workspaces open in-page instead of redirecting away from the home experience. -->
     <script defer src="./aethrion-home-workspace.js?v=20261104-legacy-ai-route2"></script>
 <!-- aethrion-experience.js removed: its welcome and feature router duplicated app.js and overrode the canonical workspace. -->
-<script defer src="./aethrion-jarvis.js?v=20261104-jarvis-boot1"></script>
+<script defer src="./aethrion-jarvis.js?v=20261108-realtime-transcription2"></script>
 <script defer src="./aethrion-coach.js?v=20261103-coach-restore1"></script>
     <script defer src="./aethrion-auth-hotfix.js?v=20261107-fullscreen-v6-transition3"></script>
     <script defer src="./aethrion-social-auth.js?v=20261029-interactionfix1"></script>
@@ -3499,7 +3502,8 @@ def root():
 <script defer src="./aethrion-video-editor.js?v=20261103-videoeditor2"></script>
 <script defer src="./aethrion-moderator-tools.js?v=20261103-modtools2"></script>
 <script defer src="./aethrion-legacy.js?v=20261107-poll-announcement-guard1"></script>
-<script defer src="./aethrion-panels.js?v=20261107-overlay-isolation1"></script>
+<script defer src="./aethrion-workforce.js?v=20261108-workforce2"></script>
+    <script defer src="./aethrion-panels.js?v=20261107-overlay-isolation1"></script>
 <script defer src="./aethrion-studio-panels.js?v=20261107-poll-announcement-admin1"></script>
 <script defer src="./aethrion-session-guard.js?v=20261107-login-workspace-v6fix1"></script>
     <!-- Independent splash failsafe: never allow a failed app.js boot to block every page control. -->

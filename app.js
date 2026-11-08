@@ -1837,8 +1837,8 @@ loadWorkspaceShell();
       })();
       var timeout = new Promise(function (_, reject) {
         timeoutId = window.setTimeout(function () {
-          reject(new Error('Kimlik doğrulama 45 saniye içinde tamamlanmadı. Sunucu yanıt vermedi veya sağlayıcı ayarı eksik. Tekrar deneyin; sorun sürerse Back4App Cloud Code günlüklerini kontrol edin.'));
-        }, 45000);
+          reject(new Error('Kimlik doğrulama 70 saniye içinde tamamlanmadı. Sunucu yanıt vermedi veya sağlayıcı ayarı eksik. Tekrar deneyin; sorun sürerse Back4App Cloud Code günlüklerini kontrol edin.'));
+        }, 70000);
       });
       var result = await Promise.race([task, timeout]);
       hideProgress(result === true);
@@ -1918,6 +1918,8 @@ loadWorkspaceShell();
   document.addEventListener('keydown', function (event) {
     if (event.key !== 'Enter' || !event.target || event.target.id !== 'lPass') return;
     event.preventDefault();
+    if (event.stopPropagation) event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
     var button = document.querySelector('#formLogin .btn-primary');
     if (button && !button.disabled) runAction('login', button);
   }, true);
@@ -2068,6 +2070,8 @@ var CORE=[
 ['YAPAY ZEKÂ','🎙️','Sesli Sohbet','Tam ekran sesli AI sohbeti','openVoiceChatFullscreen','./aethrion-assistant.html'],
 ['YAPAY ZEKÂ','🤖','AI Kişisel Asistan','Günlük özet, hatırlatıcı ve kişisel yardımcı','openPersonalAssistant','./aethrion-assistant.html'],
 ['YAPAY ZEKÂ','🧠','JARVIS','Ayrı sesli asistan çalışma alanı','startJarvisMode','./aethrion-jarvis.html'],
+['YAPAY ZEKÂ','◉','JARVIS Classic','Eski tam ekran JARVIS paneli · mikrofon varsayılan kapalı','openJarvisPanel',''],
+['YAPAY ZEKÂ','◈','AETHRION AI Workforce','62 uzman çalışanla çoklu ajan görev analizi','openAethrionWorkforcePanel',''],
 ['KATEGORİLER','🤖','AI Asistan Kategorisi','Asistan ve günlük yardımcı modülleri','openCategoryPanel','','assistant'],
 ['KATEGORİLER','📚','Eğitim ve Öğrenme','Dil, sınav, ödev ve öğrenme araçları','openCategoryPanel','','education'],
 ['KATEGORİLER','🎮','Oyunlaştırma','Meydan okuma, düello ve takım etkinlikleri','openCategoryPanel','','gamification'],
@@ -2080,6 +2084,7 @@ var CORE=[
 ['ÜRETİM','◇','3D Studio','Üç boyutlu tasarım ve üretim','open3DBuilder','./3d-studio.html#demo'],
 ['ÜRETİM','▶','Video Editör','Video düzenleme çalışma alanı','openVideoEditor',''],
 ['ÜRETİM','🎬','Video Stüdyosu','AI destekli senaryo, sahne planı ve video üretim akışı','openVideoStudio',''],
+['GELİŞTİRİCİ','🎬','Pro Video Tool','Moderatör, admin ve kurucu için ayrı video araç paneli','openModeratorVideoTool','','','moderator'],
 ['ÜRETİM','▧','Görsel Üretimi','Görsel oluşturma araçları','scrollToImageGen',''],
 ['ÜRETİM','⌘','Kod Editörü','Kod geliştirme araçları','openCodeEditor','./kod-editoru.html'],
 ['PLATFORM','◇','Topluluk ve Takımlar','Topluluk ve ortak çalışma alanı','toggleTeamPage','./topluluk.html'],

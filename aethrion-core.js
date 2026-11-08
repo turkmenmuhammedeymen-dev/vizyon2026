@@ -374,6 +374,8 @@
       return false;
     }
   }
+  w.refreshAethrionAIHistory = aiRenderHistoryList;
+  w.openAethrionAIConversation = aiOpenConversation;
   async function aiLoadHistory() {
     try {
       var conversations = await aiCloud('getConversations', {});
@@ -503,7 +505,12 @@
   });
   install('closeDownloadOptions', function () { var m = byId('downloadModal'); if (m) { m.style.display = 'none'; m.classList.remove('open'); } });
   install('openV27ApiGuide', function () { go('/api.html'); });
-  install('openVizyonSupport', function () { go('/iletisim.html'); });
+  install('openVizyonSupport', function () {
+    // Prefer the in-app support conversation; keep the contact page as a real fallback.
+    if (typeof w.openAethrionSupport === 'function') return w.openAethrionSupport();
+    go('/iletisim.html');
+    return true;
+  });
   install('togglePassword', function (id, button) {
     var input = byId(id); if (!input) return;
     input.type = input.type === 'password' ? 'text' : 'password';
