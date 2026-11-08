@@ -182,7 +182,7 @@ assert.match(workforceUi, /aewResponsiveStyles/, 'Workforce panel must have a na
 
 
 // Privileged user-management endpoints must follow the role-access matrix.
-const userDirectory = section(cloud, 'Parse.Cloud.define("getAllUsers"', '// ================================================================\\n// ========== AETHRION LOG');
+const userDirectory = section(cloud, 'Parse.Cloud.define("getAllUsers"', 'Parse.Cloud.define("getVizyonLog"');
 assert.match(userDirectory, /\['admin', 'founder'\]/, 'User directory must be limited to admin/founder.');
 assert.doesNotMatch(userDirectory, /moderator/, 'Moderators must not receive the unrestricted user directory.');
 const banEndpoint = section(cloud, 'Parse.Cloud.define("banUser"', 'Parse.Cloud.define("unbanUser"');
