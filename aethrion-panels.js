@@ -40,10 +40,10 @@
   /* Bu özellikler için uygulamanın kendi kapatma fonksiyonları (varsa). */
   var CLOSERS = ['closeJarvisMode', 'closeVideoEditor', 'closeModelsShowcase', 'closeJobMarket', 'closeJobCreateForm',
     'closeJobDetail', 'closeCategoryPanel', 'closeKocPanel', 'closeVizyonAlPanel', 'closeAethrionAlPanel', 'closeContestPage',
-    'closeMarket', 'closeVoiceChatFullscreen', 'closeNotificationPanel', 'closeSettingsModal', 'closeAethrionInbox'];
+    'closeMarket', 'closeVoiceChatFullscreen', 'closeNotificationPanel', 'closeSettingsModal', 'closeAethrionInbox', 'closeAethrionWorkforcePanel'];
   var OVERLAY_SELECTORS = '#vizyonAlPanel,#aethrionAlPanel,#vizyonAlBackdrop,#aaVoiceFullscreen,#voiceChatFullscreen,#videoEditorOverlay,#videoStudioOverlay,#modelsShowcaseOverlay,' +
     '#aethrionJarvisOverlay,#jobMarketOverlay,#jobCreateOverlay,#jobDetailOverlay,#categoryPanelModal,#kocPanelOverlay,' +
-    '#vizyonSupportPanel,#teamPage,#fullAIPanel,#aethrionAiPanel,#contestPage,#marketModal,#marketOverlay,#downloadModal,#aethrionNotificationPanel,#aethrionInboxPanel,#settingsModal,#moderatorVideoToolModal,#aethrionAccountProfileModal,#profileModal';
+    '#vizyonSupportPanel,#teamPage,#fullAIPanel,#aethrionAiPanel,#contestPage,#marketModal,#marketOverlay,#downloadModal,#aethrionNotificationPanel,#aethrionInboxPanel,#settingsModal,#moderatorVideoToolModal,#aethrionWorkforcePanel,#aethrionAccountProfileModal,#profileModal';
 
   function $(s, r) { return (r || d).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
@@ -328,6 +328,7 @@
     openAethrionInbox: ['#aethrionInboxPanel'],
     openVizyonSupport: ['#vizyonSupportPanel'],
     openModeratorVideoTool: ['#moderatorVideoToolModal'],
+    openAethrionWorkforcePanel: ['#aethrionWorkforcePanel'],
     openAccountInfo: ['#aethrionAccountProfileModal', '#profileModal'],
     openProfileModal: ['#profileModal', '#aethrionAccountProfileModal'],
     showDownloadOptions: ['#downloadModal']
