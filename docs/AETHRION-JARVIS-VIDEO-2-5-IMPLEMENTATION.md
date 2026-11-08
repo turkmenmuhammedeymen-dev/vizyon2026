@@ -103,7 +103,28 @@ Komut alanları:
 
 Bu projelerden doğrudan kod kopyalanması hedeflenmez. Entegrasyon öncesi lisans, sürüm, güvenlik ve bakım durumu yeniden incelenir.
 
-## 6. Resmi teknik kaynaklar
+## 6. Bu çalışma dalında eklenen JARVIS iyileştirmeleri (henüz production değil)
+
+### Kalıcı bellek — kısmi uygulama
+- Back4App Cloud Code'a `JarvisMemory` veri modeli ve `jarvisGetMemorySettings`, `jarvisSetMemoryConsent`, `jarvisSaveMemory`, `jarvisListMemory`, `jarvisDeleteMemory`, `jarvisDeleteAllMemory` uç noktaları eklendi.
+- Bellek yalnızca hesap sahibi açıkça etkinleştirince açılır. Sohbet bağlamına kayıtlar yalnızca `jarvis_memory_enabled === true` iken eklenir.
+- İçerik mevcut AES-256-GCM yardımcılarıyla, kullanıcı kimliğine göre ayrılmış anahtarla şifrelenir. Anahtar yalnızca Back4App özel ortam değişkeni `JARVIS_MEMORY_ENCRYPTION_KEY` üzerinden okunur; en az 32 karakter olmalıdır. Bu değeri kaynak koduna, tarayıcıya veya GitHub'a koyma.
+- Her kayıt kullanıcı ID'sine ve ACL'ye bağlanır. Proje belleği kaydı sırasında projenin giriş yapan hesaba ait olduğu kontrol edilir. Kayıt başına 4.000 karakter, kullanıcı başına 100 kayıt ve 1–365 gün süre sınırı vardır.
+- Parola, erişim/yenileme token'ı, API anahtarı, kart/IBAN, T.C. kimlik numarası ve belirli hassas kişisel bilgi türleri için içerik filtresi uygulanır. Bu filtre kusursuz DLP garantisi değildir; gerçek sırları belleğe yazmamak gerekir.
+- JARVIS panelinde Bellek düğmesi, açık rıza aç/kapat akışı ve tüm kayıtları silmek için ikinci onay eklendi. Açık komutlar: `Bunu hatırla: ...`, `Neyi hatırlıyorsun?`, `Bunu unut: ...`.
+- İzni kapatmak belleği sohbetlerde kullanmayı durdurur; kendiliğinden silmez. Kayıtları gözden geçirme/silme kapalı rıza durumunda da mümkündür. Süresi dolan kayıtlar sohbetten hariç tutulur; `cleanupExpiredJarvisMemory` Back4App job'ı fiziksel temizlik içindir ve ayrıca zamanlanmalıdır.
+- **Eksikler:** bellek dışa aktarma, kayıt düzenleme için özel UI, ekip paylaşımı ve hesap silme akışına otomatik bağlama; gerçek Back4App yapılandırması/deployment ve çoklu kullanıcı izolasyon entegrasyon testi henüz kanıtlanmadı.
+
+### Sesli arayüz — sınırlı iyileştirme
+- JARVIS widget'ına Türkçe, İngilizce, Almanca, Fransızca, İspanyolca ve Arapça tarayıcı STT/TTS dil seçimi eklendi.
+- Mikrofonu başlatırken devam eden speech synthesis durdurulur; bu gerçek tam çift yönlü konuşma ya da düşük gecikmeli Realtime/WebRTC barge-in değildir.
+- Orb durumları mevcut tarayıcı olaylarına bağlıdır. Gerçek wake-word hizmeti, akıcı tam çift yönlü konuşma, avatar/lip-sync ve arka plan servisleri henüz eklenmedi.
+
+### Statik CI kanıtı
+- JARVIS güvenlik smoke testine bellek anahtarının private env'den gelmesi, opt-in şartı, AES şifreleme, kayıt sahipliği/ACL, silme onayı, süre temizleme job'ı ve widget kontrolleri için statik kontroller eklendi.
+- Bu testler kaynak kodu kurallarını kontrol eder; gerçek veritabanı, şifreleme anahtarı, kullanıcı oturumu, mobil eşleştirme, native masaüstü, video rendering veya YouTube upload entegrasyon testi değildir.
+
+## 7. Resmi teknik kaynaklar
 
 - Dodaios: https://github.com/Dodaios/Dodaios
 - UI-TARS Desktop: https://github.com/bytedance/UI-TARS-desktop
