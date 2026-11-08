@@ -40,7 +40,7 @@
   /* Bu özellikler için uygulamanın kendi kapatma fonksiyonları (varsa). */
   var CLOSERS = ['closeJarvisMode', 'closeVideoEditor', 'closeModelsShowcase', 'closeJobMarket', 'closeJobCreateForm',
     'closeJobDetail', 'closeCategoryPanel', 'closeKocPanel', 'closeVizyonAlPanel', 'closeAethrionAlPanel', 'closeContestPage',
-    'closeMarket', 'closeVoiceChatFullscreen', 'closeNotificationPanel', 'closeSettingsModal', 'closeAethrionInbox', 'closeAethrionWorkforcePanel'];
+    'closeMarket', 'closeVoiceChatFullscreen', 'closeNotificationPanel', 'closeSettingsModal', 'closeAethrionInbox', 'closeAethrionWorkforcePanel', 'closeJarvisPanel'];
   var OVERLAY_SELECTORS = '#vizyonAlPanel,#aethrionAlPanel,#vizyonAlBackdrop,#aaVoiceFullscreen,#voiceChatFullscreen,#videoEditorOverlay,#videoStudioOverlay,#modelsShowcaseOverlay,' +
     '#aethrionJarvisOverlay,#jobMarketOverlay,#jobCreateOverlay,#jobDetailOverlay,#categoryPanelModal,#kocPanelOverlay,' +
     '#gifPickerModal,#vizyonSupportPanel,#teamPage,#fullAIPanel,#aethrionAiPanel,#contestPage,#marketModal,#marketOverlay,#downloadModal,#aethrionNotificationPanel,#aethrionInboxPanel,#settingsModal,#moderatorVideoToolModal,#aethrionWorkforcePanel,#aethrionAccountProfileModal,#profileModal';
@@ -330,6 +330,7 @@
     openSettingsModal: ['#settingsModal'],
     openAethrionInbox: ['#aethrionInboxPanel'],
     openVizyonSupport: ['#vizyonSupportPanel'],
+    openJarvisPanel: ['#jarvisOverlay'],
     openModeratorVideoTool: ['#moderatorVideoToolModal'],
     openAethrionWorkforcePanel: ['#aethrionWorkforcePanel'],
     openAccountInfo: ['#aethrionAccountProfileModal', '#profileModal'],
