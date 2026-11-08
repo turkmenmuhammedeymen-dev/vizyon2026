@@ -58,6 +58,10 @@ for (const state of ['listening', 'speaking', 'busy', 'error']) {
 
 // High-cost routes must fail closed through the strict limiter.
 assert.match(cloud, /async function enforceRateLimitStrict\(/, 'Strict fail-closed limiter is required.');
+assert.match(cloud, /function _aethrionRateLimitKey\(/, 'Rate-limit keys must avoid storing raw user identifiers.');
+assert.match(cloud, /await enforceRateLimitStrict\(_rlkSuperAI, 30, 60 \* 1000\)/, 'Internal superAI must use a fail-closed per-identity limiter.');
+assert.match(cloud, /_internalUserId: internalUserId/, 'Authenticated chat identity must be passed to the internal model router.');
+assert.match(cloud, /_aethrionRateLimitKey\('webSearch', webSearchIdentity\)/, 'Web search must be limited by the authenticated identity.');
 assert.match(cloud, /Parse\.Cloud\.define\(\"callGroq\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callGroq'\)/, 'callGroq must be server-internal only.');
 assert.match(cloud, /Parse\.Cloud\.define\(\"callDeepSeek\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callDeepSeek'\)/, 'callDeepSeek must be server-internal only.');
 assert.match(cloud, /Parse\.Cloud\.define\(\"callDeepInfra\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callDeepInfra'\)/, 'callDeepInfra must be server-internal only.');
