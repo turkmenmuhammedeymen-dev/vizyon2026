@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const jarvis = fs.readFileSync('aethrion-jarvis.js', 'utf8');
 const styles = fs.readFileSync('aethrion-jarvis.css', 'utf8');
 const cloud = fs.readFileSync('back4app/main.js', 'utf8');
+const app = fs.readFileSync('app.js', 'utf8');
 
 function section(source, startMarker, endMarker) {
   const start = source.indexOf(startMarker);
