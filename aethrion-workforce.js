@@ -1,0 +1,146 @@
+(function (w, d) {
+  'use strict';
+  if (w.__aethrionWorkforceReady) return;
+  w.__aethrionWorkforceReady = true;
+
+  var panel = null, catalog = [], selected = [], busy = false;
+
+  function currentUser() {
+    try { return w.Parse && w.Parse.User && w.Parse.User.current ? w.Parse.User.current() : null; }
+    catch (_) { return null; }
+  }
+  function notify(message, type) {
+    if (typeof w.showNotification === 'function') {
+      try { w.showNotification(message, type || 'warning'); return; } catch (_) {}
+    }
+    console.warn('[AETHRION Workforce]', message);
+  }
+  function el(tag, attrs, text) {
+    var node = d.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (key) {
+      if (key === 'className') node.className = attrs[key];
+      else if (key === 'type' || key === 'placeholder' || key === 'aria-label' || key === 'title') node.setAttribute(key, attrs[key]);
+      else if (key === 'style') node.style.cssText = attrs[key];
+    });
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function ensurePanel() {
+    if (panel && panel.isConnected) return panel;
+    panel = el('section', { id: 'aethrionWorkforcePanel', 'aria-hidden': 'true' });
+    panel.style.cssText = 'position:fixed;inset:0;z-index:2147483200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,7,18,.82);backdrop-filter:blur(14px);';
+    var shell = el('div', { className: 'aew-shell' });
+    shell.style.cssText = 'width:min(1080px,100%);height:min(850px,calc(100dvh - 32px));display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(112,190,255,.25);border-radius:22px;background:linear-gradient(150deg,#101b31,#080e1c);color:#edf5ff;box-shadow:0 30px 100px #000a;font:14px/1.5 Inter,system-ui,sans-serif;';
+    var header = el('header', { style: 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid #9bbce32b' });
+    var brand = el('div');
+    brand.appendChild(el('div', { style: 'font-size:10px;letter-spacing:.2em;color:#75ddff;font-weight:900' }, 'AETHRION · MULTI-AGENT SYSTEM'));
+    brand.appendChild(el('h2', { style: 'margin:3px 0;font-size:22px' }, 'AI Workforce'));
+    brand.appendChild(el('p', { style: 'margin:0;color:#9fb1ca;font-size:12px' }, '62 uzman çalışan · görev başına en fazla 3 paralel uzman'));
+    var close = el('button', { type: 'button', 'aria-label': 'Kapat', style: 'width:40px;height:40px;border:1px solid #9bbce344;border-radius:12px;background:#ffffff0b;color:#fff;font-size:22px;cursor:pointer' }, '×');
+    close.addEventListener('click', closePanel);
+    header.append(brand, close);
+    var body = el('div', { style: 'display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.5fr);gap:14px;padding:14px;min-height:0;flex:1;overflow:hidden' });
+    var left = el('div', { style: 'display:flex;flex-direction:column;min-height:0;gap:10px' });
+    var search = el('input', { type: 'search', placeholder: 'Uzman ara…', style: 'width:100%;padding:11px 12px;border:1px solid #9bbce344;border-radius:11px;background:#ffffff09;color:#fff;outline:none' });
+    var hint = el('p', { style: 'margin:0;color:#9fb1ca;font-size:11px' }, 'Otomatik seçim varsayılandır. İstersen en fazla 3 uzmanı kendin seçebilirsin.');
+    var list = el('div', { style: 'overflow:auto;min-height:0;border:1px solid #9bbce322;border-radius:12px;padding:8px' });
+    var right = el('div', { style: 'display:flex;flex-direction:column;gap:10px;min-height:0' });
+    var task = el('textarea', { placeholder: 'Yapılmasını istediğin görevi ayrıntılı yaz…', style: 'width:100%;min-height:130px;max-height:220px;resize:vertical;padding:13px;border:1px solid #9bbce344;border-radius:12px;background:#ffffff09;color:#fff;font:inherit;outline:none' });
+    var controls = el('div', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap' });
+    var auto = el('button', { type: 'button', style: 'padding:9px 12px;border:1px solid #75ddff66;border-radius:10px;background:#75ddff18;color:#c7f4ff;cursor:pointer;font-weight:700' }, 'Otomatik uzman seçimi');
+    auto.addEventListener('click', function () { selected = []; renderWorkers(search.value); });
+    var run = el('button', { type: 'button', style: 'padding:10px 16px;border:0;border-radius:10px;background:linear-gradient(135deg,#9af3ff,#a6b3ff);color:#07101f;cursor:pointer;font-weight:900' }, 'Görevi çalıştır');
+    run.addEventListener('click', function () { runTask(task, run, results, status); });
+    controls.append(auto, run);
+    var status = el('div', { style: 'padding:9px 11px;border:1px solid #9bbce322;border-radius:10px;color:#aebdd4;font-size:11px' }, 'Uzman kataloğu yükleniyor…');
+    var results = el('div', { style: 'flex:1;min-height:0;overflow:auto;border:1px solid #9bbce322;border-radius:12px;padding:12px' });
+    results.appendChild(el('p', { style: 'margin:0;color:#9fb1ca' }, 'Görev çıktıları burada gösterilecek.'));
+    right.append(task, controls, status, results);
+    left.append(search, hint, list);
+    body.append(left, right);
+    shell.append(header, body);
+    panel.appendChild(shell);
+    panel.addEventListener('click', function (event) { if (event.target === panel) closePanel(); });
+    d.body.appendChild(panel);
+    search.addEventListener('input', function () { renderWorkers(search.value); });
+    return panel;
+  }
+  function renderWorkers(filter) {
+    var list = panel && panel.querySelector('.aew-shell > div > div:first-child > div:last-child');
+    if (!list) return;
+    list.textContent = '';
+    var q = String(filter || '').toLocaleLowerCase('tr-TR');
+    catalog.filter(function (worker) {
+      return (worker.name + ' ' + worker.department + ' ' + worker.mission).toLocaleLowerCase('tr-TR').indexOf(q) >= 0;
+    }).forEach(function (worker) {
+      var label = el('label', { style: 'display:flex;gap:9px;align-items:flex-start;padding:9px;border-radius:9px;border-bottom:1px solid #9bbce318;cursor:pointer' });
+      var checkbox = el('input', { type: 'checkbox' });
+      checkbox.checked = selected.indexOf(worker.id) >= 0;
+      checkbox.addEventListener('change', function () {
+        if (checkbox.checked) {
+          if (selected.length >= 3) { checkbox.checked = false; notify('Bir görevde en fazla 3 uzman seçebilirsin.'); return; }
+          selected.push(worker.id);
+        } else selected = selected.filter(function (id) { return id !== worker.id; });
+      });
+      var text = el('span');
+      text.appendChild(el('strong', { style: 'display:block;color:#e9f4ff;font-size:12px' }, worker.name));
+      text.appendChild(el('small', { style: 'display:block;color:#8ea4c0;font-size:10px' }, worker.department + ' · ' + worker.mission));
+      label.append(checkbox, text);
+      list.appendChild(label);
+    });
+    if (!list.childNodes.length) list.appendChild(el('p', { style: 'color:#9fb1ca;font-size:12px' }, 'Eşleşen uzman bulunamadı.'));
+  }
+  async function loadCatalog() {
+    if (catalog.length) return;
+    var result = await w.Parse.Cloud.run('aethrionWorkforceCatalog', {});
+    if (!result || result.success !== true || !Array.isArray(result.workers)) throw new Error('Uzman kataloğu alınamadı.');
+    catalog = result.workers;
+    renderWorkers('');
+  }
+  async function runTask(taskInput, button, results, status) {
+    if (busy) return;
+    var user = currentUser();
+    var task = taskInput.value.trim();
+    if (!user) { notify('AI Workforce için önce giriş yapmalısın.', 'error'); return; }
+    if (!task) { notify('Önce bir görev yaz.', 'warning'); taskInput.focus(); return; }
+    if (task.length > 4000) { notify('Görev en fazla 4.000 karakter olabilir.', 'warning'); return; }
+    busy = true; button.disabled = true; button.textContent = 'Çalışıyor…';
+    status.textContent = 'Uzmanlar görevi değerlendiriyor…'; results.textContent = '';
+    try {
+      var response = await w.Parse.Cloud.run('aethrionWorkforceRun', { task: task, workerIds: selected.slice(0, 3) });
+      if (!response || response.success !== true || !Array.isArray(response.workers)) throw new Error('Çalışanlardan geçerli sonuç alınamadı.');
+      response.workers.forEach(function (worker) {
+        var card = el('article', { style: 'padding:12px;margin-bottom:10px;border:1px solid #9bbce32b;border-radius:12px;background:#ffffff06' });
+        card.appendChild(el('div', { style: 'font-weight:900;color:#80e6ff;font-size:12px;margin-bottom:6px' }, worker.workerName + (worker.success ? ' · Tamamlandı' : ' · Yanıt alınamadı')));
+        card.appendChild(el('p', { style: 'margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dce8f7;font-size:12px;line-height:1.65' }, worker.success ? worker.reply : (worker.error || 'Uzman başarısız oldu.')));
+        results.appendChild(card);
+      });
+      status.textContent = 'Görev analizi tamamlandı. Harici sistemlerde işlem yapılmadı; çıktılar uzman değerlendirmesidir.';
+    } catch (error) {
+      status.textContent = 'Görev tamamlanamadı: ' + String(error && error.message || error).slice(0, 180);
+      notify(status.textContent, 'error');
+    } finally {
+      busy = false; button.disabled = false; button.textContent = 'Görevi çalıştır';
+    }
+  }
+  function openPanel() {
+    if (!currentUser()) { notify('AI Workforce için önce giriş yapmalısın.', 'warning'); return false; }
+    ensurePanel();
+    panel.style.display = 'flex'; panel.setAttribute('aria-hidden', 'false');
+    loadCatalog().then(function () {
+      var status = panel.querySelector('.aew-shell > div > div:last-child > div:nth-child(3)');
+      if (status) status.textContent = catalog.length + ' uzman hazır. Otomatik yönlendirme veya en fazla 3 uzman seçimi kullanılabilir.';
+    }).catch(function (error) {
+      var status = panel.querySelector('.aew-shell > div > div:last-child > div:nth-child(3)');
+      if (status) status.textContent = 'Uzman kataloğu yüklenemedi: ' + String(error.message || error);
+    });
+    return true;
+  }
+  function closePanel() {
+    if (!panel) return;
+    panel.style.display = 'none'; panel.setAttribute('aria-hidden', 'true');
+  }
+  w.openAethrionWorkforcePanel = openPanel;
+  w.closeAethrionWorkforcePanel = closePanel;
+  w.aethrionWorkforceStatus = function () { return { catalogSize: catalog.length, selectedWorkers: selected.length, busy: busy }; };
+})(window, document);
