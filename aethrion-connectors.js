@@ -218,10 +218,18 @@
     var list = d.getElementById('aeJvMessages'); if (!list) return;
     var n = d.createElement('div'); n.className = 'ae-jv-message ae-jv-assistant'; n.innerHTML = '<span class="ae-jv-label">EKLENTİ</span><div class="ae-jv-body">' + html + '</div>'; list.appendChild(n); list.scrollTop = list.scrollHeight;
   }
-  async function atCommand(text) {
+  async function atCommand(text, jvReply) {
     var m = /^@(\S+)\s*(.*)$/s.exec(text.trim()); if (!m) return false;
     var name = m[1].toLowerCase(), rest = m[2].trim();
     try {
+      if (name === 'ozet' || name === 'özet' || name === 'brifing') {
+        var parts2 = [], any = false;
+        for (var q2 of [['gcal', '📅 Takvim'], ['gmail', '✉️ E-posta'], ['gdrive', '🗂️ Son dosyalar']]) {
+          if (!readCred(q2[0])) continue; any = true;
+          try { parts2.push('<b>' + q2[1] + '</b>' + render(await run(q2[0], 'list', {}))); } catch (e2) { parts2.push('<b>' + q2[1] + '</b> ' + esc(msgOf(e2))); }
+        }
+        jvReply(any ? parts2.join('<br>') : 'Özet için en az bir Google eklentisi bağla (JARVIS Eklentileri paneli).'); return true;
+      }
       if (name === 'eklentiler') { jvReply('Bağlı eklentiler: ' + (CATALOG.filter(function (c) { return readCred(c.id); }).map(function (c) { return esc(c.name); }).join(', ') || 'yok') + '. Bağlamak için <b>JARVIS Eklentileri</b> panelini aç.'); return true; }
       var id, act, args = {};
       if (ALIAS[name]) { id = ALIAS[name][0]; act = ALIAS[name][1]; }
@@ -247,8 +255,28 @@
     if (!t || t.charAt(0) !== '@') return;
     e.preventDefault(); e.stopImmediatePropagation(); input.value = '';
     var list = d.getElementById('aeJvMessages'); if (list) { var u = d.createElement('div'); u.className = 'ae-jv-message ae-jv-user'; u.innerHTML = '<span class="ae-jv-label">SEN</span><p class="ae-jv-body">' + esc(t) + '</p>'; list.appendChild(u); }
-    atCommand(t).then(function (ok) { if (!ok) jvReply('Bilinmeyen eklenti. <code>@eklentiler</code> yaz.'); });
+    atCommand(t, jvReply).then(function (ok) { if (!ok) jvReply('Bilinmeyen eklenti. <code>@eklentiler</code> yaz.'); });
   }, true);
+
+  /* ---------- Normal AETHRION AI paneli (vizyonAl) için de @komutlar ---------- */
+  function vzWrap() {
+    var f = w.sendVizyonAlMessage;
+    if (typeof f !== 'function' || f.__aeConn) return;
+    var g = async function () {
+      var input = d.getElementById('vzInput'), t = input && String(input.value || '').trim();
+      if (!t || t.charAt(0) !== '@') return f.apply(this, arguments);
+      var chat = d.getElementById('vzChat'); if (!chat) return f.apply(this, arguments);
+      input.value = '';
+      function mk(role, label) { var it = d.createElement('div'); it.className = 'vz-msg ' + role; var l = d.createElement('div'); l.className = 'vz-role'; l.textContent = label; var b = d.createElement('div'); b.className = 'vz-message-body'; it.appendChild(l); it.appendChild(b); chat.appendChild(it); chat.scrollTop = chat.scrollHeight; return b; }
+      mk('user', 'SEN').textContent = t;
+      var bot = mk('bot', 'AETHRION AI · EKLENTİ');
+      var ok = await atCommand(t, function (html) { bot.innerHTML = html; chat.scrollTop = chat.scrollHeight; });
+      if (!ok) bot.textContent = 'Bilinmeyen eklenti. @eklentiler yaz.';
+      return true;
+    };
+    g.__aeConn = true; w.sendVizyonAlMessage = g;
+  }
+  [0, 800, 2500, 6000].forEach(function (t) { w.setTimeout(vzWrap, t); }); w.setInterval(vzWrap, 5000);
 
   w.AethrionConnectors = { catalog: CATALOG, run: run, connected: function (id) { return !!readCred(id); }, render: render };
 })(window, document);
