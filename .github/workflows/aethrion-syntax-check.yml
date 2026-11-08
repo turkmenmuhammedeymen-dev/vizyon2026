@@ -34,3 +34,5 @@ jobs:
             echo "Checking ${file}"
             node --check "${file}"
           done
+      - name: Release gate checks
+        run: node scripts/check-release-gates.js
