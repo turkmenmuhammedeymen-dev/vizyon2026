@@ -11052,6 +11052,98 @@ Parse.Cloud.define("getAssistantSettings", async function (request) {
 console.log('✅ [AETHRION] getFeatureUsage + createReminder + getReminders + saveAssistantSettings + getAssistantSettings yüklendi');
 
 // ================================================================
+// ================================================================
+// AETHRION JARVIS — OpenAI Realtime short-lived browser credential
+// The long-lived OPENAI_KEY never leaves Back4App Cloud Code.
+// ================================================================
+Parse.Cloud.define('jarvisCreateRealtimeClientSecret', async function(request) {
+    var user = request.user;
+    if (!user) throw new Error('Canlı ses için AETHRION hesabına giriş yapmalısın.');
+
+    try {
+        await enforceRateLimitStrict('jarvisRealtimeToken:' + user.id, 5, 60 * 1000);
+    } catch (rateError) {
+        return { success: false, error: 'Canlı ses başlatma sınırı aşıldı veya güvenlik denetimi kullanılamıyor.', rateLimited: true };
+    }
+
+    var apiKey = await getAPIKey('OPENAI_KEY');
+    if (!apiKey) return { success: false, error: 'OpenAI Realtime sağlayıcı anahtarı sunucuda yapılandırılmamış.' };
+
+    var safetyIdentifier = crypto.createHash('sha256')
+        .update('aethrion-realtime-user:' + String(user.id))
+        .digest('hex');
+
+    var session = {
+        type: 'realtime',
+        model: 'gpt-realtime-2.1',
+        instructions: [
+            'Sen AETHRION AI sesli asistanısın.',
+            'Kullanıcı seninle Türkçe konuşuyorsa Türkçe yanıt ver; kullanıcının seçtiği dili takip et.',
+            'Doğal, net ve kısa konuş. Kullanıcının sözünü kesme; kullanıcı yeniden konuşmaya başladığında yanıtın durdurulmasına izin ver.',
+            'Bu ses oturumu tek başına bilgisayarı, dosyaları, kamerayı, mesajlaşma hesaplarını veya web sitelerini kontrol etme yetkisi vermez.',
+            'Gerçekleştirmediğin eylemleri yaptığını söyleme. Harici veya geri alınması zor bir eylem için açık onay gerekir.',
+            'Kullanıcıdan parola, API anahtarı veya doğrulama kodu isteme.'
+        ].join(' '),
+        audio: {
+            input: {
+                turn_detection: {
+                    type: 'server_vad',
+                    threshold: 0.5,
+                    prefix_padding_ms: 300,
+                    silence_duration_ms: 500,
+                    create_response: true,
+                    interrupt_response: true
+                }
+            },
+            output: { voice: 'marin' }
+        }
+    };
+
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = null;
+    try {
+        var options = {
+            method: 'POST',
+            headers: {
+                'Authorization': 'Bearer ' + apiKey,
+                'Content-Type': 'application/json',
+                'OpenAI-Safety-Identifier': safetyIdentifier
+            },
+            body: JSON.stringify({
+                expires_after: { anchor: 'created_at', seconds: 300 },
+                session: session
+            })
+        };
+        if (controller) options.signal = controller.signal;
+        var timeoutPromise = new Promise(function(_, reject) {
+            timer = setTimeout(function() {
+                if (controller) controller.abort();
+                reject(new Error('Realtime credential request timed out.'));
+            }, 12000);
+        });
+        var response = await Promise.race([
+            fetch('https://api.openai.com/v1/realtime/client_secrets', options),
+            timeoutPromise
+        ]);
+        var payload = await response.json();
+        if (!response.ok || !payload || typeof payload.value !== 'string' || payload.value.indexOf('ek_') !== 0) {
+            console.warn('[AETHRION Realtime] Provider refused a client secret. HTTP ' + response.status);
+            return { success: false, error: 'Canlı ses sağlayıcısı oturumu başlatamadı (HTTP ' + response.status + ').' };
+        }
+        return {
+            success: true,
+            clientSecret: payload.value,
+            expiresAt: Number(payload.expires_at) || null,
+            model: payload.session && payload.session.model ? payload.session.model : 'gpt-realtime-2.1'
+        };
+    } catch (error) {
+        console.warn('[AETHRION Realtime] Client secret request failed safely.');
+        return { success: false, error: 'Canlı ses oturumu şu anda oluşturulamadı. Sağlayıcı ayarlarını ve bağlantıyı kontrol et.' };
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+});
+
 // AETHRION JARVIS — Opt-in, per-user encrypted memory
 // Requires private Back4App env: JARVIS_MEMORY_ENCRYPTION_KEY (32+ chars).
 // Memory is never stored or injected unless the user explicitly opts in.
