@@ -258,6 +258,12 @@ async function recordAttempt(key) {
 
 // Strict limiter for high-cost voice, screen and reminder operations.
 // Query/storage failures are rejected (fail closed), unlike the legacy helper.
+function _aethrionRateLimitKey(scope, identity) {
+    var cryptoModule = require('crypto');
+    var digest = cryptoModule.createHash('sha256').update(String(identity || 'unknown')).digest('hex').slice(0, 32);
+    return String(scope || 'request') + ':' + digest;
+}
+
 async function enforceRateLimitStrict(key, maxAttempts, windowMs) {
     maxAttempts = maxAttempts || 10;
     windowMs = windowMs || 60 * 1000;
@@ -2409,12 +2415,12 @@ Parse.Cloud.define("superAI", async function (request) {
     // ✅ [FIX A8] superAI'de rate limit yoktu (DDoS'a açık) — eklendi.
     // NOT: superAI fonksiyonu her yerde düz string döndürüyor, tutarlılık için
     // rate limit hatası da düz string olarak döndürülüyor (obje değil).
-    var _rlkSuperAI = 'superAI:' + (request.user ? request.user.get('email') : (request.ip || request.installationId || 'anon'));
+    var superIdentity = String((request.params && request.params._internalUserId) || request.ip || request.installationId || 'internal');
+    var _rlkSuperAI = _aethrionRateLimitKey('superAI', superIdentity);
     try {
-        await checkRateLimit(_rlkSuperAI, 30, 60 * 1000);
-        await recordAttempt(_rlkSuperAI);
+        await enforceRateLimitStrict(_rlkSuperAI, 30, 60 * 1000);
     } catch (e) {
-        return '⏳ Çok hızlı istek gönderdin, biraz yavaşla ve tekrar dene.';
+        return '⏳ AI istek sınırına ulaşıldı. Biraz bekleyip tekrar dene.';
     }
 
     var isTurkishRequest = isLikelyTurkish(prompt);
@@ -2426,7 +2432,7 @@ Parse.Cloud.define("superAI", async function (request) {
     var lp = prompt.toLowerCase();
     if (lp.indexOf('dolar') !== -1 || lp.indexOf('haber') !== -1 || lp.indexOf('arama') !== -1 || lp.indexOf('hava') !== -1) {
         try {
-            var result = await Parse.Cloud.run("webSearch", { query: prompt }, { useMasterKey: true });
+            var result = await Parse.Cloud.run("webSearch", { query: prompt, _internalUserId: superIdentity }, { useMasterKey: true });
             if (result && result.indexOf('tanımlanmamış') === -1 && result.indexOf('yapılamadı') === -1) return _aeSuperAIResponse(result, 'web-search', 'Web Search', includeMetadata);
         } catch (e) { console.error('Web arama hatası:', e.message); }
     }
@@ -2540,9 +2546,9 @@ Parse.Cloud.define("aethrionChat", async function (request) {
     var identity = user ? String(user.get('email') || user.id) : String(request.ip || request.installationId || '');
     if (!identity) return { success: false, error: 'Ziyaretçi kimliği belirlenemedi. Sayfayı yenileyip tekrar deneyin.' };
 
+    var internalUserId = user ? user.id : (typeof visitorHash !== 'undefined' ? visitorHash : require('crypto').createHash('sha256').update(identity).digest('hex').slice(0, 32));
     try {
-        await checkRateLimit('aethrionChat:' + identity, 30, 60 * 1000);
-        await recordAttempt('aethrionChat:' + identity);
+        await enforceRateLimitStrict(_aethrionRateLimitKey('aethrionChat', internalUserId), 30, 60 * 1000);
     } catch (rateError) {
         return { success: false, code: 'RATE_LIMIT', error: 'Çok hızlı mesaj gönderiyorsun. Biraz bekleyip tekrar dene.' };
     }
@@ -2588,7 +2594,8 @@ Parse.Cloud.define("aethrionChat", async function (request) {
         var aiResult = await Parse.Cloud.run('superAI', {
             prompt: prompt,
             model: selectedModel,
-            includeMetadata: true
+            includeMetadata: true,
+            _internalUserId: internalUserId
         }, { useMasterKey: true });
         var replyValue = aiResult && typeof aiResult === 'object'
             ? (aiResult.reply || aiResult.response || aiResult.text || '')
@@ -2671,7 +2678,8 @@ Parse.Cloud.define("webSearch", async function (request) {
     var query = typeof (request.params && request.params.query) === 'string' ? request.params.query.trim() : '';
     if (!query) return 'Arama sorgusu boş.';
     if (query.length > 400) throw new Error('Arama sorgusu en fazla 400 karakter olabilir.');
-    await enforceRateLimitStrict('webSearch:' + (user ? user.id : 'internal-master'), user ? 20 : 300, 60 * 1000);
+    var webSearchIdentity = user ? user.id : String((request.params && request.params._internalUserId) || 'internal-master');
+    await enforceRateLimitStrict(_aethrionRateLimitKey('webSearch', webSearchIdentity), 30, 60 * 1000);
 
     var serpKey = await getAPIKey('SERPAPI_KEY');
     if (serpKey) {
