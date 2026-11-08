@@ -110,6 +110,8 @@ assert.match(workforceUi, /workerIds: selected\.slice\(0, 3\)/, 'Workforce UI mu
 assert.match(workforceUi, /Harici sistemlerde işlem yapılmadı/, 'UI must not claim external actions were executed.');
 assert.match(cloud, /Parse\.Cloud\.run\('webSearch'/, 'Research workers must use the read-only web search adapter.');
 assert.match(cloud, /Parse\.Cloud\.run\('vizyonAlFileAnalyze'/, 'Workforce must use the authenticated file-analysis adapter.');
+assert.match(cloud, /_jarvisLoadPersonalMemoryContext\(user\)/, 'Workforce may load only the existing opt-in JARVIS memory context.');
+assert.match(cloud, /memoryUsed: memoryUsed/, 'Workforce must disclose whether opt-in memory was used.');
 assert.match(workforceUi, /readAsDataURL/, 'Workforce UI must upload only a user-selected file.');
 assert.match(workforceUi, /selectedFile\.size > 8 \* 1024 \* 1024/, 'Workforce UI must enforce the 8 MB file limit.');
 assert.match(workforceUi, /researchUsed/, 'Workforce UI must disclose whether web research was used.');
