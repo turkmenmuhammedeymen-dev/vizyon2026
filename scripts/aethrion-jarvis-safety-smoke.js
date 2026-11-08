@@ -28,6 +28,7 @@ assert.match(jarvis, /async function analyzeCameraSnapshot\(/, 'User-initiated s
 assert.match(jarvis, /getUserMedia\(\{video:\{facingMode:'environment'\},audio:false\}\)/, 'Camera access must be video-only.');
 assert.match(jarvis, /finally\{stopTracks\(stream\);cameraCaptureBusy=false/, 'Camera stream must always stop after one frame.');
 assert.match(jarvis, /function exportTranscript\(/, 'Conversation export must exist.');
+assert.match(jarvis, /rows\.join\('\\n\\n'\)\+'\\n'/, 'Transcript export must use real line breaks.');
 assert.match(jarvis, /function clearTranscript\(/, 'User-controlled visible transcript deletion must exist.');
 assert.match(jarvis, /type:'response.cancel'/, 'Realtime response interruption must exist.');
 assert.match(jarvis, /jarvisSavePreferences/, 'Voice preferences must be persisted to the signed-in account.');
