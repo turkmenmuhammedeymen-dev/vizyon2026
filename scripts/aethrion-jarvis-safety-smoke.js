@@ -24,6 +24,13 @@ assert.match(jarvis, /getDisplayMedia\(/, 'User-selected screen capture must use
 assert.match(jarvis, /Cloud\.run\('vizyonAlScreenRead'/, 'Screen analysis must use the authenticated Cloud Function.');
 assert.match(jarvis, /finally\{stopTracks\(stream\)/, 'The selected screen stream must always stop in finally.');
 assert.match(jarvis, /function stopSpeech\(/, 'Speech interruption control must exist.');
+assert.match(jarvis, /async function analyzeCameraSnapshot\(/, 'User-initiated single-frame camera analysis must exist.');
+assert.match(jarvis, /getUserMedia\(\{video:\{facingMode:'environment'\},audio:false\}\)/, 'Camera access must be video-only.');
+assert.match(jarvis, /finally\{stopTracks\(stream\);cameraCaptureBusy=false/, 'Camera stream must always stop after one frame.');
+assert.match(jarvis, /function exportTranscript\(/, 'Conversation export must exist.');
+assert.match(jarvis, /function clearTranscript\(/, 'User-controlled visible transcript deletion must exist.');
+assert.match(jarvis, /type:'response.cancel'/, 'Realtime response interruption must exist.');
+assert.match(jarvis, /jarvisSavePreferences/, 'Voice preferences must be persisted to the signed-in account.');
 assert.match(jarvis, /u\.onstart=function\(\)\{status\(.+speaking/s, 'Speaking state must follow speech playback.');
 
 for (const state of ['listening', 'speaking', 'busy', 'error']) {
@@ -63,6 +70,10 @@ assert.match(videoStudio, /enforceRateLimitStrict\(/, 'Video jobs must use stric
 assert.match(videoStudio, /\['story', 'reels', 'analyze', 'clip'\]/, 'Video job type must be allowlisted.');
 assert.match(videoStudio, /input.length > 4000/, 'Video task input must have a hard size limit.');
 
+
+assert.match(cloud, /Parse.Cloud.define\('jarvisGetPreferences'/, 'Voice preference read endpoint must exist.');
+assert.match(cloud, /Parse.Cloud.define\('jarvisSavePreferences'/, 'Voice preference write endpoint must exist.');
+assert.match(cloud, /allowedRealtimeVoices.indexOf\(voicePreferences.voice\)/, 'Realtime voice must use a server-side allowlist.');
 
 // JARVIS memory must be explicit, encrypted, user-scoped and revocable.
 const memory = section(cloud, 'function _jarvisMemoryEncryptionKey(', "Parse.Cloud.define('jarvisGetMemorySettings'");
