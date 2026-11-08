@@ -5469,6 +5469,10 @@ function createJarvisUI() {
 
     var overlay = document.createElement('div');
     overlay.id = 'jarvisOverlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'JARVIS Classic asistan paneli');
+    overlay.setAttribute('aria-hidden', 'true');
     overlay.style.cssText = `
         position: fixed; inset: 0; z-index: 9999998;
         background: radial-gradient(ellipse at 50% 40%, #0f0f14 0%, #050507 60%, #000 100%);
@@ -5528,8 +5532,12 @@ if(typeof window.createJarvisUI!=="function"||__OVER.indexOf("createJarvisUI")>=
 function startJarvisWakeWordListening() {
     if (!window.jarvisActive || !window.jarvisWakeWordEnabled) return false;
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-        showNotification('❌ Tarayıcınız sesli tanıma desteklemiyor!', 'error');
-        return;
+        window.jarvisWakeWordEnabled = false;
+        var unavailableWakeBtn = document.getElementById('jarvisWakeBtn');
+        if (unavailableWakeBtn) { unavailableWakeBtn.textContent = '🔔 Uyandırma: Kapalı'; unavailableWakeBtn.setAttribute('aria-pressed', 'false'); }
+        updateJarvisStatus('Tarayıcı ses tanımayı desteklemiyor.', '#ef7777');
+        showNotification('Tarayıcınız sesli tanımayı desteklemiyor.', 'warning');
+        return false;
     }
     var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     var recognition = new SpeechRecognition();
@@ -5579,8 +5587,13 @@ function startJarvisWakeWordListening() {
 
     recognition.onerror = function (event) {
         console.warn('JARVIS uyandırma hatası:', event.error);
-        if (event.error === 'not-allowed') {
-            showNotification('❌ Mikrofon izni gerekli!', 'error');
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            window.jarvisWakeWordEnabled = false;
+            window.jarvisRecognition = null;
+            var wakeBtn = document.getElementById('jarvisWakeBtn');
+            if (wakeBtn) { wakeBtn.textContent = '🔔 Uyandırma: Kapalı'; wakeBtn.setAttribute('aria-pressed', 'false'); }
+            updateJarvisStatus('Mikrofon izni verilmedi · Mikrofon kapalı', '#ef7777');
+            showNotification('Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verirsen yeniden deneyebilirsin.', 'warning');
         }
     };
 
@@ -5636,7 +5649,12 @@ function startJarvisCommandListening() {
         console.warn('JARVIS komut hatası:', event.error);
         window.jarvisListening = false;
         window.jarvisRecognition = null;
-        if (window.jarvisWakeWordEnabled && window.jarvisActive) startJarvisWakeWordListening();
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            window.jarvisWakeWordEnabled = false;
+            var wakeBtn = document.getElementById('jarvisWakeBtn');
+            if (wakeBtn) { wakeBtn.textContent = '🔔 Uyandırma: Kapalı'; wakeBtn.setAttribute('aria-pressed', 'false'); }
+            updateJarvisStatus('Mikrofon izni verilmedi · Mikrofon kapalı', '#ef7777');
+        } else if (window.jarvisWakeWordEnabled && window.jarvisActive) startJarvisWakeWordListening();
         else updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
     };
 
@@ -5804,6 +5822,7 @@ function openJarvisPanel() {
     var overlay = document.getElementById('jarvisOverlay');
     if (!overlay) return false;
     overlay.style.display = 'flex';
+    overlay.setAttribute('aria-hidden', 'false');
     window.jarvisActive = true;
     window.jarvisWakeWordEnabled = false;
     window.jarvisAwaitingCommand = false;
@@ -5830,7 +5849,8 @@ function closeJarvisPanel() {
     }
     if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.cancel();
     var overlay = document.getElementById('jarvisOverlay');
-    if (overlay) overlay.style.display = 'none';
+    if (overlay) { overlay.style.display = 'none'; overlay.setAttribute('aria-hidden', 'true'); }
+    if (document.body) document.body.classList.remove('aep-panel-on');
     updateJarvisStatus('Kapalı', '#7fd4ff');
     if (typeof window.addLogInfo === 'function') window.addLogInfo('JARVIS paneli kapatıldı.');
     return true;
