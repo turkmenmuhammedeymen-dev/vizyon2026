@@ -38,6 +38,7 @@ The known baseline is **259 requirements**: the existing 249-item JARVIS matrix 
 - The panel router re-scans overlay targets after calling an opener, so dynamically created panels such as Support can be discovered and relocated.
 - Support panel opening no longer depends on optional translation/log helpers succeeding.
 - Support replies are escaped before rendering, preventing raw model output from being inserted as HTML.
+- The legacy full-screen JARVIS panel was restored with working open/close and microphone controls. It opens with the microphone off; wake-word mode requires a separate explicit user action, and closing the panel stops recognition and speech.
 - Deep-think, agent and developer Cloud Code wrappers now forward the authenticated session token to `vizyonAlChat`; the earlier master-key-only nested call did not carry the user's request identity.
 - AETHRION AI Workforce has a 62-role specialist registry, an authenticated catalog endpoint, a bounded three-worker parallel task endpoint, and a dedicated UI panel.
 
