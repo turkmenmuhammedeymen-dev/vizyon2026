@@ -9,7 +9,7 @@ Güvenlik ilkeleri
   * Çıkmak için Ctrl+C. Fare sol-üst köşeye götürülürse otomasyon durur (pyautogui güvenliği).
 Gerekli: Python 3.8+. İsteğe bağlı (fare/klavye/ekran görüntüsü için): pip install pyautogui pillow
 """
-import getpass, json, os, platform, subprocess, sys, time, urllib.error, urllib.request, webbrowser
+import datetime, getpass, json, os, platform, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, webbrowser
 
 APP_ID = "Dr9SODgMburZ54QvC8RnIHc9dbjreozBbKLOpMjX"
 JS_KEY = "dCXRvnEcCcOFvpzVDAV9AAJnYvdrqaP1JFRkJzvv"
@@ -94,7 +94,8 @@ APP_ALLOW = {  # yalnızca bu uygulamalar adıyla açılır
     "dosya gezgini": {"Windows": ["explorer.exe"], "Darwin": ["open", HOME], "Linux": ["xdg-open", HOME]},
 }
 HELP = ("Komutlar: ping | bilgi | ac <https adresi> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
-        "yaz <metin> | tus <ctrl+c gibi> | tikla <x> <y> | dosyalar | kapat")
+        "yaz <metin> | tus <ctrl+c gibi> | tikla <x> <y> | dosyalar | eposta <alıcı> | <konu> | <metin> | "
+        "takvim <başlık> | <YYYY-AA-GG SS:DD> | <dakika> | kapat")
 
 
 def run_command(text):
@@ -137,6 +138,30 @@ def run_command(text):
             x, y = int(xy[0]), int(xy[1]); w, h = g.size()
             if not (0 <= x < w and 0 <= y < h): return "Koordinat ekran dışında.", False
             g.click(x, y); return "Tıklandı: %d,%d" % (x, y), False
+        if cmd == "eposta":  # varsayılan e-posta uygulamasında TASLAK açar; göndermek sana kalır
+            to, subj, body = (arg.split("|") + ["", "", ""])[:3]
+            to = to.strip()
+            if not re.match(r"^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$", to):
+                return "Alıcı adresi geçersiz. Örnek: eposta ali@site.com | Konu | Mesaj", False
+            q = "subject=%s&body=%s" % (urllib.parse.quote(subj.strip()[:200]), urllib.parse.quote(body.strip()[:1500]))
+            webbrowser.open("mailto:%s?%s" % (urllib.parse.quote(to), q))
+            return "E-posta taslağı açıldı (göndermedim, kontrol edip sen gönder).", False
+        if cmd == "takvim":  # .ics dosyası üretir ve takvim uygulamasında açar
+            title, when, mins = (arg.split("|") + ["", "", "60"])[:3]
+            start = datetime.datetime.strptime(when.strip(), "%Y-%m-%d %H:%M")
+            dur = max(5, min(int(mins.strip() or "60"), 1440))
+            end = start + datetime.timedelta(minutes=dur)
+            clean = re.sub(r"[\r\n,;\\]", " ", title.strip())[:120] or "AETHRION etkinliği"
+            fmt = "%Y%m%dT%H%M%S"
+            ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//AETHRION//TR\r\nBEGIN:VEVENT\r\nUID:%s@aethrion\r\nDTSTAMP:%sZ\r\nDTSTART:%s\r\nDTEND:%s\r\nSUMMARY:%s\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n" % (
+                int(time.time()), datetime.datetime.utcnow().strftime(fmt), start.strftime(fmt), end.strftime(fmt), clean)
+            os.makedirs(HOME, exist_ok=True)
+            path = os.path.join(HOME, time.strftime("etkinlik-%Y%m%d-%H%M%S.ics"))
+            with open(path, "w", encoding="utf-8", newline="") as f: f.write(ics)
+            if platform.system() == "Windows": os.startfile(path)
+            elif platform.system() == "Darwin": subprocess.Popen(["open", path])
+            else: subprocess.Popen(["xdg-open", path])
+            return "Takvim etkinliği hazırlandı ve açıldı: " + path, False
         if cmd == "dosyalar":
             os.makedirs(HOME, exist_ok=True)
             names = sorted(os.listdir(HOME))[:50]
