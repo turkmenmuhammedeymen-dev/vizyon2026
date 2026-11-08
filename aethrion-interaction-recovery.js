@@ -132,14 +132,46 @@
     var button = byId('vzSendBtn');
     var message = input ? String(input.value || '').trim() : '';
     if (!message || sending) return false;
-    if (message.length > 8000) { notify('Mesaj en fazla 8000 karakter olabilir.', 'warning'); return false; }
+    if (message.length > 4000) { notify('Mesaj en fazla 4.000 karakter olabilir.', 'warning'); return false; }
     sending = true;
     if (input) { input.value = ''; input.disabled = true; }
     if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
     addMessage('user', message);
     var pending = addMessage('bot', 'Yanıt hazırlanıyor…');
+    var conversationId = null;
     try {
       await ensureParse();
+      var signedInUser = w.Parse && w.Parse.User && w.Parse.User.current ? w.Parse.User.current() : null;
+      if (signedInUser) {
+        conversationId = w.fullAIConversationId || w.currentConversationId || null;
+        if (!conversationId) {
+          try {
+            var created = await w.Parse.Cloud.run('startConversation', {});
+            if (created && created.success === true && created.conversationId) {
+              conversationId = created.conversationId;
+              w.fullAIConversationId = conversationId;
+              w.currentConversationId = conversationId;
+              try {
+                await w.Parse.Cloud.run('renameConversation', {
+                  conversationId: conversationId,
+                  name: 'AETHRION AI | ' + message.slice(0, 64)
+                });
+              } catch (renameError) {
+                console.warn('[AETHRION] Sohbet başlığı kaydedilemedi:', String(renameError && renameError.message || renameError));
+              }
+            }
+          } catch (createError) {
+            console.warn('[AETHRION] Sohbet kaydı başlatılamadı; AI yanıtı yine de üretilecek:', String(createError && createError.message || createError));
+          }
+        }
+        if (conversationId) {
+          try {
+            await w.Parse.Cloud.run('sendMessage', { conversationId: conversationId, text: message });
+          } catch (saveUserError) {
+            console.warn('[AETHRION] Kullanıcı mesajı geçmişe kaydedilemedi:', String(saveUserError && saveUserError.message || saveUserError));
+          }
+        }
+      }
       var result = await Promise.race([
         w.Parse.Cloud.run('aethrionChat', { message: message, mode: currentMode }),
         new Promise(function (_, reject) { w.setTimeout(function () { reject(new Error('AI yanıtı zaman aşımına uğradı. Tekrar deneyin.')); }, 60000); })
@@ -151,8 +183,23 @@
         notify(errorText, 'warning');
         return false;
       }
-      if (pending) pending.querySelector('.vz-message-body').textContent = String(result.reply || 'Yanıt alınamadı.');
+      var reply = String(result.reply || 'Yanıt alınamadı.');
+      if (pending) pending.querySelector('.vz-message-body').textContent = reply;
       setQuota(result);
+      if (conversationId) {
+        try {
+          await w.Parse.Cloud.run('sendAIMessage', {
+            conversationId: conversationId,
+            text: reply,
+            fromName: 'AETHRION AI'
+          });
+        } catch (saveReplyError) {
+          console.warn('[AETHRION] AI yanıtı geçmişe kaydedilemedi:', String(saveReplyError && saveReplyError.message || saveReplyError));
+        }
+      }
+      if (typeof w.refreshAethrionAIHistory === 'function') {
+        try { await w.refreshAethrionAIHistory(); } catch (_) {}
+      }
       return true;
     } catch (error) {
       var msg = String(error && error.message || error);
@@ -165,6 +212,7 @@
       if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
     }
   };
+
   w.setVizyonAlMode = function (mode) {
     currentMode = ['normal','deep','agent','developer'].indexOf(mode) >= 0 ? mode : 'normal';
     w.aethrionCurrentMode = currentMode;
