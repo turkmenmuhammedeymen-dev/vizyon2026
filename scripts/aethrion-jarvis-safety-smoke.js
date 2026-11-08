@@ -55,6 +55,19 @@ for (const state of ['listening', 'speaking', 'busy', 'error']) {
 
 // High-cost routes must fail closed through the strict limiter.
 assert.match(cloud, /async function enforceRateLimitStrict\(/, 'Strict fail-closed limiter is required.');
+assert.match(cloud, /Parse\.Cloud\.define\(\"callGroq\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callGroq'\)/, 'callGroq must be server-internal only.');
+assert.match(cloud, /Parse\.Cloud\.define\(\"callDeepSeek\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callDeepSeek'\)/, 'callDeepSeek must be server-internal only.');
+assert.match(cloud, /Parse\.Cloud\.define\(\"callDeepInfra\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callDeepInfra'\)/, 'callDeepInfra must be server-internal only.');
+assert.match(cloud, /Parse\.Cloud\.define\(\"callOpenAI\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callOpenAI'\)/, 'callOpenAI must be server-internal only.');
+assert.match(cloud, /Parse\.Cloud\.define\(\"callOpenRouter\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callOpenRouter'\)/, 'callOpenRouter must be server-internal only.');
+assert.match(cloud, /Parse\.Cloud\.define\(\"callCohere\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callCohere'\)/, 'callCohere must be server-internal only.');
+assert.match(cloud, /Parse\.Cloud\.define\(\"callCerebras\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callCerebras'\)/, 'callCerebras must be server-internal only.');
+assert.match(cloud, /Parse\.Cloud\.define\(\"callGemini\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callGemini'\)/, 'callGemini must be server-internal only.');
+assert.match(cloud, /Parse\.Cloud\.define\(\"callLocalLlama\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callLocalLlama'\)/, 'callLocalLlama must be server-internal only.');
+assert.match(cloud, /Parse\.Cloud\.define\(\"callAethrionLocalLLM\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callAethrionLocalLLM'\)/, 'callAethrionLocalLLM must be server-internal only.');
+assert.match(cloud, /Parse\.Cloud\.define\(\"callNvidiaNIM\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callNvidiaNIM'\)/, 'callNvidiaNIM must be server-internal only.');
+assert.match(cloud, /_aethrionRequireInternalProvider\(request, "superAI"\)/, 'superAI must not be callable directly from the public client.');
+assert.match(cloud, /NVIDIA NIM gateway/, 'NVIDIA configurable base URL must use SSRF validation.');
 assert.match(cloud, /async function _aethrionValidatePublicHttpsBaseUrl\(/, 'Configurable outbound gateways must reject unsafe destinations.');
 assert.match(cloud, /hostname !== 'script.google.com'/, 'Google Apps Script must use the exact approved host.');
 assert.match(cloud, /query.length > 400/, 'Web search input must be bounded.');
