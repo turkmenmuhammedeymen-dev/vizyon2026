@@ -98,6 +98,7 @@
       var text = el('span');
       text.appendChild(el('strong', { style: 'display:block;color:#e9f4ff;font-size:12px' }, worker.name));
       text.appendChild(el('small', { style: 'display:block;color:#8ea4c0;font-size:10px' }, worker.department + ' · ' + worker.mission));
+      text.appendChild(el('small', { style: 'display:block;color:#75ddff;font-size:9px;margin-top:3px' }, 'Araçlar: ' + ((worker.allowedTools || []).map(function (tool) { return tool === 'web_search' ? 'Salt-okunur web araştırması' : tool === 'file_analysis' ? 'Kullanıcı dosyası analizi' : 'Araç yok'; }).join(' · ') || 'Araç yok')));
       label.append(checkbox, text);
       list.appendChild(label);
     });
@@ -106,7 +107,13 @@
   async function loadCatalog() {
     if (catalog.length) return;
     var result = await w.Parse.Cloud.run('aethrionWorkforceCatalog', {});
-    if (!result || result.success !== true || !Array.isArray(result.workers)) throw new Error('Uzman kataloğu alınamadı.');
+    if (!result || result.success !== true || !Array.isArray(result.workers) || result.workers.length !== 62 || result.maxParallelWorkers !== 3) {
+      throw new Error('Uzman kataloğu doğrulanamadı; 62 çalışan ve 3 paralel görev sınırı bekleniyordu.');
+    }
+    var ids = result.workers.map(function (worker) { return worker && worker.id; });
+    if (ids.some(function (id) { return typeof id !== 'string'; }) || new Set(ids).size !== 62) {
+      throw new Error('Uzman kataloğunda eksik veya yinelenen çalışan kimliği var.');
+    }
     catalog = result.workers;
     renderWorkers('');
   }
@@ -140,11 +147,15 @@
         runParams.fileType = selectedFile.type || 'application/octet-stream';
       }
       var response = await w.Parse.Cloud.run('aethrionWorkforceRun', runParams);
-      if (!response || response.success !== true || !Array.isArray(response.workers)) throw new Error('Çalışanlardan geçerli sonuç alınamadı.');
+      if (!response || response.success !== true || !Array.isArray(response.workers) || !response.workers.length || response.workers.length > 3) throw new Error('Çalışanlardan geçerli sonuç alınamadı.');
+      if (response.workers.some(function (worker) { return !worker || typeof worker.workerId !== 'string' || typeof worker.success !== 'boolean'; })) {
+        throw new Error('Uzman sonuç sözleşmesi geçersiz; sonuçlar güvenli biçimde gösterilmedi.');
+      }
       response.workers.forEach(function (worker) {
         var card = el('article', { style: 'padding:12px;margin-bottom:10px;border:1px solid #9bbce32b;border-radius:12px;background:#ffffff06' });
         card.appendChild(el('div', { style: 'font-weight:900;color:#80e6ff;font-size:12px;margin-bottom:6px' }, worker.workerName + (worker.success ? ' · Tamamlandı' : ' · Yanıt alınamadı')));
         card.appendChild(el('p', { style: 'margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dce8f7;font-size:12px;line-height:1.65' }, worker.success ? worker.reply : (worker.error || 'Uzman başarısız oldu.')));
+        if (Array.isArray(worker.usedTools) && worker.usedTools.length) card.appendChild(el('small', { style: 'display:block;color:#75ddff;margin-top:7px;font-size:10px' }, 'Kullanılan araçlar: ' + worker.usedTools.join(', ')));
         results.appendChild(card);
       });
       var usedTools = [];
