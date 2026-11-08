@@ -32,6 +32,10 @@ assert.match(css, /prefers-contrast:more/, 'JARVIS must support high-contrast mo
 assert.match(css, /prefers-reduced-motion:reduce/, 'JARVIS must respect reduced-motion preferences.');
 assert.match(jarvis, /async function analyzeCameraSnapshot\(/, 'User-initiated single-frame camera analysis must exist.');
 assert.match(jarvis, /async function startLiveScreenSession\(/, 'Explicit live screen session must exist.');
+assert.match(jarvis, /async function startLiveCameraSession\(/, 'Explicit live camera session must exist.');
+assert.match(jarvis, /getUserMedia\(\{video:\{facingMode:'environment',frameRate:\{ideal:1,max:2\}\},audio:false\}\)/, 'Live camera stream must never request microphone audio.');
+assert.match(jarvis, /window\.setInterval\(captureLiveCameraFrame,5000\)/, 'Live camera frame sampling must be rate-limited.');
+assert.match(main, /source === 'camera' \? 'kamera kareleri' : 'ekran kareleri'/, 'Live vision prompt must distinguish camera from screen content.');
 assert.match(jarvis, /getDisplayMedia\(\{video:\{frameRate:\{ideal:1,max:2\}\},audio:false\}\)/, 'Live screen capture must be video-only and user initiated.');
 assert.match(jarvis, /window\.setInterval\(captureLiveScreenFrame,5000\)/, 'Live screen sampling must be bounded to five-second intervals.');
 assert.match(jarvis, /10\*60\*1000/, 'Live screen sharing must have an automatic maximum duration.');
