@@ -38,7 +38,7 @@ assert.match(jarvis, /async function startLiveScreenSession\(/, 'Explicit live s
 assert.match(jarvis, /async function startLiveCameraSession\(/, 'Explicit live camera session must exist.');
 assert.match(jarvis, /getUserMedia\(\{video:\{facingMode:'environment',frameRate:\{ideal:1,max:2\}\},audio:false\}\)/, 'Live camera stream must never request microphone audio.');
 assert.match(jarvis, /window\.setInterval\(captureLiveCameraFrame,5000\)/, 'Live camera frame sampling must be rate-limited.');
-assert.match(main, /source === 'camera' \? 'kamera kareleri' : 'ekran kareleri'/, 'Live vision prompt must distinguish camera from screen content.');
+assert.match(cloud, /source === 'camera' \? 'kamera kareleri' : 'ekran kareleri'/, 'Live vision prompt must distinguish camera from screen content.');
 assert.match(jarvis, /getDisplayMedia\(\{video:\{frameRate:\{ideal:1,max:2\}\},audio:false\}\)/, 'Live screen capture must be video-only and user initiated.');
 assert.match(jarvis, /window\.setInterval\(captureLiveScreenFrame,5000\)/, 'Live screen sampling must be bounded to five-second intervals.');
 assert.match(jarvis, /10\*60\*1000/, 'Live screen sharing must have an automatic maximum duration.');
@@ -61,7 +61,7 @@ assert.match(cloud, /async function enforceRateLimitStrict\(/, 'Strict fail-clos
 assert.match(cloud, /function _aethrionRateLimitKey\(/, 'Rate-limit keys must avoid storing raw user identifiers.');
 assert.match(cloud, /await enforceRateLimitStrict\(_rlkSuperAI, 30, 60 \* 1000\)/, 'Internal superAI must use a fail-closed per-identity limiter.');
 assert.match(cloud, /_internalUserId: internalUserId/, 'Authenticated chat identity must be passed to the internal model router.');
-const internalSuperAICalls = [...cloud.matchAll(/Parse\\.Cloud\\.run\\(['\"]superAI['\"],\\s*\\{([^}]+)\\}/g)];
+const internalSuperAICalls = [...cloud.matchAll(/Parse\.Cloud\.run\(['"]superAI['"],\s*\{([^}]+)\}/g)];
 assert.ok(internalSuperAICalls.length >= 10 && internalSuperAICalls.every(match => match[1].includes('_internalUserId')), 'Every internal superAI call must carry a per-user identity.');
 assert.match(cloud, /_aethrionRateLimitKey\('webSearch', webSearchIdentity\)/, 'Web search must be limited by the authenticated identity.');
 assert.match(cloud, /Parse\.Cloud\.define\(\"callGroq\", async function \(request\) \{\s*_aethrionRequireInternalProvider\(request, 'callGroq'\)/, 'callGroq must be server-internal only.');
@@ -83,7 +83,7 @@ assert.match(cloud, /NVIDIA NIM gateway/, 'NVIDIA configurable base URL must use
 assert.match(cloud, /async function _aethrionValidatePublicHttpsBaseUrl\(/, 'Configurable outbound gateways must reject unsafe destinations.');
 assert.match(cloud, /hostname !== 'script.google.com'/, 'Google Apps Script must use the exact approved host.');
 assert.match(cloud, /query.length > 400/, 'Web search input must be bounded.');
-assert.match(cloud, /webSearch:' \+ \(user \? user.id : 'internal-master'\)/, 'Web search must be authenticated or internal master-key only.');
+assert.match(cloud, /var webSearchIdentity = user \? user.id : String\(/, 'Web search must be authenticated or internal master-key only.');
 assert.match(cloud, /searchGif:' \+ user.id/, 'GIF search must be rate-limited per user.');
 assert.match(cloud, /translateWithDeepL:' \+ user.id/, 'DeepL translation must be rate-limited per user.');
 assert.match(cloud, /uploadedBytes.length > 8 \* 1024 \* 1024/, 'File analysis must validate decoded bytes server-side.');
