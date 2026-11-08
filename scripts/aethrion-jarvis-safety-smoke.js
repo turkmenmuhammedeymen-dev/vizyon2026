@@ -109,6 +109,7 @@ assert.match(jarvis, /var speechLanguage='tr-TR'/, 'JARVIS speech language must 
 const workforceUi = fs.readFileSync('aethrion-workforce.js', 'utf8');
 const indexHtml = fs.readFileSync('index.html', 'utf8');
 const panelsJs = fs.readFileSync('aethrion-panels.js', 'utf8');
+assert.match(cloud, /"AethrionWorkforceAudit": \["user_id", "task_id", "worker_ids", "state", "worker_count", "successful_workers", "failed_workers", "research_used", "file_used", "memory_used", "created_at"\]/, 'Workforce audit class must be registered by initSchemas.');
 assert.match(cloud, /AETHRION_WORKFORCE_WORKERS = /, 'AETHRION workforce registry must exist.');
 assert.equal((cloud.match(/"id":"[a-z_]+","name":/g) || []).length, 62, 'Workforce registry must contain 62 specialist roles.');
 assert.match(cloud, /Parse\.Cloud\.define\("aethrionWorkforceCatalog"/, 'Workforce catalog endpoint must exist.');
