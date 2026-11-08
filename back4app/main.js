@@ -1078,7 +1078,7 @@ Parse.Cloud.define("initSchemas", async function (request) {
 // ================================================================
 // ========== TEMEL FONKSİYONLAR ==================================
 // ================================================================
-var AETHRION_CLOUD_BUILD_ID = '2026-11-08-jarvis-v4-vision38-ssrf-2';
+var AETHRION_CLOUD_BUILD_ID = '2026-11-08-jarvis-realtime-transcription-workforce74';
 Parse.Cloud.define("test", async function (request) {
     return {
         success: true,
@@ -3179,10 +3179,7 @@ var AETHRION_WORKFORCE_WORKERS = [{"id":"research_scout","name":"Research Scout"
 
 var AETHRION_WORKFORCE_RESEARCH_TOOL_IDS = [
     'research_scout', 'fact_checker', 'market_analyst', 'trend_analyst',
-    'technical_researcher', 'source_auditor', 'policy_researcher', 'competitive_intel',
-    'voice_interaction_engineer', 'vision_quality_analyst', 'realtime_qa_engineer', 'api_contract_tester',
-    'accessibility_auditor', 'data_retention_auditor', 'cloud_operations_analyst', 'localization_qa',
-    'prompt_injection_reviewer', 'identity_session_engineer', 'incident_postmortem_analyst', 'browser_compatibility_tester'
+    'technical_researcher', 'source_auditor', 'policy_researcher', 'competitive_intel'
 ];
 
 function _aethrionWorkforceAllowedTools(worker) {
