@@ -208,3 +208,18 @@ The implementation should adapt compatible interfaces to the existing AETHRION s
 
 ### 249-item acceptance status
 The 249 JARVIS/security-video entries remain acceptance criteria, not a statement that all 249 are already implemented. Each must be marked only after its frontend path, backend/service dependency, authorization, error state, provider configuration and browser/device test are evidenced. The seven rules and 12-project reference set are additive and do not reduce or replace those 249 requirements or the user's 10 additional security findings.
+
+
+## 2026-11-08 Workforce permission and task-flow hardening
+
+- Added a server-owned per-specialist tool allowlist. All 62 specialists may receive an explicitly user-selected file-analysis context; only the eight Research specialists are allowed to receive the read-only web-search context. No specialist receives arbitrary shell, desktop, browser-control, messaging, publishing, file-write or account-administration tools.
+- The authenticated catalog now returns each specialist's allowed tools and declares the three-worker concurrency cap and text-only execution mode.
+- Explicit worker selections are rejected if they contain more than three IDs, malformed IDs, duplicates or IDs outside the registry. Invalid selections no longer silently fall back to automatic routing.
+- Research context is delivered only to specialists whose allowlist includes web search. Uploaded files are checked server-side for strict Base64 form and decoded byte size (8 MB) before the authenticated file-analysis handoff. The browser still enforces its own 8 MB selection limit.
+- Specialist prompts now state their tool allowlist and prohibit self-authorized tool calls or permission expansion. Each successful/failed worker result discloses allowed tools and tools actually used.
+- The UI verifies that the catalog contains exactly 62 unique worker IDs and the three-worker cap before enabling the panel. It displays per-worker tool permissions, validates result contracts and shows the task state and audit-write outcome.
+- Each run attempts to persist a minimal AethrionWorkforceAudit record with a user ACL, worker IDs, completed/partial/failed state, success/failure counts and tool-use flags. Task prompt text and file contents are not stored in this audit record. The UI discloses if the audit write fails.
+- Static regression assertions now cover the selection boundary, allowlist, file-size enforcement, user-scoped audit record, task state, catalog integrity and tool-use disclosure.
+
+### Remaining proof boundary
+These changes establish source-level permission boundaries and task outcome accounting. They do not prove live Back4App schema creation, database ACL behavior, provider credentials, real multi-account authorization, or browser/device interaction. Those require authenticated runtime tests against the deployed Back4App environment. The 62 specialists remain bounded text-model workers; the registry does not mean 62 separate persistent model sessions or 62 independently provisioned external tool accounts.
