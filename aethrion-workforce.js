@@ -19,6 +19,7 @@
     var node = d.createElement(tag);
     Object.keys(attrs || {}).forEach(function (key) {
       if (key === 'className') node.className = attrs[key];
+      else if (key === 'id') node.id = attrs[key];
       else if (key === 'type' || key === 'placeholder' || key === 'aria-label' || key === 'title') node.setAttribute(key, attrs[key]);
       else if (key === 'style') node.style.cssText = attrs[key];
     });
