@@ -515,6 +515,13 @@ async function _aethrionValidatePublicHttpsBaseUrl(value, label) {
     return parsed.toString().replace(/\/+$/, '');
 }
 
+function _aethrionRequireInternalProvider(request, providerName) {
+    if (!request || request.master !== true) {
+        throw new Error(String(providerName || 'AI provider') + ' yalnızca sunucu içinden çağrılabilir.');
+    }
+    return true;
+}
+
 async function getAPIKey(keyName) {
     var aliases = {
         GROQ_KEY: ['GROQ_API_KEY'],
@@ -1807,6 +1814,7 @@ Parse.Cloud.define("sendAIMessage", async function (request) {
 // ========== AI MODELLERİ (BİREYSEL) =============================
 // ================================================================
 Parse.Cloud.define("callGroq", async function (request) {
+    _aethrionRequireInternalProvider(request, 'callGroq');
     var prompt = request.params.prompt;
     var key = await getAPIKey('GROQ_KEY');
     if (!key) { console.error('❌ GROQ_KEY Config\'de yok!'); return null; }
@@ -1828,6 +1836,7 @@ Parse.Cloud.define("callGroq", async function (request) {
 });
 
 Parse.Cloud.define("callDeepSeek", async function (request) {
+    _aethrionRequireInternalProvider(request, 'callDeepSeek');
     var prompt = request.params.prompt;
     var key = await getAPIKey('DEEPSEEK_KEY');
     if (!key) return null;
@@ -1849,6 +1858,7 @@ Parse.Cloud.define("callDeepSeek", async function (request) {
 });
 
 Parse.Cloud.define("callDeepInfra", async function (request) {
+    _aethrionRequireInternalProvider(request, 'callDeepInfra');
     var prompt = request.params.prompt;
     var key = await getAPIKey('DEEPINFRA_KEY');
     if (!key) return null;
@@ -1870,6 +1880,7 @@ Parse.Cloud.define("callDeepInfra", async function (request) {
 });
 
 Parse.Cloud.define("callOpenAI", async function (request) {
+    _aethrionRequireInternalProvider(request, 'callOpenAI');
     var prompt = request.params.prompt;
     var key = await getAPIKey('OPENAI_KEY');
     if (!key) return null;
@@ -1891,6 +1902,7 @@ Parse.Cloud.define("callOpenAI", async function (request) {
 });
 
 Parse.Cloud.define("callOpenRouter", async function (request) {
+    _aethrionRequireInternalProvider(request, 'callOpenRouter');
     var prompt = request.params.prompt;
     var key = await getAPIKey('OPENROUTER_KEY');
     if (!key) return null;
@@ -1917,6 +1929,7 @@ Parse.Cloud.define("callOpenRouter", async function (request) {
 });
 
 Parse.Cloud.define("callCohere", async function (request) {
+    _aethrionRequireInternalProvider(request, 'callCohere');
     var prompt = request.params.prompt;
     var key = await getAPIKey('COHERE_KEY');
     if (!key) return null;
@@ -1939,6 +1952,7 @@ Parse.Cloud.define("callCohere", async function (request) {
 });
 
 Parse.Cloud.define("callCerebras", async function (request) {
+    _aethrionRequireInternalProvider(request, 'callCerebras');
     var prompt = request.params.prompt;
     var key = await getAPIKey('CEREBRAS_KEY');
     if (!key) return null;
@@ -1962,6 +1976,7 @@ Parse.Cloud.define("callCerebras", async function (request) {
 Parse.Cloud.define("callGitHubModels", async function (request) { return null; });
 
 Parse.Cloud.define("callGemini", async function (request) {
+    _aethrionRequireInternalProvider(request, 'callGemini');
     var prompt = request.params.prompt;
     var key = await getAPIKey('GEMINI_KEY');
     if (!key) return null;
@@ -1988,6 +2003,7 @@ Parse.Cloud.define("callGemini", async function (request) {
 // ========== callLocalLlama — TÜRKÇE SYSTEM PROMPT'LU v2 =========
 // ================================================================
 Parse.Cloud.define("callLocalLlama", async function (request) {
+    _aethrionRequireInternalProvider(request, 'callLocalLlama');
     var prompt = request.params.prompt;
     var modelName = request.params.model || 'qwen2.5:3b';
     var localUrl = await getAPIKey('COLAB_LLAMA_URL');
@@ -2068,6 +2084,7 @@ Parse.Cloud.define("callLocalLlama", async function (request) {
  * The API returns { text }; it is available only when a trained checkpoint and tokenizer exist.
  */
 Parse.Cloud.define("callAethrionLocalLLM", async function (request) {
+    _aethrionRequireInternalProvider(request, 'callAethrionLocalLLM');
     var prompt = String((request.params && request.params.prompt) || '').trim();
     if (!prompt) return null;
     var localUrl = await getAPIKey('COLAB_LLAMA_URL');
@@ -2133,6 +2150,7 @@ function isLikelyGibberish(text) {
 // ========== NVIDIA NIM API =====================================
 // ================================================================
 Parse.Cloud.define("callNvidiaNIM", async function (request) {
+    _aethrionRequireInternalProvider(request, 'callNvidiaNIM');
     var prompt = request.params.prompt;
     var modelId = request.params.model || 'meta/llama-3.2-3b-instruct';
     var maxTokens = request.params.maxTokens || 2048;
@@ -2144,10 +2162,8 @@ Parse.Cloud.define("callNvidiaNIM", async function (request) {
     if (!apiKey) { console.error('❌ NVIDIA_API_KEY yok!'); return null; }
     if (!baseUrl) baseUrl = 'https://integrate.api.nvidia.com/v1';
     baseUrl = String(baseUrl).trim().replace(/\/+$/, '').replace(/\/chat\/completions$/i, '');
-    if (!/^https:\/\//i.test(baseUrl)) {
-        console.error('❌ NVIDIA_BASE_URL https:// ile başlamalı.');
-        return null;
-    }
+    try { baseUrl = await _aethrionValidatePublicHttpsBaseUrl(baseUrl, 'NVIDIA NIM gateway'); }
+    catch (urlError) { console.warn('[AETHRION SSRF Guard] NVIDIA NIM gateway rejected by URL policy.'); return null; }
 
     var systemPrompt = 'Sen AETHRION AI\'sın. Türkçe konuşan, samimi ve yardımsever bir yapay zeka asistanısın.\nKESİN KURAL: HER ZAMAN TÜRKÇE CEVAP VER.\nDoğal ve akıcı Türkçe kullan. Kısa, net ve öz ol.';
 
@@ -2384,6 +2400,7 @@ function _aeSuperAIResponse(reply, provider, model, includeMetadata) {
 }
 
 Parse.Cloud.define("superAI", async function (request) {
+    _aethrionRequireInternalProvider(request, "superAI");
     var prompt = request.params.prompt;
     var includeMetadata = !!(request.params && request.params.includeMetadata);
     var selectedModel = String((request.params && request.params.model) || 'auto');
@@ -2654,7 +2671,7 @@ Parse.Cloud.define("webSearch", async function (request) {
     var query = typeof (request.params && request.params.query) === 'string' ? request.params.query.trim() : '';
     if (!query) return 'Arama sorgusu boş.';
     if (query.length > 400) throw new Error('Arama sorgusu en fazla 400 karakter olabilir.');
-    await enforceRateLimitStrict('webSearch:' + (user ? user.id : 'internal-master'), 20, 60 * 1000);
+    await enforceRateLimitStrict('webSearch:' + (user ? user.id : 'internal-master'), user ? 20 : 300, 60 * 1000);
 
     var serpKey = await getAPIKey('SERPAPI_KEY');
     if (serpKey) {
