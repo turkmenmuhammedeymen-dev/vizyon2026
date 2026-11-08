@@ -76,7 +76,7 @@ assert.match(jarvis, /function exportTranscript\(/, 'Conversation export must ex
 assert.match(jarvis, /rows\.join\('\\n\\n'\)\+'\\n'/, 'Transcript export must use real line breaks.');
 assert.match(jarvis, /function clearTranscript\(/, 'User-controlled visible transcript deletion must exist.');
 assert.match(jarvis, /type:'response.cancel'/, 'Realtime response interruption must exist.');
-assert.match(backend, /transcription: \{ model: 'gpt-live-transcribe', language: transcriptionLanguage \}/, 'Realtime session must enable the transcription events consumed by the UI.');
+assert.match(cloud, /transcription: \{ model: 'gpt-live-transcribe', language: transcriptionLanguage \}/, 'Realtime session must enable the transcription events consumed by the UI.');
 assert.match(backend, /\['tr', 'en', 'de', 'fr', 'es', 'ar'\]/, 'Realtime transcription language must be allowlisted.');
 assert.match(jarvis, /jarvisCreateRealtimeClientSecret',\{language:String\(speechLanguage\|\|'tr-TR'\)\.slice\(0,2\)\}/, 'Realtime session creation must pass the selected speech language.');
 assert.match(jarvis, /jarvisSavePreferences/, 'Voice preferences must be persisted to the signed-in account.');
