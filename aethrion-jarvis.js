@@ -385,7 +385,7 @@ async function startRealtimeVoice(){
   if(realtimeCancelled){stopTracks(stream);return;}
   realtimeMicStream=stream;
   status('Güvenli canlı ses anahtarı alınıyor…','busy');
-  var credential=await P.Cloud.run('jarvisCreateRealtimeClientSecret',{});
+  var credential=await P.Cloud.run('jarvisCreateRealtimeClientSecret',{language:String(speechLanguage||'tr-TR').slice(0,2)});
   if(realtimeCancelled){stopTracks(stream);return;}
   if(!credential||credential.success!==true||typeof credential.clientSecret!=='string')throw new Error(credential&&credential.error||'Canlı ses anahtarı alınamadı.');
   if(realtimeCancelled){stopTracks(stream);return;}
