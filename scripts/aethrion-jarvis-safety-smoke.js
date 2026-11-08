@@ -59,4 +59,33 @@ assert.match(videoStudio, /enforceRateLimitStrict\(/, 'Video jobs must use stric
 assert.match(videoStudio, /\['story', 'reels', 'analyze', 'clip'\]/, 'Video job type must be allowlisted.');
 assert.match(videoStudio, /input.length > 4000/, 'Video task input must have a hard size limit.');
 
+
+// JARVIS memory must be explicit, encrypted, user-scoped and revocable.
+const memory = section(cloud, 'function _jarvisMemoryEncryptionKey(', "Parse.Cloud.define('jarvisGetMemorySettings'");
+const memorySave = section(cloud, "Parse.Cloud.define('jarvisSaveMemory'", "Parse.Cloud.define('jarvisListMemory'");
+const memoryList = section(cloud, "Parse.Cloud.define('jarvisListMemory'", "Parse.Cloud.define('jarvisDeleteMemory'");
+const memoryDelete = section(cloud, "Parse.Cloud.define('jarvisDeleteMemory'", "Parse.Cloud.define('jarvisDeleteAllMemory'");
+const memoryDeleteAll = section(cloud, "Parse.Cloud.define('jarvisDeleteAllMemory'", "Parse.Cloud.job('cleanupExpiredJarvisMemory'");
+const memoryChat = section(cloud, "var memoryContext = '';", "var selectedModel =");
+assert.match(memory, /_aethrionReadPrivateEnv\('JARVIS_MEMORY_ENCRYPTION_KEY'\)/, 'Memory encryption key must come only from private runtime env.');
+assert.match(memory, /secret.length < 32/, 'Memory encryption key must be at least 32 characters.');
+assert.match(memory, /aesEncrypt\(/, 'Memory contents must be encrypted at rest.');
+assert.match(memorySave, /jarvis_memory_enabled.*true/, 'Memory writes require explicit per-user opt-in.');
+assert.match(memorySave, /_jarvisContainsRestrictedMemory\(/, 'Sensitive credentials/PII must be rejected.');
+assert.match(memorySave, /record.setACL\(new Parse.ACL\(user\)\)/, 'Memory records must be ACL-protected.');
+assert.match(memorySave, /record.set\('user_id', user.id\)/, 'Memory records must be bound to the current user ID.');
+assert.match(memorySave, /expires_at/, 'Memory records must expire.');
+assert.match(memoryList, /query.equalTo\('user_id', user.id\)/, 'Memory reads must be filtered by current user.');
+assert.match(memoryDelete, /query.equalTo\('user_id', user.id\)/, 'Memory deletion must be filtered by current user.');
+assert.match(memoryDeleteAll, /confirm !== 'DELETE_ALL_JARVIS_MEMORY'/, 'Delete-all requires explicit confirmation phrase.');
+assert.match(cloud, /Parse.Cloud.job\('cleanupExpiredJarvisMemory'/, 'Expired records must have a cleanup job.');
+assert.match(memoryChat, /user.get\('jarvis_memory_enabled'\) === true/, 'Memory can only enter chat context when opted in.');
+assert.match(jarvis, /jarvisSaveMemory/, 'JARVIS widget must expose explicit memory save action.');
+assert.match(jarvis, /bunu hatırla|şunu hatırla/, 'Explicit remember command must exist.');
+assert.match(jarvis, /jarvisDeleteMemory/, 'JARVIS widget must expose memory deletion.');
+assert.match(jarvis, /DELETE_ALL_JARVIS_MEMORY/, 'JARVIS widget must require confirmation for delete-all.');
+assert.match(jarvis, /id="aeJvMemory"/, 'JARVIS memory controls must be visible.');
+assert.match(jarvis, /id="aeJvLanguage"/, 'JARVIS speech language selection must be visible.');
+assert.match(jarvis, /var speechLanguage='tr-TR'/, 'JARVIS speech language must have a deterministic default.');
+
 console.log('AETHRION JARVIS safety smoke checks: PASS');
