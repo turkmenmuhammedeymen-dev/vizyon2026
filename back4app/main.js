@@ -11182,6 +11182,9 @@ Parse.Cloud.define('jarvisCreateRealtimeClientSecret', async function(request) {
         .update('aethrion-realtime-user:' + String(user.id))
         .digest('hex');
 
+    var voicePreferences = user.get('jarvis_voice_preferences') || {};
+    var allowedRealtimeVoices = ['marin', 'cedar', 'alloy', 'ash', 'ballad', 'coral', 'echo', 'sage', 'shimmer', 'verse'];
+    var realtimeVoice = allowedRealtimeVoices.indexOf(voicePreferences.voice) >= 0 ? voicePreferences.voice : 'marin';
     var session = {
         type: 'realtime',
         model: 'gpt-realtime-2.1',
@@ -11204,7 +11207,7 @@ Parse.Cloud.define('jarvisCreateRealtimeClientSecret', async function(request) {
                     interrupt_response: true
                 }
             },
-            output: { voice: 'marin' }
+            output: { voice: realtimeVoice }
         }
     };
 
@@ -11262,6 +11265,31 @@ Parse.Cloud.define('jarvisCreateRealtimeClientSecret', async function(request) {
     } finally {
         if (timer) clearTimeout(timer);
     }
+});
+
+// AETHRION JARVIS — per-account voice preferences (no provider secrets stored).
+Parse.Cloud.define('jarvisGetPreferences', async function(request) {
+    var user = request.user;
+    if (!user) throw new Error('Giriş yapmalısınız!');
+    var prefs = user.get('jarvis_voice_preferences') || {};
+    var voices = ['marin', 'cedar', 'alloy', 'ash', 'ballad', 'coral', 'echo', 'sage', 'shimmer', 'verse'];
+    return { success: true, preferences: {
+        voice: voices.indexOf(prefs.voice) >= 0 ? prefs.voice : 'marin',
+        autoSpeak: prefs.autoSpeak !== false
+    } };
+});
+
+Parse.Cloud.define('jarvisSavePreferences', async function(request) {
+    var user = request.user;
+    if (!user) throw new Error('Giriş yapmalısınız!');
+    await enforceRateLimitStrict('jarvisPreferences:' + user.id, 20, 60 * 1000);
+    var params = request.params || {};
+    var voices = ['marin', 'cedar', 'alloy', 'ash', 'ballad', 'coral', 'echo', 'sage', 'shimmer', 'verse'];
+    if (typeof params.voice !== 'string' || voices.indexOf(params.voice) < 0) throw new Error('Desteklenmeyen ses seçimi.');
+    if (typeof params.autoSpeak !== 'boolean') throw new Error('autoSpeak true veya false olmalı.');
+    user.set('jarvis_voice_preferences', { voice: params.voice, autoSpeak: params.autoSpeak });
+    await user.save(null, { useMasterKey: true });
+    return { success: true, preferences: { voice: params.voice, autoSpeak: params.autoSpeak } };
 });
 
 // AETHRION JARVIS — Opt-in, per-user encrypted memory
