@@ -2784,8 +2784,11 @@ async function tryGoogleAppsScript(to, subject, html) {
 
         var googleScriptUrl;
         try { googleScriptUrl = new (require('url').URL)(String(url)); } catch (urlError) { return { success: false, error: 'GOOGLE_SCRIPT_URL geçersiz.' }; }
+        var googlePathParts = googleScriptUrl.pathname.split('/');
         if (googleScriptUrl.protocol !== 'https:' || googleScriptUrl.hostname !== 'script.google.com' ||
-            googleScriptUrl.username || googleScriptUrl.password || !/^\\/macros\\/s\\/[A-Za-z0-9_-]+\\/exec\\/?$/.test(googleScriptUrl.pathname)) {
+            googleScriptUrl.username || googleScriptUrl.password || googlePathParts.length !== 5 ||
+            googlePathParts[1] !== 'macros' || googlePathParts[2] !== 's' ||
+            !/^[A-Za-z0-9_-]+$/.test(googlePathParts[3]) || googlePathParts[4] !== 'exec') {
             return { success: false, error: 'GOOGLE_SCRIPT_URL yalnızca doğrulanmış script.google.com /macros/s/.../exec adresi olabilir.' };
         }
 
