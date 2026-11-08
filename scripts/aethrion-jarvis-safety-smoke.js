@@ -195,6 +195,11 @@ assert.match(workforceRun, /_aethrionWorkforceAllowedTools\(worker\)\.indexOf\('
 assert.match(workforceRun, /decodedFileBytes\.length > 8 \* 1024 \* 1024/, 'Server must enforce the decoded 8 MB file limit.');
 assert.match(workforceRun, /usedTools:/, 'Worker results must disclose tools actually used.');
 assert.match(workforceRun, /externalActionsExecuted: false/, 'Workforce must not imply external side effects.');
+assert.match(workforceRun, /new Parse\.ACL\(user\)/, 'Workforce audit records must be user-ACL protected.');
+assert.match(workforceRun, /AethrionWorkforceAudit/, 'Workforce task lifecycle must create a minimal audit record.');
+assert.match(workforceRun, /taskState: taskState/, 'Workforce response must expose completed/partial/failed task state.');
+assert.match(workforceRun, /auditSaved: auditSaved/, 'Workforce response must disclose audit persistence outcome.');
+
 assert.match(workforceUi, /result\.workers\.length !== 62/, 'UI must reject incomplete specialist catalogs.');
 assert.match(workforceUi, /new Set\(ids\)\.size !== 62/, 'UI must reject duplicate specialist catalog IDs.');
 assert.match(workforceUi, /worker\.usedTools/, 'UI must show tools used by each specialist.');
