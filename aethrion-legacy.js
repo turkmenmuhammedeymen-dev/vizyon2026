@@ -7773,6 +7773,7 @@ try{ if(typeof window.openAethrionSupport!=="function"||__OVER.indexOf("openAeth
                         <div style="display:flex;gap:8px;margin-top:12px;flex-shrink:0;">
                             <input type="text" id="vizyonSupportInput" placeholder="Şikayet, öneri veya talebinizi yazın..." class="glow-input" style="flex:1;" onkeypress="if(event.key==='Enter') window.sendAethrionSupportMessage()">
                             <button class="btn-primary btn-sm" onclick="window.sendAethrionSupportMessage()" data-i18n="Gönder">Gönder</button>
+                            <button class="btn-secondary btn-sm" type="button" onclick="window.forwardAethrionSupportToFounder()" data-i18n="Kurucuya İlet">Kurucuya İlet</button>
                         </div>
                     </div>
                     <div style="font-size:12px;color:var(--text3);text-align:center;border-top:1px solid var(--border);padding-top:8px;line-height:1.7;">
@@ -7787,7 +7788,14 @@ try{ if(typeof window.openAethrionSupport!=="function"||__OVER.indexOf("openAeth
     panel.style.display = 'flex';
     panel.classList.add('open');
     var msgContainer = document.getElementById('vizyonSupportMessages');
-    if (msgContainer) msgContainer.innerHTML = '<div class="ai-message bot">📢 AETHRION Destek\'e hoş geldiniz. Her türlü sorunuzu cevaplayabilirim. Yardımcı olmaya çalışacağım.</div>';
+    if (msgContainer && !msgContainer.dataset.aethrionInitialized) {
+        msgContainer.textContent = '';
+        var welcome = document.createElement('div');
+        welcome.className = 'ai-message bot';
+        welcome.textContent = '📢 AETHRION Destek\'e hoş geldiniz. Sorununu yazabilirsin. Gerekirse Kurucuya İlet düğmesini kullan.';
+        msgContainer.appendChild(welcome);
+        msgContainer.dataset.aethrionInitialized = 'true';
+    }
     var input = document.getElementById('vizyonSupportInput');
     if (input) {
         input.value = '';
@@ -7807,6 +7815,25 @@ try{ if(typeof window.closeAethrionSupport!=="function"||__OVER.indexOf("closeAe
         panel.classList.remove('open');
     }
 };}catch(e){console.warn("[legacy] closeAethrionSupport",e);}
+try{ if(typeof window.forwardAethrionSupportToFounder!=="function"||__OVER.indexOf("forwardAethrionSupportToFounder")>=0) window.forwardAethrionSupportToFounder=async function () {
+    var user = window.Parse && window.Parse.User && window.Parse.User.current ? window.Parse.User.current() : null;
+    if (!user) { if (typeof window.showNotification === 'function') window.showNotification('Kurucuya mesaj iletmek için önce giriş yapmalısın.', 'warning'); return false; }
+    var container = document.getElementById('vizyonSupportMessages');
+    if (!container) return false;
+    var transcript = Array.prototype.slice.call(container.querySelectorAll('.ai-message')).slice(-12).map(function (node) {
+        return (node.classList.contains('user') ? 'Kullanıcı: ' : 'Destek: ') + String(node.textContent || '').slice(0, 500);
+    }).join('\\n');
+    if (!transcript.trim()) { if (typeof window.showNotification === 'function') window.showNotification('Önce destek sohbetine bir mesaj yaz.', 'warning'); return false; }
+    try {
+        var result = await window.Parse.Cloud.run('sendFounderMessage', { message: ('AETHRION Destek görüşmesi\\n' + transcript).slice(0, 1900) });
+        if (!result || result.success !== true) throw new Error(result && result.message || 'Kurucuya iletilemedi.');
+        if (typeof window.showNotification === 'function') window.showNotification(result.message || 'Destek görüşmesi kurucuya iletildi.', 'success');
+        return true;
+    } catch (error) {
+        if (typeof window.showNotification === 'function') window.showNotification(String(error && error.message || 'Kurucuya iletilemedi.'), 'error');
+        return false;
+    }
+};}catch(e){console.warn("[legacy] forwardAethrionSupportToFounder",e);}
 try{ if(typeof window.sendVizyonSupportMessage!=="function"||__OVER.indexOf("sendVizyonSupportMessage")>=0) window.sendVizyonSupportMessage=function () {
     window.sendAethrionSupportMessage();
 };}catch(e){console.warn("[legacy] sendVizyonSupportMessage",e);}
