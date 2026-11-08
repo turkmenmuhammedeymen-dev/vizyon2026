@@ -40,14 +40,14 @@ assert.match(css, /prefers-reduced-motion:reduce/, 'JARVIS must respect reduced-
 assert.match(jarvis, /async function analyzeCameraSnapshot\(/, 'User-initiated single-frame camera analysis must exist.');
 assert.match(jarvis, /async function startLiveScreenSession\(/, 'Explicit live screen session must exist.');
 assert.match(jarvis, /async function startLiveCameraSession\(/, 'Explicit live camera session must exist.');
-assert.match(jarvis, /getUserMedia\(\{video:\{facingMode:'environment',frameRate:\{ideal:1,max:2\}\},audio:false\}\)/, 'Live camera stream must never request microphone audio.');
+assert.match(jarvis, /getUserMedia\\(\\{video:\\{facingMode:\\{ideal:'environment'\\},frameRate:\\{ideal:1,max:2\\}\\},audio:false\\}\\)/, 'Live camera should prefer a rear camera when available and never request microphone audio.');
 assert.match(jarvis, /window\.setInterval\(captureLiveCameraFrame,5000\)/, 'Live camera frame sampling must be rate-limited.');
 assert.match(cloud, /source === 'camera' \? 'kamera kareleri' : 'ekran kareleri'/, 'Live vision prompt must distinguish camera from screen content.');
 assert.match(jarvis, /getDisplayMedia\(\{video:\{frameRate:\{ideal:1,max:2\}\},audio:false\}\)/, 'Live screen capture must be video-only and user initiated.');
 assert.match(jarvis, /window\.setInterval\(captureLiveScreenFrame,5000\)/, 'Live screen sampling must be bounded to five-second intervals.');
 assert.match(jarvis, /10\*60\*1000/, 'Live screen sharing must have an automatic maximum duration.');
 assert.match(jarvis, /function stopLiveScreenSession\(/, 'Live screen sharing must have a stop path.');
-assert.match(jarvis, /getUserMedia\(\{video:\{facingMode:'environment'\},audio:false\}\)/, 'Camera access must be video-only.');
+assert.match(jarvis, /getUserMedia\\(\\{video:\\{facingMode:\\{ideal:'environment'\\}\\},audio:false\\}\\)/, 'Single-frame camera should support devices without a rear camera and request video only.');
 assert.match(jarvis, /finally\{stopTracks\(stream\);cameraCaptureBusy=false/, 'Camera stream must always stop after one frame.');
 assert.match(jarvis, /function exportTranscript\(/, 'Conversation export must exist.');
 assert.match(jarvis, /rows\.join\('\\n\\n'\)\+'\\n'/, 'Transcript export must use real line breaks.');
