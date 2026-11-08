@@ -2,6 +2,10 @@
 
 Status: implementation baseline and acceptance matrix. This document is not a claim that every item is already live.
 
+## Matrix accounting note — 2026-11-08
+
+The historical delivery baseline refers to **249 JARVIS acceptance criteria**. The current A–Q Markdown file contains **263 checkbox entries** (199 in A–M and 64 in N–Q). That 14-entry difference is a traceability discrepancy; it is not permission to remove or silently renumber requirements. Keep all 263 entries until each is mapped to the historical baseline or identified as additive. The current non-video implementation pass leaves video rendering/publishing criteria deferred and does not mark them complete.
+
 ## Non-negotiable delivery rules
 - Preserve existing AETHRION AI, all 28-model routing, login/register, account roles, quotas, A27 API, Coach, Academy, 3D Studio, video tools, teams, legal pages, and legacy global function names.
 - Keep Tdev2027 and SENTRIX repositories untouched.
@@ -246,7 +250,7 @@ Status: implementation baseline and acceptance matrix. This document is not a cl
 
 ## Current feature-branch implementation status (2026-11-08)
 
-This checklist currently contains **249 acceptance items**. The checkboxes are intentionally not mass-checked: a source-code change or green static workflow is not proof that the end-to-end capability is working.
+The historical baseline is 249 acceptance criteria; the current A–Q document contains 263 checkbox entries. See the matrix accounting note above; all entries remain tracked until reconciled. The checkboxes are intentionally not mass-checked: a source-code change or green static workflow is not proof that the end-to-end capability is working.
 
 ### Implemented in this feature branch, pending separate deployment
 - [x] JARVIS agent chat mode is routed through the authenticated `vizyonAlAgent` Cloud Code endpoint. This endpoint currently remains an agent-prompt wrapper around `vizyonAlChat`; it is not an OS tool executor.
