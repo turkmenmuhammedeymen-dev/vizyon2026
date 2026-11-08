@@ -1,4 +1,4 @@
 YEDEK — 2026-11-08 (büyük yenileme öncesi, main = be0b07e sonrası, PR #70 dahil)
 Bu klasör, yenileme başlamadan önceki tüm dosyaların birebir kopyasıdır. Siteye yüklenmez (.vercelignore).
 Bir dosyayı geri almak için: yedek/2026-11-08-oncesi/<dosya> dosyasını depo köküne kopyala.
-Tamamını geri almak için: git checkout yedek-2026-11-08-oncesi   (aynı içerikli git etiketi)
+Tamamını geri almak için: bu klasördeki dosyaları depo köküne kopyala (veya git geçmişinde PR #70 sonrası commit'e dön).
