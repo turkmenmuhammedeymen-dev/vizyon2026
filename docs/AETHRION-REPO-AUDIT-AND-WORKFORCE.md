@@ -121,3 +121,28 @@ The login handler awaited a 12-second success video. If a browser left the video
 ## Release rule
 
 A feature is complete only when its code path, authorization, provider setup, failure path, UI state and end-to-end test all pass. No “100% complete” claim is permitted based only on static checks.
+
+
+## 2026-11-08 follow-up repository scan
+
+### Source inventory and branch reconciliation
+- Verified feature branch snapshot before this follow-up: `4ba72a0f8b5df2ee227f3de633a73b1d6b05085e`; subsequent follow-up commits contain the fixes described below.
+- `back4app/main.js` contained 12,063 lines and 296 Cloud Code registrations by a source-level count: 281 `Parse.Cloud.define` endpoints and 15 `Parse.Cloud.job` jobs. No duplicate registration names were found by that scan. This replaces older 271/286 documentation counts; it is a static inventory, not proof every endpoint is operational.
+- The archived `eski dosyalar` source is a 2,145,672-character / 52,133-line HTML blob. Current `aethrion-legacy.js` is 557,127 characters / 10,015 lines.
+- A first compatibility comparison covered 15 primary runtime files (`index.html`, `app.js`, core, panel, studio, legacy, JARVIS, auth, coach, moderator, file and workspace modules). Of 619 unique function names in the archive, 199 were not found by exact name in that selected-file set; 60 of 309 archived element IDs were not found. These are **restore candidates**, not automatically confirmed missing features: renamed implementations, dynamic DOM construction, obsolete handlers and intentionally retired functionality must be classified before copying old code.
+- The latest `main` commit at scan time was `5bd7e8452ef8f24bb264fbd2a1e5d1e558a25554`, one commit ahead of the feature branch. Its four-file UI changes were inspected; the relevant account-modal, overlay, menu-normalization and studio-panel changes are already represented in the feature-branch versions. Git ancestry still needs reconciliation before merge.
+- The existing GitHub Actions validation, JARVIS smoke and security/legal validation were green on commit `4ba72a0f8b5df2ee227f3de633a73b1d6b05085e`. The separate Vercel status was a build-rate-limit/plan failure, not a JavaScript test result. Every new commit must be rechecked; old green runs do not certify new code.
+
+### Confirmed defects fixed in this follow-up
+1. **Workforce panel control destruction:** after the 62-worker catalog loaded, the status updater selected the third child of the right-hand column, which was the controls container. Replacing its text erased the automatic-selection and run buttons. The updater now targets a dedicated `.aew-status` node. Regression assertions were added.
+2. **Workforce mobile layout:** the two-column panel had no narrow-screen layout. A mobile single-column rule was added for screens up to 720 px.
+3. **Unscoped moderator user-directory access:** `getAllUsers` returned the full user list (including email, plan, points and account state) to moderators, contrary to the role-access matrix. The unrestricted endpoint is now admin/founder only.
+4. **Unscoped moderator bans:** `banUser` allowed any moderator to ban arbitrary accounts. Unscoped bans are now admin/founder only; self-ban is rejected, and admins cannot ban admin/founder accounts. A dedicated scoped-moderation grant flow remains a separate feature and is not implied by this restriction.
+5. Regression assertions now cover the Workforce status target, responsive layout and privileged user-management boundaries.
+
+### Verification still required after these commits
+- Run all GitHub Actions workflows on the new feature head, including the full-source syntax workflow.
+- Test Workforce catalog loading and task execution in a real authenticated browser at desktop and mobile widths; static assertions do not prove DOM behavior.
+- Test role calls directly against Back4App with guest, user, moderator, admin and founder sessions.
+- Finish the archive-to-current feature mapping and restore only features whose behavior and authorization contracts are understood.
+- Reconcile the one-commit `main` ancestry difference and confirm PR #56 is mergeable; do not force-push, merge production, or deploy Back4App as part of this audit.
