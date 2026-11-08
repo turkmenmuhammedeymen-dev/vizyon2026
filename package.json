@@ -1,0 +1,9 @@
+{
+  "name": "aethrion-vercel-static",
+  "private": true,
+  "type": "module",
+  "description": "AETHRION static web app with framework-agnostic SENTRIX Vercel routing middleware",
+  "dependencies": {
+    "@vercel/functions": "3.11.0"
+  }
+}
