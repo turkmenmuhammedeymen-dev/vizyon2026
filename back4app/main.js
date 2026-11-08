@@ -9644,7 +9644,7 @@ Parse.Cloud.define("getBannedUsers", async function (request) {
 
 Parse.Cloud.define("banUser", async function (request) {
     var user = request.user;
-    if (!user || ['admin', 'founder', 'moderator'].indexOf(user.get('role')) === -1) throw new Error('Yetkiniz yok!');
+    if (!user || ['admin', 'founder'].indexOf(user.get('role')) === -1) throw new Error('Yetkiniz yok!');
     var targetEmail = request.params.targetEmail;
     if (!targetEmail) throw new Error('Hedef e-posta gerekli!');
 
@@ -9652,6 +9652,12 @@ Parse.Cloud.define("banUser", async function (request) {
     query.equalTo('email', targetEmail);
     var target = await query.first({ useMasterKey: true });
     if (!target) throw new Error('Kullanıcı bulunamadı!');
+    if (target.id === user.id) throw new Error('Kendi hesabınızı engelleyemezsiniz.');
+    var actorRole = user.get('role');
+    var targetRole = target.get('role') || 'user';
+    if (actorRole !== 'founder' && ['admin', 'founder'].indexOf(targetRole) !== -1) {
+        throw new Error('Yönetici veya kurucu hesapları yalnızca kurucu tarafından yönetilebilir.');
+    }
     if (target.get('isBanned')) throw new Error('Zaten engelli!');
 
     target.set('isBanned', true);
@@ -9696,7 +9702,7 @@ Parse.Cloud.define("leaveBetaRole", async function (request) {
 
 Parse.Cloud.define("getAllUsers", async function (request) {
     var user = request.user;
-    if (!user || ['admin', 'founder', 'moderator'].indexOf(user.get('role')) === -1) throw new Error('Bu işlem için yetkiniz yok!');
+    if (!user || ['admin', 'founder'].indexOf(user.get('role')) === -1) throw new Error('Bu işlem için yetkiniz yok!');
 
     var query = new Parse.Query(Parse.User);
     query.descending('createdAt');
