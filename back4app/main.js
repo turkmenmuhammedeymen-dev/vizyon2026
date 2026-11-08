@@ -11067,11 +11067,11 @@ function _jarvisMemoryEncryptionKey(userId) {
 
 function _jarvisContainsRestrictedMemory(value) {
     var text = String(value || '');
-    return /password|passcode|parola|şifre|sifre|api[\\s_-]?key|access[\\s_-]?token|refresh[\\s_-]?token|bearer|secret|cookie|session[\\s_-]?id|private[\\s_-]?key|kredi[\\s_-]?kart|kart[\\s_-]?numarası|iban|tckn|tc[\\s_-]?kimlik|diagnos|medical|health record|medication|hastalık|ilaç|tedavi|dinî[\\s_-]?inanç|dini[\\s_-]?inanç|political affiliation|sexual orientation|ethnicity|race/i.test(text)
-        || /\\b\\d{11}\\b/.test(text)
-        || /TR\\d{24}/i.test(text)
+    return /password|passcode|parola|şifre|sifre|api[\s_-]?key|access[\s_-]?token|refresh[\s_-]?token|bearer|secret|cookie|session[\s_-]?id|private[\s_-]?key|kredi[\s_-]?kart|kart[\s_-]?numarası|iban|tckn|tc[\s_-]?kimlik|diagnos|medical|health record|medication|hastalık|ilaç|tedavi|dinî[\s_-]?inanç|dini[\s_-]?inanç|political affiliation|sexual orientation|ethnicity|race/i.test(text)
+        || /\b\d{11}\b/.test(text)
+        || /TR\d{24}/i.test(text)
         || /(?:sk-[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{25,}|xox[baprs]-[A-Za-z0-9-]{10,})/.test(text)
-        || /eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}/.test(text);
+        || /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/.test(text);
 }
 
 async function _jarvisLoadPersonalMemoryContext(user) {
@@ -11095,7 +11095,7 @@ async function _jarvisLoadPersonalMemoryContext(user) {
         lines.push(line);
         used += line.length;
     }
-    return lines.join('\\n');
+    return lines.join('\n');
 }
 
 Parse.Cloud.define('jarvisGetMemorySettings', async function(request) {
@@ -11127,7 +11127,7 @@ Parse.Cloud.define('jarvisSaveMemory', async function(request) {
     if (!user) throw new Error('Giriş yapmalısınız!');
     if (user.get('jarvis_memory_enabled') !== true) throw new Error('Önce JARVIS kalıcı bellek iznini etkinleştirmelisin.');
     var params = request.params || {};
-    var memoryKey = String(params.key || '').trim().replace(/\\s+/g, ' ').slice(0, 100);
+    var memoryKey = String(params.key || '').trim().replace(/\s+/g, ' ').slice(0, 100);
     var content = typeof params.content === 'string' ? params.content.trim() : '';
     var scope = params.scope === 'project' ? 'project' : 'personal';
     var projectId = scope === 'project' ? String(params.projectId || '').trim().slice(0, 64) : '';
@@ -11136,7 +11136,7 @@ Parse.Cloud.define('jarvisSaveMemory', async function(request) {
     if (!memoryKey || !content) throw new Error('Bellek anahtarı ve içerik gerekli.');
     if (content.length > 4000) throw new Error('Bellek kaydı en fazla 4.000 karakter olabilir.');
     if (!Number.isInteger(expiryDays) || expiryDays < 1 || expiryDays > 365) throw new Error('Bellek süresi 1–365 gün arasında olmalı.');
-    if (_jarvisContainsRestrictedMemory(memoryKey + '\\n' + content)) throw new Error('Bu kayıt parola, anahtar veya hassas kişisel veri içerebilir; güvenlik nedeniyle kalıcı belleğe alınmadı.');
+    if (_jarvisContainsRestrictedMemory(memoryKey + '\n' + content)) throw new Error('Bu kayıt parola, anahtar veya hassas kişisel veri içerebilir; güvenlik nedeniyle kalıcı belleğe alınmadı.');
     if (scope === 'project') {
         if (!projectId || !user.get('email')) throw new Error('Proje belleği için geçerli bir proje seçilmeli.');
         var projectQuery = new Parse.Query(Parse.Object.extend('Project'));
