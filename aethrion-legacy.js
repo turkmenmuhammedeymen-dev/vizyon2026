@@ -5749,14 +5749,16 @@ if(typeof window.updateJarvisLimitBadge!=="function"||__OVER.indexOf("updateJarv
 
 function toggleJarvisListening() {
     if (!window.jarvisActive) return false;
-    if (window.jarvisRecognition) {
+    if (window.jarvisWakeWordEnabled) toggleJarvisWakeWord(false);
+    if (window.jarvisRecognition && window.jarvisListening) {
         try { window.jarvisRecognition.abort(); } catch (_) {}
         window.jarvisRecognition = null;
         window.jarvisListening = false;
         updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
         return true;
     }
-    if (window.jarvisWakeWordEnabled) toggleJarvisWakeWord(false);
+    if (window.jarvisRecognition) { try { window.jarvisRecognition.abort(); } catch (_) {} }
+    window.jarvisRecognition = null;
     window.jarvisListening = false;
     startJarvisCommandListening();
     return true;
