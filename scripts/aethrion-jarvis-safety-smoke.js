@@ -8,6 +8,7 @@ const styles = fs.readFileSync('aethrion-jarvis.css', 'utf8');
 const cloud = fs.readFileSync('back4app/main.js', 'utf8');
 const app = fs.readFileSync('app.js', 'utf8');
 const recovery = fs.readFileSync('aethrion-interaction-recovery.js', 'utf8');
+const authHotfix = fs.readFileSync('aethrion-auth-hotfix.js', 'utf8');
 const coreSource = fs.readFileSync('aethrion-core.js', 'utf8');
 
 function section(source, startMarker, endMarker) {
@@ -154,4 +155,6 @@ assert.match(supportFunction, /UNTRUSTED_USER_MESSAGE/, 'Support must delimit un
 assert.match(supportUi, /textContent = String\(text \|\| ''\)/, 'Support replies must render as text, not HTML.');
 assert.doesNotMatch(supportUi, /admin\.tr\.reis@gmail\.com/, 'Support frontend must not hardcode a founder identity.');
 
-console.log('AETHRION JARVIS + Workforce + Conversation + Support safety smoke checks: PASS');
+assert.match(authHotfix, /fallbackTimer=setTimeout\(cleanup,15000\)/, 'Login transition must have a hard fallback so a stalled video cannot trap valid sign-in.');
+assert.match(authHotfix, /if\(fallbackTimer\)clearTimeout\(fallbackTimer\)/, 'Successful video playback must clear the login fallback timer.');
+console.log('AETHRION JARVIS + Workforce + Conversation + Support + Auth safety smoke checks: PASS');
