@@ -37,7 +37,7 @@ The known baseline is **259 requirements**: the existing 249-item JARVIS matrix 
 - Pro Video Tool now has its own role-gated workspace entry and routes to `openModeratorVideoTool`, not the general Video Studio card.
 - The panel router re-scans overlay targets after calling an opener, so dynamically created panels such as Support can be discovered and relocated.
 - Support panel opening no longer depends on optional translation/log helpers succeeding.
-- Support replies are rendered with textContent. Guest support is allowed with strict rate limits; the support AI cannot list users, read private team chats, change roles, ban accounts or access other users' records.
+- Support replies are rendered with textContent. Guest support is allowed with strict rate limits; both support endpoints use static product context, and neither can list users, read private team chats, change roles, ban accounts or access other users' records.
 - The legacy full-screen JARVIS panel was restored with working open/close and microphone controls. It opens with the microphone off; wake-word mode requires a separate explicit user action, and closing the panel stops recognition and speech.
 - Deep-think, agent and developer Cloud Code wrappers now forward the authenticated session token to `vizyonAlChat`; the earlier master-key-only nested call did not carry the user's request identity.
 - AETHRION AI Workforce has a 62-role specialist registry, an authenticated catalog endpoint, a bounded three-worker parallel task endpoint, and a dedicated UI panel.
