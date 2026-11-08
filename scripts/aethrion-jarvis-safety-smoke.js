@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 const jarvis = fs.readFileSync('aethrion-jarvis.js', 'utf8');
+const css = fs.readFileSync('aethrion-jarvis.css', 'utf8');
 const styles = fs.readFileSync('aethrion-jarvis.css', 'utf8');
 const cloud = fs.readFileSync('back4app/main.js', 'utf8');
 const apiDocs = fs.readFileSync('api.html', 'utf8');
