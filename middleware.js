@@ -100,8 +100,8 @@ async function parseCall(name, params) {
   return payload.result || {};
 }
 
-function proofParams(host) {
-  const edgeIp = clientIp(currentRequest);
+function proofParams(request, host) {
+  const edgeIp = clientIp(request);
   if (!edgeIp) throw new Error("EDGE_CLIENT_IP_MISSING");
   const edgeTimestamp = Date.now();
   const edgeSignature = hmacHex(
@@ -119,7 +119,6 @@ function proofParams(host) {
   };
 }
 
-let currentRequest = null;
 
 function readCookie(request, name) {
   const cookieHeader = request.headers.get("cookie") || "";
@@ -203,13 +202,8 @@ small{color:#8b9bb1}
 }
 
 async function signedStatus(request, host) {
-  currentRequest = request;
-  try {
-    const params = proofParams(host);
-    return await parseCall("sentrixGetPublicAccessStatus", params);
-  } finally {
-    currentRequest = null;
-  }
+  const params = proofParams(request, host);
+  return parseCall("sentrixGetPublicAccessStatus", params);
 }
 
 async function validateAccessCode(request, host) {
@@ -217,13 +211,7 @@ async function validateAccessCode(request, host) {
   const code = String(form.get("code") || "").trim();
   if (!code || code.length > 80) throw new Error("ACCESS_CODE_INVALID");
 
-  currentRequest = request;
-  let params;
-  try {
-    params = proofParams(host);
-  } finally {
-    currentRequest = null;
-  }
+  const params = proofParams(request, host);
   return parseCall("sentrixValidateAccessCode", {
     siteId: params.siteId,
     host,
