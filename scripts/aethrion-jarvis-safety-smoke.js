@@ -149,6 +149,9 @@ assert.match(legacySource, /window\.jarvisWakeWordEnabled && window\.jarvisActiv
 const supportFunction = cloud.slice(cloud.indexOf('Parse.Cloud.define("vizyonSupportAI"'), cloud.indexOf('Parse.Cloud.define("getSupportReply"'));
 const supportUi = legacySource.slice(legacySource.indexOf('window.sendAethrionSupportMessage=async function'), legacySource.indexOf('try{ if(typeof window.toggleVizyonPatrol'));
 assert.match(supportFunction, /request\.user \|\| null/, 'Support must work for guests without exposing account data.');
+const legacySupportFunction = cloud.slice(cloud.indexOf('Parse.Cloud.define("getSupportReply"'), cloud.indexOf('Parse.Cloud.define("getSupportReply"') + 2200);
+assert.match(legacySupportFunction, /enforceRateLimitStrict\('getSupportReply:/, 'Legacy support endpoint must also be rate limited.');
+assert.doesNotMatch(legacySupportFunction, /getAllUsers|teamChat|setUserRole|banUser/, 'Legacy support endpoint must not expose private data or admin actions.');
 assert.match(supportFunction, /enforceRateLimitStrict\('vizyonSupportAI:/, 'Support endpoint must be rate limited.');
 assert.doesNotMatch(supportFunction, /getAllUsers|assignAdmin|setUserRole|banUser|unbanUser|getTeamChatHistory|getPrivateFounderEmail/, 'Support must not expose private account/team data or execute admin commands.');
 assert.match(supportFunction, /UNTRUSTED_USER_MESSAGE/, 'Support must delimit untrusted user input.');
