@@ -2080,6 +2080,7 @@ var CORE=[
 ['ÜRETİM','◇','3D Studio','Üç boyutlu tasarım ve üretim','open3DBuilder','./3d-studio.html#demo'],
 ['ÜRETİM','▶','Video Editör','Video düzenleme çalışma alanı','openVideoEditor',''],
 ['ÜRETİM','🎬','Video Stüdyosu','AI destekli senaryo, sahne planı ve video üretim akışı','openVideoStudio',''],
+['GELİŞTİRİCİ','🎬','Pro Video Tool','Moderatör, admin ve kurucu için ayrı video araç paneli','openModeratorVideoTool','','','moderator'],
 ['ÜRETİM','▧','Görsel Üretimi','Görsel oluşturma araçları','scrollToImageGen',''],
 ['ÜRETİM','⌘','Kod Editörü','Kod geliştirme araçları','openCodeEditor','./kod-editoru.html'],
 ['PLATFORM','◇','Topluluk ve Takımlar','Topluluk ve ortak çalışma alanı','toggleTeamPage','./topluluk.html'],
