@@ -23,6 +23,25 @@ The known baseline is **259 requirements**: the existing 249-item JARVIS matrix 
 9. Dependency and supply-chain security: scan dependencies, verify licenses, maintain lockfiles and rotate compromised credentials.
 10. Exception hygiene and monitoring: return safe public errors, keep private diagnostics server-side, and record action outcomes without secret payloads.
 
+## Ten security findings — evidence status
+
+These ten requirements are retained from the user's security brief. Status below reflects source-level evidence only, not a full-site security certification.
+
+| # | Requirement | Current source status | Remaining proof |
+|---|---|---|---|
+| 1 | Authentication and session integrity | **Partial** — JARVIS, Workforce, support and selected high-value routes check authenticated Parse sessions | Audit every Cloud Function; verify guest/user/moderator/admin/founder sessions against live Back4App |
+| 2 | Input validation | **Partial** — selected paths bound strings, enums, file MIME/size and worker IDs | Inventory all routes; test malformed, oversized and wrong-type inputs |
+| 3 | Injection prevention | **Partial** — generated HTML escaping and untrusted document/web/screen boundaries exist | Complete legacy XSS/NoSQL/template review and browser tests |
+| 4 | CSRF protection | **Pending verification** — no whole-site CSRF proof is recorded | Review Parse session transport and every state-changing browser flow |
+| 5 | CORS policy | **Pending verification** — source inspection does not establish deployed origin policy | Inspect live Parse/Back4App allowed origins and test disallowed origins |
+| 6 | Rate limiting | **Partial** — strict fail-closed limits cover selected AI, voice, screen, file, memory and Workforce routes | Review remaining routes and prove atomic/distributed limiter behavior under concurrency |
+| 7 | SSRF and path traversal | **Partial** — configurable public HTTPS gateway validation and upload filename normalization exist | Audit all outbound URL/file-path sinks and verify runtime DNS rebinding protections |
+| 8 | Secret handling | **Partial** — provider keys are read server-side; JARVIS memory uses a private environment key | Scan full Git history, confirm private environment configuration and rotate any exposed credentials |
+| 9 | Dependency and supply-chain security | **Pending verification** — no complete lockfile/license/advisory report is attached | Produce dependency inventory, license review and dependency vulnerability results |
+| 10 | Exception hygiene and monitoring | **Partial** — selected routes return safe errors and audit/log facilities exist | Audit raw error returns/log redaction and test alerting/retention on deployed services |
+
+**Test boundary:** GitHub checks currently cover JavaScript syntax, source validation, targeted regression assertions and security/legal static checks. No live penetration test, multi-account isolation test or production Back4App security exercise was performed in this pass.
+
 ## Repository findings
 
 ### Legacy assets
@@ -135,7 +154,7 @@ A feature is complete only when its code path, authorization, provider setup, fa
 - The existing GitHub Actions validation, JARVIS smoke and security/legal validation were green on commit `4ba72a0f8b5df2ee227f3de633a73b1d6b05085e`. The separate Vercel status was a build-rate-limit/plan failure, not a JavaScript test result. Every new commit must be rechecked; old green runs do not certify new code.
 
 ### Confirmed defects fixed in this follow-up
-1. **Workforce panel control destruction:** after the 62-worker catalog loaded, the status updater selected the third child of the right-hand column, which was the controls container. Replacing its text erased the automatic-selection and run buttons. The updater now targets a dedicated `.aew-status` node. Regression assertions were added.
+1. **Workforce panel control destruction:** after the original 62-worker catalog loaded, the status updater selected the third child of the right-hand column, which was the controls container. Replacing its text erased the automatic-selection and run buttons. The updater now targets a dedicated `.aew-status` node. Regression assertions were added.
 2. **Workforce mobile layout:** the two-column panel had no narrow-screen layout. A mobile single-column rule was added for screens up to 720 px.
 3. **Unscoped moderator user-directory access:** `getAllUsers` returned the full user list (including email, plan, points and account state) to moderators, contrary to the role-access matrix. The unrestricted endpoint is now admin/founder only.
 4. **Unscoped moderator bans:** `banUser` allowed any moderator to ban arbitrary accounts. Unscoped bans are now admin/founder only; self-ban is rejected, and admins cannot ban admin/founder accounts. A dedicated scoped-moderation grant flow remains a separate feature and is not implied by this restriction.
@@ -213,17 +232,17 @@ The 249 JARVIS/security-video entries remain acceptance criteria, not a statemen
 
 ## 2026-11-08 Workforce permission and task-flow hardening
 
-- Added a server-owned per-specialist tool allowlist. All 74 specialists may receive an explicitly user-selected file-analysis context; only the eight Research specialists are allowed to receive the read-only web-search context. No specialist receives arbitrary shell, desktop, browser-control, messaging, publishing, file-write or account-administration tools.
+- Added a server-owned per-specialist tool allowlist. All 74 specialists may receive an explicitly user-selected file-analysis context; only the eight dedicated Research specialists are allowed to receive the read-only web-search context. No specialist receives arbitrary shell, desktop, browser-control, messaging, publishing, file-write or account-administration tools.
 - The authenticated catalog now returns each specialist's allowed tools and declares the three-worker concurrency cap and text-only execution mode.
 - Explicit worker selections are rejected if they contain more than three IDs, malformed IDs, duplicates or IDs outside the registry. Invalid selections no longer silently fall back to automatic routing.
 - Research context is delivered only to specialists whose allowlist includes web search. Uploaded files are checked server-side for strict Base64 form and decoded byte size (8 MB) before the authenticated file-analysis handoff. The browser still enforces its own 8 MB selection limit.
 - Specialist prompts now state their tool allowlist and prohibit self-authorized tool calls or permission expansion. Each successful/failed worker result discloses allowed tools and tools actually used.
-- The UI verifies that the catalog contains exactly 62 unique worker IDs and the three-worker cap before enabling the panel. It displays per-worker tool permissions, validates result contracts and shows the task state and audit-write outcome.
+- The UI verifies that the catalog reports at least 63 workers, the server count matches the returned list, worker IDs are unique and well-formed, and the three-worker cap is enforced. It displays per-worker tool permissions, validates result contracts and shows the task state and audit-write outcome.
 - Each run attempts to persist a minimal AethrionWorkforceAudit record with a user ACL, worker IDs, completed/partial/failed state, success/failure counts and tool-use flags. Task prompt text and file contents are not stored in this audit record. The UI discloses if the audit write fails.
 - Static regression assertions now cover the selection boundary, allowlist, file-size enforcement, user-scoped audit record, task state, catalog integrity and tool-use disclosure.
 
 ### Remaining proof boundary
-These changes establish source-level permission boundaries and task outcome accounting. They do not prove live Back4App schema creation, database ACL behavior, provider credentials, real multi-account authorization, or browser/device interaction. Those require authenticated runtime tests against the deployed Back4App environment. The 74 specialists remain bounded text-model workers; the registry does not mean 62 separate persistent model sessions or 62 independently provisioned external tool accounts.
+These changes establish source-level permission boundaries and task outcome accounting. They do not prove live Back4App schema creation, database ACL behavior, provider credentials, real multi-account authorization, or browser/device interaction. Those require authenticated runtime tests against the deployed Back4App environment. The 74 specialists remain bounded text-model workers; the registry does not mean 74 separate persistent model sessions or 74 independently provisioned external tool accounts.
 
 
 ## 2026-11-08 source hardening follow-up
