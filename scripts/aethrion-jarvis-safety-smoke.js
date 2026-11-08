@@ -103,6 +103,8 @@ assert.match(cloud, /Parse\.Cloud\.define\("aethrionWorkforceCatalog"/, 'Workfor
 assert.match(cloud, /Parse\.Cloud\.define\("aethrionWorkforceRun"/, 'Workforce run endpoint must exist.');
 assert.match(cloud, /maxParallelWorkers: 3/, 'Workforce concurrency must be bounded to three specialists.');
 assert.match(cloud, /sessionToken: user\.getSessionToken\(\)/, 'Agent handoffs must preserve the authenticated user session.');
+assert.match(cloud, /Parse\.Cloud\.run\('aethrionChat', \{ message: specialistPrompt, mode: 'agent' \}, \{ sessionToken: sessionToken \}\)/, 'Specialist model calls must use the authenticated daily-quota chat route.');
+
 assert.match(workforceUi, /aethrionWorkforceRun/, 'Workforce UI must call the authenticated run endpoint.');
 assert.match(workforceUi, /workerIds: selected\.slice\(0, 3\)/, 'Workforce UI must cap explicit worker selection.');
 assert.match(workforceUi, /Harici sistemlerde işlem yapılmadı/, 'UI must not claim external actions were executed.');
