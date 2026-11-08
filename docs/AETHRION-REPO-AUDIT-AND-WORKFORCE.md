@@ -232,3 +232,14 @@ These changes establish source-level permission boundaries and task outcome acco
 - The outbound configurable-gateway guard now limits IPv6 answers to global-unicast `2000::/3`, explicitly rejects special-purpose/documentation/transition ranges and rejects the `192.88.99.0/24` IPv4 relay range. This strengthens the URL policy but does not constitute a live network penetration test or eliminate DNS rebinding risk for administrator-configured endpoints.
 - The JARVIS script cache key and Back4App health build ID were advanced so the edited browser asset can be distinguished from a cached older copy.
 - New regression assertions cover retired Gemini model IDs, the current vision endpoint, camera fallback constraints, key Realtime credential/cleanup invariants and the outbound URL guard. These are static source assertions, not proof of microphone, camera, provider, cross-account or production behavior.
+
+
+## Latest feature-branch verification snapshot (2026-11-08)
+
+- PR #56 remains an open draft targeting `main`; no merge or Back4App deployment was performed.
+- Latest source follow-up commit: `3a6ab836985a70f77a15270ed88ebe57a23b769f`.
+- Base `main` snapshot: `5bd7e8452ef8f24bb264fbd2a1e5d1e558a25554`; feature branch compares as 170 commits ahead and 0 behind at this snapshot.
+- All six GitHub Actions checks for the latest source snapshot completed successfully: JARVIS safety smoke, repository syntax, source validation, full-source validation, AETHRION validation, and security/legal validation.
+- Vercel status remains failed separately from the six source/security workflows. This is a deployment/preview blocker, not evidence that Back4App has been deployed or that the source is live.
+- The feature branch now has current Gemini model IDs, camera fallback constraints, tightened IPv6 outbound URL filtering, tests for Realtime credential/cleanup invariants, and cache/build version updates.
+- No production merge, Back4App release, API-key setup, real hardware testing, provider billing test, live account-to-account memory test, full penetration test, or video-production work was performed in this pass.
