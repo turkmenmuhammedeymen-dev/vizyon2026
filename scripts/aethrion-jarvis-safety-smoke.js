@@ -117,4 +117,11 @@ assert.match(recovery, /sendAIMessage/, 'The active legacy chat handler must per
 assert.match(recovery, /fullAIConversationId \|\| w\.currentConversationId/, 'The active chat handler must continue the selected conversation.');
 assert.match(coreSource, /w\.refreshAethrionAIHistory = aiRenderHistoryList/, 'Conversation history refresh must be exposed to the active chat handler.');
 
+
+assert.match(recovery, /Parse\.Cloud\.run\('startConversation'/, 'The active sender must create a user-owned AI conversation.');
+assert.match(recovery, /Parse\.Cloud\.run\('sendMessage'/, 'The active sender must persist user prompts.');
+assert.match(recovery, /Parse\.Cloud\.run\('sendAIMessage'/, 'The active sender must persist assistant responses.');
+assert.match(coreSource, /aiOpenConversation\(id\)/, 'Selecting a saved conversation must load its exact message list.');
+assert.match(workforceUi, /aethrionShowHome/, 'Closing Workforce must return the workspace to its home view.');
+
 console.log('AETHRION JARVIS + Workforce + Conversation safety smoke checks: PASS');
