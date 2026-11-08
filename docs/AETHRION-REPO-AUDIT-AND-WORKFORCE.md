@@ -75,7 +75,7 @@ The registry is on-demand. It does not start 62 permanent model sessions. The us
 
 ### Current execution boundary
 
-The current increment is a real, authenticated, multi-worker pipeline with up to three parallel specialist LLM calls. Research roles can call the existing read-only web-search endpoint, and the UI accepts a user-selected file (max 8 MB) for the authenticated file-analysis endpoint. File and web results are passed to workers as explicitly untrusted context. It still does **not** execute arbitrary external tools, modify files, control the OS, publish content, send messages, upload videos, or browse authenticated websites. The UI explicitly reports that external actions were not executed.
+The current increment is a real, authenticated, multi-worker pipeline with up to three parallel specialist LLM calls. Research roles can call the existing read-only web-search endpoint, and the UI accepts a user-selected file (max 8 MB) for the authenticated file-analysis endpoint. File and web results are passed to workers as explicitly untrusted context. Existing encrypted JARVIS personal memory is injected only when the user has explicitly enabled JARVIS memory consent; Workforce does not silently save new memories. It still does **not** execute arbitrary external tools, modify files, control the OS, publish content, send messages, upload videos, or browse authenticated websites. The UI explicitly reports that external actions were not executed.
 
 ## Seven architecture tracks and implementation direction
 
