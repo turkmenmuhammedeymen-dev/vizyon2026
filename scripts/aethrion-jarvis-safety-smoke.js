@@ -124,4 +124,13 @@ assert.match(recovery, /Parse\.Cloud\.run\('sendAIMessage'/, 'The active sender 
 assert.match(coreSource, /aiOpenConversation\(id\)/, 'Selecting a saved conversation must load its exact message list.');
 assert.match(workforceUi, /aethrionShowHome/, 'Closing Workforce must return the workspace to its home view.');
 
+
+const legacySource = fs.readFileSync('aethrion-legacy.js', 'utf8');
+assert.match(legacySource, /function openJarvisPanel\(\)/, 'Legacy JARVIS panel opener must be restored.');
+assert.match(legacySource, /function closeJarvisPanel\(\)/, 'Legacy JARVIS panel closer must be restored.');
+assert.match(legacySource, /function toggleJarvisListening\(\)/, 'Legacy JARVIS microphone control must be restored.');
+assert.match(legacySource, /function toggleJarvisWakeWord\(force\)/, 'Legacy JARVIS wake-word mode must be explicitly toggleable.');
+assert.match(legacySource, /Hazır · Mikrofon kapalı/, 'Legacy JARVIS must start with microphone disabled.');
+assert.match(legacySource, /window\.jarvisWakeWordEnabled && window\.jarvisActive/, 'Wake-word listening must only restart while explicitly enabled.');
+
 console.log('AETHRION JARVIS + Workforce + Conversation safety smoke checks: PASS');
