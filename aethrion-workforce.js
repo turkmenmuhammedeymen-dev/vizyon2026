@@ -140,6 +140,7 @@
   function closePanel() {
     if (!panel) return;
     panel.style.display = 'none'; panel.setAttribute('aria-hidden', 'true');
+    if (typeof w.aethrionShowHome === 'function') w.aethrionShowHome();
   }
   w.openAethrionWorkforcePanel = openPanel;
   w.closeAethrionWorkforcePanel = closePanel;
