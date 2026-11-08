@@ -8,7 +8,20 @@ Scope: AETHRION only. Tdev2027 and SENTRIX are excluded.
 
 This document distinguishes code that exists from capabilities that are live. A source file, a green syntax check, a preview deployment, or a Cloud Function registration is not proof of a working production integration.
 
-The existing JARVIS acceptance matrix remains the baseline: 249 criteria. The ten additional security/user-detected requirements and the reported site defects must be tracked as additive work; do not silently replace or shrink the baseline. Do not claim the complete product is finished until every criterion has test evidence and all external services have been configured.
+The known baseline is **259 requirements**: the existing 249-item JARVIS matrix plus 10 security requirements from the security-video brief. Keep the 249 matrix intact and track the 10 security requirements separately in this document. The reported site defects and newly discovered repository defects are additive to 259; do not silently replace, shrink or double-count the baseline. Do not claim the complete product is finished until every criterion has test evidence and all external services have been configured.
+
+## Ten security requirements added to the 249-item JARVIS baseline
+
+1. Authentication and session integrity: protected operations must validate a real authenticated session.
+2. Input validation: validate types, lengths, formats, enums and allowed fields on every endpoint.
+3. Injection prevention: protect against XSS, SQL/NoSQL injection, command injection and unsafe template rendering.
+4. CSRF protection: protect state-changing requests using controls appropriate to the Parse/session architecture.
+5. CORS policy: allow only approved origins; never treat CORS as authentication.
+6. Rate limiting: enforce per-user/device/provider limits and fail closed for privileged or high-cost actions.
+7. SSRF and path traversal defense: constrain outbound requests, file paths and user-selected resources.
+8. Secret handling: keep API keys and session secrets server-side; redact secrets and personal data from logs.
+9. Dependency and supply-chain security: scan dependencies, verify licenses, maintain lockfiles and rotate compromised credentials.
+10. Exception hygiene and monitoring: return safe public errors, keep private diagnostics server-side, and record action outcomes without secret payloads.
 
 ## Repository findings
 
