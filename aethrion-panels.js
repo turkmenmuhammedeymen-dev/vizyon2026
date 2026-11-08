@@ -36,6 +36,7 @@
   var FRAME_MAP = {
     'API Belgeleri': './api.html',
     'Dokümantasyon': './dokumantasyon.html',
+    'AETHRION Masaüstü': './aethrion-desktop.html',
   };
   /* Bu özellikler için uygulamanın kendi kapatma fonksiyonları (varsa). */
   var CLOSERS = ['closeJarvisMode', 'closeVideoEditor', 'closeModelsShowcase', 'closeJobMarket', 'closeJobCreateForm',

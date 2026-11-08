@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AETHRION Masaüstü Ajanı</title><link rel="icon" href="./aethrion-mark.svg" type="image/svg+xml">
+<meta name="description" content="JARVIS komutlarını bilgisayarında, senin onayınla çalıştıran AETHRION Masaüstü Ajanı.">
+<style>
+:root{--bg:#07101f;--card:#0b1424;--line:#9bbce32b;--tx:#e8f1ff;--mut:#9fb1ca;--ac:#75ddff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.6 Inter,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}.cover{width:100%;height:auto;border-radius:20px;border:1px solid var(--line);display:block}
+h1{font-size:30px;margin:22px 0 6px}h2{font-size:18px;margin:0 0 10px;color:var(--ac)}p{color:var(--mut);margin:6px 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.btn{display:inline-block;margin-top:10px;padding:13px 20px;border-radius:12px;background:linear-gradient(135deg,#2c64d8,#3d86ff);color:#fff;font-weight:800;text-decoration:none}
+ol{padding-left:20px;margin:0;color:var(--mut)}li{margin:7px 0}code{background:#ffffff12;border-radius:6px;padding:1px 6px;color:#c7f4ff}
+.warn{border-color:#e2be5b66;background:#e2be5b12}.mono td{padding:4px 12px 4px 0;vertical-align:top;color:var(--mut)}.mono td:first-child{color:#c7f4ff;font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
+</style></head><body><main>
+<img class="cover" src="./aethrion-desktop-cover.svg" alt="AETHRION Masaüstü Ajanı kapağı">
+<h1>AETHRION Masaüstü Ajanı</h1>
+<p>Sitedeki JARVIS'ten gönderdiğin komutları bilgisayarında çalıştıran küçük bir program. Her eylem için <b>senden onay ister</b>.</p>
+<a class="btn" href="./downloads/aethrion-desktop-agent.zip" download>⬇ Ajanı indir (ZIP)</a>
+<div class="row">
+<section class="card"><h2>Kurulum</h2><ol><li>Python 3.8+ kur (python.org). Windows'ta “Add to PATH” kutusunu işaretle.</li><li>ZIP'i aç. Windows: <code>BASLAT.bat</code> · Mac/Linux: <code>./baslat.sh</code></li><li>Siteyle aynı e-posta ve şifreyle giriş yap.</li><li>Sitede <b>JARVIS → 🖥️ Masaüstü</b> düğmesine bas, kodu ajana yaz.</li></ol></section>
+<section class="card"><h2>Komutlar</h2><table class="mono"><tr><td>ping, bilgi</td><td>Bağlantı ve sistem bilgisi</td></tr><tr><td>ac &lt;adres&gt;</td><td>https adresini tarayıcıda açar</td></tr><tr><td>uygulama …</td><td>hesap makinesi, not defteri, dosya gezgini</td></tr><tr><td>ekran</td><td>Ekran görüntüsü alır (bilgisayarında saklanır)</td></tr><tr><td>yaz, tus, tikla</td><td>Klavye ve fare (pyautogui gerekir)</td></tr><tr><td>dosyalar, kapat</td><td>AETHRION klasörünü listeler / ajanı kapatır</td></tr></table></section>
+<section class="card"><h2>Güvenlik</h2><ol><li>Her eylem için pencerede E/H onayı; 60 sn cevapsızsa reddedilir.</li><li>Şifren diske yazılmaz, ekran görüntüleri siteye gönderilmez.</li><li>Sadece http/https adresleri ve üç izinli uygulama.</li><li>Çıkış: Ctrl+C. Fareyi sol-üst köşeye götürmek de durdurur.</li></ol></section>
+<section class="card warn"><h2>Sınırlar</h2><p>Ekranı görüp kendi başına karar veren (UI-TARS tarzı) otomasyon ve e-posta/takvim/sosyal medya bağlantıları bu sürümde <b>yoktur</b>; her biri için hesap yetkilendirmesi gerekir. Komutlar açık ve onaylıdır.</p></section>
+</div></main></body></html>
