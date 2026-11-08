@@ -638,7 +638,7 @@ footer::before{
             <div class="code-block">
                 <span class="code-lang">JavaScript</span>
 <span class="comment">// AETHRION AI'ya soru sor</span>
-<span class="keyword">const</span> reply = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'superAI'</span>, {
+<span class="keyword">const</span> reply = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'aethrionChat'</span>, {
   prompt: <span class="string">'Python'da hesap makinesi yaz'</span>
 });
 <span class="function">console.log</span>(reply);
@@ -799,7 +799,7 @@ cevap = bot.<span class="function">sor</span>(<span class="string">'Python ile R
             <p>Tüm modelleri sırayla dener, ilk başarılı cevabı getirir. <strong>Günlük 100 sorgu (Free) / 2000 sorgu (Pro) / Sınırsız (Team).</strong></p>
             <div class="code-block">
                 <span class="code-lang">JavaScript</span>
-<span class="keyword">const</span> reply = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'superAI'</span>, {
+<span class="keyword">const</span> reply = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'aethrionChat'</span>, {
   prompt: <span class="string">'Python'da REST API nasıl yazılır?'</span>
 });
             </div>
@@ -2425,7 +2425,7 @@ console.log(result.downloadUrl);  <span class="comment">// İndirilebilir dosya<
 <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'useQuery'</span>);
 
 <span class="comment">// AI'ya sor</span>
-<span class="keyword">const</span> reply = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'superAI'</span>, {
+<span class="keyword">const</span> reply = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'aethrionChat'</span>, {
   prompt: <span class="string">'React hook nedir?'</span>
 });
 
