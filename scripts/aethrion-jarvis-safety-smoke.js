@@ -26,6 +26,28 @@ function section(source, startMarker, endMarker) {
   return source.slice(start, end);
 }
 
+// Outbound URL policy must reject non-global IPv6 and special-use documentation/transition ranges.
+const outboundUrlGuard = section(cloud, 'async function _aethrionValidatePublicHttpsBaseUrl', 'function _aethrionRequireInternalProvider');
+assert.match(outboundUrlGuard, /parsed\.protocol !== 'https:'/);
+assert.match(outboundUrlGuard, /function isPublicIPv6\(address\)/);
+assert.match(outboundUrlGuard, /\(first & 0xe000\) !== 0x2000/);
+assert.match(outboundUrlGuard, /second === 0x0db8/);
+assert.match(outboundUrlGuard, /first === 0x2002 \|\| first === 0x3fff/);
+assert.match(outboundUrlGuard, /b === 88 && c === 99/);
+
+// Realtime must use authenticated, short-lived client credentials and browser-side cleanup.
+const realtimeCloud = section(cloud, "Parse.Cloud.define('jarvisCreateRealtimeClientSecret'", "Parse.Cloud.define('jarvisGetPreferences'");
+assert.match(realtimeCloud, /if \(!user\)/);
+assert.match(realtimeCloud, /enforceRateLimitStrict\('jarvisRealtimeToken:'/);
+assert.match(realtimeCloud, /expires_after: \{ anchor: 'created_at', seconds: 300 \}/);
+assert.match(realtimeCloud, /OpenAI-Safety-Identifier/);
+assert.match(realtimeCloud, /payload\.value\.indexOf\('ek_'\)/);
+assert.match(jarvis, /api\.openai\.com\/v1\/realtime\/calls/);
+assert.match(jarvis, /credential\.clientSecret/);
+assert.match(jarvis, /document\.addEventListener\('visibilitychange'.+stopRealtimeVoice\(true\)/s);
+assert.match(jarvis, /window\.addEventListener\('pagehide'.+stopRealtimeVoice\(true\)/s);
+assert.doesNotMatch(jarvis, /OPENAI_API_KEY|OPENAI_KEY/, 'Long-lived provider keys must not be present in browser JARVIS code.');
+
 // Browser screen capture must be user-initiated, explicit and stopped afterwards.
 assert.match(jarvis, /getDisplayMedia\(/, 'User-selected screen capture must use browser permission UI.');
 assert.match(jarvis, /Cloud\.run\('vizyonAlScreenRead'/, 'Screen analysis must use the authenticated Cloud Function.');
