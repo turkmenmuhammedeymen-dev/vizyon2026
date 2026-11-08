@@ -374,6 +374,8 @@
       return false;
     }
   }
+  w.refreshAethrionAIHistory = aiRenderHistoryList;
+  w.openAethrionAIConversation = aiOpenConversation;
   async function aiLoadHistory() {
     try {
       var conversations = await aiCloud('getConversations', {});
