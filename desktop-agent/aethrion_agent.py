@@ -204,9 +204,14 @@ def main():
 
 
 if __name__ == "__main__":
+    code = 0
     try:
         main()
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, EOFError):
         print("\nAjan kapatıldı.")
     except RuntimeError as e:
-        print("Hata: " + str(e)); sys.exit(1)
+        print("Hata: " + str(e)); code = 1
+    if getattr(sys, "frozen", False):  # çift tıklanan program penceresi hemen kapanmasın
+        try: input("\nKapatmak için Enter'a bas…")
+        except Exception: pass
+    sys.exit(code)
