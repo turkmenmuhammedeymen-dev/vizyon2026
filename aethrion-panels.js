@@ -312,8 +312,8 @@
   var OPEN_TARGETS = {
     openFullAIPanel: ['#vizyonAlPanel'],
     openAethrionAI: ['#vizyonAlPanel'],
-    openAethrionAlPanel: ['#vizyonAlPanel', '#aethrionAlPanel', '#fullAIPanel', '#aethrionAiPanel'],
-    openAethrionAgentsPanel: ['#vizyonAlPanel', '#aethrionAlPanel'],
+    openAethrionAlPanel: ['#vizyonAlPanel'],
+    openAethrionAgentsPanel: ['#vizyonAlPanel'],
     openPersonalAssistant: ['#fullAIPanel', '#aethrionAiPanel'],
     openKocPanel: ['#kocPanelOverlay'],
     startJarvisMode: ['#aethrionJarvisOverlay'],
