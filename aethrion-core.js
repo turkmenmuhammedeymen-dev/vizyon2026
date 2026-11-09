@@ -653,7 +653,53 @@
   });
   install('switchToSiteAI', function () { go('/aethrion-ai.html'); });
   install('openApiKeySelectionModal', function () { go('/aethrion-developer.html'); });
-  install('sendDashboardAI', async function () { var source = byId('dashboardAiInput'); var message = source ? String(source.value || '').trim() : ''; if (!message) { if (source) source.focus(); w.showNotification && w.showNotification('Önce AETHRION AI için bir mesaj yazın.', 'warning'); return false; } var target = byId('vzInput'); if (typeof w.openFullAIPanel === 'function') w.openFullAIPanel(); if (!target || typeof w.sendVizyonAlMessage !== 'function') { w.showNotification && w.showNotification('AETHRION AI sohbet paneli hazır değil. Sayfayı yenileyip tekrar deneyin.', 'error'); return false; } target.value = message; target.dispatchEvent(new Event('input', { bubbles: true })); if (source) source.value = ''; try { target.focus({ preventScroll: true }); } catch (_) { target.focus(); } return await w.sendVizyonAlMessage(); });
+  install('sendDashboardAI', async function () {
+    var source = byId('dashboardAiInput');
+    var chat = byId('dashboardAiMessages');
+    var message = source ? String(source.value || '').trim() : '';
+    if (!message) { if (source) source.focus(); w.showNotification && w.showNotification('Önce AETHRION AI için bir mesaj yazın.', 'warning'); return false; }
+    if (!chat) { w.showNotification && w.showNotification('Ana ekran AETHRION AI sohbet alanı bulunamadı.', 'error'); return false; }
+    if (message.length > 4000) { w.showNotification && w.showNotification('Mesaj en fazla 4000 karakter olabilir.', 'warning'); return false; }
+    var inputArea = source.closest('.ai-input-area');
+    var button = inputArea && inputArea.querySelector('button.btn-primary');
+    if (button && button.disabled) return false;
+    function addMessage(role, text, model) {
+      var item = d.createElement('div');
+      item.className = 'ai-message ' + (role === 'user' ? 'user' : 'bot');
+      var label = d.createElement('div');
+      label.className = 'role';
+      label.textContent = role === 'user' ? 'SİZ' : '🧠 AETHRION AI' + (model ? ' · ' + model : '');
+      var body = d.createElement('div');
+      body.textContent = String(text || '');
+      body.style.whiteSpace = 'pre-wrap';
+      item.appendChild(label); item.appendChild(body); chat.appendChild(item);
+      chat.scrollTop = chat.scrollHeight;
+    }
+    if (source) source.value = '';
+    if (button) { button.disabled = true; button.textContent = 'Yanıt hazırlanıyor…'; }
+    addMessage('user', message);
+    try {
+      var result = await aiCloud('aethrionChat', { message: message, mode: 'normal', model: 'auto' });
+      if (!result || result.success !== true) throw new Error(result && result.error || 'AETHRION AI yanıt üretemedi.');
+      var reply = String(result.reply || 'Yanıt alınamadı.');
+      addMessage('assistant', reply, result.model || result.provider || '28 model');
+      w.lastAIResponse = reply;
+      var quota = await aiCloud('getAethrionAIQuota', {});
+      var quotaBadge = byId('queryLimitBadge');
+      if (quota && quota.success === true && quotaBadge) {
+        quotaBadge.textContent = quota.limit === 'Sınırsız' ? '🔋 Sınırsız AI hakkı' : '🔋 ' + quota.remaining + ' sorgu kaldı';
+        quotaBadge.style.display = '';
+      }
+      return true;
+    } catch (error) {
+      addMessage('assistant', 'Mesaj gönderilemedi: ' + String(error && error.message || error));
+      w.showNotification && w.showNotification(error && error.message || 'AETHRION AI şu anda yanıt veremiyor.', 'error');
+      return false;
+    } finally {
+      if (button) { button.disabled = false; button.textContent = 'Gönder'; }
+      if (source) source.focus();
+    }
+  });
   install('speakLastAIResponse', function () { w.showNotification && w.showNotification('Önce AI yanıtı oluşturun.', 'warning'); });
   install('stopAIResponse', function () { if (w.speechSynthesis) w.speechSynthesis.cancel(); });
   install('setAssistantReminder', function () { w.showNotification && w.showNotification('Hatırlatıcı panelini açmak için AETHRION Assistant bölümüne gidin.', 'warning'); });
