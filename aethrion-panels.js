@@ -310,7 +310,8 @@
      Önceki sürüm bütün gizli katmanların display değerini temizlediği için
      bildirim/gelen kutusu gibi ilgisiz pencereler de görünür olabiliyordu. */
   var OPEN_TARGETS = {
-    openFullAIPanel: ['#fullAIPanel', '#aethrionAiPanel'],
+    openFullAIPanel: ['#vizyonAlPanel'],
+    openAethrionAI: ['#vizyonAlPanel'],
     openAethrionAlPanel: ['#vizyonAlPanel', '#aethrionAlPanel', '#fullAIPanel', '#aethrionAiPanel'],
     openAethrionAgentsPanel: ['#vizyonAlPanel', '#aethrionAlPanel'],
     openPersonalAssistant: ['#fullAIPanel', '#aethrionAiPanel'],
@@ -573,6 +574,25 @@
       if (typeof w.logout === 'function') return w.logout();
       if (w.Parse && w.Parse.User) return w.Parse.User.logOut().then(function () { w.location.reload(); }, function () { w.location.reload(); });
       return w.location.reload();
+    }
+    // AETHRION AI / Al / Agents / file-analysis all use the existing #vizyonAlPanel.
+    // Never send these actions through the generic full-screen feature stage.
+    if (['openFullAIPanel','openAethrionAI','openAethrionAlPanel','openVizyonAlPanel','openAethrionAgentsPanel'].indexOf(action) >= 0) {
+      state.token++;
+      state.pending = label;
+      clearStage();
+      setActive(label);
+      d.body.classList.remove('aews-feature-view','aep-panel-on','aews-nav-open');
+      var welcome = welcomeEl();
+      if (welcome) welcome.style.removeProperty('display');
+      var openAI = w.openFullAIPanel || w.openAethrionAlPanel;
+      if (typeof openAI !== 'function') {
+        toast('AETHRION sohbet paneli yüklenemedi. Sayfayı yenileyin.', 'error');
+        return false;
+      }
+      var openedAI = openAI.call(w);
+      if (openedAI) state.label = label;
+      return !!openedAI;
     }
     state.token++;
     state.pending = label;
