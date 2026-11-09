@@ -18,7 +18,7 @@ HOME = os.path.join(os.path.expanduser("~"), "AETHRION")
 SHOTS = os.path.join(HOME, "ekran-goruntuleri")
 READ_ONLY = {"ping", "bilgi", "yardim"}
 APPROVE_TIMEOUT = 60
-AUTO = {"mode": "ask"}  # ask | safe (ac/ekran otomatik)
+SAFE_HOTKEYS = {"ctrl+c", "ctrl+v", "ctrl+x", "ctrl+z", "ctrl+y", "ctrl+a", "ctrl+s", "ctrl+f", "alt+tab", "shift+tab", "enter", "esc", "tab", "space", "up", "down", "left", "right", "home", "end", "pageup", "pagedown", "backspace", "delete"}
 
 
 def call(fn, params, token=None):
@@ -112,8 +112,7 @@ def run_command(text):
         return "%s %s · Python %s · ana klasör %s" % (platform.system(), platform.release(), platform.python_version(), HOME), False
     if cmd == "kapat":
         return "Ajan kapatılıyor.", True
-    safe_auto = AUTO["mode"] == "safe" and cmd in ("ac", "ekran", "dosyalar")
-    if not safe_auto and not ask("Siteden komut: «%s». Çalıştırılsın mı?" % text[:200]):
+    if not ask("Siteden komut: «%s». Çalıştırılsın mı?" % text[:200]):
         return "Kullanıcı onaylamadı; hiçbir şey yapılmadı.", False
     try:
         if cmd == "ac":
@@ -130,9 +129,11 @@ def run_command(text):
         if cmd == "yaz":
             g = need_gui(); g.write(arg[:500], interval=0.02); return "Yazıldı (%d karakter)." % len(arg[:500]), False
         if cmd == "tus":
-            g = need_gui(); keys = [k.strip() for k in arg.lower().split("+") if k.strip()][:4]
-            if not keys: return "Tuş belirtilmedi.", False
-            g.hotkey(*keys); return "Tuş gönderildi: " + "+".join(keys), False
+            g = need_gui(); combo = "+".join(k.strip() for k in arg.lower().split("+") if k.strip())
+            if not combo or combo not in SAFE_HOTKEYS:
+                return "Bu tuş kombinasyonuna izin verilmiyor. İzinli örnekler: " + ", ".join(sorted(SAFE_HOTKEYS)), False
+            keys = combo.split("+")
+            g.hotkey(*keys); return "Tuş gönderildi: " + combo, False
         if cmd == "tikla":
             g = need_gui(); xy = arg.split()
             x, y = int(xy[0]), int(xy[1]); w, h = g.size()
@@ -174,8 +175,6 @@ def run_command(text):
 
 
 def main():
-    if "--oto-guvenli" in sys.argv:
-        AUTO["mode"] = "safe"
     print("AETHRION Masaüstü Ajanı\n" + "-" * 28)
     token = login()
     print("✅ Giriş yapıldı.")
