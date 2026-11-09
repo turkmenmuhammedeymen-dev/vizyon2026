@@ -21,14 +21,15 @@
     var style = d.createElement('style');
     style.id = 'aeWorkspaceLauncherStyles';
     style.textContent = [
-      '#vizyonAlPanel.ae-fullscreen-ai.open{position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;min-width:0!important;max-height:none!important;margin:0!important;transform:none!important;border-radius:0!important;z-index:2147483000!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}',
-      '#vizyonAlPanel.ae-fullscreen-ai .vizyon-al-header{flex:0 0 auto!important;padding:12px 16px!important;padding-top:max(12px,env(safe-area-inset-top))!important}',
-      '#vizyonAlPanel.ae-fullscreen-ai #vzMainArea{display:flex!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}',
-      '#vizyonAlPanel.ae-fullscreen-ai #vzChat{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}',
-      '#vizyonAlPanel.ae-fullscreen-ai .vizyon-al-input-area{flex:0 0 auto!important;padding-bottom:max(12px,env(safe-area-inset-bottom))!important}',
-      '#vizyonAlPanel.ae-fullscreen-ai #vzInput{max-height:25vh!important}',
-      '#vizyonAlPanel.ae-fullscreen-ai #aaResponsibilityArea[hidden]{display:none!important}',
-      '@media(max-width:600px){#vizyonAlPanel.ae-fullscreen-ai .vizyon-al-header{padding-left:12px!important;padding-right:12px!important}#vizyonAlPanel.ae-fullscreen-ai .vizyon-al-input-area{gap:6px!important}}'
+      /* AETHRION AI sohbeti küçük sağ panelde kalır; workspace router'ın genel offset kuralı genişletmesin. */
+      'body.ae-shell-on #vizyonAlPanel.open, #vizyonAlPanel.ae-sb-offset.open{position:fixed!important;top:0!important;right:0!important;left:auto!important;width:min(30vw,580px)!important;min-width:min(420px,100vw)!important;max-width:580px!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;transform:none!important;border-radius:0!important;z-index:2147483000!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}',
+      '#vizyonAlPanel #vzMainArea{display:flex!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;flex-direction:column!important}',
+      '#vizyonAlPanel #vzChat{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}',
+      '#vizyonAlPanel .vizyon-al-input-area{flex:0 0 auto!important}',
+      '#vizyonAlPanel #vzInput{max-height:25vh!important}',
+      '#vizyonAlPanel #aaResponsibilityArea[hidden]{display:none!important}',
+      '@media(max-width:760px){#vizyonAlPanel.open,#vizyonAlPanel.ae-sb-offset.open{left:0!important;right:0!important;width:100vw!important;min-width:0!important;max-width:100vw!important}}',
+      '@media(max-width:600px){#vizyonAlPanel .vizyon-al-header{padding-left:12px!important;padding-right:12px!important}#vizyonAlPanel .vizyon-al-input-area{gap:6px!important}}'
     ].join('');
     (d.head || d.documentElement).appendChild(style);
   }
@@ -45,7 +46,7 @@
       return false;
     }
     priorOverflow = d.body.style.overflow || '';
-    p.classList.add('ae-fullscreen-ai', 'open');
+    p.classList.remove('ae-fullscreen-ai');\n    p.classList.add('open');
     p.style.setProperty('display', 'flex', 'important');
     p.style.setProperty('visibility', 'visible', 'important');
     p.style.setProperty('opacity', '1', 'important');
@@ -210,6 +211,6 @@
   }, true);
 
   d.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && panel && panel.classList.contains('ae-fullscreen-ai')) close();
+    if (event.key === 'Escape' && panel && panel.classList.contains('open')) close();
   });
 })(window, document);
