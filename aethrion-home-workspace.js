@@ -46,13 +46,12 @@
       return false;
     }
     priorOverflow = d.body.style.overflow || '';
-    p.classList.remove('ae-fullscreen-ai');\n    p.classList.add('open');
+    p.classList.remove('ae-fullscreen-ai');
+    p.classList.add('open');
     p.style.setProperty('display', 'flex', 'important');
     p.style.setProperty('visibility', 'visible', 'important');
     p.style.setProperty('opacity', '1', 'important');
     p.style.setProperty('pointer-events', 'auto', 'important');
-    d.body.style.overflow = 'hidden';
-
     var title = p.querySelector('.vz-title');
     if (title) title.textContent = kind === 'agents' ? 'AETHRION AGENTS' : 'AETHRION AI';
     // Sohbet yönetimi ana menüden çıkarıldı; yalnızca AETHRION AI panelinin içinde bulunur.
