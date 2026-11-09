@@ -1,6 +1,10 @@
 name: Build desktop agent
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'desktop-agent/**'
+      - '.github/workflows/build-desktop-agent.yml'
 permissions:
   contents: read
 jobs:
