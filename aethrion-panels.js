@@ -576,22 +576,6 @@
       return w.location.reload();
     }
     state.token++;
-      state.pending = label;
-      clearStage();
-      setActive(label);
-      d.body.classList.remove('aews-feature-view','aep-panel-on','aews-nav-open');
-      var welcome = welcomeEl();
-      if (welcome) welcome.style.removeProperty('display');
-      var openAI = w.openFullAIPanel || w.openAethrionAlPanel;
-      if (typeof openAI !== 'function') {
-        toast('AETHRION sohbet paneli yüklenemedi. Sayfayı yenileyin.', 'error');
-        return false;
-      }
-      var openedAI = openAI.call(w);
-      if (openedAI) state.label = label;
-      return !!openedAI;
-    }
-    state.token++;
     state.pending = label;
     clearStage();
     closeOverlays();
