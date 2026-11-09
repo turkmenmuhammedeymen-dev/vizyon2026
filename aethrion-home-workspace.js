@@ -38,22 +38,25 @@
     p.style.setProperty('opacity', '1', 'important');
     p.style.setProperty('pointer-events', 'auto', 'important');
     var title = p.querySelector('.vz-title');
-    if (title) title.textContent = kind === 'agents' ? 'AETHRION AGENTS' : 'AETHRION AI';
+    if (title) title.textContent = 'AETHRION AI';
     var responsibility = node('aaResponsibilityArea');
     var main = node('vzMainArea');
-    if (kind === 'agents') {
-      if (responsibility) { responsibility.hidden = false; responsibility.style.removeProperty('display'); }
-      if (main) main.style.setProperty('display', 'none', 'important');
-    } else {
-      // Normal chat is available without enabling screen-reading or agent actions.
-      if (responsibility) { responsibility.hidden = true; responsibility.style.setProperty('display', 'none', 'important'); }
-      if (main) main.style.setProperty('display', 'flex', 'important');
-      var screenRead = node('vzScreenReadBtn');
-      if (screenRead) {
-        screenRead.setAttribute('aria-label', 'Ekran okuma Agents modunda kullanılabilir');
-        screenRead.title = 'Ekran okuma için AETHRION Agents modunu açın';
-      }
+    // Tek sohbet yüzeyi: AI, Al, Agents ve dosya analizi aynı mesaj alanını kullanır.
+    if (responsibility) { responsibility.hidden = true; responsibility.style.setProperty('display', 'none', 'important'); }
+    if (main) main.style.setProperty('display', 'flex', 'important');
+    var mode = 'normal';
+    try {
+      var saved = w.sessionStorage.getItem('aethrion_ai_mode');
+      if (['normal','deep','agent','developer'].indexOf(saved) >= 0) mode = saved;
+    } catch (_) {}
+    if (typeof w.setVizyonAlMode === 'function') w.setVizyonAlMode(mode);
+    var screenRead = node('vzScreenReadBtn');
+    if (screenRead) {
+      screenRead.setAttribute('aria-label', 'Ekran okuma');
+      screenRead.title = 'Ekran içeriğini AETHRION AI ile analiz et';
     }
+    var inputMode = node('vzInput');
+    if (inputMode) inputMode.placeholder = 'AETHRION AI’ya mesaj yaz…';
     if (kind === 'ai' && typeof w.refreshAethrionAIQuota === 'function') w.refreshAethrionAIQuota();
     var chat = node('vzChat');
     if (chat && chat.children.length <= 1) {
