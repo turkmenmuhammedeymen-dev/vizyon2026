@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 250" role="img" aria-labelledby="title desc">
+<title id="title">CONSILIUM</title><desc id="desc">CONSILIUM — A Global Science &amp; Technology Company — Knowledge Without Boundaries.</desc>
+<defs><linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".42" stop-color="#aebdd1"/><stop offset=".72" stop-color="#eef5ff"/><stop offset="1" stop-color="#71839e"/></linearGradient><linearGradient id="blue" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#168cff"/><stop offset="1" stop-color="#79d7ff"/></linearGradient></defs>
+<g transform="translate(18 30)"><circle cx="88" cy="83" r="55" fill="none" stroke="#164c85" stroke-width="2" opacity=".8"/><path d="M120 38a55 55 0 1 0 0 90" fill="none" stroke="url(#silver)" stroke-width="18" stroke-linecap="square"/><ellipse cx="88" cy="83" rx="83" ry="31" transform="rotate(-23 88 83)" fill="none" stroke="url(#blue)" stroke-width="4"/><circle cx="164" cy="48" r="5" fill="#79d7ff"/><circle cx="88" cy="83" r="4" fill="#dff6ff"/></g>
+<text x="220" y="116" fill="url(#silver)" font-family="Arial, Helvetica, sans-serif" font-size="78" font-weight="700" letter-spacing="7">CONSILIUM</text>
+<path d="M222 143H880" stroke="#4b6b8d" stroke-width="1"/>
+<text x="222" y="177" fill="#c8d6e8" font-family="Arial, Helvetica, sans-serif" font-size="25" letter-spacing="1.2">A Global Science &amp; Technology Company</text>
+<text x="222" y="218" fill="url(#blue)" font-family="Arial, Helvetica, sans-serif" font-size="27" font-style="italic" letter-spacing="2.4">Knowledge Without Boundaries.</text>
+</svg>
