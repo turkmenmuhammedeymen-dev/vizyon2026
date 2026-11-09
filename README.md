@@ -40,10 +40,14 @@ GitHub Actions runs JavaScript syntax checks on the Cloud Code and browser secur
 The 62-role specialist workforce and its current execution boundaries are documented in [AETHRION repository audit and workforce delivery status](docs/AETHRION-REPO-AUDIT-AND-WORKFORCE.md). The interface and authenticated specialist endpoints are present on the feature branch; external tool execution remains a separately gated integration task.
 
 
-## NOVARIS ecosystem
+## CONSILIUM ecosystem
 
-**AETHRION is a NOVARIS project.** NOVARIS is the shared umbrella brand for AETHRION, TdevKuantum and SENTRIX. The product identity, repository ownership, deployment configuration and project-specific policies remain separate. The NOVARIS name is used as a project brand and does not represent a claim that a legal company has been registered.
+**AETHRION is a CONSILIUM project.** CONSILIUM is the shared umbrella brand for AETHRION, TdevKuantum and SENTRIX. Each product keeps its own identity, repository history, deployment configuration and project-specific policies.
 
-**Brand signature:** A NOVARIS project · Built by NOVARIS.
+**Brand signature:** A CONSILIUM project · Built by CONSILIUM.
 
-**NOVARIS motto:** Beyond Every Boundary.
+**CONSILIUM descriptor:** A Global Science & Technology Company.
+
+**CONSILIUM motto:** Knowledge Without Boundaries.
+
+**Status:** CONSILIUM is currently a project/brand identity; this wording does not claim that a legal company has been registered.
