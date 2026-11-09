@@ -311,6 +311,7 @@
      bildirim/gelen kutusu gibi ilgisiz pencereler de görünür olabiliyordu. */
   var OPEN_TARGETS = {
     openFullAIPanel: ['#fullAIPanel', '#aethrionAiPanel'],
+    openAethrionAI: ['#fullAIPanel', '#aethrionAiPanel'],
     openAethrionAlPanel: ['#vizyonAlPanel', '#aethrionAlPanel', '#fullAIPanel', '#aethrionAiPanel'],
     openAethrionAgentsPanel: ['#vizyonAlPanel', '#aethrionAlPanel'],
     openPersonalAssistant: ['#fullAIPanel', '#aethrionAiPanel'],
