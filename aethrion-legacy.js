@@ -5839,6 +5839,7 @@ function openJarvisPanel() {
 }
 
 function closeJarvisPanel() {
+    var __wasOpen = !!window.jarvisActive || (function () { var o = document.getElementById('jarvisOverlay'); return !!(o && o.style.display && o.style.display !== 'none'); })();
     window.jarvisActive = false;
     window.jarvisWakeWordEnabled = false;
     window.jarvisAwaitingCommand = false;
@@ -5852,7 +5853,7 @@ function closeJarvisPanel() {
     if (overlay) { overlay.style.display = 'none'; overlay.setAttribute('aria-hidden', 'true'); }
     if (document.body) document.body.classList.remove('aep-panel-on');
     updateJarvisStatus('Kapalı', '#7fd4ff');
-    if (typeof window.addLogInfo === 'function') window.addLogInfo('JARVIS paneli kapatıldı.');
+    if (__wasOpen && typeof window.addLogInfo === 'function') window.addLogInfo('JARVIS paneli kapatıldı.');
     return true;
 }
 if(typeof window.openJarvisPanel!=="function"||__OVER.indexOf("openJarvisPanel")>=0)window.openJarvisPanel=openJarvisPanel;

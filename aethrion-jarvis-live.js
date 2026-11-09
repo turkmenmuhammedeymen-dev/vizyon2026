@@ -269,6 +269,7 @@
   /* ---------- başlat ---------- */
   var tries = 0, mt = w.setInterval(function () { tries++; if (mountBar()) { observeReplies(); } if (tries > 120 || ($('aeLvBar') && msgObserver)) w.clearInterval(mt); }, 500);
   w.__aethrionOpenPair = openPair;
+  w.__aethrionOpenDesk = openDesk;
   var m = /[?&]pair=([A-Za-z0-9-]{8,12})/.exec(w.location.search);
   if (m) w.setTimeout(function () { phoneMode(m[1]); }, 1500);
 })(window, document);
