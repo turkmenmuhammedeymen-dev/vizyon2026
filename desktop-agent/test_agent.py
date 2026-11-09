@@ -21,7 +21,7 @@ class DesktopAgentSafetyTests(unittest.TestCase):
         self.assertEqual(agent.safe_url("http://localhost"), "http://localhost")
 
     def test_rejects_whitespace_and_control_chars_in_urls(self):
-        for value in ("https://example.com/a b", "https://example.com/\\nheader"):
+        for value in ("https://example.com/a b", "https://example.com/\nheader"):
             with self.assertRaises(RuntimeError):
                 agent.safe_url(value)
 
