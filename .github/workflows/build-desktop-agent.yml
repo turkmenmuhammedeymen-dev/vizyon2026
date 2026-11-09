@@ -24,12 +24,41 @@ jobs:
       - run: python -m pip install --upgrade pip pyinstaller pyautogui pillow
       - name: Build single-file program
         run: pyinstaller --onefile --console --name "AETHRION-Masaustu-Ajani-${{ matrix.label }}" --hidden-import pyautogui --hidden-import PIL desktop-agent/aethrion_agent.py
-      - name: Smoke test (starts, prints help, exits)
+      - name: Verify packaged executable exists
         shell: bash
         run: |
           f="dist/AETHRION-Masaustu-Ajani-${{ matrix.label }}${{ matrix.ext }}"
           test -s "$f"
-          ls -l dist
+          ls -lh dist
+      - name: Sign Windows executable when a trusted certificate is configured
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:WINDOWS_CERTIFICATE_BASE64) -or
+              [string]::IsNullOrWhiteSpace($env:WINDOWS_CERTIFICATE_PASSWORD)) {
+            Write-Host "No trusted signing certificate configured; this build will remain unsigned."
+            exit 0
+          }
+
+          $pfxPath = Join-Path $env:RUNNER_TEMP "aethrion-code-signing.pfx"
+          $exePath = Join-Path $PWD "dist/AETHRION-Masaustu-Ajani-Windows.exe"
+          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE_BASE64))
+
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $signtool) { throw "Windows SDK SignTool was not found on the runner." }
+
+          & $signtool.FullName sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $pfxPath /p $env:WINDOWS_CERTIFICATE_PASSWORD $exePath
+          if ($LASTEXITCODE -ne 0) { throw "Authenticode signing failed." }
+
+          & $signtool.FullName verify /pa /v $exePath
+          if ($LASTEXITCODE -ne 0) { throw "Signature verification failed." }
+
+          Remove-Item $pfxPath -Force
+          Write-Host "Windows executable signature verified."
       - uses: actions/upload-artifact@v4
         with:
           name: agent-${{ matrix.label }}
@@ -45,8 +74,16 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
         run: |
           ls -l out
           chmod +x out/* || true
-          gh release view desktop-agent-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create desktop-agent-latest --repo "$GITHUB_REPOSITORY" --title "AETHRION Masaüstü Ajanı" --notes "İmzasız derlemeler. İndirme sayfası: aethrion-desktop.html"
+          if [ -n "$WINDOWS_CERTIFICATE_BASE64" ] && [ -n "$WINDOWS_CERTIFICATE_PASSWORD" ]; then
+            NOTES="Windows EXE Authenticode ile imzalanmış ve doğrulanmıştır. İndirme sayfası: aethrion-desktop.html"
+          else
+            NOTES="Windows EXE bu sürümde imzasızdır. Güvenlik uyarılarını kapatmayın veya aşmayın. İndirme sayfası: aethrion-desktop.html"
+          fi
+          gh release view desktop-agent-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create desktop-agent-latest --repo "$GITHUB_REPOSITORY" --title "AETHRION Masaüstü Ajanı" --notes "$NOTES"
+          gh release edit desktop-agent-latest --repo "$GITHUB_REPOSITORY" --notes "$NOTES"
           gh release upload desktop-agent-latest out/* --clobber --repo "$GITHUB_REPOSITORY"
