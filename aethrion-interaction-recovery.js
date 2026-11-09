@@ -7,6 +7,10 @@
   var originalOpenModal = typeof w.openModal === 'function' ? w.openModal : null;
   var sending = false;
   var currentMode = 'normal';
+  try {
+    var savedMode = w.sessionStorage.getItem('aethrion_ai_mode');
+    if (['normal', 'deep', 'agent', 'developer'].indexOf(savedMode) >= 0) currentMode = savedMode;
+  } catch (_) {}
 
   function byId(id) { return d.getElementById(id); }
   function notify(message, type) {
@@ -224,6 +228,8 @@
     try { w.sessionStorage.setItem('aethrion_ai_mode', currentMode); } catch (_) {}
     return currentMode;
   };
+  // Restore the last selected mode and synchronize all four controls on first load.
+  w.setVizyonAlMode(currentMode);
   w.handleVizyonAlResponsibility = function () {
     var check = byId('aaResponsibilityCheckbox');
     var button = byId('aaStartBtn');
