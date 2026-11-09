@@ -16,23 +16,8 @@
     }
     console.warn('[AETHRION workspace]', message);
   }
-  function installStyles() {
-    if (node('aeWorkspaceLauncherStyles')) return;
-    var style = d.createElement('style');
-    style.id = 'aeWorkspaceLauncherStyles';
-    style.textContent = [
-      /* AETHRION AI sohbeti küçük sağ panelde kalır; workspace router'ın genel offset kuralı genişletmesin. */
-      'body.ae-shell-on #vizyonAlPanel.open, #vizyonAlPanel.ae-sb-offset.open{position:fixed!important;top:0!important;right:0!important;left:auto!important;width:min(30vw,580px)!important;min-width:min(420px,100vw)!important;max-width:580px!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;transform:none!important;border-radius:0!important;z-index:2147483000!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}',
-      '#vizyonAlPanel #vzMainArea{display:flex!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;flex-direction:column!important}',
-      '#vizyonAlPanel #vzChat{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}',
-      '#vizyonAlPanel .vizyon-al-input-area{flex:0 0 auto!important}',
-      '#vizyonAlPanel #vzInput{max-height:25vh!important}',
-      '#vizyonAlPanel #aaResponsibilityArea[hidden]{display:none!important}',
-      '@media(max-width:760px){#vizyonAlPanel.open,#vizyonAlPanel.ae-sb-offset.open{left:0!important;right:0!important;width:100vw!important;min-width:0!important;max-width:100vw!important}}',
-      '@media(max-width:600px){#vizyonAlPanel .vizyon-al-header{padding-left:12px!important;padding-right:12px!important}#vizyonAlPanel .vizyon-al-input-area{gap:6px!important}}'
-    ].join('');
-    (d.head || d.documentElement).appendChild(style);
-  }
+  // Panel ölçülerini style.css belirler; burada ikinci bir görünüm zorlaması uygulanmaz.
+  function installStyles() {}
   function getPanel() {
     panel = node('vizyonAlPanel');
     if (!panel) return null;
@@ -54,28 +39,6 @@
     p.style.setProperty('pointer-events', 'auto', 'important');
     var title = p.querySelector('.vz-title');
     if (title) title.textContent = kind === 'agents' ? 'AETHRION AGENTS' : 'AETHRION AI';
-    // Sohbet yönetimi ana menüden çıkarıldı; yalnızca AETHRION AI panelinin içinde bulunur.
-    var aiTools = node('aeInlineAIControls');
-    if (!aiTools) {
-      aiTools = d.createElement('div');
-      aiTools.id = 'aeInlineAIControls';
-      aiTools.setAttribute('role', 'toolbar');
-      aiTools.setAttribute('aria-label', 'AETHRION AI sohbet araçları');
-      aiTools.style.cssText = 'display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--border,rgba(255,255,255,.1));background:var(--card,transparent)';
-      var header = p.querySelector('.vizyon-al-header') || p.firstElementChild || p;
-      header.insertAdjacentElement('afterend', aiTools);
-      function toolButton(id, label, title) {
-        var b = d.createElement('button'); b.type = 'button'; b.id = id; b.textContent = label; b.title = title;
-        b.style.cssText = 'padding:8px 12px;border:1px solid var(--border,rgba(255,255,255,.18));border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer';
-        return b;
-      }
-      var fresh = toolButton('aeInlineNewChat', '＋ Yeni Sohbet', 'Yeni AETHRION AI sohbeti başlat');
-      var history = toolButton('aeInlineChatHistory', '▤ Sohbet Geçmişi', 'Önceki AETHRION AI sohbetlerini aç');
-      fresh.addEventListener('click', function () { if (typeof w.newConversation === 'function') w.newConversation(); else notify('Yeni sohbet işlevi yüklenemedi.', 'error'); });
-      history.addEventListener('click', function () { if (typeof w.toggleConversationHistory === 'function') w.toggleConversationHistory(); else notify('Sohbet geçmişi işlevi yüklenemedi.', 'error'); });
-      aiTools.appendChild(fresh); aiTools.appendChild(history);
-    }
-    aiTools.style.display = kind === 'ai' ? 'flex' : 'none';
     var responsibility = node('aaResponsibilityArea');
     var main = node('vzMainArea');
     if (kind === 'agents') {
@@ -169,7 +132,7 @@
   w.openAethrionAI = w.openFullAIPanel;
   w.openAethrionAlPanel = w.openFullAIPanel;
   w.openVizyonAlPanel = w.openAethrionAlPanel;
-  w.openAethrionAgentsPanel = function () { return showChat('agents'); };
+  w.openAethrionAgentsPanel = function () { return showChat('ai'); };
   w.openKocPanel = function () {
     var koc = node('kocPanelOverlay');
     if (koc) { koc.classList.add('open'); koc.style.setProperty('display', 'flex', 'important'); return true; }
