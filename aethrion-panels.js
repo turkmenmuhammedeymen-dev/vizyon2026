@@ -147,7 +147,15 @@
       var pos = ''; try { pos = w.getComputedStyle(el).position; } catch (_) {}
       if (pos === 'fixed') d.body.appendChild(el);
     });
-    nodes.forEach(function (el) { el.classList.add('ae-sb-offset'); });
+    nodes.forEach(function (el) {
+      // #vizyonAlPanel eski sağ kenar sohbet çekmecesidir (30%, max 580px).
+      // Sidebar çalışma alanı genişletmesini bu panele uygulamak onu tam ekrana çeviriyordu.
+      if (el.id === 'vizyonAlPanel') {
+        el.classList.remove('ae-sb-offset');
+        return;
+      }
+      el.classList.add('ae-sb-offset');
+    });
   }
 
   /* ---- Çalışma alanı kabuğu ---- */
