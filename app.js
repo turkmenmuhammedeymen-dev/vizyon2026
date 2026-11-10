@@ -79,7 +79,7 @@
         if (!result || result.success !== true) {
           throw new Error('Back4App Cloud Code sağlık kontrolü beklenen yanıtı vermedi.');
         }
-        var expectedBuild = '2026-11-08-jarvis-realtime-transcription-workforce74';
+        var expectedBuild = '2026-11-10-ops72-connectors';
         if (result.buildId !== expectedBuild) {
           throw new Error('Back4App eski Cloud Code sürümünde. Beklenen: ' + expectedBuild + ' · Çalışan: ' + String(result.buildId || 'sürüm bilgisi yok') + '. back4app/main.js dosyasını Back4App Cloud Code bölümüne yeniden yükleyip deploy edin.');
         }
@@ -2103,6 +2103,7 @@ var CORE=[
 ['HESAP','👤','Profilim','Profil bilgileri, puan ve seviye','openProfileModal',''],
 ['HESAP','🛡️','Güvenlik ve Ebeveyn Ayarları','Güvenli mod ve hesap güvenliği','openParentSettings','./hesap-ve-oturum-guvenligi.html'],
 ['HESAP','↪','Oturumu Kapat','Güvenli çıkış','doLogout',''],
+['KURUCU','🛰️','Operasyon Ekibi','72 uzman çalışan + Yönetmen: site hatası, sunucu, güvenlik, mail, muhasebe','','','','admin'],
 ['KURUCU','👑','Kurucu Sistem Durumu','Cloud Code, veri deposu, model ve dağıtım tanıları','','./aethrion-status.html','','founder'],
 ['KURUCU','🧾','Kurucu Proje Denetimi','Takım projelerinin denetim kayıtları','','./aethrion-project-audit.html','','founder'],
 ['KURUCU','👥','Kurucu Takım Yönetimi','Takımlar, üyeler ve rol yönetimi','','./aethrion-teams.html','','founder'],
@@ -2192,7 +2193,7 @@ function callAction(action,label,arg){var aliases={openKocPanel:['openKocPanel',
 function openFeature(label){
  /* The v6 click dispatcher runs before the legacy bubble handler. Delegate to the canonical in-page panel router first so built-in panels never fall through to stale external-page routes. */
  if(window.__aethrionPanels&&typeof window.__aethrionPanels.openFeature==='function'){try{if(window.__aethrionPanels.openFeature(label)===true)return true}catch(panelError){console.error('[AETHRION] Canonical panel router failed:',label,panelError)}}
- var panelOnly=['JARVIS Eklentileri','Klasik Sistem','3D Studio','Görsel Üretimi','Projelerim','Takım','Team Ortak Çalışma','Topluluk ve Takımlar','Yorumlar ve Topluluk','AETHRION Akademi','Günlük ve Sosyal Görevler','Puan Mağazası + Cüzdan','Davet Liderlik Tablosu','Davet Kodu','Anketler','Proje Talepleri','Kod Editörü','A27 API Anahtarı','Beta API Yönetimi','Güvenlik ve Ebeveyn Ayarları','Güvenlik Ayarları','Savaş Modu + Çoklu AI','Günlük Görevler ve Puan','Günlük Seri ve Uzay Modu','Zeka Testi ve Quiz','Kazanç Araçları'];
+ var panelOnly=['JARVIS Eklentileri','Klasik Sistem','Operasyon Ekibi','3D Studio','Görsel Üretimi','Projelerim','Takım','Team Ortak Çalışma','Topluluk ve Takımlar','Yorumlar ve Topluluk','AETHRION Akademi','Günlük ve Sosyal Görevler','Puan Mağazası + Cüzdan','Davet Liderlik Tablosu','Davet Kodu','Anketler','Proje Talepleri','Kod Editörü','A27 API Anahtarı','Beta API Yönetimi','Güvenlik ve Ebeveyn Ayarları','Güvenlik Ayarları','Savaş Modu + Çoklu AI','Günlük Görevler ve Puan','Günlük Seri ve Uzay Modu','Zeka Testi ve Quiz','Kazanç Araçları'];
  if(panelOnly.indexOf(label)!==-1){if(typeof window.showNotification==='function')window.showNotification('Bu özellik için uygulama içi panel yüklenemedi. Başka bir sayfaya yönlendirilmedi; sayfayı yenileyip tekrar dene.','warning');return false}
  var f=features().filter(function(a){return a[2]===label})[0];if(!f)return;
  document.body.classList.remove('aews-nav-open','aews-home-view');active(label);
@@ -2358,7 +2359,7 @@ function home(){document.body.classList.remove('aews-nav-open','aews-feature-vie
 function openFeature(label){
  /* Canonical panel router owns restored legacy workspaces (3D, projects, Team, Academy, tasks, polls, referral and image tools). */
  if(window.__aethrionPanels&&typeof window.__aethrionPanels.openFeature==='function'){try{if(window.__aethrionPanels.openFeature(label)===true)return true}catch(panelError){console.error('[AETHRION] Canonical panel router failed:',label,panelError)}}
- var panelOnly=['JARVIS Eklentileri','Klasik Sistem','3D Studio','Görsel Üretimi','Projelerim','Takım','Team Ortak Çalışma','Topluluk ve Takımlar','Yorumlar ve Topluluk','AETHRION Akademi','Günlük ve Sosyal Görevler','Puan Mağazası + Cüzdan','Davet Liderlik Tablosu','Davet Kodu','Anketler','Proje Talepleri','Kod Editörü','A27 API Anahtarı','Beta API Yönetimi','Güvenlik ve Ebeveyn Ayarları','Güvenlik Ayarları','Savaş Modu + Çoklu AI','Günlük Görevler ve Puan','Günlük Seri ve Uzay Modu','Zeka Testi ve Quiz','Kazanç Araçları'];
+ var panelOnly=['JARVIS Eklentileri','Klasik Sistem','Operasyon Ekibi','3D Studio','Görsel Üretimi','Projelerim','Takım','Team Ortak Çalışma','Topluluk ve Takımlar','Yorumlar ve Topluluk','AETHRION Akademi','Günlük ve Sosyal Görevler','Puan Mağazası + Cüzdan','Davet Liderlik Tablosu','Davet Kodu','Anketler','Proje Talepleri','Kod Editörü','A27 API Anahtarı','Beta API Yönetimi','Güvenlik ve Ebeveyn Ayarları','Güvenlik Ayarları','Savaş Modu + Çoklu AI','Günlük Görevler ve Puan','Günlük Seri ve Uzay Modu','Zeka Testi ve Quiz','Kazanç Araçları'];
  if(panelOnly.indexOf(label)!==-1){if(typeof window.showNotification==='function')window.showNotification('Bu özellik için uygulama içi panel yüklenemedi. Başka bir sayfaya yönlendirilmedi; sayfayı yenileyip tekrar dene.','warning');return false}
  var f=feature(label);document.body.classList.remove('aews-nav-open');setActive(label);
  if(label==='Oturumu kapat'){if(typeof window.logout==='function')return window.logout();if(window.Parse&&Parse.User)return Parse.User.logOut().then(function(){location.reload()});location.reload();return}

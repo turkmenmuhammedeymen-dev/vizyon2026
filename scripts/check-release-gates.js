@@ -22,6 +22,9 @@ const checks = [
   ['Desktop agent asks local approval and restricts URLs', /def ask\(/.test(rd('desktop-agent/aethrion_agent.py')) && /Yalnızca http\/https/.test(rd('desktop-agent/aethrion_agent.py'))],
   ['JARVIS connectors panel and proxy shipped', /aethrion-connectors\.js/.test(idx) && /aethrionConnectorProxy/.test(main) && /_connAssertPublicHttps/.test(main)],
   ['Unified panel stylesheet loaded', /aethrion-panels-v8\.css/.test(idx) && fs.existsSync('aethrion-panels-v8.css')],
+  ['Ops team: 72 workers + director, staff-only, panel shipped', (function(){var m=main.match(/var AETHRION_OPS_DEPARTMENTS = \{[\s\S]*?\n\};/);var n=m?(m[0].match(/\['[a-z0-9_]+', '/g)||[]).length:0;return n>=72;})() && /_aethrionOpsRequireStaff/.test(main) && /aethrionOpsRun/.test(main) && /aethrion-ops-team\.js/.test(idx) && fs.existsSync('aethrion-ops-team.js')],
+  ['Connectors: natural-language actions, Gmail send, GitHub putFile with confirmation', /nlIntent/.test(rd('aethrion-connectors.js')) && /messages\/send/.test(rd('aethrion-connectors.js')) && /putFile/.test(main) && /Yazma eylemi için açık onay gerekir/.test(main)],
+  ['Info pages share the corporate v9 stylesheet', ['api','dokumantasyon','blog','hakkimizda','iletisim','kariyer','legal','gizlilik'].every(function(n){var h=rd(n+'.html');return /class="ae9"/.test(h)&&/aethrion-pages-v9\.css/.test(h);})],
   ['No private key literals in front-end scripts', !fs.readdirSync('.').filter(f => f.endsWith('.js')).some(f => /sk-[A-Za-z0-9]{32,}|AIza[0-9A-Za-z_-]{35}/.test(rd(f)))]
 ];
 let bad = 0;

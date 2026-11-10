@@ -274,3 +274,14 @@ These changes establish source-level permission boundaries and task outcome acco
 - **Workforce count:** the user's brief says 62 workers; the registry has 74 roles. The 74 is a superset: every role in the 62-worker brief is covered by a registry role and the extra 12 are the "Additional quality and governance" and integration roles. Nothing was removed; users still pick up to 3 per task.
 - Items 1-10 above were improved at source level only. Items 4, 5 and 8 still need live Back4App checks (allowed origins, secret scan of full history). No penetration test was run.
 - `node scripts/check-release-gates.js` now also asserts the pinned tracker, safe-error helper and CSP header.
+
+## Operasyon Ekibi (2026-11-10)
+- **Ayrı katalog:** Ziyaretçilere açık 74 "AI Workforce" uzmanı olduğu gibi kalır. Operasyon Ekibi 72 çalışan + 1 Operasyon Yönetmeni'dir (12 bölüm × 6 çalışan) ve yalnızca `founder`/`admin` rolüyle kullanılır.
+- **Bulut fonksiyonları (`back4app/main.js`):** `aethrionOpsCatalog`, `aethrionOpsHealth` (sayfa erişimi, süre, güvenlik başlıkları, Back4App kayıt sayıları; salt-okunur), `aethrionOpsRun` (Yönetmen çalışanları seçer, en fazla 6 çalışan paralel rapor üretir, Yönetmen raporları birleştirir; `AethrionOpsAudit` kaydı).
+- **Sınır:** Çalışanlar rapor/plan/taslak üretir; dış sistemde kendi başlarına işlem yapmaz (`externalActionsEnabled:false`).
+- **Panel:** menüde KURUCU → "Operasyon Ekibi" (`aethrion-ops-team.js`).
+
+## JARVIS / AETHRION AI bağlantı eylemleri
+- Doğal Türkçe komutlar (@ gerekmez): e-posta gönder/oku, takvim oku/ekle, GitHub depo/issue/PR/commit okuma, dosya oku, **dosya oluştur/düzenle (commit)**, issue aç/yorumla/kapat, Slack/Discord/Telegram/webhook mesajı, Notion arama.
+- Her **yazma** eylemi sohbette onay kartıyla yapılır; onaysız hiçbir şey gönderilmez/değiştirilmez. Sunucu tarafı yazma eylemleri `confirmed:true` ister.
+- Gmail gönderme için Google izin ekranında `gmail.send` kapsamı onaylanmalı (Cloud Console OAuth ekranına bu kapsam eklenmeli).

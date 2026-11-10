@@ -10,20 +10,26 @@
   function msgOf(e) { return String((e && (e.message || e.error)) || e || 'Hata').slice(0, 200); }
 
   /* ---------- Katalog ---------- */
-  var G_CAL = 'https://www.googleapis.com/auth/calendar.events', G_MAIL = 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose', G_DRIVE = 'https://www.googleapis.com/auth/drive.metadata.readonly';
+  var G_CAL = 'https://www.googleapis.com/auth/calendar.events', G_MAIL = 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose https://www.googleapis.com/auth/gmail.send', G_DRIVE = 'https://www.googleapis.com/auth/drive.metadata.readonly';
   var CATALOG = [
     { id: 'gcal', name: 'Google Takvim', icon: '📅', color: '#4285f4', google: G_CAL, desc: 'Yaklaşan etkinlikleri oku, etkinlik ekle.', actions: [
       { id: 'list', label: 'Yaklaşan etkinlikler' },
       { id: 'create', label: 'Etkinlik ekle', write: true, fields: [{ k: 'title', l: 'Başlık' }, { k: 'start', l: 'Başlangıç (2026-11-10 14:30)' }, { k: 'minutes', l: 'Süre (dakika)', v: '60' }] }] },
-    { id: 'gmail', name: 'Gmail', icon: '✉️', color: '#ea4335', google: G_MAIL, desc: 'Son e-postaları oku, taslak oluştur (göndermez).', actions: [
+    { id: 'gmail', name: 'Gmail', icon: '✉️', color: '#ea4335', google: G_MAIL, desc: 'Son e-postaları oku, taslak oluştur, onayınla e-posta gönder.', actions: [
       { id: 'list', label: 'Son e-postalar' },
+      { id: 'send', label: 'E-posta gönder', write: true, fields: [{ k: 'to', l: 'Alıcı' }, { k: 'subject', l: 'Konu' }, { k: 'body', l: 'Mesaj', area: true }] },
       { id: 'draft', label: 'Taslak oluştur', write: true, fields: [{ k: 'to', l: 'Alıcı' }, { k: 'subject', l: 'Konu' }, { k: 'body', l: 'Mesaj', area: true }] }] },
     { id: 'gdrive', name: 'Google Drive', icon: '🗂️', color: '#34a853', google: G_DRIVE, desc: 'Son değişen dosyaları listele (yalnızca okuma).', actions: [{ id: 'list', label: 'Son dosyalar' }] },
     { id: 'github', name: 'GitHub', icon: '🐙', color: '#8b949e', field: { l: 'Kişisel erişim belirteci (PAT)', ph: 'ghp_… veya github_pat_…', help: 'https://github.com/settings/tokens' }, desc: 'Depolarını, sorunları (issue) oku; sorun aç.', actions: [
       { id: 'repos', label: 'Depolarım' },
       { id: 'issues', label: 'Açık sorunlar', fields: [{ k: 'repo', l: 'Depo (sahip/ad)' }] },
       { id: 'file', label: 'Dosya oku', fields: [{ k: 'repo', l: 'Depo (sahip/ad)' }, { k: 'path', l: 'Dosya yolu' }] },
-      { id: 'createIssue', label: 'Sorun aç', write: true, fields: [{ k: 'repo', l: 'Depo (sahip/ad)' }, { k: 'title', l: 'Başlık' }, { k: 'body', l: 'Açıklama', area: true }] }] },
+      { id: 'createIssue', label: 'Sorun aç', write: true, fields: [{ k: 'repo', l: 'Depo (sahip/ad)' }, { k: 'title', l: 'Başlık' }, { k: 'body', l: 'Açıklama', area: true }] },
+      { id: 'prs', label: 'Açık PR\'lar', fields: [{ k: 'repo', l: 'Depo (sahip/ad)' }] },
+      { id: 'commits', label: 'Son commit\'ler', fields: [{ k: 'repo', l: 'Depo (sahip/ad)' }] },
+      { id: 'commentIssue', label: 'Sorun/PR\'a yorum', write: true, fields: [{ k: 'repo', l: 'Depo (sahip/ad)' }, { k: 'number', l: 'Numara' }, { k: 'body', l: 'Yorum', area: true }] },
+      { id: 'closeIssue', label: 'Sorunu kapat', write: true, fields: [{ k: 'repo', l: 'Depo (sahip/ad)' }, { k: 'number', l: 'Numara' }] },
+      { id: 'putFile', label: 'Dosya oluştur/düzenle (commit)', write: true, fields: [{ k: 'repo', l: 'Depo (sahip/ad)' }, { k: 'path', l: 'Dosya yolu' }, { k: 'content', l: 'Yeni içerik', area: true }, { k: 'message', l: 'Commit mesajı' }, { k: 'branch', l: 'Dal (boşsa varsayılan)' }] }] },
     { id: 'slack', name: 'Slack', icon: '💬', color: '#e01e5a', field: { l: 'Gelen webhook adresi', ph: 'https://hooks.slack.com/services/…', help: 'https://api.slack.com/messaging/webhooks' }, desc: 'Kanala mesaj gönder.', actions: [{ id: 'send', label: 'Mesaj gönder', write: true, fields: [{ k: 'text', l: 'Mesaj', area: true }] }] },
     { id: 'discord', name: 'Discord', icon: '🎮', color: '#5865f2', field: { l: 'Webhook adresi', ph: 'https://discord.com/api/webhooks/…', help: 'https://support.discord.com/hc/articles/228383668' }, desc: 'Sunucu kanalına mesaj gönder.', actions: [{ id: 'send', label: 'Mesaj gönder', write: true, fields: [{ k: 'text', l: 'Mesaj', area: true }] }] },
     { id: 'telegram', name: 'Telegram', icon: '✈️', color: '#229ed9', field: { l: 'Bot belirteci', ph: '123456:ABC…', help: 'https://t.me/BotFather' }, desc: 'Botunla kendine/gruba mesaj gönder.', actions: [
@@ -93,6 +99,13 @@
         }
         return { type: 'mail', items: out };
       }
+      if (action === 'send') {
+        var to2 = String(a.to || '').trim(); if (!/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(to2)) throw new Error('Alıcı adresi geçersiz.');
+        var raw2 = 'To: ' + to2 + '\r\nSubject: ' + mimeHeader(String(a.subject || 'AETHRION').replace(/[\r\n]/g, ' ').slice(0, 200)) + '\r\nContent-Type: text/plain; charset="UTF-8"\r\n\r\n' + String(a.body || '').slice(0, 8000);
+        try { await gfetch(c, 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ raw: b64url(raw2) }) }); }
+        catch (e3) { if (/insufficient|scope|permission/i.test(String(e3 && e3.message))) { forget(c.id); throw new Error('Gmail gönderme izni verilmemiş. Eklentiyi yeniden bağla ve “e-posta gönder” iznini onayla.'); } throw e3; }
+        return { type: 'text', text: 'E-posta gönderildi ✅ (' + to2 + ')' };
+      }
       if (action === 'draft') {
         var to = String(a.to || '').trim(); if (!/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(to)) throw new Error('Alıcı adresi geçersiz.');
         var raw = 'To: ' + to + '\r\nSubject: ' + mimeHeader(String(a.subject || '').replace(/[\r\n]/g, ' ').slice(0, 200)) + '\r\nContent-Type: text/plain; charset="UTF-8"\r\n\r\n' + String(a.body || '').slice(0, 8000);
@@ -113,6 +126,11 @@
     if (c.id === 'github' && action === 'repos' && Array.isArray(data)) return { type: 'list', items: data.map(function (x) { return x.full_name + (x.private ? ' 🔒' : '') + (x.description ? ' — ' + x.description : ''); }) };
     if (c.id === 'github' && action === 'issues' && Array.isArray(data)) return { type: 'list', items: data.map(function (x) { return '#' + x.number + ' ' + x.title; }), empty: 'Açık sorun yok.' };
     if (c.id === 'github' && action === 'file' && data && data.content) { try { return { type: 'text', text: decodeURIComponent(escape(atob(String(data.content).replace(/\s/g, '')))).slice(0, 6000) }; } catch (_) {} }
+    if (c.id === 'github' && action === 'prs' && Array.isArray(data)) return { type: 'list', items: data.map(function (x) { return '#' + x.number + ' ' + x.title; }), empty: 'Açık PR yok.' };
+    if (c.id === 'github' && action === 'commits' && Array.isArray(data)) return { type: 'list', items: data.map(function (x) { return (x.sha || '').slice(0, 7) + ' ' + String((x.commit && x.commit.message) || '').split('\n')[0]; }) };
+    if (c.id === 'github' && action === 'putFile' && data) return { type: 'text', text: 'Dosya commit edildi ✅ ' + ((data.commit && data.commit.html_url) || '') };
+    if (c.id === 'github' && action === 'commentIssue' && data) return { type: 'text', text: 'Yorum eklendi ✅ ' + (data.html_url || '') };
+    if (c.id === 'github' && action === 'closeIssue' && data) return { type: 'text', text: 'Kapatıldı ✅ #' + data.number };
     if (c.id === 'github' && action === 'createIssue' && data) return { type: 'text', text: 'Sorun açıldı: ' + (data.html_url || '#' + data.number) };
     if (c.id === 'notion' && action === 'search' && data && Array.isArray(data.results)) return { type: 'list', items: data.results.map(function (x) { var t = x.properties && Object.keys(x.properties).map(function (k) { var p = x.properties[k]; return p && p.title && p.title[0] && p.title[0].plain_text; }).filter(Boolean)[0]; return (t || (x.object + ' ' + String(x.id).slice(0, 8))) + (x.url ? ' — ' + x.url : ''); }), empty: 'Sonuç yok.' };
     if (c.id === 'back4app' && data && Array.isArray(data.results)) return { type: 'json', data: data.results };
@@ -124,8 +142,8 @@
     opt = opt || {}; var c = conn(id); if (!c) throw new Error('Eklenti bulunamadı.');
     var act = c.actions.filter(function (x) { return x.id === action; })[0]; if (!act) throw new Error('Eylem bulunamadı.');
     if (act.write) {
-      var cr = readCred(c.id); if (!(cr && cr.write)) throw new Error('Bu eklenti için YAZMA izni kapalı. Eklenti kartından "Yazma izni" aç.');
-      if (!opt.skipConfirm && !w.confirm('AETHRION ' + c.name + ' üzerinde şu işlemi yapmak istiyor:\n\n' + act.label + '\n' + JSON.stringify(args || {}).slice(0, 300) + '\n\nOnaylıyor musun?')) throw new Error('İşlemi onaylamadın; hiçbir şey yapılmadı.');
+      var cr = readCred(c.id); if (!(cr && cr.write) && !opt.chatApproved && !c.google) throw new Error('Bu eklenti için YAZMA izni kapalı. Eklenti kartından "Yazma izni" aç.');
+      if (!opt.skipConfirm && !opt.chatApproved && !w.confirm('AETHRION ' + c.name + ' üzerinde şu işlemi yapmak istiyor:\n\n' + act.label + '\n' + JSON.stringify(args || {}).slice(0, 300) + '\n\nOnaylıyor musun?')) throw new Error('İşlemi onaylamadın; hiçbir şey yapılmadı.');
     }
     var res = c.google ? await runGoogle(c, action, args || {}) : await runProxy(c, action, args || {}, !!act.write);
     audit(c.name + ' · ' + act.label + (act.write ? ' (yazma)' : '')); return res;
@@ -143,6 +161,7 @@
   /* ---------- Panel ---------- */
   var P = null;
   function styles() {
+    if (!d.getElementById('aeCnChatStyle')) { var cs = d.createElement('style'); cs.id = 'aeCnChatStyle'; cs.textContent = '.aecn-chat-card{display:grid;gap:6px;background:#0b1424;border:1px solid #3d86ff66;border-radius:14px;padding:12px 14px;color:#e8f1ff}.aecn-chat-card small{color:#9fb1ca}.aecn-chat-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.aecn-chat-btn{border:1px solid #27405f;background:#102039;color:#e8f1ff;border-radius:10px;padding:8px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}.aecn-chat-btn.pri{background:linear-gradient(135deg,#0f9d6b,#17c48a);border:0;color:#fff}'; d.head.appendChild(cs); }
     if (d.getElementById('aeCnStyles')) return;
     var s = d.createElement('style'); s.id = 'aeCnStyles';
     s.textContent = '.aecn{max-width:1100px;margin:0 auto}.aecn-hero{border:1px solid #9bbce32b;border-radius:18px;padding:18px 20px;background:linear-gradient(135deg,#0d1a30,#101a2e 60%,#14203a);margin-bottom:16px}.aecn-hero h2{margin:0 0 4px;font-size:22px}.aecn-hero p{margin:4px 0;color:#9fb1ca;font-size:13px}' +
@@ -218,6 +237,101 @@
     var list = d.getElementById('aeJvMessages'); if (!list) return;
     var n = d.createElement('div'); n.className = 'ae-jv-message ae-jv-assistant'; n.innerHTML = '<span class="ae-jv-label">EKLENTİ</span><div class="ae-jv-body">' + html + '</div>'; list.appendChild(n); list.scrollTop = list.scrollHeight;
   }
+  /* ---------- Doğal Türkçe komutlar (@ gerekmez) ---------- */
+  var EMAIL_RE = /[^\s@,;<>()]+@[^\s@,;<>()]+\.[^\s@,;<>()]+/, REPO_RE = /\b([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\b/;
+  function afterColon(t, keys) { var m = new RegExp('(?:' + keys + ')\\s*[:=]\\s*([\\s\\S]*)', 'i').exec(t); return m ? m[1].trim() : ''; }
+  function parseWhen(t) {
+    var now = new Date(), day = null, m;
+    if (/yarın/i.test(t)) { day = new Date(now.getTime() + 864e5); } else if (/bugün/i.test(t)) { day = new Date(now); }
+    else if ((m = /(\d{4})-(\d{2})-(\d{2})/.exec(t))) day = new Date(+m[1], +m[2] - 1, +m[3]);
+    else if ((m = /(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/.exec(t))) day = new Date(+m[3], +m[2] - 1, +m[1]);
+    var hm = /(\d{1,2})[:.](\d{2})/.exec(t.replace(/(\d{4})-(\d{2})-(\d{2})/, '').replace(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/, ''));
+    if (!day) return null; var h = hm ? +hm[1] : 9, mi = hm ? +hm[2] : 0;
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    return day.getFullYear() + '-' + p2(day.getMonth() + 1) + '-' + p2(day.getDate()) + ' ' + p2(h) + ':' + p2(mi);
+  }
+  function nlIntent(raw) {
+    var t = String(raw || '').trim(); if (!t || t.length > 6000 || t.charAt(0) === '@') return null;
+    var low = t.toLocaleLowerCase('tr-TR'), m, em = EMAIL_RE.exec(t);
+    /* e-posta gönder */
+    if (em && /(mail|e-?posta|eposta|mesaj)/.test(low) && /(gönder|gonder|yolla|at\b|ilet)/.test(low)) {
+      var subj = afterColon(t, 'konu'), body = afterColon(t, 'mesaj|içerik|icerik|metin|gövde');
+      if (subj) { subj = subj.split(/\s+(?:mesaj|içerik|icerik|metin|gövde)\s*[:=]/i)[0].trim(); }
+      if (!body) { var rest = t.replace(em[0], ' ').replace(/(adresine|adrese|kişisine|\bne\b|\bbir\b|mail|e-?posta|eposta|gönder|gonder|yolla|ilet|konu\s*[:=][^\n]*)/gi, ' ').replace(/\s+/g, ' ').trim(); body = rest; }
+      if (!subj) subj = (body || 'AETHRION').split(/\s+/).slice(0, 7).join(' ');
+      return { id: 'gmail', act: 'send', args: { to: em[0], subject: subj, body: body || subj }, label: 'E-posta gönder → ' + em[0] };
+    }
+    if (/(gelen kutu|son (mail|e-?posta)|e-?postalarım|maillerim|mailleri(mi)? (oku|göster|listele)|yeni mail)/.test(low)) return { id: 'gmail', act: 'list', args: {}, label: 'Son e-postalar' };
+    if (/(takvime? ekle|etkinlik ekle|randevu ekle|toplantı ekle)/.test(low)) {
+      var when = parseWhen(t); if (!when) return { error: 'Takvim için tarih/saat gerekli. Örnek: “takvime ekle: Toplantı yarın 14:30”.' };
+      var title = (afterColon(t, 'ekle|başlık|baslik') || t).replace(/(\byarın\b|\bbugün\b|\d{4}-\d{2}-\d{2}|\d{1,2}[.\/]\d{1,2}[.\/]\d{4}|\d{1,2}[:.]\d{2}|\btakvime?\b|\bekle\b|\bsaat\b)/gi, ' ').replace(/\s+/g, ' ').trim() || 'AETHRION etkinliği';
+      return { id: 'gcal', act: 'create', args: { title: title, start: when, minutes: '60' }, label: 'Takvime ekle: ' + title + ' · ' + when };
+    }
+    if (/(takvimim|takvimi göster|bugün ne var|yaklaşan etkinlik|programım|etkinliklerim)/.test(low)) return { id: 'gcal', act: 'list', args: {}, label: 'Yaklaşan etkinlikler' };
+    if (/(drive (dosya|son)|drive.?da|dosyalarım)/.test(low) && /drive/.test(low)) return { id: 'gdrive', act: 'list', args: {}, label: 'Son Drive dosyaları' };
+    /* GitHub */
+    var rm = REPO_RE.exec(t.replace(/https?:\/\/\S+/g, ' ')), repo = rm && !/@/.test(rm[0]) && rm[1].indexOf('.') !== 0 ? rm[1] : '';
+    if (/(github|depo|repo)/.test(low) || repo) {
+      if (/(repolarım|depolarım|repolarımı|depolarımı|repo listesi|depo listesi)/.test(low) && !repo) return { id: 'github', act: 'repos', args: {}, label: 'GitHub depolarım' };
+      if (repo) {
+        var pm = /(?:^|\s)([\w.-]+(?:\/[\w.-]+)*\.[A-Za-z0-9]{1,8}|(?:[\w.-]+\/)+[\w.-]+)(?=\s|$|:)/g, path = '', mm;
+        var cleaned = t.replace(repo, ' ');
+        while ((mm = pm.exec(cleaned))) { if (/\.[A-Za-z0-9]{1,8}$/.test(mm[1]) || mm[1].indexOf('/') !== -1) { path = mm[1]; break; } }
+        var num = (/#(\d+)/.exec(t) || /(\d+)\s*(?:numaralı|nolu)/.exec(t) || [])[1];
+        if (/(dosya|dosyayı|dosyasını|file)?.*(düzenle|duzenle|güncelle|guncelle|oluştur|olustur|yaz\b|değiştir|degistir|commit)/.test(low) && path && /(:|```)/.test(t)) {
+          var content = /```(?:\w+)?\n?([\s\S]*?)```/.exec(t); content = content ? content[1] : t.slice(t.indexOf(':', t.indexOf(path)) + 1).trim();
+          return { id: 'github', act: 'putFile', args: { repo: repo, path: path, content: content, message: afterColon(t, 'commit|mesajı') || ('AETHRION: ' + path + ' güncellendi') }, label: 'GitHub dosyası yaz: ' + repo + '/' + path };
+        }
+        if (num && /(yorum)/.test(low)) return { id: 'github', act: 'commentIssue', args: { repo: repo, number: num, body: afterColon(t, 'yorum') || t }, label: 'Yorum ekle: ' + repo + ' #' + num };
+        if (num && /(kapat)/.test(low)) return { id: 'github', act: 'closeIssue', args: { repo: repo, number: num }, label: 'Kapat: ' + repo + ' #' + num };
+        if (/(issue|sorun)/.test(low) && /(aç|ac\b|oluştur|olustur|yeni)/.test(low) && /[:|]/.test(t)) { var tb = afterColon(t, 'aç|ac|oluştur|olustur|issue|sorun|başlık|baslik').split('|'); return { id: 'github', act: 'createIssue', args: { repo: repo, title: (tb[0] || '').trim() || 'Yeni sorun', body: (tb[1] || '').trim() }, label: 'Issue aç: ' + repo }; }
+        if (/(pr\b|pull|çekme)/.test(low)) return { id: 'github', act: 'prs', args: { repo: repo }, label: 'Açık PR\'lar: ' + repo };
+        if (/(commit|değişiklik)/.test(low) && !/(yaz|düzenle)/.test(low)) return { id: 'github', act: 'commits', args: { repo: repo }, label: 'Son commit\'ler: ' + repo };
+        if (/(issue|sorun)/.test(low)) return { id: 'github', act: 'issues', args: { repo: repo }, label: 'Açık sorunlar: ' + repo };
+        if (path && /(oku|göster|goster|aç\b|içeriği|icerigi|bak)/.test(low)) return { id: 'github', act: 'file', args: { repo: repo, path: path }, label: 'Dosya oku: ' + repo + '/' + path };
+      }
+    }
+    /* Slack / Discord / Telegram / webhook / Notion */
+    if (/(slack|discord|telegram|webhook)/.test(low) && /(mesaj|gönder|gonder|yaz|ilet|bildir)/.test(low)) {
+      var kind = /slack/.test(low) ? 'slack' : /discord/.test(low) ? 'discord' : /telegram/.test(low) ? 'telegram' : 'webhook';
+      var msg = afterColon(t, 'mesaj|metin|yaz|gönder|gonder') || t;
+      var args = { text: msg };
+      if (kind === 'telegram') { var cid = /(?:sohbet|chat)\s*(?:id|kimliği)?\s*[:=]?\s*(-?\d{4,})/i.exec(t); if (!cid) return { error: 'Telegram için sohbet kimliği gerekli. Örnek: “telegram sohbet 123456789 mesaj: Merhaba”.' }; args.chat_id = cid[1]; }
+      return { id: kind, act: 'send', args: args, label: conn(kind).name + ' mesajı: ' + msg.slice(0, 80) };
+    }
+    if (/notion/.test(low) && /(ara|bul)/.test(low)) return { id: 'notion', act: 'search', args: { query: afterColon(t, 'ara|bul') || t.replace(/notion.?(da|de)?|ara|bul/gi, '').trim() }, label: 'Notion araması' };
+    return null;
+  }
+  var pending = {}, pendSeq = 0;
+  function openConnPanel() { try { if (w.aethrionOpenFeature) w.aethrionOpenFeature('JARVIS Eklentileri'); } catch (_) {} }
+  async function runIntent(it, reply) {
+    var c = conn(it.id), act = c.actions.filter(function (x) { return x.id === it.act; })[0];
+    if (!readCred(it.id) && !c.google) { reply('<b>' + esc(c.name) + '</b> bağlı değil. <button type="button" class="aecn-chat-btn" data-aecn-open="1">Eklentileri aç</button>'); return true; }
+    if (act && act.write) {
+      var id = 'p' + (++pendSeq); pending[id] = { it: it, reply: reply };
+      var sum = Object.keys(it.args).map(function (k) { return '<div><small>' + esc(k) + ':</small> ' + esc(String(it.args[k]).slice(0, 400)) + '</div>'; }).join('');
+      reply('<div class="aecn-chat-card"><b>' + c.icon + ' ' + esc(it.label) + '</b>' + sum + '<div class="aecn-chat-row"><button type="button" class="aecn-chat-btn pri" data-aecn-ok="' + id + '">✅ Onayla ve yap</button><button type="button" class="aecn-chat-btn" data-aecn-no="' + id + '">✖ Vazgeç</button></div><small>Onaylamadan hiçbir şey gönderilmez veya değiştirilmez.</small></div>');
+      return true;
+    }
+    reply('<small>' + esc(c.name) + ' çalışıyor…</small>');
+    try { reply(render(await run(it.id, it.act, it.args))); } catch (e) { reply('<span style="color:#ff8a8a">' + esc(msgOf(e)) + '</span>'); }
+    return true;
+  }
+  d.addEventListener('click', async function (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-aecn-ok],[data-aecn-no],[data-aecn-open]'); if (!b) return;
+    if (b.hasAttribute('data-aecn-open')) { openConnPanel(); return; }
+    var id = b.getAttribute('data-aecn-ok') || b.getAttribute('data-aecn-no'), p = pending[id]; if (!p) return; delete pending[id];
+    if (b.hasAttribute('data-aecn-no')) { p.reply('İptal edildi; hiçbir şey yapılmadı.'); return; }
+    p.reply('<small>Yapılıyor…</small>');
+    try { p.reply(render(await run(p.it.id, p.it.act, p.it.args, { chatApproved: true }))); } catch (er) { p.reply('<span style="color:#ff8a8a">' + esc(msgOf(er)) + '</span>'); }
+  }, true);
+  function isConnText(t) { t = String(t || ''); if (t.charAt(0) === '@') return true; try { return !!nlIntent(t); } catch (_) { return false; } }
+  async function handleText(text, reply) {
+    if (String(text).trim().charAt(0) === '@') return atCommand(text, reply);
+    var it = nlIntent(text); if (!it) return false;
+    if (it.error) { reply(esc(it.error)); return true; }
+    return runIntent(it, reply);
+  }
   async function atCommand(text, jvReply) {
     var m = /^@(\S+)\s*(.*)$/s.exec(text.trim()); if (!m) return false;
     var name = m[1].toLowerCase(), rest = m[2].trim();
@@ -252,10 +366,10 @@
   d.addEventListener('submit', function (e) {
     if (!e.target || e.target.id !== 'aeJvForm') return;
     var input = d.getElementById('aeJvInput'), t = input && input.value.trim();
-    if (!t || t.charAt(0) !== '@') return;
+    if (!t || !isConnText(t)) return;
     e.preventDefault(); e.stopImmediatePropagation(); input.value = '';
     var list = d.getElementById('aeJvMessages'); if (list) { var u = d.createElement('div'); u.className = 'ae-jv-message ae-jv-user'; u.innerHTML = '<span class="ae-jv-label">SEN</span><p class="ae-jv-body">' + esc(t) + '</p>'; list.appendChild(u); }
-    atCommand(t, jvReply).then(function (ok) { if (!ok) jvReply('Bilinmeyen eklenti. <code>@eklentiler</code> yaz.'); });
+    handleText(t, jvReply).then(function (ok) { if (!ok) jvReply('Bilinmeyen eklenti. <code>@eklentiler</code> yaz.'); });
   }, true);
 
   /* ---------- Normal AETHRION AI paneli (vizyonAl) için de @komutlar ---------- */
@@ -264,13 +378,13 @@
     if (typeof f !== 'function' || f.__aeConn) return;
     var g = async function () {
       var input = d.getElementById('vzInput'), t = input && String(input.value || '').trim();
-      if (!t || t.charAt(0) !== '@') return f.apply(this, arguments);
+      if (!t || !isConnText(t)) return f.apply(this, arguments);
       var chat = d.getElementById('vzChat'); if (!chat) return f.apply(this, arguments);
       input.value = '';
       function mk(role, label) { var it = d.createElement('div'); it.className = 'vz-msg ' + role; var l = d.createElement('div'); l.className = 'vz-role'; l.textContent = label; var b = d.createElement('div'); b.className = 'vz-message-body'; it.appendChild(l); it.appendChild(b); chat.appendChild(it); chat.scrollTop = chat.scrollHeight; return b; }
       mk('user', 'SEN').textContent = t;
       var bot = mk('bot', 'AETHRION AI · EKLENTİ');
-      var ok = await atCommand(t, function (html) { bot.innerHTML = html; chat.scrollTop = chat.scrollHeight; });
+      var ok = await handleText(t, function (html) { bot.innerHTML = html; chat.scrollTop = chat.scrollHeight; });
       if (!ok) bot.textContent = 'Bilinmeyen eklenti. @eklentiler yaz.';
       return true;
     };
@@ -281,13 +395,13 @@
     if (typeof f !== 'function' || f.__aeConn) return;
     var g = async function () {
       var input = d.getElementById('dashboardAiInput'), t = input && String(input.value || '').trim();
-      if (!t || t.charAt(0) !== '@') return f.apply(this, arguments);
+      if (!t || !isConnText(t)) return f.apply(this, arguments);
       var chat = d.getElementById('dashboardAiMessages'); if (!chat) return f.apply(this, arguments);
       input.value = '';
       function mk(cls, who) { var it = d.createElement('div'); it.className = 'ai-message ' + cls; var r = d.createElement('div'); r.className = 'role'; r.textContent = who; var b = d.createElement('div'); b.className = 'ae-conn-body'; it.appendChild(r); it.appendChild(b); chat.appendChild(it); chat.scrollTop = chat.scrollHeight; return b; }
       mk('user', 'SEN').textContent = t;
       var bot = mk('bot', 'AETHRION AI · EKLENTİ');
-      var ok = await atCommand(t, function (html) { bot.innerHTML = html; chat.scrollTop = chat.scrollHeight; });
+      var ok = await handleText(t, function (html) { bot.innerHTML = html; chat.scrollTop = chat.scrollHeight; });
       if (!ok) bot.textContent = 'Bilinmeyen eklenti. @eklentiler yaz.';
       return true;
     };
@@ -295,5 +409,6 @@
   }
   [0, 800, 2500, 6000].forEach(function (t) { w.setTimeout(vzWrap, t); w.setTimeout(dashWrap, t); }); w.setInterval(function () { vzWrap(); dashWrap(); }, 5000);
 
-  w.AethrionConnectors = { catalog: CATALOG, run: run, connected: function (id) { return !!readCred(id); }, render: render };
+  (function () { if (d.getElementById('aeCnChatStyle2')) return; var cs = d.createElement('style'); cs.id = 'aeCnChatStyle2'; cs.textContent = '.aecn-chat-card{display:grid;gap:6px;background:#0b1424;border:1px solid #3d86ff66;border-radius:14px;padding:12px 14px;color:#e8f1ff}.aecn-chat-card small{color:#9fb1ca}.aecn-chat-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.aecn-chat-btn{border:1px solid #27405f;background:#102039;color:#e8f1ff;border-radius:10px;padding:8px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}.aecn-chat-btn.pri{background:linear-gradient(135deg,#0f9d6b,#17c48a);border:0;color:#fff}'; d.head.appendChild(cs); })();
+  w.AethrionConnectors = { catalog: CATALOG, run: run, connected: function (id) { return !!readCred(id); }, render: render, parse: nlIntent, handle: handleText };
 })(window, document);
