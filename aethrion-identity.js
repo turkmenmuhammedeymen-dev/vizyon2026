@@ -74,14 +74,14 @@ function updateFriendlyRoutes() {
     if (!raw) return;
     try {
       var u = new URL(raw, location.href);
-      if (u.origin !== location.origin && u.hostname !== 'vizyon2026.vercel.app') return;
+      if (u.origin !== location.origin && u.hostname !== 'www.aethrion.dev') return;
       var routeMap = {
         './vizyon-ai.html': './aethrion-ai.html',
         './vizyon-al.html': './aethrion-assistant.html',
         './vizyonekibi.html': './aethrion-ekibi.html'
       };
       if (routeMap[u.pathname]) a.setAttribute('href', routeMap[u.pathname] + u.search + u.hash);
-      else if (u.hostname === 'vizyon2026.vercel.app' && u.pathname !== '/') {
+      else if (u.hostname === 'www.aethrion.dev' && u.pathname !== '/') {
         a.setAttribute('href', u.pathname + u.search + u.hash);
       }
     } catch (e) {}
