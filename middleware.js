@@ -12,7 +12,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 // SENTRIX_MANAGED_ADAPTER — generated per verified property by SENTRIX.
 const GENERATED_SITE_ID = "__SENTRIX_SITE_ID__";
-const GENERATED_HOST = "vizyon2026.vercel.app";
+const GENERATED_HOST = "www.aethrion.dev";
 function siteIdValue() {
   return String(process.env["SENTRIX_SITE_ID"] || (GENERATED_SITE_ID.startsWith("__") ? "" : GENERATED_SITE_ID)).trim();
 }
