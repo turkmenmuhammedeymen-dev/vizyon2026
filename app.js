@@ -279,6 +279,7 @@
       try { global.onAethrionLoginSuccess(global.Parse.User.current()); } catch (e) {}
     }
     try { global.dispatchEvent(new CustomEvent('aethrion:authenticated', { detail: { user: global.Parse.User.current() } })); } catch (e) {}
+    try { var current = global.Parse.User.current(); global.dispatchEvent(new CustomEvent('emsyllis:auth-state', { detail: { app: 'aethrion', authenticated: true, displayName: current && (current.get('name') || current.get('username') || current.get('email')) || 'AETHRION kullanıcısı' } })); } catch (e) {}
   }
 
   if (typeof global.handleRegister !== 'function') {
@@ -389,6 +390,7 @@
   if (typeof global.logout !== 'function') {
     global.logout = async function () {
       try { if (global.Parse && global.Parse.User) await global.Parse.User.logOut(); } catch (e) {}
+      try { global.dispatchEvent(new CustomEvent('emsyllis:auth-state', { detail: { app: 'aethrion', authenticated: false } })); } catch (e) {}
       authModal(true);
       global.switchTab('login');
       if (byId('dashboardArea')) byId('dashboardArea').style.display = 'none';
