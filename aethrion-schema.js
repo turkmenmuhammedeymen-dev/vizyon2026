@@ -54,7 +54,7 @@
 
   if (document.querySelector('script[data-aethrion-jsonld="true"]') || hasAethrionGraph()) return;
 
-  var siteUrl = 'https://vizyon2026.vercel.app/';
+  var siteUrl = 'https://www.aethrion.dev/';
   var graph = {
     '@context': 'https://schema.org',
     '@graph': [
