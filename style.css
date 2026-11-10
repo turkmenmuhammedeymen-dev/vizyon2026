@@ -21202,3 +21202,11 @@ html, body { max-width:100%; overflow-x:clip; }
 @media (prefers-reduced-motion: reduce) {
     .tech-scroll { animation: none !important; transform: none !important; }
 }
+
+/* Keep the repeated marquee cycle visually identical across both halves. */
+.tech-item:nth-child(4n + 2) > i,
+.tech-item:nth-child(4n + 3) > i,
+.tech-item:nth-child(4n + 4) > i {
+    color: #f5d878;
+    filter: drop-shadow(0 0 7px rgba(232,197,85,0.45));
+}
