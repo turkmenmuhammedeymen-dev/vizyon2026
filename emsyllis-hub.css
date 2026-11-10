@@ -11,3 +11,7 @@
 #authModal .notice,.modal-card .notice,.error-msg{font-size:13px!important;line-height:1.5}
 #emsyllis-hub-launcher .eh-register{margin-top:8px;background:transparent;border:1px solid #7187a5;color:#e8eef8}
 @media(max-width:600px){#authModal,.modal{padding:12px}#authModal .modal-card,.modal-card,#login-box,.reg-box{width:min(100%,440px)!important;max-width:100%!important;padding:22px!important;border-radius:18px!important}}
+
+/* EMSYLLIS local account-state indicator (not an SSO session claim). */
+#emsyllis-hub-launcher .eh-auth-state{margin:14px 0 16px;padding:11px 13px;border:1px solid rgba(157,187,229,.2);border-radius:11px;background:rgba(120,150,190,.08);color:#c9d7e9;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+#emsyllis-hub-launcher .eh-auth-state[data-authenticated="true"]{border-color:rgba(91,190,151,.34);color:#b8f0d8;background:rgba(52,160,118,.09)}
