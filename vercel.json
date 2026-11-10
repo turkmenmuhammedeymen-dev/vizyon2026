@@ -41,5 +41,18 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "destination": "https://www.aethrion.dev/:path*",
+      "statusCode": 308,
+      "has": [
+        {
+          "type": "host",
+          "value": "vizyon2026.vercel.app"
+        }
+      ]
+    }
   ]
 }
