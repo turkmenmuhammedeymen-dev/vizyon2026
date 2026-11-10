@@ -12780,3 +12780,6 @@ Parse.Cloud.define('aethrionConnectorProxy', async function (request) {
         return { success: false, error: _aeSafeMsg(e) };
     }
 });
+
+// EMSYLLIS ID account-linking bridge (server-side; no cross-app session minting).
+require('./emsyllis-identity.js');
