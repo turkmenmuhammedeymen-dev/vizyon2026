@@ -20,3 +20,12 @@ AETHRION currently uses its own Parse application and existing Parse sessions. K
 - Keep SSO disabled until Back4App confirms adapter support and the complete flow passes tests.
 
 The current `emsyllis:auth-state` event is only a UI status signal; it is not proof of EMSYLLIS identity.
+
+
+## Implemented Cloud Code (2026-11-10)
+
+`back4app/main.js` now loads `back4app/emsyllis-identity.js`. The destination functions are `emsyllisLinkLocalAccount`, `emsyllisGetLinkedIdentity`, and `emsyllisUnlinkLocalAccount`. They require an already-authenticated AETHRION user, verify a short-lived RS256 assertion whose audience is `aethrion`, and store only the immutable EMSYLLIS subject. Account linking never uses email matching and never changes passwords or Parse sessions.
+
+Set `EMSYLLIS_ID_PUBLIC_KEY` in AETHRION Back4App Cloud Code server environment. The matching private key stays only in EMSYLLIS Back4App server environment as `EMSYLLIS_ID_PRIVATE_KEY`. Never put either private key or Master Key in the repository or browser.
+
+This is account linking, not seamless SSO. A supported Parse authentication adapter is still required to let EMSYLLIS sign a user into AETHRION without a separate local login. Existing AETHRION login, registration, recovery and data remain unchanged.
