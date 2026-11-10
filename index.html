@@ -37,6 +37,19 @@
   "@graph": [
     {
       "@type": "Organization",
+      "@id": "https://emsyllis.tech/#organization",
+      "name": "EMSYLLIS",
+      "alternateName": "EMSYLLIS Group",
+      "url": "https://emsyllis.tech/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://emsyllis.tech/assets/brand-mark.svg"
+      },
+      "email": "emsyllis.contact@gmail.com",
+      "description": "Independent technology and innovation umbrella brand for a portfolio of software, artificial intelligence, digital trust and emerging-technology projects."
+    },
+    {
+      "@type": "Organization",
       "@id": "https://www.aethrion.dev/#organization",
       "name": "AETHRION",
       "alternateName": [
@@ -72,7 +85,10 @@
         "es-ES",
         "ru-RU",
         "fr-FR"
-      ]
+      ],
+      "parentOrganization": {
+        "@id": "https://emsyllis.tech/#organization"
+      }
     },
     {
       "@type": "WebSite",
@@ -104,7 +120,7 @@
         "@id": "https://www.aethrion.dev/#app"
       },
       "inLanguage": "tr-TR",
-      "dateModified": "2026-10-23"
+      "dateModified": "2026-11-10"
     },
     {
       "@type": "SoftwareApplication",
@@ -135,7 +151,7 @@
         "Job listings and productivity workflows",
         "Account registration, sign-in and account verification"
       ],
-      "dateModified": "2026-10-23"
+      "dateModified": "2026-11-10"
     }
   ]
 }
@@ -1624,9 +1640,11 @@ def root():
         </div>
         <div class="footer-bottom">
             <div class="footer-copy">© 2027 AETHRION. <span>AETHRION Ekibi</span> güvencesiyle. 28 AI Modeli · v1.0.0 · <em style="color:var(--accent2); font-style:italic;">Intelligence Without Limits.</em></div>
-            <div class="EMSYLLIS-signature" style="text-align:center;margin-top:8px;font-size:11px;letter-spacing:1.2px;color:var(--text3);">An EMSYLLIS project · <strong style="color:var(--accent2);">Built by EMSYLLIS</strong> · Beyond Every Boundary.</div>
+            <div class="EMSYLLIS-signature" style="text-align:center;margin-top:8px;font-size:11px;letter-spacing:1.2px;color:var(--text3);">An EMSYLLIS project · <strong style="color:var(--accent2);">Built by EMSYLLIS</strong> · <a href="https://emsyllis.tech/" target="_blank" rel="noopener" style="color:var(--accent2);">EMSYLLIS Group</a> · <a href="mailto:emsyllis.contact@gmail.com" style="color:var(--accent2);">emsyllis.contact@gmail.com</a></div>
             <div class="footer-badges" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                 <a class="support-link" href="mailto:aethrion.official@gmail.com">📧 DESTEK & İLETİŞİM</a>
+                <a class="support-link" href="https://emsyllis.tech/" target="_blank" rel="noopener">🏢 EMSYLLIS Group</a>
+                <a class="support-link" href="mailto:emsyllis.contact@gmail.com">✉ EMSYLLIS İLETİŞİM</a>
                 <a href="https://whatsapp.com/channel/0029VbCpnvuG8l5FQVQMLy1U" target="_blank" style="display:inline-flex; align-items:center; gap:8px; padding:11px 26px; background:#25D366; border:1px solid #25D366; border-radius:40px; color:#fff; cursor:pointer; text-decoration:none; font-size:13px; font-weight:600; box-shadow: 0 0 25px rgba(37,211,102,0.4);"><i class="fab fa-whatsapp" style="font-size:18px;"></i> WhatsApp Kanalımız</a>
                 <a href="https://www.instagram.com/aethrion.official/" target="_blank" style="display:inline-flex; align-items:center; gap:8px; padding:11px 26px; background:linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); border:1px solid #dc2743; border-radius:40px; color:#fff; cursor:pointer; text-decoration:none; font-size:13px; font-weight:600; box-shadow: 0 0 25px rgba(220,39,67,0.4);"><i class="fab fa-instagram" style="font-size:18px;"></i> Instagram Hesabımız</a>
                 <button class="btn-secondary btn-sm" onclick="window.contactFounder()" style="font-size:12px; padding:7px 18px;">👑 Kurucu ile İletişime Geç</button>
