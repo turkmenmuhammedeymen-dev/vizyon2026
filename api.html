@@ -751,7 +751,7 @@ console.log(result.maskedKey);  <span class="comment">// A27-XXXX•••••
             <h3>🌐 REST ile Kullanım (cURL)</h3>
             <div class="code-block">
                 <span class="code-lang">Bash</span>
-curl -X POST <span class="string">"https://vizyon2026.vercel.app/api/v27ApiRest"</span> \
+curl -X POST <span class="string">"https://www.aethrion.dev/api/v27ApiRest"</span> \
   -H <span class="string">"Content-Type: application/json"</span> \
   -H <span class="string">"X-A27-Api-Key: A27-XXXX-XXXX-XXXX-XXXX"</span> \
   -d <span class="string">'{"prompt": "Merhaba, nasılsın?", "lang": "tr"}'</span>
@@ -765,7 +765,7 @@ curl -X POST <span class="string">"https://vizyon2026.vercel.app/api/v27ApiRest"
 <span class="keyword">class</span> <span class="function">V27Bot</span>:
     <span class="keyword">def</span> <span class="function">__init__</span>(self, api_key):
         self.api_key = api_key
-        self.url = <span class="string">'https://vizyon2026.vercel.app/api/v27ApiRest'</span>
+        self.url = <span class="string">'https://www.aethrion.dev/api/v27ApiRest'</span>
     
     <span class="keyword">def</span> <span class="function">sor</span>(self, prompt, lang=<span class="string">'tr'</span>):
         response = requests.post(
@@ -2479,7 +2479,7 @@ localStorage.setItem(<span class="string">'v27_key'</span>, apiKey.plainKey);
 
 <span class="comment">// 3. Kendi backend'inden çağır</span>
 <span class="keyword">async function</span> <span class="function">chat</span>(message) {
-  <span class="keyword">const</span> res = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'https://vizyon2026.vercel.app/api/v27ApiRest'</span>, {
+  <span class="keyword">const</span> res = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'https://www.aethrion.dev/api/v27ApiRest'</span>, {
     method: <span class="string">'POST'</span>,
     headers: {
       <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span>,
@@ -2533,7 +2533,7 @@ console.log(<span class="string">'İndir:'</span>, presentation.fileDownloadUrl)
                 </div>
                 <div class="endpoint-card" style="cursor:default;">
                     <div class="name">🌐 Web</div>
-                    <div class="desc"><a href="https://vizyon2026.vercel.app">vizyon2026.vercel.app</a></div>
+                    <div class="desc"><a href="https://www.aethrion.dev">www.aethrion.dev</a></div>
                 </div>
                 <div class="endpoint-card" style="cursor:default;">
                     <div class="name">📖 Bana Öğret</div>
