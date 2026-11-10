@@ -1,6 +1,6 @@
 /**
  * AETHRION — JSON-LD structured data fallback
- * Version: 2026-10-23
+ * Version: 2026-11-10
  *
  * The homepage contains its primary, crawlable JSON-LD graph inline. This file
  * must not append a second Organization/WebSite graph when that inline graph
@@ -58,11 +58,13 @@
   var graph = {
     '@context': 'https://schema.org',
     '@graph': [
+      {"@type":"Organization","@id":"https://emsyllis.tech/#organization","name":"EMSYLLIS","alternateName":"EMSYLLIS Group","url":"https://emsyllis.tech/","logo":{"@type":"ImageObject","url":"https://emsyllis.tech/assets/brand-mark.svg"},"email":"emsyllis.contact@gmail.com","description":"Independent technology and innovation umbrella brand for a portfolio of software, artificial intelligence, digital trust and emerging-technology projects."},
       {
         '@type': 'Organization',
         '@id': siteUrl + '#organization',
         name: 'AETHRION',
         url: siteUrl,
+        parentOrganization: { '@id': 'https://emsyllis.tech/#organization' },
         description: 'A browser-based AI, developer and creative productivity ecosystem.',
         logo: { '@type': 'ImageObject', url: siteUrl + 'logo.svg' },
         sameAs: [
