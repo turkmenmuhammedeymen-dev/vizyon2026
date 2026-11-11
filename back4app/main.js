@@ -3320,7 +3320,7 @@ Parse.Cloud.define("aethrionWorkforceRun", async function (request) {
         ].concat(contextParts).join('\\n') + '\\n\\nKullanıcı görevi: ' + task;
         try {
             var result = await Parse.Cloud.run('aethrionChat', { message: specialistPrompt, mode: 'agent' }, { sessionToken: sessionToken });
-            if (!result || result.success !== true) return { workerId: worker.id, workerName: worker.name, department: worker.department, allowedTools: _aethrionWorkforceAllowedTools(worker), usedTools: [], success: false, error: 'Uzman yanıtı alınamadı.' };
+            if (!result || result.success !== true) return { workerId: worker.id, workerName: worker.name, department: worker.department, allowedTools: _aethrionWorkforceAllowedTools(worker), usedTools: [], success: false, error: String((result && result.error) || 'AI sağlayıcısı yanıt üretemedi.').slice(0, 220), errorCode: String((result && result.code) || 'AI_UNAVAILABLE').slice(0, 40) };
             return { workerId: worker.id, workerName: worker.name, department: worker.department, allowedTools: _aethrionWorkforceAllowedTools(worker), usedTools: (researchContext && _aethrionWorkforceAllowedTools(worker).indexOf('web_search') !== -1 ? ['web_search'] : []).concat(fileUsed ? ['file_analysis'] : []), success: true, reply: result.reply || '' };
         } catch (error) {
             console.warn('[AETHRION Workforce] Worker failed:', worker.id, error && error.message);
@@ -3717,11 +3717,11 @@ Parse.Cloud.define('aethrionOpsRun', async function (request) {
             ].concat(healthText ? ['SİSTEM SAĞLIK VERİSİ\n<HEALTH_DATA>\n' + healthText + '\n</HEALTH_DATA>'] : []).join('\n') + '\n\nGörev: ' + task;
             try {
                 var r = await ask(prompt);
-                if (!r || r.success !== true) return { workerId: worker.id, workerName: worker.name, department: worker.department, success: false, error: 'Çalışan geçici olarak yanıt veremedi.' };
+                if (!r || r.success !== true) return { workerId: worker.id, workerName: worker.name, department: worker.department, success: false, error: String((r && r.error) || 'AI sağlayıcısı yanıt üretemedi.').slice(0, 220), errorCode: String((r && r.code) || 'AI_UNAVAILABLE').slice(0, 40) };
                 return { workerId: worker.id, workerName: worker.name, department: worker.department, success: true, reply: String(r.reply || r.message || '').slice(0, 6000) };
             } catch (e) {
                 console.warn('[AETHRION Ops] worker failed:', worker.id, e && e.message);
-                return { workerId: worker.id, workerName: worker.name, department: worker.department, success: false, error: 'Çalışan geçici olarak yanıt veremedi.' };
+                return { workerId: worker.id, workerName: worker.name, department: worker.department, success: false, error: _aeSafeMsg(e), errorCode: String((e && (e.code || e.codeName)) || 'WORKER_CALL_FAILED').slice(0, 40) };
             }
         }));
         results = results.concat(out);
@@ -3731,12 +3731,12 @@ Parse.Cloud.define('aethrionOpsRun', async function (request) {
     for (var ri = 0; ri < results.length; ri++) {
         try { await _aethrionOpsTouchWorker(results[ri].workerId, { last_run_at: nowRun, last_status: results[ri].success ? 'ok' : 'fail', last_summary: String(task).slice(0, 120), 'runs+': 1 }); } catch (e) { /* durum yazılamadıysa görev yine döner */ }
     }
-    var brief = '';
+    var brief = '', directorError = '';
     if (ok.length) {
         try {
             var dir = await ask(['AETHRION OPERASYON YÖNETMENİ', 'Aşağıdaki çalışan raporlarını birleştir. Çıktı: 1) Genel durum (2-3 cümle), 2) Öncelik sırasıyla en fazla 7 eylem (kim yapacak, ne kadar acil), 3) Belirsizlikler. Rapor dışında bilgi uydurma; hiçbir dış işlem yapıldığını söyleme. Türkçe yaz.', 'GÖREV: ' + task, ok.map(function (r) { return '--- ' + r.workerName + ' ---\n' + r.reply.slice(0, 2500); }).join('\n\n')].join('\n\n'));
             if (dir && dir.success === true) brief = String(dir.reply || dir.message || '').slice(0, 7000);
-        } catch (e) { console.warn('[AETHRION Ops] director synthesis failed:', e && e.message); }
+        } catch (e) { directorError = _aeSafeMsg(e); console.warn('[AETHRION Ops] director synthesis failed:', directorError); }
     }
     var state = ok.length === results.length ? 'completed' : (ok.length ? 'partial' : 'failed');
     try {
@@ -3745,7 +3745,7 @@ Parse.Cloud.define('aethrionOpsRun', async function (request) {
         a.set('worker_count', results.length); a.set('successful_workers', ok.length); a.set('failed_workers', results.length - ok.length); a.set('health_used', !!health); a.set('created_at', new Date());
         a.setACL(new Parse.ACL(user)); await a.save(null, { useMasterKey: true });
     } catch (e) { console.warn('[AETHRION Ops] audit save failed:', e && e.message); }
-    return { success: ok.length > 0, taskId: taskId, taskState: state, director: AETHRION_OPS_DIRECTOR.name, directorPlan: directorPlan, brief: brief, health: health, externalActionsExecuted: false, workers: results };
+    return { success: ok.length > 0, taskId: taskId, taskState: state, director: AETHRION_OPS_DIRECTOR.name, directorPlan: directorPlan, brief: brief, directorError: directorError, health: health, externalActionsExecuted: false, workers: results };
 });
 
 Parse.Cloud.define("vizyonAlDeveloper", async function (request) {
