@@ -22,11 +22,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
+          package-manager-cache: false
       - name: Run operations round
         env:
           SITE_URL: ${{ vars.SITE_URL }}
@@ -37,7 +38,7 @@ jobs:
         run: node scripts/ops-team-runner.js
       - name: Upload report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ops-report
           path: ops-reports/latest.json
