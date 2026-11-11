@@ -3568,6 +3568,7 @@ async function _aethrionOpsHealthProbe() {
 
 Parse.Cloud.define('aethrionOpsCatalog', async function (request) {
     _aethrionOpsRequireStaff(request);
+    var opsIngestToken = await getAethrionConfigValue('AETHRION_OPS_INGEST_TOKEN');
     var states = await _aethrionOpsStateMap();
     function withState(w) { var st = states[w.id] || {}; return Object.assign({}, w, { state: st.state || 'active', lastRunAt: st.lastRunAt || null, lastStatus: st.lastStatus || null, lastSummary: st.lastSummary || null, runs: st.runs || 0 }); }
     var workers = AETHRION_OPS_WORKERS.map(withState);
@@ -3577,7 +3578,7 @@ Parse.Cloud.define('aethrionOpsCatalog', async function (request) {
         director: withState(AETHRION_OPS_DIRECTOR),
         departments: Object.keys(AETHRION_OPS_DEPARTMENTS),
         workers: workers, maxWorkersPerTask: 6,
-        ingestConfigured: !!process.env.AETHRION_OPS_INGEST_TOKEN,
+        ingestConfigured: (function () { return !!(opsIngestToken && String(opsIngestToken).trim().length >= 24); })(),
         executionMode: 'specialist-llm-report', externalActionsEnabled: false
     };
 });
@@ -3600,12 +3601,16 @@ Parse.Cloud.define('aethrionOpsSetState', async function (request) {
 /* GitHub Actions turu rapor gönderir. Kimlik: Back4App ortam değişkeni AETHRION_OPS_INGEST_TOKEN ile aynı gizli anahtar. */
 Parse.Cloud.define('aethrionOpsIngest', async function (request) {
     var params = request.params || {};
-    var expected = process.env.AETHRION_OPS_INGEST_TOKEN || '';
-    var given = typeof params.token === 'string' ? params.token : '';
+    // Use the shared resolver: private runtime env first, Parse.Config as compatibility fallback.
+    // This prevents the ingest endpoint from ignoring a token configured in Back4App Config.
+    var expectedValue = await getAethrionConfigValue('AETHRION_OPS_INGEST_TOKEN');
+    var expected = typeof expectedValue === 'string' ? expectedValue.trim() : String(expectedValue || '').trim();
+    var given = typeof params.token === 'string' ? params.token.trim() : '';
     await enforceRateLimitStrict('aethrionOpsIngest', 60, 60 * 1000);
     var nodeCrypto = require('crypto');
+    if (!expected || expected.length < 24 || !given || given.length < 24) throw new Error('Yetkisiz.');
     var a = nodeCrypto.createHash('sha256').update(expected).digest(), b = nodeCrypto.createHash('sha256').update(given).digest();
-    if (!expected || expected.length < 24 || !nodeCrypto.timingSafeEqual(a, b)) throw new Error('Yetkisiz.');
+    if (!nodeCrypto.timingSafeEqual(a, b)) throw new Error('Yetkisiz.');
     var rep = params.report;
     if (!rep || typeof rep !== 'object' || !Array.isArray(rep.findings)) throw new Error('Rapor biçimi geçersiz.');
     var valid = {}; AETHRION_OPS_WORKERS.forEach(function (w) { valid[w.id] = w; });
