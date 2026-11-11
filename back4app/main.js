@@ -3578,7 +3578,7 @@ Parse.Cloud.define('aethrionOpsCatalog', async function (request) {
         director: withState(AETHRION_OPS_DIRECTOR),
         departments: Object.keys(AETHRION_OPS_DEPARTMENTS),
         workers: workers, maxWorkersPerTask: 6,
-        ingestConfigured: (function () { return !!(opsIngestToken && String(opsIngestToken).trim().length >= 24); })(),
+        ingestConfigured: !!(opsIngestToken && String(opsIngestToken).trim().length >= 24),
         executionMode: 'specialist-llm-report', externalActionsEnabled: false
     };
 });
