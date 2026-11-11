@@ -1853,7 +1853,7 @@ Parse.Cloud.define("callGroq", async function (request) {
             method: "POST",
             headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                model: "llama-3.3-70b-instruct",
+                model: "openai/gpt-oss-120b",
                 messages: [{ role: 'user', content: prompt }],
                 temperature: 0.7, max_tokens: 1000
             })
@@ -2058,9 +2058,8 @@ Parse.Cloud.define("callLocalLlama", async function (request) {
         (isCodeModel ? 'KOD MODU: Çalışan kod ver. ```dil ... ``` şeklinde yaz.\n' : 'SOHBET MODU: Doğal sohbet et.\n');
 
     try {
-        var response = await Parse.Cloud.httpRequest({
+        var response = await fetch(localUrl + '/ollama/v1/chat/completions', {
             method: 'POST',
-            url: localUrl + '/ollama/v1/chat/completions',
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer ' + gatewayToken,
@@ -2080,12 +2079,13 @@ Parse.Cloud.define("callLocalLlama", async function (request) {
                 presence_penalty: 0.1,
                 frequency_penalty: 0.1
             }),
-            timeout: 10000
+            signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(10000) : undefined
         });
-
-        var rawText = '';
-        if (response && response.text) rawText = response.text;
-        else if (response && response.buffer) rawText = response.buffer.toString();
+        var rawText = await response.text();
+        if (!response.ok) {
+            console.error('❌ Ollama gateway HTTP ' + response.status + ': ' + rawText.slice(0, 300));
+            return null;
+        }
 
         if (!rawText || rawText.length === 0) { console.error('❌ Ollama boş yanıt'); return null; }
         var data;
@@ -2123,9 +2123,8 @@ Parse.Cloud.define("callAethrionLocalLLM", async function (request) {
     try { localUrl = await _aethrionValidatePublicHttpsBaseUrl(localUrl, 'AETHRION-LLM gateway'); }
     catch (urlError) { console.warn('[AETHRION SSRF Guard] AETHRION-LLM gateway rejected by URL policy.'); return null; }
     try {
-        var response = await Parse.Cloud.httpRequest({
+        var response = await fetch(localUrl + '/llm/generate', {
             method: 'POST',
-            url: localUrl + '/llm/generate',
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer ' + gatewayToken
@@ -2135,9 +2134,13 @@ Parse.Cloud.define("callAethrionLocalLLM", async function (request) {
                 max_new_tokens: 256,
                 temperature: 0.7
             }),
-            timeout: 12000
+            signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(12000) : undefined
         });
-        var rawText = response && response.text ? response.text : (response && response.buffer ? response.buffer.toString() : '');
+        var rawText = await response.text();
+        if (!response.ok) {
+            console.warn('[AETHRION-LLM] Gateway HTTP ' + response.status + ': ' + rawText.slice(0, 240));
+            return null;
+        }
         if (!rawText) return null;
         var data = JSON.parse(rawText);
         return data && typeof data.text === 'string' && data.text.trim() ? data.text.trim() : null;
@@ -2198,25 +2201,32 @@ Parse.Cloud.define("callNvidiaNIM", async function (request) {
     var systemPrompt = 'Sen AETHRION AI\'sın. Türkçe konuşan, samimi ve yardımsever bir yapay zeka asistanısın.\nKESİN KURAL: HER ZAMAN TÜRKÇE CEVAP VER.\nDoğal ve akıcı Türkçe kullan. Kısa, net ve öz ol.';
 
     try {
-        var response = await fetch(baseUrl + '/chat/completions', {
-            method: 'POST',
-            headers: {
-                'Authorization': 'Bearer ' + apiKey,
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify({
-                model: modelId,
-                messages: [
-                    { role: 'system', content: systemPrompt },
-                    { role: 'user', content: prompt }
-                ],
-                temperature: 0.55,
-                top_p: 0.95,
-                max_tokens: maxTokens,
-                stream: false
-            })
+        var requestBody = JSON.stringify({
+            model: modelId,
+            messages: [
+                { role: 'system', content: systemPrompt },
+                { role: 'user', content: prompt }
+            ],
+            temperature: 0.55,
+            top_p: 0.95,
+            max_tokens: maxTokens,
+            stream: false
         });
+        var requestHeaders = {
+            'Authorization': 'Bearer ' + apiKey,
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        };
+        var response = await fetch(baseUrl + '/chat/completions', {
+            method: 'POST', headers: requestHeaders, body: requestBody
+        });
+        var officialNimBase = 'https://integrate.api.nvidia.com/v1';
+        if (response.status === 404 && baseUrl !== officialNimBase) {
+            console.warn('[NVIDIA NIM] Configured endpoint returned 404; retrying official hosted endpoint.');
+            response = await fetch(officialNimBase + '/chat/completions', {
+                method: 'POST', headers: requestHeaders, body: requestBody
+            });
+        }
         var rawText = await response.text();
         if (!rawText || rawText.length === 0) return null;
         var data;
@@ -2509,9 +2519,13 @@ Parse.Cloud.define("superAI", async function (request) {
 
     // KATMAN 2: NVIDIA NIM
     var nvidiaModels = [
-        'meta/llama-3.3-70b-instruct','meta/llama-3.1-8b-instruct','qwen/qwen2.5-7b-instruct',
-        'qwen/qwen2.5-coder-32b-instruct','deepseek-ai/deepseek-r1-distill-llama-8b',
-        'google/gemma-2-2b-instruct','microsoft/phi-3.5-moe-instruct'
+        'deepseek-ai/deepseek-v4-flash',
+        'meta/llama-3.3-70b-instruct',
+        'meta/llama-3.2-3b-instruct',
+        'microsoft/phi-4-mini-instruct',
+        'qwen/qwen3-next-80b-a3b-instruct',
+        'openai/gpt-oss-20b',
+        'nvidia/nemotron-3-nano-30b-a3b'
     ];
 
     var nvidiaKey = await getAPIKey('NVIDIA_API_KEY');
@@ -3543,9 +3557,13 @@ async function _aethrionOpsHealthProbe() {
     var pages = await Promise.all(AETHRION_OPS_PROBE_PAGES.map(async function (page) {
         var t0 = Date.now();
         try {
-            var r = await Parse.Cloud.httpRequest({ url: base + page, method: 'GET', timeout: 10000, followRedirects: true });
-            var h = r.headers || {};
-            return { page: page, status: r.status, ms: Date.now() - t0, bytes: String(r.text || '').length, csp: !!(h['content-security-policy']), hsts: !!(h['strict-transport-security']), nosniff: String(h['x-content-type-options'] || '').toLowerCase() === 'nosniff' };
+            var r = await fetch(base + page, {
+                method: 'GET', redirect: 'follow',
+                signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(10000) : undefined
+            });
+            var pageBody = await r.text();
+            var h = r.headers;
+            return { page: page, status: r.status, ms: Date.now() - t0, bytes: pageBody.length, csp: !!h.get('content-security-policy'), hsts: !!h.get('strict-transport-security'), nosniff: String(h.get('x-content-type-options') || '').toLowerCase() === 'nosniff' };
         } catch (e) {
             return { page: page, status: (e && e.status) || 0, ms: Date.now() - t0, error: _aeSafeMsg(e) };
         }
@@ -12888,15 +12906,24 @@ Parse.Cloud.define('aethrionConnectorProxy', async function (request) {
         if (spec.write && p.confirmed !== true) throw new Error('Yazma eylemi için açık onay gerekir.');
         if (spec.custom) spec.url = await _connAssertPublicHttps(spec.url);
         if (spec.putFile) {
-            try {
-                var cur = await Parse.Cloud.httpRequest({ method: 'GET', url: spec.getUrl, headers: spec.h, timeout: 15000, followRedirects: false });
-                if (cur && cur.data && cur.data.sha) spec.body.sha = cur.data.sha;
-            } catch (ge) { if (!(ge && ge.status === 404)) throw ge; }
+            var currentResponse = await fetch(spec.getUrl, {
+                method: 'GET', headers: spec.h, redirect: 'manual',
+                signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(15000) : undefined
+            });
+            if (currentResponse.status === 200) {
+                var currentData = await currentResponse.json();
+                if (currentData && currentData.sha) spec.body.sha = currentData.sha;
+            } else if (currentResponse.status !== 404) {
+                throw new Error('GitHub mevcut dosya kontrolü HTTP ' + currentResponse.status);
+            }
         }
-        var opts = { method: spec.m, url: spec.url, headers: spec.h, timeout: 15000, followRedirects: false };
+        var opts = { method: spec.m, headers: spec.h, redirect: 'manual' };
         if (spec.body) opts.body = JSON.stringify(spec.body);
-        var res = await Parse.Cloud.httpRequest(opts);
-        var out = typeof res.text === 'string' ? res.text : JSON.stringify(res.data || '');
+        var res = await fetch(spec.url, Object.assign(opts, {
+            signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(15000) : undefined
+        }));
+        var out = await res.text();
+        if (!res.ok) return { success: false, status: res.status, error: 'Hizmet ' + res.status + ' döndürdü.' + (res.status === 401 || res.status === 403 ? ' Belirteç veya izinleri kontrol et.' : '') };
         return { success: true, status: res.status, truncated: out.length > _CONN_MAX_BYTES, data: out.slice(0, _CONN_MAX_BYTES) };
     } catch (e) {
         if (e && e.status) return { success: false, status: e.status, error: 'Hizmet ' + e.status + ' döndürdü.' + (e.status === 401 || e.status === 403 ? ' Belirteç veya izinleri kontrol et.' : '') };
