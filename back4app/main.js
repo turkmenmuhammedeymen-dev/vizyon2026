@@ -2037,7 +2037,7 @@ Parse.Cloud.define("callLocalLlama", async function (request) {
     var prompt = request.params.prompt;
     var modelName = request.params.model || 'qwen2.5:3b';
     var localUrl = await getAPIKey('COLAB_LLAMA_URL');
-    var gatewayToken = _aethrionReadPrivateEnv('COLAB_LLAMA_TOKEN') || _aethrionReadPrivateEnv('AETHRION_GATEWAY_TOKEN') || _aethrionReadPrivateEnv('OLLAMA_GATEWAY_TOKEN');
+    var gatewayToken = await getAPIKey('COLAB_LLAMA_TOKEN');
     if (!localUrl) { console.log('⚠️ COLAB_LLAMA_URL yok, Ollama atlanıyor.'); return null; }
     if (!gatewayToken) { console.warn('⚠️ COLAB_LLAMA_TOKEN özel sunucu değişkeni eksik; Ollama atlanıyor.'); return null; }
     try { localUrl = await _aethrionValidatePublicHttpsBaseUrl(localUrl, 'Ollama gateway'); }
@@ -2118,7 +2118,7 @@ Parse.Cloud.define("callAethrionLocalLLM", async function (request) {
     var prompt = String((request.params && request.params.prompt) || '').trim();
     if (!prompt) return null;
     var localUrl = await getAPIKey('COLAB_LLAMA_URL');
-    var gatewayToken = _aethrionReadPrivateEnv('COLAB_LLAMA_TOKEN') || _aethrionReadPrivateEnv('AETHRION_GATEWAY_TOKEN') || _aethrionReadPrivateEnv('OLLAMA_GATEWAY_TOKEN');
+    var gatewayToken = await getAPIKey('COLAB_LLAMA_TOKEN');
     if (!localUrl || !gatewayToken) return null;
     try { localUrl = await _aethrionValidatePublicHttpsBaseUrl(localUrl, 'AETHRION-LLM gateway'); }
     catch (urlError) { console.warn('[AETHRION SSRF Guard] AETHRION-LLM gateway rejected by URL policy.'); return null; }
@@ -2469,7 +2469,7 @@ Parse.Cloud.define("superAI", async function (request) {
 
     // AETHRION-LLM is attempted first in automatic mode when a trained checkpoint is available.
     var gatewayUrl = await getAPIKey('COLAB_LLAMA_URL');
-    var gatewayToken = _aethrionReadPrivateEnv('COLAB_LLAMA_TOKEN') || _aethrionReadPrivateEnv('AETHRION_GATEWAY_TOKEN') || _aethrionReadPrivateEnv('OLLAMA_GATEWAY_TOKEN');
+    var gatewayToken = await getAPIKey('COLAB_LLAMA_TOKEN');
     var ollamaModels = [
         'deepseek-r1:1.5b', 'qwen2.5:3b', 'llama3.2:1b', 'gemma2:2b', 'phi3.5',
         'mistral:7b', 'qwen2.5-coder:1.5b', 'qwen3:4b', 'qwen3:8b', 'gemma3:4b',
