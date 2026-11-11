@@ -132,6 +132,16 @@
       rooms += '<div class="aeop-room"><div class="aeop-room-h" style="color:' + (DEPT_COLOR[dn] || '#cfe0fb') + '"><i style="background:' + (DEPT_COLOR[dn] || '#4d94ff') + '"></i>' + esc(dn) + '<span>' + on + '/' + l.length + ' aktif</span></div><div class="aeop-floor">' + l.map(desk).join('') + '</div></div>';
     });
     var lastTour = rep ? ago(rep.checkedAt) : 'henüz yok';
+    var audits = act && Array.isArray(act.audits) ? act.audits : [];
+    var auditHtml = '<div class="aeop-card"><h3>Son görevler ve analiz kayıtları</h3>'
+      + (audits.length ? '<div class="aeop-find">' + audits.map(function (a) {
+        var stateLabel = a.state === 'completed' ? 'Tamamlandı' : (a.state === 'partial' ? 'Kısmi' : 'Başarısız');
+        var stateClass = a.state === 'completed' ? 'aeop-ok' : (a.state === 'partial' ? 'aeop-warn' : 'aeop-bad');
+        var names = (a.workers || []).map(function (id) { var worker = byId(id); return worker ? worker.name : id; }).join(', ');
+        return '<div><b class="' + stateClass + '">' + stateLabel + '</b> ' + esc(a.ok || 0) + ' başarılı · ' + esc(a.failed || 0) + ' başarısız'
+          + '<br><span class="aeop-note">' + esc(names || 'Çalışan bilgisi yok') + ' · ' + esc(a.at ? new Date(a.at).toLocaleString('tr-TR') : 'Tarih yok') + '</span></div>';
+      }).join('') + '</div>' : '<p class="aeop-note">Henüz görev geçmişi bulunmuyor veya geçmiş kayıtları okunamadı.</p>')
+      + '</div>';
     S.body.innerHTML = '<div class="aeop">'
       + '<div class="aeop-stats"><div class="aeop-stat"><b>' + (cat.workerCount + 1) + '</b><small>çalışan + yönetmen</small></div><div class="aeop-stat"><b>' + n.active + '</b><small>aktif</small></div><div class="aeop-stat"><b>' + (n.disabled + n.stopped) + '</b><small>devre dışı / kapalı</small></div>'
       + '<div class="aeop-stat"><b>' + (rep ? rep.summary.fail + rep.summary.warn : '—') + '</b><small>açık bulgu (GitHub turu)</small></div><div class="aeop-stat"><b style="font-size:16px;line-height:1.7">' + esc(lastTour) + '</b><small>son arka plan turu</small></div></div>'
@@ -147,6 +157,7 @@
       + '<div class="aeop-row"><button class="aeop-btn pri" id="aeopRun">Yönetmene ver</button><span class="aeop-note" id="aeopSel"></span></div><div id="aeopOut"></div></div>'
       + '<div class="aeop-card"><h3>Canlı terminal</h3><div class="aeop-term" id="aeopTerm" role="log" aria-live="polite"></div></div>'
       + '<div class="aeop-card"><h3>GitHub arka plan turu</h3>' + reportHtml(rep, act) + '</div>'
+      + auditHtml
       + '<div class="aeop-card"><h3>Sistem sağlığı (gerçek ölçüm)</h3><p>Sayfa erişimi, yanıt süresi, güvenlik başlıkları ve Back4App kayıt sayıları sunucudan salt-okunur ölçülür.</p><div class="aeop-row"><button class="aeop-btn" id="aeopHealth">Şimdi ölç</button></div><div id="aeopHealthOut"></div></div>'
       + '<p class="aeop-note">Çalışanlar rapor, plan ve taslak üretir; mail göndermek, depoyu değiştirmek gibi eylemler için JARVIS / AETHRION AI bağlantıları kullanılır ve her yazma eylemi onayınla yapılır.</p></div>';
     S.term = S.body.querySelector('#aeopTerm');
@@ -260,6 +271,8 @@
         var r = await w.Parse.Cloud.run('aethrionOpsRun', { task: task, workerIds: held });
         var h = '<p class="aeop-note">' + esc(r.directorPlan || '') + ' · Durum: ' + esc(r.taskState) + '</p>';
         if (r.brief) h += '<h3>Yönetmen özeti</h3><div class="aeop-out">' + esc(r.brief) + '</div>';
+        if (r.directorError) h += '<p class="aeop-warn">Yönetmen raporları birleştiremedi: ' + esc(r.directorError) + '</p>';
+        if (r.success === false) h += '<p class="aeop-bad">Hiçbir çalışan başarılı yanıt üretemedi. Aşağıdaki hata kodlarını kontrol edin.</p>';
         h += '<h3>Çalışan raporları</h3>' + r.workers.map(function (x) { return '<details' + (x.success && r.workers.length === 1 ? ' open' : '') + '><summary>' + esc(x.workerName) + ' <small style="color:#7f91ad">· ' + esc(x.department) + (x.success ? '' : ' · yanıt yok') + '</small></summary>' + (x.success ? '<div class="aeop-out">' + esc(x.reply) + '</div>' : '<p class="aeop-bad">' + esc(x.error) + '</p>') + '</details>'; }).join('');
         out.innerHTML = h; logLine('', 'Görev tamamlandı: ' + esc(r.taskState) + ' (' + r.workers.length + ' çalışan).');
         r.workers.forEach(function (x) { var wk = byId(x.workerId); if (wk) { wk.lastRunAt = new Date().toISOString(); wk.lastStatus = x.success ? 'ok' : 'fail'; wk.runs = (wk.runs || 0) + 1; wk.lastSummary = task.slice(0, 60); } });
