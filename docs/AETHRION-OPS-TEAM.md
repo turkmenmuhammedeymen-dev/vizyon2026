@@ -14,7 +14,7 @@ sözdizimi, kırık bağlantı, dosya bütünlüğü, SRI, sürüm kapısı, Clo
 Her bulgu ilgili çalışana atanır ve `aethrionOpsIngest` ile Back4App'e yazılır; panelde "GitHub arka plan turu" kartında görünür.
 
 ### Kurulum (bir kez)
-1. Back4App → Cloud Code → Environment variables: `AETHRION_OPS_INGEST_TOKEN` = uzun rastgele değer (≥24 karakter).
+1. Back4App → Cloud Code → Environment variables bölümünde `AETHRION_OPS_INGEST_TOKEN` tanımlayın (≥24 karakter). Cloud Code bu değeri önce özel ortam değişkeninden, bulunamazsa `Parse.Config` içindeki aynı adlı ayardan okur; iki yerde de varsa değerleri aynı tutun.
 2. GitHub → Settings → Secrets: `OPS_INGEST_TOKEN` (aynı değer), `B4A_APP_ID`, `B4A_JS_KEY`. İsteğe bağlı değişken `SITE_URL`.
 3. `back4app/main.js` dosyasını Back4App'e yükleyip deploy edin (build id `2026-11-11-ops80-office`).
 4. GitHub → Actions → "AETHRION Operasyon Ekibi" → Run workflow.
