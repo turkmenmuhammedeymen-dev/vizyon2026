@@ -3,6 +3,22 @@
  * Yalnızca güncel sitede tanımsız olanlar eklenir; mevcut çalışan kod ezilmez (OVERRIDE listesi hariç).
  */
 (function(){
+/* currentUser güvenli erişimci: eski kod çıplak "currentUser" okur. Oturum sayfa yenilenince Parse'tan
+   geri yüklendiğinde değişken tanımsız kalıp ReferenceError veriyordu (JARVIS Classic, limit kontrolleri). */
+try{
+  var __cuV = window.currentUser;
+  var __d = Object.getOwnPropertyDescriptor(window, 'currentUser');
+  if(!__d || __d.configurable){
+    Object.defineProperty(window, 'currentUser', { configurable: true, enumerable: true,
+      get: function(){
+        if(__cuV) return __cuV;
+        try{ return (window.Parse && window.Parse.User && window.Parse.User.current && window.Parse.User.current()) || null; }catch(_){ return null; }
+      },
+      set: function(v){ __cuV = v; } });
+  }
+}catch(e){ console.warn('[legacy] currentUser', e); }
+})();
+(function(){
 var __OVER=["openLogsPanel","openApiKeySelectionModal","createProjectWizard","openPersonalAssistant","openJobMarket","open3DBuilder","toggleTeamPage","openVizyonSupport","openA27ApiKeyGenerator","openV27ApiKeyGenerator","scrollToProjectRequests","scrollToProjects","scrollToImageGen","openAvatarCreator","openAssistantSettings","refreshAssistantSummary"];
 try{ if(typeof window._googleGISReady==="undefined") window._googleGISReady=false;}catch(e){console.warn("[legacy] _googleGISReady",e);}
 try{ if(typeof window.GOOGLE_CLIENT_ID==="undefined") window.GOOGLE_CLIENT_ID='648997195148-eoo5683g1ar0gmlckgq4b79tv91dkuut.apps.googleusercontent.com';}catch(e){console.warn("[legacy] GOOGLE_CLIENT_ID",e);}
