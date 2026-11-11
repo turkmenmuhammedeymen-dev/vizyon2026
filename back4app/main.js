@@ -1020,6 +1020,8 @@ Parse.Cloud.define("initSchemas", async function (request) {
         "Reminder": ["user_email", "title", "date", "time", "is_sent", "created_at_client"],
         "AethrionWorkforceAudit": ["user_id", "task_id", "worker_ids", "state", "worker_count", "successful_workers", "failed_workers", "research_used", "file_used", "memory_used", "created_at"],
         "AethrionOpsAudit": ["user_id", "task_id", "worker_ids", "state", "worker_count", "successful_workers", "failed_workers", "health_used", "created_at"],
+        "AethrionOpsWorkerState": ["worker_id", "state", "last_run_at", "last_status", "last_summary", "runs"],
+        "AethrionOpsReport": ["source", "run_id", "commit", "checked_at", "summary", "findings"],
         "JarvisMemory": ["user_id", "scope", "project_id", "memory_key", "encrypted_value", "source", "created_at", "updated_at", "expires_at"],
         // ✅ [YENİ] İş İlanları Mağazası
         "JobListing": ["job_number", "title", "owner_email", "owner_name", "job_type", "description", "salary", "payment_method", "image_url", "status", "accepted_by", "accepted_at", "views", "is_active"],
@@ -1092,7 +1094,7 @@ Parse.Cloud.define("initSchemas", async function (request) {
 // ================================================================
 // ========== TEMEL FONKSİYONLAR ==================================
 // ================================================================
-var AETHRION_CLOUD_BUILD_ID = '2026-11-10-ops72-connectors';
+var AETHRION_CLOUD_BUILD_ID = '2026-11-11-ops80-office';
 Parse.Cloud.define("test", async function (request) {
     return {
         success: true,
@@ -3466,8 +3468,45 @@ var AETHRION_OPS_DEPARTMENTS = {
         ['mail_automation', 'Mail Otomasyon Uzmanı', 'Tekrarlayan e-posta işlerini şablon ve kurallara döker.'],
         ['calendar_planner', 'Takvim Planlayıcı', 'Yayın, bakım ve toplantı takvimini planlar.'],
         ['webhook_integrator', 'Webhook Entegratörü', 'Slack, Discord, Zapier benzeri tetik akışlarını tasarlar.']
+    ],
+    'GitHub Arka Plan Ekibi': [
+        ['gh_actions_runner', 'Actions Koşucusu', 'GitHub Actions üzerinde zamanlanmış operasyon turunu çalıştırır ve sonucu sunucuya iletir.'],
+        ['gh_uptime_watch', 'Erişim Nöbetçisi', 'Canlı sitenin sayfalarını periyodik yoklar; erişilemeyen veya yavaş sayfayı bildirir.'],
+        ['gh_link_checker', 'Bağlantı Denetçisi', 'HTML dosyalarındaki yerel betik, stil ve görsel bağlantılarının kırık olup olmadığını denetler.'],
+        ['gh_syntax_guard', 'Sözdizimi Nöbetçisi', 'Tüm JavaScript dosyalarını derleyerek sözdizimi hatalarını commit öncesi yakalar.'],
+        ['gh_asset_auditor', 'Dosya Bütünlüğü Denetçisi', 'Eksik, boş veya aşırı büyük dosyaları ve yetim kaynakları listeler.'],
+        ['gh_sri_keeper', 'SRI Bekçisi', 'Dış betiklerin bütünlük (SRI) özniteliklerinin eksik veya bozuk olmasını denetler.'],
+        ['gh_release_gatekeeper', 'Sürüm Kapısı Sorumlusu', 'Yayın kapısı betiğini çalıştırır; geçmeyen kontrolleri raporlar.'],
+        ['gh_report_clerk', 'Rapor Yazmanı', 'Tur sonuçlarını tek rapora toplar ve kurucu paneline işler.']
     ]
 };
+
+/* Çalışan durumları (kurucu kontrolü): active | disabled | stopped.
+   disabled/stopped çalışanlar görev almaz, Yönetmen onları otomatik seçmez. */
+var AETHRION_OPS_STATES = ['active', 'disabled', 'stopped'];
+async function _aethrionOpsStateMap() {
+    var map = {};
+    try {
+        var q = new Parse.Query('AethrionOpsWorkerState'); q.limit(1000);
+        var rows = await q.find({ useMasterKey: true });
+        rows.forEach(function (r) {
+            map[r.get('worker_id')] = {
+                state: AETHRION_OPS_STATES.indexOf(r.get('state')) !== -1 ? r.get('state') : 'active',
+                lastRunAt: r.get('last_run_at') ? r.get('last_run_at').toISOString() : null,
+                lastStatus: r.get('last_status') || null, lastSummary: r.get('last_summary') || null, runs: r.get('runs') || 0
+            };
+        });
+    } catch (e) { console.warn('[AETHRION Ops] state map failed:', e && e.message); }
+    return map;
+}
+async function _aethrionOpsTouchWorker(workerId, fields) {
+    var q = new Parse.Query('AethrionOpsWorkerState'); q.equalTo('worker_id', workerId);
+    var row = await q.first({ useMasterKey: true });
+    if (!row) { row = new Parse.Object('AethrionOpsWorkerState'); row.set('worker_id', workerId); row.set('state', 'active'); row.set('runs', 0); row.setACL(new Parse.ACL()); }
+    Object.keys(fields).forEach(function (k) { if (k === 'runs+') row.set('runs', (row.get('runs') || 0) + fields[k]); else row.set(k, fields[k]); });
+    await row.save(null, { useMasterKey: true });
+    return row;
+}
 var AETHRION_OPS_WORKERS = (function () {
     var list = [];
     Object.keys(AETHRION_OPS_DEPARTMENTS).forEach(function (dept) {
@@ -3529,13 +3568,83 @@ async function _aethrionOpsHealthProbe() {
 
 Parse.Cloud.define('aethrionOpsCatalog', async function (request) {
     _aethrionOpsRequireStaff(request);
+    var states = await _aethrionOpsStateMap();
+    function withState(w) { var st = states[w.id] || {}; return Object.assign({}, w, { state: st.state || 'active', lastRunAt: st.lastRunAt || null, lastStatus: st.lastStatus || null, lastSummary: st.lastSummary || null, runs: st.runs || 0 }); }
+    var workers = AETHRION_OPS_WORKERS.map(withState);
     return {
-        success: true, catalogVersion: '2026-11-09-ops1', workerCount: AETHRION_OPS_WORKERS.length,
-        director: AETHRION_OPS_DIRECTOR,
+        success: true, catalogVersion: '2026-11-11-ops2', workerCount: workers.length,
+        activeCount: workers.filter(function (w) { return w.state === 'active'; }).length,
+        director: withState(AETHRION_OPS_DIRECTOR),
         departments: Object.keys(AETHRION_OPS_DEPARTMENTS),
-        workers: AETHRION_OPS_WORKERS, maxWorkersPerTask: 6,
+        workers: workers, maxWorkersPerTask: 6,
+        ingestConfigured: !!process.env.AETHRION_OPS_INGEST_TOKEN,
         executionMode: 'specialist-llm-report', externalActionsEnabled: false
     };
+});
+
+Parse.Cloud.define('aethrionOpsSetState', async function (request) {
+    var user = _aethrionOpsRequireStaff(request);
+    await enforceRateLimitStrict('aethrionOpsSetState:' + user.id, 30, 60 * 1000);
+    var params = request.params || {};
+    var state = String(params.state || '');
+    if (AETHRION_OPS_STATES.indexOf(state) === -1) throw new Error('Geçersiz durum.');
+    var all = AETHRION_OPS_WORKERS.map(function (w) { return w.id; }).concat([AETHRION_OPS_DIRECTOR.id]);
+    var ids = params.all === true ? all : (Array.isArray(params.workerIds) ? params.workerIds : []);
+    if (!ids.length || ids.length > 120) throw new Error('Çalışan seçimi geçersiz.');
+    ids = ids.filter(function (id, i) { return typeof id === 'string' && all.indexOf(id) !== -1 && ids.indexOf(id) === i; });
+    if (!ids.length) throw new Error('Operasyon kataloğunda eşleşen çalışan yok.');
+    for (var i = 0; i < ids.length; i++) { await _aethrionOpsTouchWorker(ids[i], { state: state }); }
+    return { success: true, state: state, changed: ids.length };
+});
+
+/* GitHub Actions turu rapor gönderir. Kimlik: Back4App ortam değişkeni AETHRION_OPS_INGEST_TOKEN ile aynı gizli anahtar. */
+Parse.Cloud.define('aethrionOpsIngest', async function (request) {
+    var params = request.params || {};
+    var expected = process.env.AETHRION_OPS_INGEST_TOKEN || '';
+    var given = typeof params.token === 'string' ? params.token : '';
+    await enforceRateLimitStrict('aethrionOpsIngest', 60, 60 * 1000);
+    var nodeCrypto = require('crypto');
+    var a = nodeCrypto.createHash('sha256').update(expected).digest(), b = nodeCrypto.createHash('sha256').update(given).digest();
+    if (!expected || expected.length < 24 || !nodeCrypto.timingSafeEqual(a, b)) throw new Error('Yetkisiz.');
+    var rep = params.report;
+    if (!rep || typeof rep !== 'object' || !Array.isArray(rep.findings)) throw new Error('Rapor biçimi geçersiz.');
+    var valid = {}; AETHRION_OPS_WORKERS.forEach(function (w) { valid[w.id] = w; });
+    var rank = { ok: 0, warn: 1, fail: 2 }, per = {}, kept = [];
+    rep.findings.slice(0, 300).forEach(function (f) {
+        if (!f || !valid[f.workerId]) return;
+        var level = rank[f.level] !== undefined ? f.level : 'warn';
+        var item = { workerId: f.workerId, level: level, title: String(f.title || '').slice(0, 160), detail: String(f.detail || '').slice(0, 600) };
+        kept.push(item);
+        var cur = per[f.workerId];
+        if (!cur || rank[level] > rank[cur.level]) per[f.workerId] = item;
+    });
+    var summary = { total: kept.length, fail: kept.filter(function (x) { return x.level === 'fail'; }).length, warn: kept.filter(function (x) { return x.level === 'warn'; }).length, ok: kept.filter(function (x) { return x.level === 'ok'; }).length };
+    var R = new Parse.Object('AethrionOpsReport');
+    R.set('source', String(rep.source || 'github-actions').slice(0, 40)); R.set('run_id', String(rep.runId || '').slice(0, 40)); R.set('commit', String(rep.commit || '').slice(0, 40));
+    R.set('checked_at', rep.checkedAt ? new Date(rep.checkedAt) : new Date()); R.set('summary', summary); R.set('findings', kept); R.setACL(new Parse.ACL());
+    await R.save(null, { useMasterKey: true });
+    var now = new Date(), ids = Object.keys(per);
+    for (var i = 0; i < ids.length; i++) {
+        try { await _aethrionOpsTouchWorker(ids[i], { last_run_at: now, last_status: per[ids[i]].level, last_summary: per[ids[i]].title, 'runs+': 1 }); } catch (e) { console.warn('[AETHRION Ops] ingest touch failed:', ids[i]); }
+    }
+    return { success: true, stored: kept.length, summary: summary };
+});
+
+/* Kurucu paneli: son GitHub raporu + son görevler */
+Parse.Cloud.define('aethrionOpsActivity', async function (request) {
+    var user = _aethrionOpsRequireStaff(request);
+    await enforceRateLimitStrict('aethrionOpsActivity:' + user.id, 30, 60 * 1000);
+    var report = null, audits = [];
+    try {
+        var rq = new Parse.Query('AethrionOpsReport'); rq.descending('checked_at'); rq.limit(1);
+        var r = await rq.first({ useMasterKey: true });
+        if (r) report = { source: r.get('source'), runId: r.get('run_id'), commit: r.get('commit'), checkedAt: r.get('checked_at') ? r.get('checked_at').toISOString() : null, summary: r.get('summary'), findings: r.get('findings') || [] };
+    } catch (e) { console.warn('[AETHRION Ops] report read failed:', e && e.message); }
+    try {
+        var aq = new Parse.Query('AethrionOpsAudit'); aq.descending('created_at'); aq.limit(15);
+        (await aq.find({ useMasterKey: true })).forEach(function (a) { audits.push({ taskId: a.get('task_id'), state: a.get('state'), workers: a.get('worker_ids') || [], ok: a.get('successful_workers'), failed: a.get('failed_workers'), at: a.get('created_at') ? a.get('created_at').toISOString() : null }); });
+    } catch (e) { console.warn('[AETHRION Ops] audit read failed:', e && e.message); }
+    return { success: true, report: report, audits: audits };
 });
 
 Parse.Cloud.define('aethrionOpsHealth', async function (request) {
@@ -3562,6 +3671,11 @@ Parse.Cloud.define('aethrionOpsRun', async function (request) {
         if (!w) throw new Error('Operasyon kataloğunda yok: ' + id);
         return w;
     });
+    var opsStates = await _aethrionOpsStateMap();
+    function opsOff(id) { return !!(opsStates[id] && opsStates[id].state !== 'active'); }
+    var offPicked = selected.filter(function (w) { return opsOff(w.id); });
+    if (offPicked.length) throw new Error('Devre dışı/kapalı çalışan seçilemez: ' + offPicked.map(function (w) { return w.name; }).join(', ') + '. Önce aktif edin.');
+    if (opsOff(AETHRION_OPS_DIRECTOR.id)) throw new Error('Operasyon Yönetmeni kapalı. Önce aktif edin.');
     var lower = task.toLocaleLowerCase('tr-TR');
     var directorPlan = 'Yönetmen çalışanları seçti.';
     if (!selected.length) {
@@ -3569,7 +3683,7 @@ Parse.Cloud.define('aethrionOpsRun', async function (request) {
         AETHRION_OPS_KEYWORDS.forEach(function (k) { if (k[0].test(lower)) k[1].forEach(function (d) { if (depts.indexOf(d) === -1) depts.push(d); }); });
         if (!depts.length) depts = ['Hata Tespiti ve Kalite', 'Altyapı ve Sunucu', 'Güvenlik'];
         depts.forEach(function (d) {
-            AETHRION_OPS_WORKERS.filter(function (w) { return w.department === d; }).slice(0, depts.length > 3 ? 1 : (depts.length === 1 ? 4 : 2)).forEach(function (w) { if (selected.length < 6) selected.push(w); });
+            AETHRION_OPS_WORKERS.filter(function (w) { return w.department === d && !opsOff(w.id); }).slice(0, depts.length > 3 ? 1 : (depts.length === 1 ? 4 : 2)).forEach(function (w) { if (selected.length < 6) selected.push(w); });
         });
         directorPlan = 'Yönetmen görevi şu bölümlere dağıttı: ' + depts.join(', ') + '.';
     }
@@ -3608,6 +3722,10 @@ Parse.Cloud.define('aethrionOpsRun', async function (request) {
         results = results.concat(out);
     }
     var ok = results.filter(function (r) { return r.success; });
+    var nowRun = new Date();
+    for (var ri = 0; ri < results.length; ri++) {
+        try { await _aethrionOpsTouchWorker(results[ri].workerId, { last_run_at: nowRun, last_status: results[ri].success ? 'ok' : 'fail', last_summary: String(task).slice(0, 120), 'runs+': 1 }); } catch (e) { /* durum yazılamadıysa görev yine döner */ }
+    }
     var brief = '';
     if (ok.length) {
         try {

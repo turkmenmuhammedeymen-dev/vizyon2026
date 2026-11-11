@@ -43,7 +43,7 @@
     'closeJobDetail', 'closeCategoryPanel', 'closeKocPanel', 'closeVizyonAlPanel', 'closeAethrionAlPanel', 'closeContestPage',
     'closeMarket', 'closeVoiceChatFullscreen', 'closeNotificationPanel', 'closeSettingsModal', 'closeAethrionInbox', 'closeAethrionWorkforcePanel', 'closeJarvisPanel'];
   var OVERLAY_SELECTORS = '#vizyonAlPanel,#aethrionAlPanel,#vizyonAlBackdrop,#aaVoiceFullscreen,#voiceChatFullscreen,#videoEditorOverlay,#videoStudioOverlay,#modelsShowcaseOverlay,' +
-    '#aethrionJarvisOverlay,#jobMarketOverlay,#jobCreateOverlay,#jobDetailOverlay,#categoryPanelModal,#kocPanelOverlay,' +
+    '#aethrionJarvisOverlay,#jarvisOverlay,#jobMarketOverlay,#jobCreateOverlay,#jobDetailOverlay,#categoryPanelModal,#kocPanelOverlay,' +
     '#gifPickerModal,#vizyonSupportPanel,#teamPage,#fullAIPanel,#aethrionAiPanel,#contestPage,#marketModal,#marketOverlay,#downloadModal,#aethrionNotificationPanel,#aethrionInboxPanel,#settingsModal,#moderatorVideoToolModal,#aethrionWorkforcePanel,#aethrionAccountProfileModal,#profileModal';
 
   function $(s, r) { return (r || d).querySelector(s); }
