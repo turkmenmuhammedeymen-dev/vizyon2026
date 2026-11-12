@@ -16,7 +16,14 @@ function verify(token){
 }
 function account(u){return {username:String(u.get('username')||'').slice(0,100),email:String(u.get('email')||'').slice(0,180),displayName:String(u.get('displayName')||u.get('name')||u.get('username')||'').slice(0,100),emailVerified:u.get('emailVerified')===true,createdAt:u.createdAt?u.createdAt.toISOString():null};}
 async function linkFor(sub){const q=new Parse.Query('EMSYLLISIdentityLink');q.equalTo('emsyllisSubject',sub);q.equalTo('status','active');return q.first({useMasterKey:true});}
-function escapeIdentityPattern(value){return String(value).replace(/[.*+?^${}()|[\]\\]/g,'\\async function findUser(email){const q=new Parse.Query(Parse.User);q.equalTo('email',email);let u=await q.first({useMasterKey:true});if(!u){const q2=new Parse.Query(Parse.User);q2.equalTo('username',email);u=await q2.first({useMasterKey:true});}return u;}
+function escapeIdentityPattern(value){return String(value).replace(/[.*+?^${}()|[\]\\]/g,'\\function escapeIdentityPattern(value){return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');}
+async function findUser(email){
+ const pattern='^'+escapeIdentityPattern(email)+'$';
+ const byEmail=new Parse.Query(Parse.User);byEmail.matches('email',pattern,'i');
+ let user=await byEmail.first({useMasterKey:true});
+ if(!user){const byUsername=new Parse.Query(Parse.User);byUsername.matches('username',pattern,'i');user=await byUsername.first({useMasterKey:true});}
+ return user;
+}
 async function throttle(r,email){
  const ip=String(r&&(r.ip||(r.headers&&(r.headers['x-forwarded-for']||r.headers['x-real-ip'])))||'unknown').split(',')[0].trim().slice(0,80);
  const key=crypto.createHash('sha256').update(AUDIENCE+'|'+email+'|'+ip).digest('hex');
@@ -79,8 +86,8 @@ Parse.Cloud.define('emsyllisVerifyAndLinkAccount',async r=>{
  const candidate=await findUser(email);
  if(existing){if(candidate&&existing.get('owner')&&existing.get('owner').id===candidate.id)return {linked:true,alreadyLinked:true,account:account(candidate)};throw new Error('EMSYLLIS_IDENTITY_ALREADY_LINKED');}
  if(!candidate)throw new Error('DESTINATION_CREDENTIALS_INVALID');
- let auth;try{auth=await Parse.User.logIn(String(candidate.get('username')||email),password);}catch(_){throw new Error('DESTINATION_CREDENTIALS_INVALID');}
- if(!auth||auth.id!==candidate.id)throw new Error('DESTINATION_CREDENTIALS_INVALID');
+ let auth=null;const loginNames=[String(candidate.get('username')||''),email].filter((v,i,a)=>v&&a.indexOf(v)===i);for(const loginName of loginNames){try{const verified=await Parse.User.logIn(loginName,password);if(verified&&verified.id===candidate.id){auth=verified;break;}}catch(_){/* Try the canonical email identifier as a compatibility fallback. */}}if(!auth)throw new Error('DESTINATION_CREDENTIALS_INVALID');
+ 
  const oq=new Parse.Query('EMSYLLISIdentityLink');oq.equalTo('owner',candidate);const ownerLink=await oq.first({useMasterKey:true});
  if(ownerLink&&ownerLink.get('emsyllisSubject')!==c.sub)throw new Error('LOCAL_ACCOUNT_ALREADY_LINKED');
  const rq=new Parse.Query('EMSYLLISIdentityLink');rq.equalTo('assertionJti',c.jti);if(await rq.first({useMasterKey:true}))throw new Error('ASSERTION_REPLAYED');
