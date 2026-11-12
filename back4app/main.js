@@ -336,13 +336,15 @@ Parse.Cloud.job("cleanupRateLimitAttempts", async function (request) {
 });
 
 // Auth-provider network guard: never leave login requests waiting indefinitely.
-async function _aethrionAuthFetch(url, timeoutMs) {
+async function _aethrionAuthFetch(url, timeoutMs, requestOptions) {
     var timeout = Math.max(3000, Math.min(20000, Number(timeoutMs) || 12000));
     var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer;
+    var options = Object.assign({}, requestOptions || {});
+    if (controller) options.signal = controller.signal;
     try {
         return await Promise.race([
-            fetch(url, controller ? { signal: controller.signal } : {}),
+            fetch(url, options),
             new Promise(function (_, reject) {
                 timer = setTimeout(function () {
                     try { if (controller) controller.abort(); } catch (e) {}
@@ -1094,7 +1096,7 @@ Parse.Cloud.define("initSchemas", async function (request) {
 // ================================================================
 // ========== TEMEL FONKSİYONLAR ==================================
 // ================================================================
-var AETHRION_CLOUD_BUILD_ID = '2026-11-12-suite';
+var AETHRION_CLOUD_BUILD_ID = '2026-11-12-session-isolation';
 Parse.Cloud.define("test", async function (request) {
     return {
         success: true,
@@ -11056,6 +11058,10 @@ Parse.Cloud.define("aethrionLoginWithEmail", async function (request) {
 
     var user = null;
     var loginName = email;
+    var desktopInstallationId = typeof params.installationId === 'string' ? params.installationId.trim() : '';
+    if (desktopInstallationId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(desktopInstallationId)) {
+        return { success: false, error: 'Masaüstü cihaz kimliği geçersiz.' };
+    }
     var privilegedAccounts = {
         'iy5971828@gmail.com': { key: 'ADMIN_IBRAHIM_PASS', name: 'İbrahim Admin', role: 'admin', plan: 'team' },
         'itaner686@gmail.com': { key: 'ADMIN_BOZKURT_PASS', name: 'Bozkurt Admin', role: 'admin', plan: 'team' },
@@ -11178,6 +11184,50 @@ Parse.Cloud.define("aethrionLoginWithEmail", async function (request) {
             }
             console.info('[AETHRION Auth] Stage 3: account lookup completed.');
             loginName = user.get('username') || email;
+        }
+
+        // Desktop clients must create their own Parse Session installation. The browser and
+        // desktop agent are separate devices; a server-side Parse.User.logIn() can otherwise
+        // reuse a shared Cloud Code installation context and revoke the browser session.
+        if (desktopInstallationId) {
+            var desktopLoginResponse = await _aethrionAuthFetch('https://parseapi.back4app.com/login', 12000, {
+                method: 'POST',
+                headers: {
+                    'X-Parse-Application-Id': 'Dr9SODgMburZ54QvC8RnIHc9dbjreozBbKLOpMjX',
+                    'X-Parse-Javascript-Key': 'dCXRvnEcCcOFvpzVDAV9AAJnYvdrqaP1JFRkJzvv',
+                    'X-Parse-Installation-Id': desktopInstallationId,
+                    'X-Parse-Revocable-Session': '1',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username: loginName, password: password })
+            });
+            var desktopLoginData = await desktopLoginResponse.json();
+            if (!desktopLoginResponse.ok || !desktopLoginData || !desktopLoginData.sessionToken) {
+                console.warn('[AETHRION Auth] Desktop device login rejected by Parse.');
+                return { success: false, error: 'E-posta veya şifre hatalı.' };
+            }
+            if (user && user.get('isBanned') === true) {
+                return { success: false, error: 'Bu hesap devre dışı bırakılmış. Destek ekibiyle iletişime geçin.' };
+            }
+            var desktopPendingCode = String(user && user.get('verificationCode') || '');
+            if (desktopPendingCode) {
+                return { success: false, code: 'EMAIL_NOT_VERIFIED', error: 'Hesabınız henüz doğrulanmamış. E-posta kodunu web uygulamasından tamamlayın.' };
+            }
+            if (user && user.get('isVerified') !== true) {
+                user.set('isVerified', true);
+                user.set('verificationCode', null);
+                user.set('verificationCodeExpires', null);
+                await user.save(null, { useMasterKey: true });
+            }
+            return {
+                success: true,
+                sessionToken: desktopLoginData.sessionToken,
+                userId: user ? user.id : desktopLoginData.objectId,
+                name: user ? (user.get('name') || '') : '',
+                email: user ? (user.get('email') || email) : email,
+                role: user ? (user.get('role') || 'user') : 'user',
+                plan: user ? (user.get('plan') || 'free') : 'free'
+            };
         }
 
         var loggedInUser;
