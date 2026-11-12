@@ -1094,7 +1094,7 @@ Parse.Cloud.define("initSchemas", async function (request) {
 // ================================================================
 // ========== TEMEL FONKSİYONLAR ==================================
 // ================================================================
-var AETHRION_CLOUD_BUILD_ID = '2026-11-11-ops80-office';
+var AETHRION_CLOUD_BUILD_ID = '2026-11-12-suite';
 Parse.Cloud.define("test", async function (request) {
     return {
         success: true,
@@ -2463,15 +2463,17 @@ Parse.Cloud.define("superAI", async function (request) {
         turkishInstruction = 'ÖNEMLİ: Sana Türkçe soru soruluyor. Cevabını KESİNLİKLE TÜRKÇE ver. İngilizce cevap verme.\n\n';
     }
 
+    var _aePrivacy = request.params && request.params._privacy === true;
+    var _aeCtxPrefix = (request.params && typeof request.params.contextPrefix === 'string') ? request.params.contextPrefix.slice(0, 3000) : '';
     var lp = prompt.toLowerCase();
-    if (lp.indexOf('dolar') !== -1 || lp.indexOf('haber') !== -1 || lp.indexOf('arama') !== -1 || lp.indexOf('hava') !== -1) {
+    if (!_aePrivacy && (lp.indexOf('dolar') !== -1 || lp.indexOf('haber') !== -1 || lp.indexOf('arama') !== -1 || lp.indexOf('hava') !== -1)) {
         try {
             var result = await Parse.Cloud.run("webSearch", { query: prompt, _internalUserId: superIdentity }, { useMasterKey: true });
             if (result && result.indexOf('tanımlanmamış') === -1 && result.indexOf('yapılamadı') === -1) return _aeSuperAIResponse(result, 'web-search', 'Web Search', includeMetadata);
         } catch (e) { console.error('Web arama hatası:', e.message); }
     }
 
-    var apiPrompt = turkishInstruction ? (turkishInstruction + prompt) : prompt;
+    var apiPrompt = (_aeCtxPrefix ? _aeCtxPrefix : '') + (turkishInstruction ? (turkishInstruction + prompt) : prompt);
     var aiStartedAt = Date.now();
     var aiDeadlineMs = 50000;
     function aiTimeLeft() { return Math.max(0, aiDeadlineMs - (Date.now() - aiStartedAt)); }
@@ -2515,6 +2517,11 @@ Parse.Cloud.define("superAI", async function (request) {
                 if (localReply && localReply.length > 10) { console.log('✅ OLLAMA: ' + ollamaModels[om]); return _aeSuperAIResponse(localReply, 'ollama', ollamaModels[om], includeMetadata); }
             } catch (e) { console.warn('⚠️ Ollama ' + ollamaModels[om] + ' başarısız'); }
         }
+    }
+
+    if (_aePrivacy) {
+        // Özel mod: veri yalnızca yerel Ollama'ya gider; bulut katmanlarına asla düşülmez.
+        return _aeSuperAIResponse('Özel mod açık: yerel Ollama modeli yanıt veremedi. Veri dışarı gönderilmedi.', 'ollama', 'private-offline', includeMetadata);
     }
 
     // KATMAN 2: NVIDIA NIM
@@ -2591,6 +2598,12 @@ Parse.Cloud.define("aethrionChat", async function (request) {
         return { success: false, code: 'RATE_LIMIT', error: 'Çok hızlı mesaj gönderiyorsun. Biraz bekleyip tekrar dene.' };
     }
 
+    var _suitePre = {};
+    try { if (global.__aethrionSuite && user) _suitePre = await global.__aethrionSuite.chatPre({ user: user, message: message, model: request.params && request.params.model }) || {}; } catch (suiteErr) { console.warn('[Suite] chatPre skipped:', String(suiteErr && suiteErr.message || suiteErr)); }
+    if (_suitePre.reply) {
+        return { success: true, reply: _suitePre.reply, provider: 'aethrion-memory', model: 'memory', mode: mode, limit: unlimited ? 'Sınırsız' : limit, used: 0, remaining: unlimited ? 'Sınırsız' : limit };
+    }
+
     var Usage = Parse.Object.extend('AethrionAIUsage');
     var query = new Parse.Query(Usage);
     if (user) query.equalTo('user_email', identity);
@@ -2629,11 +2642,14 @@ Parse.Cloud.define("aethrionChat", async function (request) {
     var newUsed = used + 1;
     try {
         var selectedModel = String((request.params && request.params.model) || 'auto');
+        if (_suitePre.model && selectedModel === 'auto') selectedModel = _suitePre.model;
         var aiResult = await Parse.Cloud.run('superAI', {
             prompt: prompt,
             model: selectedModel,
             includeMetadata: true,
-            _internalUserId: internalUserId
+            _internalUserId: internalUserId,
+            contextPrefix: _suitePre.prefix || '',
+            _privacy: _suitePre.privacy === true
         }, { useMasterKey: true });
         var replyValue = aiResult && typeof aiResult === 'object'
             ? (aiResult.reply || aiResult.response || aiResult.text || '')
@@ -3151,8 +3167,11 @@ Parse.Cloud.define("vizyonAlChat", async function (request) {
 
     try {
         var selectedModel = String((request.params && request.params.model) || 'auto');
+        var _suiteJ = {};
+        try { if (global.__aethrionSuite && request.user) _suiteJ = await global.__aethrionSuite.chatPre({ user: request.user, message: '', model: selectedModel }) || {}; } catch (suiteErr2) { _suiteJ = {}; }
+        if (_suiteJ.model && selectedModel === 'auto') selectedModel = _suiteJ.model;
         var aiResult = await Parse.Cloud.run('superAI', {
-            _internalUserId: request.user ? request.user.id : (request.ip || request.installationId || 'internal'), prompt: fullPrompt, model: selectedModel, includeMetadata: true }, { useMasterKey: true });
+            _internalUserId: request.user ? request.user.id : (request.ip || request.installationId || 'internal'), prompt: fullPrompt, model: selectedModel, includeMetadata: true, contextPrefix: _suiteJ.prefix || '', _privacy: _suiteJ.privacy === true }, { useMasterKey: true });
         var reply = aiResult && typeof aiResult === 'object' ? aiResult.reply : aiResult;
         if (!reply || String(reply).length < 2) reply = 'Şu anda cevap veremiyorum. Lütfen tekrar dene.';
         return {
@@ -3507,7 +3526,9 @@ async function _aethrionOpsStateMap() {
             map[r.get('worker_id')] = {
                 state: AETHRION_OPS_STATES.indexOf(r.get('state')) !== -1 ? r.get('state') : 'active',
                 lastRunAt: r.get('last_run_at') ? r.get('last_run_at').toISOString() : null,
-                lastStatus: r.get('last_status') || null, lastSummary: r.get('last_summary') || null, runs: r.get('runs') || 0
+                lastStatus: r.get('last_status') || null, lastSummary: r.get('last_summary') || null, runs: r.get('runs') || 0,
+                dailyLimit: Number(r.get('daily_limit') || 0),
+                dayRuns: r.get('day_key') === new Date().toISOString().slice(0, 10) ? Number(r.get('day_runs') || 0) : 0
             };
         });
     } catch (e) { console.warn('[AETHRION Ops] state map failed:', e && e.message); }
@@ -3588,7 +3609,7 @@ Parse.Cloud.define('aethrionOpsCatalog', async function (request) {
     _aethrionOpsRequireStaff(request);
     var opsIngestToken = await getAethrionConfigValue('AETHRION_OPS_INGEST_TOKEN');
     var states = await _aethrionOpsStateMap();
-    function withState(w) { var st = states[w.id] || {}; return Object.assign({}, w, { state: st.state || 'active', lastRunAt: st.lastRunAt || null, lastStatus: st.lastStatus || null, lastSummary: st.lastSummary || null, runs: st.runs || 0 }); }
+    function withState(w) { var st = states[w.id] || {}; return Object.assign({}, w, { state: st.state || 'active', lastRunAt: st.lastRunAt || null, lastStatus: st.lastStatus || null, lastSummary: st.lastSummary || null, dailyLimit: st.dailyLimit || 0, dayRuns: st.dayRuns || 0, runs: st.runs || 0 }); }
     var workers = AETHRION_OPS_WORKERS.map(withState);
     return {
         success: true, catalogVersion: '2026-11-11-ops2', workerCount: workers.length,
@@ -3615,6 +3636,74 @@ Parse.Cloud.define('aethrionOpsSetState', async function (request) {
     for (var i = 0; i < ids.length; i++) { await _aethrionOpsTouchWorker(ids[i], { state: state }); }
     return { success: true, state: state, changed: ids.length };
 });
+
+/* Çalışan başına günlük kredi (görev) limiti: 0 = sınırsız. */
+Parse.Cloud.define('aethrionOpsSetLimit', async function (request) {
+    var user = _aethrionOpsRequireStaff(request);
+    await enforceRateLimitStrict('aethrionOpsSetLimit:' + user.id, 30, 60 * 1000);
+    var params = request.params || {};
+    var limit = Math.round(Number(params.limit));
+    if (!(limit >= 0 && limit <= 1000)) throw new Error('Limit 0 ile 1000 arasında olmalı (0 = sınırsız).');
+    var all = AETHRION_OPS_WORKERS.map(function (w) { return w.id; }).concat([AETHRION_OPS_DIRECTOR.id]);
+    var ids = params.all === true ? all : (Array.isArray(params.workerIds) ? params.workerIds : []);
+    ids = ids.filter(function (id, i) { return typeof id === 'string' && all.indexOf(id) !== -1 && ids.indexOf(id) === i; });
+    if (!ids.length) throw new Error('Operasyon kataloğunda eşleşen çalışan yok.');
+    for (var i = 0; i < ids.length; i++) { await _aethrionOpsTouchWorker(ids[i], { daily_limit: limit }); }
+    return { success: true, limit: limit, changed: ids.length };
+});
+/* Telegram komut köprüsü: yalnızca GitHub botu (ingest belirteciyle) çağırır; sohbet kimliği botta doğrulanır. */
+Parse.Cloud.define('aethrionOpsBot', async function (request) {
+    var params = request.params || {};
+    await enforceRateLimitStrict('aethrionOpsBot', 60, 60 * 1000);
+    var expected = process.env.AETHRION_OPS_INGEST_TOKEN || '';
+    if (!expected || expected.length < 24 || typeof params.token !== 'string') throw new Error('Yetkisiz.');
+    var cr = require('crypto');
+    if (!cr.timingSafeEqual(cr.createHash('sha256').update(expected).digest(), cr.createHash('sha256').update(params.token).digest())) throw new Error('Yetkisiz.');
+    var cmd = String(params.command || '').toLowerCase().replace(/[^a-z]/g, ''), arg = String(params.arg || '').slice(0, 100);
+    var all = AETHRION_OPS_WORKERS.map(function (w) { return w.id; }).concat([AETHRION_OPS_DIRECTOR.id]);
+    var states = await _aethrionOpsStateMap();
+    if (cmd === 'durum' || cmd === 'start' || cmd === 'yardim' || cmd === 'help') {
+        var n = { active: 0, disabled: 0, stopped: 0 };
+        all.forEach(function (id) { n[(states[id] && states[id].state) || 'active']++; });
+        return { success: true, text: 'AETHRION Operasyon Ekibi\nAktif: ' + n.active + ' · Devre dışı: ' + n.disabled + ' · Kapalı: ' + n.stopped + '\nKomutlar: /durum /ac /kapat /durdur /limit <sayı> /ara <ad>' };
+    }
+    if (cmd === 'ac' || cmd === 'kapat' || cmd === 'durdur') {
+        var st = cmd === 'ac' ? 'active' : (cmd === 'kapat' ? 'stopped' : 'disabled');
+        for (var i = 0; i < all.length; i++) { await _aethrionOpsTouchWorker(all[i], { state: st }); }
+        return { success: true, text: 'Tüm ekip → ' + st + ' (' + all.length + ' çalışan)' };
+    }
+    if (cmd === 'limit') {
+        var lim = Math.round(Number(arg)); if (!(lim >= 0 && lim <= 1000)) return { success: true, text: 'Kullanım: /limit 20 (0 = sınırsız)' };
+        for (var j = 0; j < all.length; j++) { await _aethrionOpsTouchWorker(all[j], { daily_limit: lim }); }
+        return { success: true, text: 'Günlük çalışan limiti: ' + (lim || 'sınırsız') };
+    }
+    if (cmd === 'ara') {
+        var q = arg.toLocaleLowerCase('tr-TR');
+        var hit = AETHRION_OPS_WORKERS.filter(function (w) { return w.name.toLocaleLowerCase('tr-TR').indexOf(q) !== -1; }).slice(0, 8);
+        return { success: true, text: hit.length ? hit.map(function (w) { return w.name + ' — ' + ((states[w.id] && states[w.id].state) || 'active'); }).join('\n') : 'Eşleşen çalışan yok.' };
+    }
+    return { success: true, text: 'Bilinmeyen komut. /durum yaz.' };
+});
+
+/* Günlük limiti denetler ve sayaç artırır; aşılırsa hata fırlatır. */
+async function _aethrionOpsChargeWorkers(ids, opsStates) {
+    var today = new Date().toISOString().slice(0, 10), over = [];
+    ids.forEach(function (id) {
+        var st = opsStates[id];
+        if (st && st.dailyLimit > 0 && st.dayRuns >= st.dailyLimit) over.push(id);
+    });
+    if (over.length) {
+        var names = over.map(function (id) { var w = AETHRION_OPS_WORKERS.filter(function (x) { return x.id === id; })[0]; return w ? w.name : id; });
+        throw new Error('Günlük kredi limiti dolan çalışan: ' + names.join(', ') + '. Limiti artırın veya yarın deneyin.');
+    }
+    for (var i = 0; i < ids.length; i++) {
+        var q = new Parse.Query('AethrionOpsWorkerState'); q.equalTo('worker_id', ids[i]);
+        var row = await q.first({ useMasterKey: true });
+        if (!row) { row = new Parse.Object('AethrionOpsWorkerState'); row.set('worker_id', ids[i]); row.set('state', 'active'); row.set('runs', 0); row.setACL(new Parse.ACL()); }
+        row.set('day_runs', row.get('day_key') === today ? (row.get('day_runs') || 0) + 1 : 1); row.set('day_key', today);
+        await row.save(null, { useMasterKey: true });
+    }
+}
 
 /* GitHub Actions turu rapor gönderir. Kimlik: Back4App ortam değişkeni AETHRION_OPS_INGEST_TOKEN ile aynı gizli anahtar. */
 Parse.Cloud.define('aethrionOpsIngest', async function (request) {
@@ -3701,6 +3790,7 @@ Parse.Cloud.define('aethrionOpsRun', async function (request) {
     if (opsOff(AETHRION_OPS_DIRECTOR.id)) throw new Error('Operasyon Yönetmeni kapalı. Önce aktif edin.');
     var lower = task.toLocaleLowerCase('tr-TR');
     var directorPlan = 'Yönetmen çalışanları seçti.';
+    if (selected.length) await _aethrionOpsChargeWorkers(selected.map(function (w) { return w.id; }), opsStates);
     if (!selected.length) {
         var depts = [];
         AETHRION_OPS_KEYWORDS.forEach(function (k) { if (k[0].test(lower)) k[1].forEach(function (d) { if (depts.indexOf(d) === -1) depts.push(d); }); });
@@ -12933,3 +13023,16 @@ Parse.Cloud.define('aethrionConnectorProxy', async function (request) {
 
 // EMSYLLIS ID account-linking bridge (server-side; no cross-app session minting).
 require('./emsyllis-identity.js');
+
+// AETHRION Suite (hafıza, görevler, onay, MCP, ödeme, mini uygulama, yönetim politikası).
+try {
+    require('./aethrion-suite.js')({
+        enforceRateLimitStrict: enforceRateLimitStrict,
+        rateLimitKey: _aethrionRateLimitKey,
+        assertPublicHttps: function (u) { return _aethrionValidatePublicHttpsBaseUrl(u, 'Adres'); },
+        getAPIKey: getAPIKey,
+        cleanResponse: cleanResponse
+    });
+} catch (suiteLoadError) {
+    console.error('[AETHRION Suite] yüklenemedi:', String(suiteLoadError && suiteLoadError.message || suiteLoadError));
+}
