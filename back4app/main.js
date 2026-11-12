@@ -12931,5 +12931,49 @@ Parse.Cloud.define('aethrionConnectorProxy', async function (request) {
     }
 });
 
+
+/* Personal account insights: stores only page/feature identifiers, never form contents. */
+Parse.Cloud.define('aethrionRecordMyAccountActivity', async function (request) {
+    var user = request.user;
+    if (!user) throw new Error('AUTH_REQUIRED');
+    var p = request.params || {};
+    var type = String(p.eventType || '');
+    var feature = String(p.feature || '').replace(/[^a-zA-Z0-9_.:-]/g, '').slice(0, 64);
+    var page = String(p.page || '').replace(/[^a-zA-Z0-9_./-]/g, '').slice(0, 100);
+    if (!['page_view', 'feature_open'].includes(type) || !feature) throw new Error('INVALID_ACTIVITY');
+    var q = new Parse.Query('AethrionAccountActivity');
+    q.equalTo('owner', user); q.equalTo('eventType', type); q.equalTo('feature', feature);
+    q.descending('createdAt'); q.limit(1);
+    var previous = await q.first({ useMasterKey: true });
+    if (previous && Date.now() - previous.createdAt.getTime() < 15000) return { success: true, deduplicated: true };
+    var row = new (Parse.Object.extend('AethrionAccountActivity'))();
+    row.set('owner', user); row.set('eventType', type); row.set('feature', feature); row.set('page', page);
+    row.set('occurredAt', new Date()); row.setACL(new Parse.ACL(user));
+    await row.save(null, { useMasterKey: true });
+    return { success: true };
+});
+Parse.Cloud.define('aethrionGetMyAccountInsights', async function (request) {
+    var user = request.user;
+    if (!user) throw new Error('AUTH_REQUIRED');
+    var q = new Parse.Query('AethrionAccountActivity'); q.equalTo('owner', user);
+    q.greaterThanOrEqualTo('createdAt', new Date(Date.now() - 30 * 86400000));
+    q.descending('createdAt'); q.limit(50);
+    var rows = await q.find({ useMasterKey: true });
+    var profile = {
+        username: String(user.get('username') || ''),
+        email: String(user.get('email') || ''),
+        displayName: String(user.get('name') || user.get('displayName') || user.get('username') || ''),
+        role: String(user.get('role') || 'Üye'),
+        createdAt: user.createdAt || null
+    };
+    return { success: true, app: 'AETHRION', profile: profile, activityCount30d: rows.length,
+        lastActivityAt: rows.length ? rows[0].get('occurredAt') : null,
+        activities: rows.map(function (r) { return { type: r.get('eventType'), feature: r.get('feature'), page: r.get('page'), at: r.get('occurredAt') }; }) };
+});
+Parse.Cloud.define('aethrionAccountSiteHealth', async function (request) {
+    if (!request.user) throw new Error('AUTH_REQUIRED');
+    return { app: 'AETHRION', status: 'ok', checkedAt: new Date().toISOString() };
+});
+
 // EMSYLLIS ID account-linking bridge (server-side; no cross-app session minting).
 require('./emsyllis-identity.js');
