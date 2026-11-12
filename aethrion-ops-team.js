@@ -147,13 +147,13 @@
       + '<div class="aeop-stat"><b>' + (rep ? rep.summary.fail + rep.summary.warn : '—') + '</b><small>açık bulgu (GitHub turu)</small></div><div class="aeop-stat"><b style="font-size:16px;line-height:1.7">' + esc(lastTour) + '</b><small>son arka plan turu</small></div></div>'
       + '<div class="aeop-card"><div class="aeop-row"><input type="search" class="grow" id="aeopQ" placeholder="Çalışan ara…" aria-label="Çalışan ara" value="' + esc(S.q) + '">'
       + '<select id="aeopDept" aria-label="Bölüm" style="max-width:260px"><option value="">Tüm bölümler</option>' + cat.departments.map(function (dn) { return '<option' + (S.dept === dn ? ' selected' : '') + '>' + esc(dn) + '</option>'; }).join('') + '</select>'
-      + '<button class="aeop-btn ok" data-bulk="active">Hepsini aktif et</button><button class="aeop-btn dng" data-bulk="disabled">Hepsini devre dışı bırak</button></div>'
+      + '<button class="aeop-btn ok" data-bulk="active">Hepsini aktif et</button><button class="aeop-btn dng" data-bulk="disabled">Hepsini devre dışı bırak</button><button class="aeop-btn dng" data-bulk="stopped">Hepsini kapat (toplu iptal)</button><button class="aeop-btn" data-bulk="limit">Tümüne günlük limit</button></div>'
       + '<p class="aeop-note">Bir çalışana tıkla: ayrıntı, kontrol düğmeleri ve son GitHub bulguları aşağıda açılır. Yeşil nokta aktif, gri devre dışı, kırmızı kapalı/hata, sarı uyarı.</p></div>'
       + '<div class="aeop-room aeop-boss"><div class="aeop-room-h" style="color:#e2be5b"><i style="background:#e2be5b"></i>Yönetim odası<span>' + STATE_TR[cat.director.state] + '</span></div><div class="aeop-floor">' + desk(cat.director) + '</div></div>'
       + '<div class="aeop-office">' + (rooms || '<p>Eşleşen çalışan yok.</p>') + '</div>'
       + '<div id="aeopDetail"></div>'
       + '<div class="aeop-card"><h3>Görev ver</h3><p>Görevi yaz; Yönetmen uygun bölümleri seçsin ya da çalışan ayrıntısından en fazla ' + cat.maxWorkersPerTask + ' çalışanı göreve ekle. Devre dışı çalışanlar görev almaz.</p>'
-      + '<textarea id="aeopTask" maxlength="4000" placeholder="Örn: Sitede son günlerde yavaşlama ve hata var mı? Güvenlik ve altyapı açısından neye bakmalıyım?" aria-label="Görev"></textarea>'
+      + '<textarea id="aeopTask" maxlength="4000" placeholder="@ile çalışan etiketle (örn: @Uptime). Örn: Sitede son günlerde yavaşlama ve hata var mı? Güvenlik ve altyapı açısından neye bakmalıyım?" aria-label="Görev"></textarea>'
       + '<div class="aeop-row"><button class="aeop-btn pri" id="aeopRun">Yönetmene ver</button><span class="aeop-note" id="aeopSel"></span></div><div id="aeopOut"></div></div>'
       + '<div class="aeop-card"><h3>Canlı terminal</h3><div class="aeop-term" id="aeopTerm" role="log" aria-live="polite"></div></div>'
       + '<div class="aeop-card"><h3>GitHub arka plan turu</h3>' + reportHtml(rep, act) + '</div>'
@@ -193,7 +193,9 @@
     host.innerHTML = '<div class="aeop-card aeop-detail"><h3>' + esc(x.name) + ' <span class="aeop-chip ' + x.state + '">' + STATE_TR[x.state] + '</span><span class="aeop-chip">' + esc(x.department) + '</span></h3>'
       + '<p>' + esc(x.mission) + '</p>'
       + '<p class="aeop-note">Son çalışma: ' + esc(ago(x.lastRunAt)) + (x.lastStatus ? ' · sonuç: ' + esc(LVL_TR[x.lastStatus] || x.lastStatus) : '') + ' · toplam ' + (x.runs || 0) + ' tur' + (x.lastSummary ? ' · “' + esc(x.lastSummary) + '”' : '') + '</p>'
+      + '<p class="aeop-note">Günlük kredi limiti: ' + (x.dailyLimit > 0 ? x.dailyLimit + ' görev · bugün kullanılan ' + (x.dayRuns || 0) : 'sınırsız') + '</p>'
       + '<div class="aeop-row">'
+      + '<button class="aeop-btn" data-act="limit">Limit koy</button>'
       + '<button class="aeop-btn ok" data-act="active"' + (x.state === 'active' ? ' disabled' : '') + '>Aktif et</button>'
       + '<button class="aeop-btn" data-act="disabled"' + (x.state === 'disabled' ? ' disabled' : '') + '>Devre dışı bırak</button>'
       + '<button class="aeop-btn dng" data-act="stopped"' + (x.state === 'stopped' ? ' disabled' : '') + '>Kapat</button>'
@@ -201,6 +203,26 @@
       + (x.id !== 'ops_director' ? '<button class="aeop-btn" data-act="task">' + (inTask ? 'Görevden çıkar' : 'Göreve ekle') + '</button>' : '') + '</div>'
       + (f.length ? '<div class="aeop-find">' + f.map(function (z) { return '<div><b class="' + (z.level === 'fail' ? 'aeop-bad' : (z.level === 'warn' ? 'aeop-warn' : 'aeop-ok')) + '">' + LVL_TR[z.level] + '</b>' + esc(z.title) + (z.detail ? '<br><span class="aeop-note">' + esc(z.detail) + '</span>' : '') + '</div>'; }).join('') + '</div>' : '<p class="aeop-note">Bu çalışan için son GitHub turunda bulgu yok.</p>')
       + '<div id="aeopWOut">' + (S.out && S.out.id === x.id ? S.out.html : '') + '</div></div>';
+  }
+
+  function setLimit(ids, limit, all) {
+    if (!(limit >= 0 && limit <= 1000) || Math.floor(limit) !== limit) { P.note('Limit 0 ile 1000 arasında tam sayı olmalı.', 'warning'); return Promise.resolve(); }
+    return w.Parse.Cloud.run('aethrionOpsSetLimit', all ? { all: true, limit: limit } : { workerIds: ids, limit: limit }).then(function (r) {
+      if (!r || !r.success) throw new Error('Limit kaydedilemedi.');
+      allWorkers().forEach(function (x) { if (all || ids.indexOf(x.id) !== -1) x.dailyLimit = limit; });
+      logLine('', (all ? 'Tüm ekip' : (byId(ids[0]) || {}).name) + ' günlük limit: ' + (limit || 'sınırsız'));
+      paint();
+    }).catch(function (e) { P.note(msg(e), 'error'); logLine('f', 'Hata: ' + msg(e)); });
+  }
+  /* @mention: görev metnindeki @ad ifadelerini aktif çalışanlarla eşleştirir. */
+  function mentions(text) {
+    var out = [], norm = function (z) { return String(z).toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').replace(/[^a-z0-9ğüşöçi]/g, ''); };
+    (String(text).match(/@[^\s,.;:!?]+/g) || []).forEach(function (m) {
+      var tok = norm(m.slice(1)); if (tok.length < 3) return;
+      var hit = allWorkers().filter(function (x) { return x.id !== 'ops_director' && x.state === 'active' && (norm(x.id) === tok || norm(x.name).indexOf(tok) === 0 || x.name.split(/\s+/).some(function (p) { return norm(p).indexOf(tok) === 0; })); })[0];
+      if (hit && out.indexOf(hit.id) === -1) out.push(hit.id);
+    });
+    return out;
   }
 
   function setState(ids, state, all) {
@@ -236,12 +258,15 @@
       var t = e.target.closest('button'); if (!t || !b.contains(t)) return;
       if (t.hasAttribute('data-bulk')) {
         var st = t.getAttribute('data-bulk');
+        if (st === 'limit') { var lv = w.prompt('Tüm çalışanlar için günlük görev limiti (0 = sınırsız):', '20'); if (lv === null) return; return setLimit([], Number(lv), true); }
+        if (st === 'stopped') { if (!w.confirm('Tüm ekip kapatılsın mı? Çalışan görevler iptal edilir ve arka plan turları durur.')) return; S.task = []; setState([], st, true); return; }
         if (st === 'disabled' && !w.confirm('Tüm ekip devre dışı bırakılsın mı? Görev ve arka plan turları çalışmaz.')) return;
         setState([], st, true); return;
       }
       if (t.classList.contains('aeop-desk')) { S.sel = t.getAttribute('data-id'); S.out = null; paint(); var dl = S.body.querySelector('#aeopDetail'); if (dl && dl.scrollIntoView) { try { dl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {} } return; }
       var act = t.getAttribute('data-act'), x = S.sel && byId(S.sel); if (!act || !x) return;
       if (act === 'run') return runWorker(x);
+      if (act === 'limit') { var lv2 = w.prompt(x.name + ' için günlük görev limiti (0 = sınırsız):', String(x.dailyLimit || 0)); if (lv2 === null) return; return setLimit([x.id], Number(lv2), false); }
       if (act === 'task') {
         var i = S.task.indexOf(x.id);
         if (i !== -1) S.task.splice(i, 1); else if (x.state !== 'active') { P.note('Devre dışı çalışan göreve eklenemez; önce aktif edin.', 'warning'); return; } else if (S.task.length < S.cat.maxWorkersPerTask) S.task.push(x.id); else { P.note('En fazla ' + S.cat.maxWorkersPerTask + ' çalışan seçilebilir.', 'warning'); return; }
@@ -266,7 +291,8 @@
       var btn = e.currentTarget, task = b.querySelector('#aeopTask').value.trim(), out = b.querySelector('#aeopOut');
       if (!task) { P.note('Önce görevi yaz.', 'warning'); return; }
       btn.disabled = true; out.innerHTML = '<p>Yönetmen görevi dağıtıyor, çalışanlar raporluyor… (30–90 sn sürebilir)</p>'; logLine('', 'Yönetmen görevi aldı: ' + task.slice(0, 80));
-      S.task.forEach(function (id) { S.running = S.running || {}; S.running[id] = true; }); var held = S.task.slice();
+      var held = S.task.slice(); mentions(task).forEach(function (id) { if (held.indexOf(id) === -1 && held.length < S.cat.maxWorkersPerTask) held.push(id); });
+      held.forEach(function (id) { S.running = S.running || {}; S.running[id] = true; });
       try {
         var r = await w.Parse.Cloud.run('aethrionOpsRun', { task: task, workerIds: held });
         var h = '<p class="aeop-note">' + esc(r.directorPlan || '') + ' · Durum: ' + esc(r.taskState) + '</p>';

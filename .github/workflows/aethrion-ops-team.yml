@@ -35,6 +35,8 @@ jobs:
           B4A_APP_ID: ${{ secrets.B4A_APP_ID }}
           B4A_JS_KEY: ${{ secrets.B4A_JS_KEY }}
           B4A_SERVER_URL: ${{ secrets.B4A_SERVER_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: node scripts/ops-team-runner.js
       - name: Upload report
         if: always()
