@@ -3,11 +3,11 @@
 const crypto = require('crypto');
 const ISSUER='https://emsyllis.tech', AUDIENCE='aethrion';
 const decode=s=>Buffer.from(String(s).replace(/-/g,'+').replace(/_/g,'/'),'base64');
-function verify(token){
+async function verify(token){
  if(typeof token!=='string'||token.length>8192)throw new Error('ASSERTION_INVALID');
  const p=token.split('.');if(p.length!==3)throw new Error('ASSERTION_INVALID');
  let h,c;try{h=JSON.parse(decode(p[0]).toString());c=JSON.parse(decode(p[1]).toString());}catch(_){throw new Error('ASSERTION_INVALID');}
- const key=String(process.env.EMSYLLIS_ID_PUBLIC_KEY||'').replace(/\\n/g,'\n').trim();
+ const key=String((await Parse.Config.get()).get('EMSYLLIS_ID_PUBLIC_KEY')||'').replace(/\\n/g,'\n').trim();
  if(!key.includes('BEGIN PUBLIC KEY'))throw new Error('EMSYLLIS_ID_PUBLIC_KEY_NOT_CONFIGURED');
  if(h.alg!=='RS256'||h.typ!=='JWT'||!crypto.verify('RSA-SHA256',Buffer.from(p[0]+'.'+p[1]),key,decode(p[2])))throw new Error('ASSERTION_SIGNATURE_INVALID');
  const now=Math.floor(Date.now()/1000);
@@ -35,7 +35,7 @@ async function throttle(r,email){
 async function findUser(email){
  const pattern='^'+escapeIdentityPattern(email)+'
 Parse.Cloud.define('emsyllisVerifyAndLinkAccount',async r=>{
- const p=r&&r.params||{},c=verify(p.assertion),email=String(p.email||'').trim().toLowerCase(),password=typeof p.password==='string'?p.password:'';
+ const p=r&&r.params||{},c=await verify(p.assertion),email=String(p.email||'').trim().toLowerCase(),password=typeof p.password==='string'?p.password:'';
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!password||password.length>1024)throw new Error('DESTINATION_CREDENTIALS_INVALID');
  await throttle(r,email);
  const existing=await linkFor(c.sub);
@@ -53,17 +53,17 @@ Parse.Cloud.define('emsyllisVerifyAndLinkAccount',async r=>{
  return {linked:true,alreadyLinked:false,account:account(auth)};
 });
 Parse.Cloud.define('emsyllisGetIdentityForAssertion',async r=>{
- const c=verify(r&&r.params&&r.params.assertion),row=await linkFor(c.sub);if(!row||!row.get('owner'))return {linked:false};
+ const c=await verify(r&&r.params&&r.params.assertion),row=await linkFor(c.sub);if(!row||!row.get('owner'))return {linked:false};
  const u=await new Parse.Query(Parse.User).get(row.get('owner').id,{useMasterKey:true});
  return {linked:true,linkedAt:row.get('linkedAt')?row.get('linkedAt').toISOString():null,account:account(u)};
 });
 Parse.Cloud.define('emsyllisUnlinkIdentityForAssertion',async r=>{
- const c=verify(r&&r.params&&r.params.assertion),row=await linkFor(c.sub);if(row)await row.destroy({useMasterKey:true});return {unlinked:true};
+ const c=await verify(r&&r.params&&r.params.assertion),row=await linkFor(c.sub);if(row)await row.destroy({useMasterKey:true});return {unlinked:true};
 });
 // Legacy popup bridge retained for compatibility with already-open destination sessions.
 function requireUser(r){if(!r||!r.user)throw new Error('AUTH_REQUIRED');return r.user;}
 Parse.Cloud.define('emsyllisLinkLocalAccount',async r=>{
- const u=requireUser(r),c=verify(r.params&&r.params.assertion),q=new Parse.Query('EMSYLLISIdentityLink');q.equalTo('emsyllisSubject',c.sub);
+ const u=requireUser(r),c=await verify(r.params&&r.params.assertion),q=new Parse.Query('EMSYLLISIdentityLink');q.equalTo('emsyllisSubject',c.sub);
  const old=await q.first({useMasterKey:true});if(old&&old.get('owner')&&old.get('owner').id!==u.id)throw new Error('EMSYLLIS_IDENTITY_ALREADY_LINKED');
  const oq=new Parse.Query('EMSYLLISIdentityLink');oq.equalTo('owner',u);const own=await oq.first({useMasterKey:true});
  if(own){if(own.get('emsyllisSubject')!==c.sub)throw new Error('LOCAL_ACCOUNT_ALREADY_LINKED');return {linked:true,alreadyLinked:true};}
@@ -79,7 +79,7 @@ Parse.Cloud.define('emsyllisUnlinkLocalAccount',async r=>{const u=requireUser(r)
  return user;
 }
 Parse.Cloud.define('emsyllisVerifyAndLinkAccount',async r=>{
- const p=r&&r.params||{},c=verify(p.assertion),email=String(p.email||'').trim().toLowerCase(),password=typeof p.password==='string'?p.password:'';
+ const p=r&&r.params||{},c=await verify(p.assertion),email=String(p.email||'').trim().toLowerCase(),password=typeof p.password==='string'?p.password:'';
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!password||password.length>1024)throw new Error('DESTINATION_CREDENTIALS_INVALID');
  await throttle(r,email);
  const existing=await linkFor(c.sub);
@@ -96,17 +96,17 @@ Parse.Cloud.define('emsyllisVerifyAndLinkAccount',async r=>{
  return {linked:true,alreadyLinked:false,account:account(auth)};
 });
 Parse.Cloud.define('emsyllisGetIdentityForAssertion',async r=>{
- const c=verify(r&&r.params&&r.params.assertion),row=await linkFor(c.sub);if(!row||!row.get('owner'))return {linked:false};
+ const c=await verify(r&&r.params&&r.params.assertion),row=await linkFor(c.sub);if(!row||!row.get('owner'))return {linked:false};
  const u=await new Parse.Query(Parse.User).get(row.get('owner').id,{useMasterKey:true});
  return {linked:true,linkedAt:row.get('linkedAt')?row.get('linkedAt').toISOString():null,account:account(u)};
 });
 Parse.Cloud.define('emsyllisUnlinkIdentityForAssertion',async r=>{
- const c=verify(r&&r.params&&r.params.assertion),row=await linkFor(c.sub);if(row)await row.destroy({useMasterKey:true});return {unlinked:true};
+ const c=await verify(r&&r.params&&r.params.assertion),row=await linkFor(c.sub);if(row)await row.destroy({useMasterKey:true});return {unlinked:true};
 });
 // Legacy popup bridge retained for compatibility with already-open destination sessions.
 function requireUser(r){if(!r||!r.user)throw new Error('AUTH_REQUIRED');return r.user;}
 Parse.Cloud.define('emsyllisLinkLocalAccount',async r=>{
- const u=requireUser(r),c=verify(r.params&&r.params.assertion),q=new Parse.Query('EMSYLLISIdentityLink');q.equalTo('emsyllisSubject',c.sub);
+ const u=requireUser(r),c=await verify(r.params&&r.params.assertion),q=new Parse.Query('EMSYLLISIdentityLink');q.equalTo('emsyllisSubject',c.sub);
  const old=await q.first({useMasterKey:true});if(old&&old.get('owner')&&old.get('owner').id!==u.id)throw new Error('EMSYLLIS_IDENTITY_ALREADY_LINKED');
  const oq=new Parse.Query('EMSYLLISIdentityLink');oq.equalTo('owner',u);const own=await oq.first({useMasterKey:true});
  if(own){if(own.get('emsyllisSubject')!==c.sub)throw new Error('LOCAL_ACCOUNT_ALREADY_LINKED');return {linked:true,alreadyLinked:true};}
