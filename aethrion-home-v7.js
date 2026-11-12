@@ -18,9 +18,9 @@
     ['🖼️', 'Görsel Üretimi', 'Metinden görsel oluştur, projene kaydet', '#ec4899', 'Görsel Üretimi', ''],
     ['🧊', '3D Studio', 'Üç boyutlu model üret, GLB indir', '#06b6d4', '3D Studio', ''],
     ['🤝', 'AI Workforce', '74 uzman ajanla çok adımlı görev analizi', '#f59e0b', 'AETHRION AI Workforce', ''],
-    ['🔌', 'JARVIS Eklentileri', 'E-posta, takvim, GitHub, Slack, Notion…', '#10b981', 'JARVIS Eklentileri', 'Yeni'],
+    ['🔌', 'JARVIS Eklentileri', 'E-posta, takvim, GitHub, Slack, Notion…', '#10b981', 'JARVIS Eklentileri', ''],
     ['📁', 'Projelerim', 'Favori, arşiv, çöp kutusu ve geçmiş', '#6366f1', 'Projelerim', ''],
-    ['🖥️', 'Masaüstü Ajanı', 'Bilgisayarını onayınla uzaktan yönet', '#ef4444', 'AETHRION Masaüstü', 'Yeni']
+    ['🖥️', 'Masaüstü Ajanı', 'Bilgisayarını onayınla uzaktan yönet', '#ef4444', 'AETHRION Masaüstü', '']
   ];
   function featureList() { var a = w.__aethrionWorkspaceMenuFeatures; return Array.isArray(a) ? a : []; }
   function build() {
@@ -38,7 +38,7 @@
       '<div class="aeh-meter"><div class="aeh-bar"><b><span>Günlük AI hakkın</span><span id="aehQuotaTxt">…</span></b><div class="aeh-track"><div class="aeh-fill" id="aehFill"></div></div></div><span class="aeh-pill" id="aehPlan">Hesap</span></div></div>' +
       '<div class="aeh-sec">Hızlı başlat</div><div class="aeh-grid" id="aehGrid"></div>' +
       '<div class="aeh-two"><div class="aeh-card"><h3>📬 Günlük özet</h3><p id="aehBriefP">Takvim, e-posta ve dosyalarını tek bakışta gör. Önce bir eklenti bağla.</p><div id="aehBriefOut" class="aeh-out"></div><button class="aeh-btn" type="button" id="aehBrief">Özeti getir</button> <button class="aeh-btn sec" type="button" id="aehConn">Eklentileri yönet</button></div>' +
-      '<div class="aeh-card"><h3>✨ Yenilikler</h3><ul><li><b>Aktif et:</b> JARVIS kapat diyene kadar dinler</li><li><b>Telefon QR:</b> telefonunu eşleştirip kumanda olarak kullan</li><li><b>@komutlar:</b> AI sohbetinde <code>@github repos</code>, <code>@özet</code></li><li><b>Masaüstü ajanı:</b> onayınla bilgisayarını yönet</li></ul></div></div>';
+      '<div class="aeh-card"><h3>✨ Yenilikler</h3><ul><li><b>Aktif et:</b> JARVIS kapat diyene kadar dinler</li><li><b>Telefon QR:</b> telefonunu eşleştirip kumanda olarak kullan</li><li><b>@komutlar:</b> AI sohbetinde <code>@github repos</code>, <code>@özet</code></li><li><b>Masaüstü ajanı:</b> onayınla bilgisayarını yönet</li><li><b>Hafıza, şablonlar, görevler, mini uygulama, toplantı notları:</b> sol menüde “Kişisel Asistan”</li></ul></div></div>';
     host.insertBefore(el, host.firstChild);
     var grid = el.querySelector('#aehGrid');
     TILES.forEach(function (t) {
@@ -56,6 +56,7 @@
         try { parts.push('<b>' + q[1] + '</b>' + C.render(await C.run(q[0], 'list', {}))); } catch (e) { parts.push('<b>' + q[1] + '</b> ' + esc((e && e.message) || 'hata')); }
       }
       out.innerHTML = any ? parts.join('') : 'Henüz bağlı bir Google eklentisi yok. "Eklentileri yönet"e basıp bağla.';
+      try { out.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) { out.scrollIntoView(); }
     };
     /* arama / komut çubuğu */
     var input = el.querySelector('#aehQ'), sugg = el.querySelector('#aehSugg'), sel = -1, items = [];
