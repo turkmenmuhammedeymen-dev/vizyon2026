@@ -79,9 +79,12 @@
         if (!result || result.success !== true) {
           throw new Error('Back4App Cloud Code sağlık kontrolü beklenen yanıtı vermedi.');
         }
-        var expectedBuild = '2026-11-12-suite';
+        var expectedBuild = '2026-11-12-session-isolation';
+        var versionWarning = null;
         if (result.buildId !== expectedBuild) {
-          throw new Error('Back4App eski Cloud Code sürümünde. Beklenen: ' + expectedBuild + ' · Çalışan: ' + String(result.buildId || 'sürüm bilgisi yok') + '. back4app/main.js dosyasını Back4App Cloud Code bölümüne yeniden yükleyip deploy edin.');
+          versionWarning = 'Back4App Cloud Code güncellemesi bekleniyor. Beklenen: ' + expectedBuild +
+            ' · Çalışan: ' + String(result.buildId || 'sürüm bilgisi yok') +
+            '. back4app/main.js dosyasını Back4App Cloud Code bölümüne yükleyip deploy edin.';
         }
 
         // A basic ping is not enough: verify public read services used by the UI.
@@ -105,37 +108,23 @@
           if (!serviceChecks[1] || serviceChecks[1].success !== true) {
             throw new Error('getPublicStats servisi başarısız: ' + String(serviceChecks[1] && serviceChecks[1].error || 'beklenmeyen yanıt'));
           }
-          if (global.Parse.User && global.Parse.User.current && global.Parse.User.current()) {
-            var inboxTimeoutId;
-            var inboxTimeout = new Promise(function (_, reject) {
-              inboxTimeoutId = global.setTimeout(function () {
-                reject(new Error('Gelen kutusu/davet servisi 8 saniyede yanıt vermedi.'));
-              }, 8000);
-            });
-            try {
-              var inboxItems = await Promise.race([
-                global.Parse.Cloud.run('getInboxItems', {}),
-                inboxTimeout
-              ]);
-              if (!Array.isArray(inboxItems)) {
-                throw new Error('getInboxItems beklenen listeyi döndürmedi.');
-              }
-            } finally {
-              global.clearTimeout(inboxTimeoutId);
-            }
-          }
-          state.services = { comments: 'ok', publicStats: 'ok', inbox: (global.Parse.User && global.Parse.User.current && global.Parse.User.current()) ? 'ok' : 'not_checked' };
+          // User-specific endpoints are deliberately excluded from global backend health.
+          // A revoked/expired user session must trigger re-authentication, not mark the
+          // entire public AETHRION backend as disconnected.
+          state.services = { comments: 'ok', publicStats: 'ok', inbox: 'not_checked' };
         } finally {
           global.clearTimeout(serviceTimeoutId);
         }
         state.state = 'connected';
         state.checkedAt = new Date().toISOString();
         state.error = null;
+        state.versionWarning = versionWarning;
         global.dispatchEvent(new CustomEvent('aethrion:backend-status', {
-          detail: { state: 'connected', checkedAt: state.checkedAt }
+          detail: { state: 'connected', checkedAt: state.checkedAt, versionWarning: versionWarning }
         }));
         if (typeof global.showNotification === 'function') {
-          global.showNotification('Back4App bağlantısı kuruldu · AETHRION sistemi aktif.', 'success');
+          if (versionWarning) global.showNotification('Back4App erişilebilir; ancak Cloud Code sürümü güncellenmeli. ' + versionWarning, 'warning');
+          else global.showNotification('Back4App bağlantısı kuruldu · AETHRION sistemi aktif.', 'success');
         }
         return true;
       } catch (error) {
