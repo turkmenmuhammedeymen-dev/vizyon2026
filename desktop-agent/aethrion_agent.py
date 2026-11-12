@@ -9,7 +9,7 @@ Güvenlik ilkeleri
   * Çıkmak için Ctrl+C. Fare sol-üst köşeye götürülürse otomasyon durur (pyautogui güvenliği).
 Gerekli: Python 3.8+. İsteğe bağlı (fare/klavye/ekran görüntüsü için): pip install pyautogui pillow
 """
-import datetime, getpass, json, os, platform, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, webbrowser
+import datetime, getpass, json, os, platform, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, webbrowser, uuid
 
 APP_ID = "Dr9SODgMburZ54QvC8RnIHc9dbjreozBbKLOpMjX"
 JS_KEY = "dCXRvnEcCcOFvpzVDAV9AAJnYvdrqaP1JFRkJzvv"
@@ -18,14 +18,34 @@ HOME = os.path.join(os.path.expanduser("~"), "AETHRION")
 SHOTS = os.path.join(HOME, "ekran-goruntuleri")
 READ_ONLY = {"ping", "bilgi", "yardim"}
 APPROVE_TIMEOUT = 60
+INSTALLATION_ID_FILE = os.path.join(HOME, ".parse-installation-id")
+INSTALLATION_ID = None
 SAFE_HOTKEYS = {"ctrl+c", "ctrl+v", "ctrl+x", "ctrl+z", "ctrl+y", "ctrl+a", "ctrl+s", "ctrl+f", "alt+tab", "shift+tab", "enter", "esc", "tab", "space", "up", "down", "left", "right", "home", "end", "pageup", "pagedown", "backspace", "delete"}
 
 
+def get_installation_id():
+    """Return a stable, unique Parse installation ID for this desktop device."""
+    os.makedirs(HOME, exist_ok=True)
+    try:
+        with open(INSTALLATION_ID_FILE, "r", encoding="ascii") as f:
+            saved = f.read().strip()
+        return str(uuid.UUID(saved))
+    except (OSError, ValueError, AttributeError):
+        value = str(uuid.uuid4())
+        with open(INSTALLATION_ID_FILE, "w", encoding="ascii") as f:
+            f.write(value)
+        return value
+
+
 def call(fn, params, token=None):
+    headers = {"X-Parse-Application-Id": APP_ID, "X-Parse-Javascript-Key": JS_KEY, "Content-Type": "application/json"}
+    if INSTALLATION_ID:
+        headers["X-Parse-Installation-Id"] = INSTALLATION_ID
+    if token:
+        headers["X-Parse-Session-Token"] = token
     req = urllib.request.Request(
         SERVER + "/functions/" + fn, data=json.dumps(params).encode("utf-8"), method="POST",
-        headers={"X-Parse-Application-Id": APP_ID, "X-Parse-Javascript-Key": JS_KEY, "Content-Type": "application/json",
-                 **({"X-Parse-Session-Token": token} if token else {})})
+        headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.loads(r.read().decode("utf-8")).get("result")
@@ -40,10 +60,12 @@ def call(fn, params, token=None):
 
 
 def login():
+    global INSTALLATION_ID
     print("AETHRION hesabınla giriş yap (siteyle aynı hesap).")
     email = input("E-posta: ").strip()
     password = getpass.getpass("Şifre (yazarken görünmez): ")
-    r = call("aethrionLoginWithEmail", {"email": email, "password": password})
+    INSTALLATION_ID = get_installation_id()
+    r = call("aethrionLoginWithEmail", {"email": email, "password": password, "installationId": INSTALLATION_ID})
     if not r or not r.get("success") or not r.get("sessionToken"):
         raise RuntimeError((r or {}).get("error") or "Giriş başarısız.")
     return r["sessionToken"]
