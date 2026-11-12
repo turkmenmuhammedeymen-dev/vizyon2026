@@ -2,7 +2,7 @@
 /* Static release-gate checks (no network, no secrets). Run: node scripts/check-release-gates.js */
 const fs = require('fs');
 const rd = f => fs.readFileSync(f, 'utf8');
-const idx = rd('index.html'), panels = rd('aethrion-panels.js'), main = rd('back4app/main.js'), guard = rd('aethrion-session-guard.js');
+const idx = rd('index.html'), panels = rd('aethrion-panels.js'), main = rd('back4app/main.js'), guard = rd('aethrion-session-guard.js'), desktop = rd('desktop-agent/aethrion_agent.py'), app = rd('app.js'), live = rd('aethrion-jarvis-live.js');
 const checks = [
   ['Login "AETHRION DESTEK" link opens support', /aethrionLoginSupportLink[^>]*openVizyonSupport/.test(idx)],
   ['Support function defined in a shipped script', fs.readdirSync('.').filter(f => f.endsWith('.js')).some(f => /openVizyonSupport/.test(rd(f)) && /function openVizyonSupport|openVizyonSupport\s*=/.test(rd(f)))],
@@ -18,8 +18,12 @@ const checks = [
   ['Chat history opens individual sessions', /data-open=/.test(rd('aethrion-studio-panels.js'))],
   ['JARVIS live module and QR encoder shipped', /aethrion-jarvis-live\.js/.test(idx) && /aethrion-qr\.js/.test(idx)],
   ['Pairing cloud functions exist and are private (ACL)', ['Create','Claim','Send','Pull','Reply','Poll','Close','Status'].every(n => main.includes("'aethrionPair" + n + "'")) && /setACL\(new Parse\.ACL\(\)\)/.test(main)],
+  ['Desktop login uses a stable unique Parse installation', /get_installation_id/.test(desktop) && /installationId: INSTALLATION_ID/.test(desktop) && /X-Parse-Installation-Id/.test(main) && /X-Parse-Installation-Id': desktopInstallationId/.test(main)],
+  ['Invalid user sessions do not mark public backend offline', !/global\.Parse\.Cloud\.run\('getInboxItems'/.test(app) && /isInvalidSession/.test(live) && /versionWarning/.test(app)],
+  ['Cloud Code and browser expect the same session-isolation build', /AETHRION_CLOUD_BUILD_ID = '2026-11-12-session-isolation'/.test(main) && /expectedBuild = '2026-11-12-session-isolation'/.test(app)],
   ['Desktop agent page, cover and zip shipped', fs.existsSync('aethrion-desktop.html') && fs.existsSync('aethrion-desktop-cover.svg') && fs.existsSync('downloads/aethrion-desktop-agent.zip') && /AETHRION Masaüstü/.test(rd('aethrion-panels.js'))],
   ['Desktop agent asks local approval and restricts URLs', /def ask\(/.test(rd('desktop-agent/aethrion_agent.py')) && /Yalnızca http\/https/.test(rd('desktop-agent/aethrion_agent.py'))],
+  ['Desktop device identity regression tests shipped', fs.existsSync('desktop-agent/test_installation_id.py')],
   ['JARVIS connectors panel and proxy shipped', /aethrion-connectors\.js/.test(idx) && /aethrionConnectorProxy/.test(main) && /_connAssertPublicHttps/.test(main)],
   ['Unified panel stylesheet loaded', /aethrion-panels-v8\.css/.test(idx) && fs.existsSync('aethrion-panels-v8.css')],
   ['Suite: server functions, panels, menu, PWA, tests', ['aethrionMemorySave','aethrionTemplateSave','aethrionTaskSave','aethrionApprovalDecide','aethrionMiniAppGenerate','aethrionMeetingSummarize','aethrionMcpProxy','aethrionCheckoutConfirm','aethrionAdminPolicySet','aethrionSuiteTick'].every(function(n){return fs.readFileSync('back4app/aethrion-suite.js','utf8').indexOf("'"+n+"'")!==-1;}) && /aethrion-suite\.js/.test(main) && /__aethrionSuite/.test(main) && /aethrion-suite\.js/.test(idx) && /manifest\.webmanifest/.test(idx) && fs.existsSync('sw.js') && fs.existsSync('offline.html') && fs.existsSync('icon-512.png') && /Hafıza ve Kişiselleştirme/.test(fs.readFileSync('app.js','utf8')) && fs.existsSync('tests/browser/suite-smoke.js') && fs.existsSync('.github/workflows/aethrion-tests.yml')],
