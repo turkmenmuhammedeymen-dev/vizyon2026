@@ -10,7 +10,23 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function lang() { var s = $('aeJvLanguage'); return (s && s.value) || 'tr-TR'; }
   function user() { try { return w.Parse && w.Parse.User && w.Parse.User.current && w.Parse.User.current(); } catch (_) { return null; } }
-  function run(fn, p) { return w.Parse.Cloud.run(fn, p || {}); }
+  function isInvalidSession(e) {
+    return Number(e && e.code) === 209 || /invalid session token/i.test(String((e && e.message) || e || ''));
+  }
+  async function run(fn, p) {
+    try {
+      return await w.Parse.Cloud.run(fn, p || {});
+    } catch (e) {
+      if (isInvalidSession(e) && !w.__aethrionInvalidSessionHandled) {
+        w.__aethrionInvalidSessionHandled = true;
+        try { if (w.Parse.User && typeof w.Parse.User.logOut === 'function') await w.Parse.User.logOut(); } catch (_) {}
+        w.currentUser = null;
+        setState('Oturum geçersiz veya süresi dolmuş. Yeniden giriş yapmalısın.');
+        if (typeof w.openAuthModal === 'function') w.setTimeout(function () { w.openAuthModal('login'); }, 0);
+      }
+      throw e;
+    }
+  }
   function safeMsg(e) { return String((e && e.message) || e || 'Hata').slice(0, 160); }
   var css = d.createElement('link'); css.rel = 'stylesheet'; css.href = './aethrion-jarvis-live.css?v=20261108-live1'; d.head.appendChild(css);
 
