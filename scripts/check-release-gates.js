@@ -21,7 +21,7 @@ const checks = [
   ['Desktop login uses a stable unique Parse installation', /get_installation_id/.test(desktop) && /installationId: INSTALLATION_ID/.test(desktop) && /X-Parse-Installation-Id/.test(main) && /X-Parse-Installation-Id': desktopInstallationId/.test(main)],
   ['Invalid user sessions do not mark public backend offline', !/global\.Parse\.Cloud\.run\('getInboxItems'/.test(app) && /isInvalidSession/.test(live) && /versionWarning/.test(app)],
   ['Cloud Code and browser expect the same session-isolation build', /AETHRION_CLOUD_BUILD_ID = '2026-11-12-session-isolation'/.test(main) && /expectedBuild = '2026-11-12-session-isolation'/.test(app)],
-  ['Ops Team uses current AETHRION URL and avoids duplicate scheduled work', /process\.env\.SITE_URL \|\| 'https:\/\/aethrion\.dev\//' .test(ops) && (ops.match(/\\/functions\\/aethrionSuiteTick/g) || []).length === 1 && (ops.match(/api\.telegram\.org\/bot/g) || []).length === 1],
+  ['Ops Team uses current AETHRION URL and avoids duplicate scheduled work', /process\.env\.SITE_URL \|\| 'https:\/\/aethrion\.dev\//' .test(ops) && (ops.match(/\/functions\/aethrionSuiteTick/g) || []).length === 1 && (ops.match(/api\.telegram\.org\/bot/g) || []).length === 1],
   ['Desktop agent page, cover and zip shipped', fs.existsSync('aethrion-desktop.html') && fs.existsSync('aethrion-desktop-cover.svg') && fs.existsSync('downloads/aethrion-desktop-agent.zip') && /AETHRION Masaüstü/.test(rd('aethrion-panels.js'))],
   ['Desktop agent asks local approval and restricts URLs', /def ask\(/.test(rd('desktop-agent/aethrion_agent.py')) && /Yalnızca http\/https/.test(rd('desktop-agent/aethrion_agent.py'))],
   ['Desktop device identity regression tests shipped', fs.existsSync('desktop-agent/test_installation_id.py')],
