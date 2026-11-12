@@ -13,54 +13,39 @@
   function isInvalidSession(e) {
     return Number(e && e.code) === 209 || /invalid session token/i.test(String((e && e.message) || e || ''));
   }
-  var sessionRecoveryPromise = null;
-  async function recoverInvalidSession() {
-    if (sessionRecoveryPromise) return sessionRecoveryPromise;
-    sessionRecoveryPromise = (async function () {
-      // Discard only the revoked browser token. Never persist or copy the password.
-      try {
-        if (w.Parse.User && typeof w.Parse.User.logOut === 'function') await w.Parse.User.logOut();
-      } catch (_) {}
-      w.currentUser = null;
-
-      // Browser password managers may already have filled the login form. Reuse those
-      // in-memory form values once, but only when the existing consent checks are met.
-      var emailField = $('lEmail'), passwordField = $('lPass');
-      var terms = $('loginTermsCheck'), privacy = $('loginPrivacyCheck');
-      var consentReady = (!terms || terms.checked) && (!privacy || privacy.checked);
-      var hasFilledCredentials = emailField && passwordField &&
-        String(emailField.value || '').trim() && String(passwordField.value || '');
-
-      if (hasFilledCredentials && consentReady && typeof w.handleLogin === 'function') {
-        try {
-          var loggedIn = await w.handleLogin();
-          if (loggedIn && user()) return true;
-        } catch (loginError) {
-          console.warn('[AETHRION JARVIS] Silent session recovery did not complete:', safeMsg(loginError));
-        }
-      }
-
-      setState('Oturum yenilemesi gerekiyor. Giriş bilgileri hazır değilse giriş ekranından devam et.');
-      if (typeof w.openAuthModal === 'function') w.setTimeout(function () { w.openAuthModal('login'); }, 0);
-      return false;
-    })();
-    try {
-      return await sessionRecoveryPromise;
-    } finally {
-      sessionRecoveryPromise = null;
-      w.__aethrionInvalidSessionHandled = false;
-    }
-  }
+  // Always bind JARVIS pairing calls to the currently signed-in browser user.
+  // Do not log the user out or open the global auth modal on a single 209 response:
+  // desktop-agent authentication must never force a second browser login.
   async function run(fn, p) {
+    var current = user();
+    if (!current || typeof current.getSessionToken !== 'function' || !current.getSessionToken()) {
+      throw new Error('AETHRION web oturumu bulunamadı. Site hesabının açık olduğundan emin olun.');
+    }
+    var token = current.getSessionToken();
     try {
-      return await w.Parse.Cloud.run(fn, p || {});
+      return await w.Parse.Cloud.run(fn, p || {}, { sessionToken: token });
     } catch (e) {
       if (!isInvalidSession(e)) throw e;
-      setState('Oturum doğrulanıyor…');
-      var restored = await recoverInvalidSession();
-      if (!restored) throw new Error('Oturum yenilenemedi. Giriş ekranından bir kez giriş yapıp tekrar deneyin.');
-      // Retry the original operation exactly once with the newly-created session.
-      return await w.Parse.Cloud.run(fn, p || {});
+
+      // Re-read Parse's persisted current user once in case the SDK refreshed its
+      // in-memory user object while another tab completed a legitimate login.
+      var refreshed = null;
+      try {
+        if (w.Parse.User && typeof w.Parse.User.currentAsync === 'function') {
+          refreshed = await w.Parse.User.currentAsync();
+        } else if (w.Parse.User && typeof w.Parse.User.current === 'function') {
+          refreshed = w.Parse.User.current();
+        }
+      } catch (_) {}
+      var refreshedToken = refreshed && typeof refreshed.getSessionToken === 'function'
+        ? refreshed.getSessionToken() : null;
+      if (refreshedToken && refreshedToken !== token) {
+        return await w.Parse.Cloud.run(fn, p || {}, { sessionToken: refreshedToken });
+      }
+
+      // Preserve the user's signed-in state. A revoked token is a server/session
+      // problem; clearing Parse.User.current() here creates the misleading login loop.
+      throw new Error('Sunucu mevcut AETHRION oturumunu reddetti (209). Tarayıcı oturumu korunuyor; eşleştirme isteği tamamlanamadı.');
     }
   }
   function safeMsg(e) { return String((e && e.message) || e || 'Hata').slice(0, 160); }
