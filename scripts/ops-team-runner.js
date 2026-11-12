@@ -2,12 +2,12 @@
 /* AETHRION Operasyon Ekibi — GitHub arka plan turu.
  * Gerçek denetimler yapar (sözdizimi, kırık bağlantı, dosya bütünlüğü, SRI, sürüm kapısı, canlı site erişimi)
  * ve her bulguyu ilgili çalışana atar. İsteğe bağlı olarak sonucu Back4App aethrionOpsIngest fonksiyonuna iletir.
- * Ortam: SITE_URL (varsayılan https://vizyon2026.vercel.app/), OPS_INGEST_TOKEN, B4A_APP_ID, B4A_JS_KEY, B4A_SERVER_URL.
+ * Ortam: SITE_URL (varsayılan https://aethrion.dev/), OPS_INGEST_TOKEN, B4A_APP_ID, B4A_JS_KEY, B4A_SERVER_URL.
  * Çıktı: ops-reports/latest.json */
 'use strict';
 var fs = require('fs'), path = require('path'), cp = require('child_process');
 var ROOT = process.cwd(), T0 = Date.now(), findings = [];
-var SITE = (process.env.SITE_URL || 'https://vizyon2026.vercel.app/').replace(/\/?$/, '/');
+var SITE = (process.env.SITE_URL || 'https://aethrion.dev/').replace(/\/?$/, '/');
 var SKIP = /^(\.git|node_modules|yedek|eski dosyalar|downloads|docs|\.github|ops-reports|desktop-agent)(\/|$)/;
 
 function add(workerId, level, title, detail) { findings.push({ workerId: workerId, level: level, title: String(title).slice(0, 160), detail: String(detail || '').slice(0, 600) }); }
@@ -128,21 +128,6 @@ async function main() {
       var lines = findings.filter(function (f) { return f.level === 'fail'; }).slice(0, 8).map(function (f) { return '• ' + f.title; });
       await fetch('https://api.telegram.org/bot' + process.env.TELEGRAM_BOT_TOKEN + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text: 'AETHRION operasyon turu: ' + sum.fail + ' hata\n' + lines.join('\n') }) });
     } catch (e) { console.error('Telegram uyarısı gönderilemedi: ' + e.message); }
-  }
-  /* Kullanıcı görevleri, site izleme ve abonelik senkronu (sunucu tarafında vadesi gelenleri çalıştırır). */
-  if (token && app && key) {
-    try {
-      var tk = await fetch(server + '/functions/aethrionSuiteTick', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Parse-Application-Id': app, 'X-Parse-Javascript-Key': key }, body: JSON.stringify({ token: token }) });
-      var tj = await tk.json().catch(function () { return {}; });
-      console.log('Suite tick: ' + (tk.ok ? JSON.stringify(tj.result || {}).slice(0, 200) : 'HTTP ' + tk.status));
-    } catch (e) { console.error('Suite tick hatası: ' + e.message); }
-  }
-  /* Telegram uyarısı: yalnızca hata varsa ve secrets tanımlıysa. */
-  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID && sum.fail > 0) {
-    try {
-      var lines = findings.filter(function (f) { return f.level === 'fail'; }).slice(0, 8).map(function (f) { return '• ' + f.title; }).join('\n');
-      await fetch('https://api.telegram.org/bot' + process.env.TELEGRAM_BOT_TOKEN + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text: '🚨 AETHRION: ' + sum.fail + ' hata bulundu\n' + lines }) });
-    } catch (e) { console.error('Telegram uyarısı gönderilemedi.'); }
   }
   fs.mkdirSync('ops-reports', { recursive: true });
   fs.writeFileSync('ops-reports/latest.json', JSON.stringify(report, null, 2));
