@@ -1,7 +1,7 @@
-/* [object Object] — Personal Account Insights UI. Tracks navigation identifiers only; never captures text fields or passwords. */
+/* AETHRION — Personal Account Insights UI. Tracks navigation identifiers only; never captures text fields or passwords. */
 (function(){
 'use strict';
-var CFG = {"site":"aethrion","label":"AETHRION","readFn":"aethrionGetMyAccountInsights","writeFn":"aethrionRecordMyAccountActivity","healthFn":"aethrionAccountSiteHealth"};
+var CFG = {"site":"aethrion","label":"AETHRION","readFn":"aethrionGetMyAccountInsights","writeFn":"aethrionRecordMyAccountActivity","healthFn":"aethrionAccountSiteHealth","linkFn":"emsyllisGetLinkedIdentity"};
 var labels = {page_view:'Sayfa görüntüleme',feature_open:'Özellik açma'};
 var lastFeature = '';
 function currentUser(){
