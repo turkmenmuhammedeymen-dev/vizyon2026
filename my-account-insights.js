@@ -44,13 +44,13 @@ async function open(){
  var ov=getOverlay(),body=document.getElementById('maiContent');ov.classList.add('open');body.replaceChildren(el('p','mai-muted','Hesap verileri güvenli biçimde yükleniyor…'));
  try{
   if(!currentUser())throw new Error('Bu paneli görmek için bu sitedeki hesabına giriş yapmalısın.');
-  var results=await Promise.all([cloud(CFG.readFn),cloud(CFG.healthFn)]);
-  var data=results[0]||{},health=results[1]||{},p=data.profile||{};
+  var results=await Promise.all([cloud(CFG.readFn),cloud(CFG.healthFn),cloud(CFG.linkFn).catch(function(){return {linked:false,checkFailed:true};})]);
+  var data=results[0]||{},health=results[1]||{},link=results[2]||{},p=data.profile||{};
   body.replaceChildren();
   var status=el('span','mai-status'+(health.status==='ok'?'':' bad'),health.status==='ok'?'● Site hizmeti yanıt veriyor':'● Site hizmeti kontrol edilemedi');
   body.append(status,el('p','mai-muted','Kontrol: '+fmt(health.checkedAt)+' · Etkinlik geçmişi son 30 günle sınırlıdır.'));
   var grid=el('div','mai-grid');grid.append(metric('Site',CFG.label),metric('Hesap',p.displayName||p.username||'Aktif'),metric('Son 30 gün etkinliği',data.activityCount30d||0),metric('Son etkinlik',fmt(data.lastActivityAt)));body.append(grid);
-  var profile=el('section','mai-section');profile.append(el('h3','','Hesap bilgileri'));profile.append(row('Kullanıcı adı',p.username),row('E-posta',p.email),row('Rol / profil',p.role||p.profileType||'Üye'),row('Üyelik başlangıcı',fmt(p.createdAt)));body.append(profile);
+  var profile=el('section','mai-section');profile.append(el('h3','','Hesap bilgileri'));profile.append(row('Kullanıcı adı',p.username),row('E-posta',p.email),row('Rol / profil',p.role||p.profileType||'Üye'),row('Üyelik başlangıcı',fmt(p.createdAt)),row('EMSYLLIS ID bağlantısı',link.checkFailed?'Kontrol edilemedi':(link.linked?'Bağlı':'Bağlı değil')),row('Bağlantı tarihi',fmt(link.linkedAt)));body.append(profile);
   var activity=el('section','mai-section');activity.append(el('h3','','Site kullanım geçmişi'));
   if(!Array.isArray(data.activities)||!data.activities.length)activity.append(el('div','mai-empty','Henüz etkinlik kaydı yok. Bu panel açıldıktan sonra yeni sayfa ve özellik ziyaretleri kaydedilecek.'));
   else data.activities.forEach(x=>activity.append(row((labels[x.type]||'Etkinlik')+' · '+(x.feature||'Site'),fmt(x.at))));
