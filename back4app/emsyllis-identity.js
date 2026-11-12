@@ -16,7 +16,7 @@ function verify(token){
 }
 function account(u){return {username:String(u.get('username')||'').slice(0,100),email:String(u.get('email')||'').slice(0,180),displayName:String(u.get('displayName')||u.get('name')||u.get('username')||'').slice(0,100),emailVerified:u.get('emailVerified')===true,createdAt:u.createdAt?u.createdAt.toISOString():null};}
 async function linkFor(sub){const q=new Parse.Query('EMSYLLISIdentityLink');q.equalTo('emsyllisSubject',sub);q.equalTo('status','active');return q.first({useMasterKey:true});}
-function escapeIdentityPattern(value){return String(value).replace(/[.*+?^${}()|[\]\\]/g,'\\function escapeIdentityPattern(value){return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');}
+function escapeIdentityPattern(value){return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');}
 async function findUser(email){
  const pattern='^'+escapeIdentityPattern(email)+'$';
  const byEmail=new Parse.Query(Parse.User);byEmail.matches('email',pattern,'i');
