@@ -7,7 +7,7 @@ async function verify(token){
  if(typeof token!=='string'||token.length>8192)throw new Error('ASSERTION_INVALID');
  const p=token.split('.');if(p.length!==3)throw new Error('ASSERTION_INVALID');
  let h,c;try{h=JSON.parse(decode(p[0]).toString());c=JSON.parse(decode(p[1]).toString());}catch(_){throw new Error('ASSERTION_INVALID');}
- const key=String((await Parse.Config.get()).get('EMSYLLIS_ID_PUBLIC_KEY')||'').replace(/\\n/g,'\n').trim();
+ const key=String((await Parse.Config.get({ useMasterKey: true })).get('EMSYLLIS_ID_PUBLIC_KEY')||'').replace(/\\n/g,'\n').trim();
  if(!key.includes('BEGIN PUBLIC KEY'))throw new Error('EMSYLLIS_ID_PUBLIC_KEY_NOT_CONFIGURED');
  if(h.alg!=='RS256'||h.typ!=='JWT'||!crypto.verify('RSA-SHA256',Buffer.from(p[0]+'.'+p[1]),key,decode(p[2])))throw new Error('ASSERTION_SIGNATURE_INVALID');
  const now=Math.floor(Date.now()/1000);
