@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">AETHRION Mark</title>
+  <desc id="desc">A luminous AETHRION portal mark in violet, blue and cyan.</desc>
+  <defs>
+    <linearGradient id="portal" x1="52" y1="40" x2="454" y2="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b49aff"/>
+      <stop offset=".48" stop-color="#705bff"/>
+      <stop offset=".76" stop-color="#318cff"/>
+      <stop offset="1" stop-color="#00e1d0"/>
+    </linearGradient>
+    <radialGradient id="core" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".35" stop-color="#dfffff"/>
+      <stop offset="1" stop-color="#4c70ff"/>
+    </radialGradient>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="12" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0b1020"/>
+  <circle cx="256" cy="256" r="205" fill="none" stroke="url(#portal)" stroke-width="22" opacity=".22"/>
+  <path d="M256 48C160 60 82 143 82 249c0 96 64 179 158 202l16 4 16-4c94-23 158-106 158-202C430 143 352 60 256 48Zm0 48c73 10 126 73 126 153 0 69-43 130-109 151l-17 5-17-5c-66-21-109-82-109-151 0-80 53-143 126-153Z" fill="url(#portal)" fill-rule="evenodd"/>
+  <path d="M256 128 358 370h-48l-22-56h-64l-22 56h-48l102-242Zm0 91-19 51h38l-19-51Z" fill="#fff" fill-rule="evenodd"/>
+  <path d="M148 286c29-24 65-36 108-36s79 12 108 36" fill="none" stroke="url(#portal)" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="256" cy="286" r="20" fill="url(#core)" filter="url(#glow)"/>
+  <circle cx="256" cy="286" r="6" fill="#fff"/>
+  <circle cx="256" cy="82" r="5" fill="#fff"/>
+  <circle cx="256" cy="430" r="5" fill="#6cf4ff"/>
+</svg>

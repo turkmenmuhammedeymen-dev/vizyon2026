@@ -1,0 +1,24 @@
+name: Apply SRI hashes
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  sri:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/apply-sri.js
+      - name: Push branch
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout -b sri-hashes-auto
+          git add -A
+          git diff --cached --quiet && { echo "nothing to change"; exit 0; }
+          git commit -m "chore: add SRI hashes to pinned CDN tags"
+          git push -f origin sri-hashes-auto
