@@ -4,3 +4,5 @@ Bir dosyayı geri almak için: yedek/2026-11-08-oncesi/<dosya> dosyasını depo 
 Tamamını geri almak için: bu klasördeki dosyaları depo köküne kopyala (veya git geçmişinde PR #70 sonrası commit'e dön).
 
 İKİNCİ YEDEK — yedek/2026-11-08-yenileme-oncesi/ : tasarım yenilemesi başlamadan hemen önceki (PR #71 dahil) tüm dosyalar.
+
+yedek-2-2026-11-13-tasarim-oncesi: Kurumsal tasarım yenilemesinden hemen önceki tam site (tüm izlenen dosyalar). Geri dönmek için bu klasördeki dosyaları ana dizine kopyalayın.
