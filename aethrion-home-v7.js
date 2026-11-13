@@ -3,7 +3,7 @@
   'use strict';
   if (w.__aethrionHomeV7) return;
   w.__aethrionHomeV7 = true;
-  var link = d.createElement('link'); link.rel = 'stylesheet'; link.href = './aethrion-home-v7.css?v=20261108-home1'; d.head.appendChild(link);
+  var link = d.createElement('link'); link.rel = 'stylesheet'; link.href = './aethrion-home-v7.css?v=20261113-home2'; d.head.appendChild(link);
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function user() { try { return w.Parse && w.Parse.User && w.Parse.User.current && w.Parse.User.current(); } catch (_) { return null; } }
   function name() {
@@ -37,6 +37,7 @@
       '<div class="aeh-search"><span class="ic" aria-hidden="true">⌕</span><input id="aehQ" type="text" autocomplete="off" placeholder="Bir özellik ara veya AI\'a sor… (örn. görsel, 3D, eklentiler)" aria-label="Özellik ara"><kbd>/</kbd><div class="aeh-sugg" id="aehSugg" role="listbox"></div></div>' +
       '<div class="aeh-meter"><div class="aeh-bar"><b><span>Günlük AI hakkın</span><span id="aehQuotaTxt">…</span></b><div class="aeh-track"><div class="aeh-fill" id="aehFill"></div></div></div><span class="aeh-pill" id="aehPlan">Hesap</span></div></div>' +
       '<div class="aeh-sec">Hızlı başlat</div><div class="aeh-grid" id="aehGrid"></div>' +
+      '<div class="aeh-sec">Tüm özellikler <small id="aehAllCount"></small></div><div id="aehAll"></div>' +
       '<div class="aeh-two"><div class="aeh-card"><h3>📬 Günlük özet</h3><p id="aehBriefP">Takvim, e-posta ve dosyalarını tek bakışta gör. Önce bir eklenti bağla.</p><div id="aehBriefOut" class="aeh-out"></div><button class="aeh-btn" type="button" id="aehBrief">Özeti getir</button> <button class="aeh-btn sec" type="button" id="aehConn">Eklentileri yönet</button></div>' +
       '<div class="aeh-card"><h3>✨ Yenilikler</h3><ul><li><b>Aktif et:</b> JARVIS kapat diyene kadar dinler</li><li><b>Telefon QR:</b> telefonunu eşleştirip kumanda olarak kullan</li><li><b>@komutlar:</b> AI sohbetinde <code>@github repos</code>, <code>@özet</code></li><li><b>Masaüstü ajanı:</b> onayınla bilgisayarını yönet</li><li><b>Hafıza, şablonlar, görevler, mini uygulama, toplantı notları:</b> sol menüde “Kişisel Asistan”</li></ul></div></div>';
     host.insertBefore(el, host.firstChild);
@@ -46,6 +47,23 @@
       b.innerHTML = (t[5] ? '<span class="aeh-tag">' + esc(t[5]) + '</span>' : '') + '<span class="aeh-ico" aria-hidden="true">' + t[0] + '</span><strong>' + esc(t[1]) + '</strong><span class="d">' + esc(t[2]) + '</span>';
       b.onclick = function () { open(t[4]); }; grid.appendChild(b);
     });
+    /* Tüm özellikler: menüdeki bütün kayıtlar gruplanır; yeni eklenenler YENİ etiketi taşır. */
+    var NEW_FEATURES = ['Hafıza ve Kişiselleştirme', 'Gizlilik Modu', 'Ajan Şablonları', 'Görevler ve Site İzleme', 'Bildirim ve Onay Merkezi', 'Mini Uygulama Üretici', 'Toplantı Notları', 'MCP Sunucuları', 'Plan ve Ödeme', 'Uygulamayı Yükle', 'Yönetim Politikası'];
+    function fillAll() {
+      var list = featureList(), box = el.querySelector('#aehAll'); if (!box || !list.length) return false;
+      var groups = {}, order = [];
+      list.forEach(function (f) { var g = String(f[0] || 'DİĞER'); if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(f); });
+      box.innerHTML = order.map(function (g) {
+        return '<div class="aeh-grp"><h4>' + esc(g) + '</h4><div class="aeh-chips">' + groups[g].map(function (f) {
+          var isNew = NEW_FEATURES.indexOf(String(f[2])) !== -1;
+          return '<button type="button" class="aeh-chip" data-f="' + esc(f[2]) + '" title="' + esc(f[3] || '') + '"><span aria-hidden="true">' + esc(f[1] || '◈') + '</span>' + esc(f[2]) + (isNew ? '<i class="aeh-new">YENİ</i>' : '') + '</button>';
+        }).join('') + '</div></div>';
+      }).join('');
+      var cnt = el.querySelector('#aehAllCount'); if (cnt) cnt.textContent = '(' + list.length + ')';
+      Array.prototype.forEach.call(box.querySelectorAll('[data-f]'), function (c) { c.onclick = function () { open(c.getAttribute('data-f')); }; });
+      return true;
+    }
+    (function again(n) { if (!fillAll() || n < 3) { if (n < 12) w.setTimeout(function () { again(n + 1); }, 1500); } })(0);
     el.querySelector('#aehConn').onclick = function () { open('JARVIS Eklentileri'); };
     el.querySelector('#aehBrief').onclick = async function () {
       var out = el.querySelector('#aehBriefOut'), C = w.AethrionConnectors, parts = [], any = false;
