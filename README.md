@@ -47,3 +47,20 @@ The 62-role specialist workforce and its current execution boundaries are docume
 **Brand signature:** An EMSYLLIS project · Built by EMSYLLIS.
 
 **EMSYLLIS motto:** Beyond Every Boundary.
+
+## AETHRION Google Apps Script mail gateway
+
+The authenticated Google Apps Script endpoint is maintained at `apps-script/Code.gs`. It receives the JSON payload sent by `tryGoogleAppsScript()` in `back4app/main.js`, validates the shared secret, and sends the branded email through `MailApp`.
+
+### One-time setup
+1. Create/open a Google Apps Script project and copy the complete contents of `apps-script/Code.gs` into its `Code.gs` file.
+2. In **Project Settings → Script Properties**, add `APPS_SCRIPT_TOKEN` with a long random secret. Optionally add `TEST_RECIPIENT_EMAIL` for the manual test function.
+3. Deploy as **Web app**, execute as **Me**, and set access to **Anyone**. Authorize the requested MailApp permission.
+4. Copy the deployed Web App URL ending in `/exec` (not `/dev`).
+5. In Back4App Config or private environment configuration, set `GOOGLE_SCRIPT_URL` to that deployed URL and `APPS_SCRIPT_TOKEN` to the exact same secret. Do not commit the token to GitHub or place it in browser code.
+6. After changing the Apps Script source, create a **new deployment version** in Apps Script. The deployed endpoint does not automatically update from GitHub.
+
+The gateway accepts the fields already sent by Cloud Code: `token`, `to`, `recipient`, `subject`, `html`, `text`, and `body`. The Cloud Code currently wraps messages with the AETHRION brand shell before sending; the Apps Script wrapper detects that marker to prevent duplicate branding.
+
+`doGet` is a health check only. It does not send mail. `testAethrionMailGateway` is optional and requires `TEST_RECIPIENT_EMAIL` in Script Properties.
+
