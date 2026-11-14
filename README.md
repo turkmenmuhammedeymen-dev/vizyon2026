@@ -55,12 +55,13 @@ The authenticated Google Apps Script endpoint is maintained at `apps-script/Code
 ### One-time setup
 1. Create/open a Google Apps Script project and copy the complete contents of `apps-script/Code.gs` into its `Code.gs` file.
 2. In **Project Settings → Script Properties**, add `APPS_SCRIPT_TOKEN` with a long random secret. Optionally add `TEST_RECIPIENT_EMAIL` for the manual test function.
-3. Deploy as **Web app**, execute as **Me**, and set access to **Anyone**. Authorize the requested MailApp permission.
-4. Copy the deployed Web App URL ending in `/exec` (not `/dev`).
-5. In Back4App Config or private environment configuration, set `GOOGLE_SCRIPT_URL` to that deployed URL and `APPS_SCRIPT_TOKEN` to the exact same secret. Do not commit the token to GitHub or place it in browser code.
-6. After changing the Apps Script source, create a **new deployment version** in Apps Script. The deployed endpoint does not automatically update from GitHub.
+3. In the Apps Script editor, select and run `diagnoseAethrionMailGateway` once as the deployment owner. Complete Google's MailApp authorization prompt. The function reports only whether the token property exists and the remaining quota; it never prints the secret.
+4. Deploy as **Web app**, execute as **Me**, and set access to **Anyone**. Authorize the requested MailApp permission.
+5. Copy the deployed Web App URL ending in `/exec` (not `/dev`).
+6. In Back4App Config or private environment configuration, set `GOOGLE_SCRIPT_URL` to that deployed URL and `APPS_SCRIPT_TOKEN` to the **exact same character-for-character secret** stored in Apps Script Script Properties. If both Back4App Config and private environment variables contain this key, ensure neither contains an older value; the private environment value takes precedence. Do not commit the token to GitHub or place it in browser code.
+7. After changing the Apps Script source or Script Properties, create a **new deployment version** in Apps Script. The deployed endpoint does not automatically update from GitHub.
 
 The gateway accepts the fields already sent by Cloud Code: `token`, `to`, `recipient`, `subject`, `html`, `text`, and `body`. The Cloud Code currently wraps messages with the AETHRION brand shell before sending; the Apps Script wrapper detects that marker to prevent duplicate branding.
 
-`doGet` is a health check only. It does not send mail. `testAethrionMailGateway` is optional and requires `TEST_RECIPIENT_EMAIL` in Script Properties.
+`doGet` is a health check only. It does not send mail. `diagnoseAethrionMailGateway` checks Script Properties and MailApp authorization without sending a message. `testAethrionMailGateway` is optional and requires `TEST_RECIPIENT_EMAIL` in Script Properties. If the Cloud Code reports `APPS_SCRIPT_TOKEN does not match`, synchronize the exact secret in both locations and redeploy the Apps Script Web App.
 
