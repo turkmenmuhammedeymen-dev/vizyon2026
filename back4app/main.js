@@ -3031,10 +3031,21 @@ async function tryResend(to, subject, html) {
             fromAddress = await getAPIKey('EMAIL_FROM');
         }
         if (!fromAddress || String(fromAddress).trim().length < 5) {
-            fromAddress = 'AETHRION <onboarding@resend.dev>';
-            console.warn('⚠️ [Resend] Sender address is not configured; using the Resend onboarding sender.');
+            // Never silently fall back to Resend's testing sender: it is restricted
+            // to the Resend account owner's address and cannot deliver verification
+            // codes to arbitrary AETHRION users.
+            return {
+                success: false,
+                error: 'RESEND_FROM_EMAIL (or EMAIL_FROM) is not configured. Set a sender on a domain verified in Resend.'
+            };
         }
         fromAddress = String(fromAddress).trim();
+        if (/@resend\\.dev$/i.test(fromAddress)) {
+            return {
+                success: false,
+                error: 'Resend testing sender is restricted to the account owner. Configure a sender on a verified domain.'
+            };
+        }
 
         console.log('📧 [Resend] POST → sender configured; recipient redacted.');
 
