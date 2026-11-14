@@ -246,14 +246,21 @@
     if (typeof global.initBack4app === 'function') await global.initBack4app();
     if (!global.Parse.applicationId) throw new Error('Back4App bağlantısı başlatılamadı.');
   }
-  async function cloudRun(name, params, timeoutMs) {
-    var request = global.Parse.Cloud.run(name, params || {});
+  function withAuthTimeout(promise, timeoutMs, message) {
+    var timerId;
     var timeout = new Promise(function (_, reject) {
-      global.setTimeout(function () {
-        reject(new Error('Sunucu isteği zaman aşımına uğradı. Biraz sonra tekrar deneyin.'));
-      }, timeoutMs || 18000);
+      timerId = global.setTimeout(function () { reject(new Error(message || 'Sunucu isteği zaman aşımına uğradı.')); }, timeoutMs);
     });
-    return await Promise.race([request, timeout]);
+    return Promise.race([Promise.resolve(promise), timeout]).finally(function () {
+      if (timerId) global.clearTimeout(timerId);
+    });
+  }
+  async function cloudRun(name, params, timeoutMs) {
+    return await withAuthTimeout(
+      global.Parse.Cloud.run(name, params || {}),
+      timeoutMs || 18000,
+      'Back4App Cloud Code ' + Math.round((timeoutMs || 18000) / 1000) + ' saniyede yanıt vermedi.'
+    );
   }
   function accepted(id, message) {
     var el = byId(id);
@@ -297,7 +304,11 @@
       user.set('isVerified', false);
       var referral = value('rReferralCode');
       if (referral) user.set('referralCodeUsed', referral);
-      await user.signUp();
+      await withAuthTimeout(
+        user.signUp(),
+        30000,
+        'Back4App kayıt isteği 30 saniyede yanıt vermedi. Sonuç doğrulanamadı; aynı e-posta ile yeniden kayıt denemeden önce giriş ve doğrulama ekranını kontrol edin.'
+      );
       if (byId('verifyEmail')) byId('verifyEmail').value = email;
       if (byId('verifyCode')) byId('verifyCode').value = '';
       global.switchTab('verify');
