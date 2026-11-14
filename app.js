@@ -2163,7 +2163,7 @@ var CORE=[
 ['GELİŞTİRİCİ','📊','Logs Sistemi','Pro, Team, Admin, Beta, Moderatör ve Kurucu erişimli sistem kayıtları','openLogsPanel','','','logs'],
 ['HESAP','📜','Sohbet ve İşlem Geçmişi','Hesap etkinlik ve geçmiş alanı','toggleChatHistory',''],
 ['HESAP','🔐','Güvenlik Ayarları','Oturum ve güvenlik tercihleri','openParentSettings','./hesap-ve-oturum-guvenligi.html'],
-['YAPAY ZEKÂ','✨','AETHRION AI · 4 Mod','Normal, Derin Düşünme, Ajan ve Yazılımcı çalışma alanı','openAethrionAlPanel','./aethrion-assistant.html'],
+['YAPAY ZEKÂ','✨','AETHRION AI · 4 Mod','Normal, Derin Düşünme, Ajan ve Yazılımcı çalışma alanı','openAethrionAIDock','./aethrion-assistant.html'],
 ['YAPAY ZEKÂ','🧭','A27 Koç','A27 Koç sohbeti ve geçmişi','openKocPanel','./aethrion-assistant.html'],
 ['PLATFORM','📥','Gelen Kutusu','Davetler, hediyeler ve rol teklifleri','openAethrionInbox',''],
 ['PLATFORM','📋','Günlük Görevler ve Puan','Günlük görev ve puan kazanma araçlarını keşfet','openCategoryPanel','','gamification'],

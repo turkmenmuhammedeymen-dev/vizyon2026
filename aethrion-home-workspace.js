@@ -69,7 +69,30 @@
     if (input) w.setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (_) {} }, 80);
     return true;
   }
+  /* Konsol gibi alta oturan AI: sayfa üstüne binmez, içerik küçülür; kapanınca eski boy. */
+  var DOCK_KEY = 'aeAiDockH';
+  function dockH() { var v = 0; try { v = parseInt(w.localStorage.getItem(DOCK_KEY), 10) || 0; } catch (_) {} var max = Math.round(w.innerHeight * 0.8); return Math.max(300, Math.min(max, v || Math.round(w.innerHeight * 0.58))); }
+  function setDockH(px) { d.documentElement.style.setProperty('--ae-dock-h', px + 'px'); try { w.localStorage.setItem(DOCK_KEY, String(px)); } catch (_) {} }
+  function undock() { d.body.classList.remove('ae-ai-dock'); d.documentElement.style.removeProperty('--ae-dock-h'); }
+  function dockHandle(p) {
+    if (p.querySelector('.ae-dock-grip')) return;
+    var g = d.createElement('div'); g.className = 'ae-dock-grip'; g.setAttribute('role', 'separator'); g.setAttribute('aria-label', 'Yüksekliği ayarla'); g.title = 'Sürükleyerek yüksekliği ayarla';
+    p.insertBefore(g, p.firstChild);
+    g.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (_) {}
+      function mv(ev) { var h = Math.round(w.innerHeight - ev.clientY); setDockH(Math.max(300, Math.min(Math.round(w.innerHeight * 0.8), h))); }
+      function up() { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); }
+      g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up);
+    });
+  }
+  w.openAethrionAIDock = function () {
+    var ok = w.openFullAIPanel(); if (!ok) return false;
+    var p = getPanel(); dockHandle(p); setDockH(dockH());
+    d.body.classList.add('ae-ai-dock'); d.body.style.overflow = priorOverflow;
+    return true;
+  };
   function close() {
+    undock();
     var p = getPanel();
     if (p) {
       p.classList.remove('open', 'ae-fullscreen-ai');
@@ -118,6 +141,7 @@
     return opened;
   };
   w.openFullAIPanel = function () {
+    undock();
     var opened = showChat('ai');
     if (opened && !w.__aethrionAIHistoryLoaded && typeof w.loadConversationHistory === 'function') {
       w.__aethrionAIHistoryLoaded = true;
