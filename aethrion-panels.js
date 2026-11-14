@@ -626,7 +626,36 @@
   function init() {
     installStyles();
     installNavGuard();
-    d.addEventListener('click', onClick, true);
+    /* Window capture runs before the legacy document-level routers in app.js.
+       This makes the panel router the single owner of workspace feature clicks,
+       so stale location.href fallbacks cannot reload the authenticated site. */
+    w.addEventListener('click', function (event) {
+      var target = event.target;
+      if (!target || !target.closest) return;
+      var feature = target.closest('[data-aews-feature]');
+      var home = target.closest('[data-aews-home],[data-aep-home]');
+      var back = target.closest('[data-aews-back]');
+      if (!feature && !home && !back) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+      try {
+        if (home) { showHome(); return; }
+        if (back) {
+          if (state.label) showHome();
+          else if (w.history && w.history.length > 1) w.history.back();
+          else showHome();
+          return;
+        }
+        openFeature(feature.getAttribute('data-aews-feature'));
+      } catch (error) {
+        console.error('[AETHRION panel] Workspace click failed:', error);
+        showHome();
+        toast('Özellik açılamadı. Ana ekran korundu; konsol tanı kaydı oluşturuldu.', 'error');
+      }
+    }, true);
+    /* Keep the document listener as a fallback only when Window capture is unavailable. */
+    if (!w.addEventListener) d.addEventListener('click', onClick, true);
     w.aethrionOpenFeature = openFeature;
     w.aethrionShowHome = showHome;
     [200, 1200, 3500].forEach(function (t) { setTimeout(relocate, t); });
