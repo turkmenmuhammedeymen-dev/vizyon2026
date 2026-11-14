@@ -39,8 +39,17 @@ function doPost(e) {
 
     var expectedToken = PropertiesService.getScriptProperties().getProperty('APPS_SCRIPT_TOKEN');
     var suppliedToken = String(data.token || '');
-    if (!expectedToken || !aethrionConstantTimeEquals_(expectedToken, suppliedToken)) {
-      return aethrionJson_({ success: false, error: 'Unauthorized mail request.' });
+    if (!expectedToken) {
+      return aethrionJson_({
+        success: false,
+        error: 'APPS_SCRIPT_TOKEN is missing from Apps Script Project Settings > Script Properties.'
+      });
+    }
+    if (!suppliedToken || !aethrionConstantTimeEquals_(expectedToken, suppliedToken)) {
+      return aethrionJson_({
+        success: false,
+        error: 'APPS_SCRIPT_TOKEN does not match the secret configured in Back4App.'
+      });
     }
 
     var to = String(data.to || data.recipient || '').trim().toLowerCase();
@@ -143,7 +152,23 @@ function aethrionStripHtml_(html) {
     .trim();
 }
 
-// Optional manual test. Set TEST_RECIPIENT_EMAIL in Script Properties first.
+// Run this once from the Apps Script editor as the deployment owner.
+// It triggers/checks MailApp authorization without sending a message or exposing secrets.
+function diagnoseAethrionMailGateway() {
+  var token = PropertiesService.getScriptProperties().getProperty('APPS_SCRIPT_TOKEN');
+  var quota = MailApp.getRemainingDailyQuota();
+  var result = {
+    service: 'AETHRION Mail Gateway',
+    scriptTokenConfigured: !!(token && String(token).trim()),
+    mailAppAuthorized: true,
+    remainingDailyQuota: quota,
+    nextStep: 'Make APPS_SCRIPT_TOKEN exactly match the Back4App APPS_SCRIPT_TOKEN value, then deploy a new Web App version.'
+  };
+  console.log(JSON.stringify(result));
+  return result;
+}
+
+// Optional manual test. Set TEST_RECIPIENT_EMAIL to an address you own first.
 function testAethrionMailGateway() {
   var recipient = PropertiesService.getScriptProperties().getProperty('TEST_RECIPIENT_EMAIL');
   if (!aethrionIsValidEmail_(recipient)) {
