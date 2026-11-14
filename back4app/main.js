@@ -2783,10 +2783,36 @@ Parse.Cloud.define("webSearch", async function (request) {
 // ================================================================
 // Shared email delivery implementation. Internal Cloud Code functions call this
 // directly so delivery does not depend on nested Cloud.run master-key semantics.
+function _aethrionBrandEmailHtml(subject, content) {
+    var safeSubject = String(subject || 'AETHRION bildirimi').replace(/[&<>"]/g, function (ch) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch];
+    });
+    var body = String(content || '');
+    if (/data-aethrion-email-shell/i.test(body)) return body;
+    return '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+      '<body style="margin:0;padding:0;background:#071326;color:#eaf0fb;font-family:Arial,Helvetica,sans-serif">' +
+      '<div style="display:none;max-height:0;overflow:hidden;opacity:0">AETHRION — Intelligence Without Limits. ' + safeSubject + '</div>' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#071326;padding:32px 12px"><tr><td align="center">' +
+      '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border:1px solid #263957;background:#0c1b33;border-radius:18px;overflow:hidden">' +
+      '<tr><td style="padding:26px 30px;background:linear-gradient(120deg,#10264a,#0b1830);border-bottom:1px solid #263957">' +
+      '<div style="font-size:11px;letter-spacing:4px;color:#9eb5d5">EMSYLLIS TECHNOLOGY ECOSYSTEM</div>' +
+      '<div style="margin-top:12px;font-size:27px;font-weight:800;letter-spacing:3px;color:#ffffff">AETHRION</div>' +
+      '<div style="margin-top:5px;font-size:12px;letter-spacing:1.5px;color:#a9bfdf">INTELLIGENCE WITHOUT LIMITS</div></td></tr>' +
+      '<tr><td style="padding:30px;color:#dce7f7;font-size:15px;line-height:1.75">' +
+      '<div style="margin:0 0 22px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#7fa8ef">' + safeSubject + '</div>' +
+      body +
+      '</td></tr><tr><td style="padding:22px 30px;background:#09162a;border-top:1px solid #263957">' +
+      '<div style="font-size:12px;line-height:1.8;color:#a7b8d2">AETHRION, EMSYLLIS teknoloji ekosistemi içinde geliştirilen bağımsız yapay zekâ ve dijital ürün platformudur.</div>' +
+      '<div style="margin-top:12px;font-size:11px;line-height:1.8;color:#7186a5">Bu ileti otomatik olarak gönderilmiştir. Bu isteği siz başlatmadıysanız güvenle yok sayabilirsiniz.<br><a href="https://aethrion.dev/" style="color:#8eb4ff;text-decoration:none">aethrion.dev</a> · <a href="https://emsyllis.tech/" style="color:#8eb4ff;text-decoration:none">EMSYLLIS</a></div>' +
+      '</td></tr></table><div style="padding:16px 8px;font-size:10px;letter-spacing:2px;color:#61728e">AETHRION / EMSYLLIS · SCIENCE · TECHNOLOGY · INTELLIGENCE</div>' +
+      '</td></tr></table></body></html>';
+}
+
 async function _aethrionSendEmail(to, subject, html) {
     to = String(to || '').trim().toLowerCase();
     subject = String(subject || '').trim();
     html = String(html || '');
+    html = _aethrionBrandEmailHtml(subject, html);
     if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
         return { success: false, error: 'Geçerli alıcı e-posta adresi gerekli.' };
     }
