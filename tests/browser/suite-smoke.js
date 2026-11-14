@@ -49,14 +49,21 @@ async function main() {
     var X = { aethrionKbList: { items: [], limit: 3 }, aethrionShareList: { items: [], limit: 5 }, aethrionWsList: { items: [], cap: 1 }, aethrionPlanList: { items: [], limit: 20 },
       aethrionStudyGet: { study: { goal: 20, today: 5, streak: 2, best: 3, xp: 10, quizzes: 1, totalMin: 40, days: days } }, aethrionFollowList: { items: [], limit: 2, minMinutes: 60 },
       aethrionInviteMe: { code: 'ABC12345', invited: 0, bonusNow: 0, days: 30, perInvite: 20, cap: 200, canRedeem: true, redeemed: false },
-      aethrionDigest: { text: 'Günaydın özet' }, aethrionGrowth: { days: days.map(function (d) { return d.day; }), series: ser, totals: tot, trends: tr, note: 'not' }, aethrionCostGuardGet: { today: { total: 3, users: 1 }, limit: 0, autoPause: false, paused: false }, aethrionSupportList: { open: 0, items: [], canSend: false } };
+      aethrionDigest: { text: 'Günaydın özet' }, aethrionGrowth: { days: days.map(function (d) { return d.day; }), series: ser, totals: tot, trends: tr, note: 'not' }, aethrionCostGuardGet: { today: { total: 3, users: 1 }, limit: 0, autoPause: false, paused: false }, aethrionSupportList: { open: 0, items: [], canSend: false }, getAllUsers: { users: [{ id: 'u1', email: 'ali@example.com', name: 'Ali', role: 'user', plan: 'free', isBanned: false, points: 3 }, { id: 'u2', email: 'veli@example.com', name: 'Veli', role: 'beta', plan: 'pro', isBanned: true, points: 0 }] }, getBetas: {}, getActivePoll: { id: 'p1', question: 'Soru?', options: ['A', 'B'], votes: [1, 2] }, getAnnouncements: [{ id: 'a1', title: 'Başlık', content: 'İçerik', created_by: 'x' }], getBannedUsers: {}, getAdmins: {}, getModerators: { moderators: [] }, getAllTeams: {} };
     var prev = window.Parse.Cloud.run; window.Parse.Cloud.run = function (n, p) { return X[n] ? Promise.resolve(Object.assign({ success: true }, X[n])) : prev(n, p); };
   });
-  var XN = [['Bilgi Bankası ve Belge Sohbeti', /Belge ekle/], ['Paylaşımlarım', /Yeni paylaşım/], ['Ortak Çalışma Alanı', /Çalışma alanların/], ['Sesli Not ve Planlar', /Notunu söyle/], ['Dil Koçu ve Çalışma Takibi', /Mini sınav/], ['Takip Kuralları', /Yeni takip/], ['E-posta Asistanı', /E-postayı yapıştır/], ['Sunum Üretici', /Sunum konusu/], ['Hızlı Sor ve Eklenti', /Tarayıcı eklentisi/], ['Davet ve Bonus Kredi', /ABC12345/], ['Yönetici Özeti', /Maliyet bekçisi/], ['Destek Gelen Kutusu', /mesaj yok/], ['Kötüye Kullanım Tarayıcısı', /Taramayı çalıştır/], ['Sürüm Notu Yazıcısı', /Sürüm notunu yaz/]];
+  var XN = [['Bilgi Bankası ve Belge Sohbeti', /Belge ekle/], ['Paylaşımlarım', /Yeni paylaşım/], ['Ortak Çalışma Alanı', /Çalışma alanların/], ['Sesli Not ve Planlar', /Notunu söyle/], ['Dil Koçu ve Çalışma Takibi', /Mini sınav/], ['Takip Kuralları', /Yeni takip/], ['E-posta Asistanı', /E-postayı yapıştır/], ['Sunum Üretici', /Sunum konusu/], ['Hızlı Sor ve Eklenti', /Tarayıcı eklentisi/], ['Davet ve Bonus Kredi', /ABC12345/], ['Yönetici Özeti', /Maliyet bekçisi/], ['Destek Gelen Kutusu', /mesaj yok/], ['Kötüye Kullanım Tarayıcısı', /Taramayı çalıştır/], ['Sürüm Notu Yazıcısı', /Sürüm notunu yaz/], ['Kullanıcı Yönetimi', /toplam kullanıcı/], ['Anket Yönetimi', /Aktif anket/], ['Duyuru Yönetimi', /Yeni duyuru/]];
   for (var j = 0; j < XN.length; j++) {
     await page.evaluate(function (n) { return window.aethrionOpenFeature(n); }, XN[j][0]); await page.waitForTimeout(600);
     var tx = await page.evaluate(function () { var e = document.querySelector('#aePanelStage .aep-body'); return e ? e.innerText : ''; });
     var ok2 = XN[j][1].test(tx); if (!ok2) fail++; console.log((ok2 ? 'ok   ' : 'FAIL ') + XN[j][0]);
+  }
+  await page.evaluate(function () { return window.aethrionOpenFeature('Kullanıcı Yönetimi'); }); await page.waitForTimeout(500);
+  var tabs = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#aePanelStage [data-tab]'), function (e) { return e.getAttribute('data-tab'); }); });
+  for (var ti = 0; ti < tabs.length; ti++) {
+    await page.evaluate(function (t) { document.querySelector('#aePanelStage [data-tab="' + t + '"]').click(); }, tabs[ti]); await page.waitForTimeout(300);
+    var tt = await page.evaluate(function () { return document.querySelector('#aePanelStage .aep-body').innerText; });
+    var okT = tt.length > 40 && !/Açılamadı/.test(tt); if (!okT) fail++; console.log((okT ? 'ok   ' : 'FAIL ') + 'Kullanıcı Yönetimi sekmesi: ' + tabs[ti]);
   }
   if (errs.length) { fail++; console.log('Sayfa hataları:', errs.slice(0, 5)); }
   await browser.close(); server.close();
