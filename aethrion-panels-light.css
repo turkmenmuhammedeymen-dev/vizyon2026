@@ -1,0 +1,81 @@
+/* AETHRION · Panel içi aydınlık kurumsal tema (panels-v8 koyu sisteminin açık karşılığı; son yüklenen katman). */
+/* AETHRION çalışma alanı panelleri v8 — tek tasarım dili (koyu cam). Yalnızca görünüm. */
+#aePanelStage{--p-bg:#dee5f4;--p-card:#d0daee;--p-card2:#c2d1ea;--p-bd:#1c3d642b;--p-tx:#000917;--p-mu:#354760;--p-ac:#0049c2;--p-ac2:#2300b3;background:radial-gradient(1000px 500px at 90% -10%,#275fd326,transparent 60%),radial-gradient(800px 400px at -10% 110%,#2300b31c,transparent 60%),#dee5f4!important}
+#aePanelStage .aep-head{background:#d4ddf0cc!important;backdrop-filter:blur(10px);border-bottom:1px solid var(--p-bd)!important}
+#aePanelStage .aep-body{scrollbar-width:thin;scrollbar-color:#8ca0c4 transparent}
+#aePanelStage .aep-card,#aePanelStage .aep-body>.dashboard-card{background:linear-gradient(180deg,var(--p-card),#d1dcf1)!important;color:var(--p-tx)!important;border:1px solid var(--p-bd)!important;border-radius:20px!important;box-shadow:0 18px 50px #ecf0fc66!important}
+#aePanelStage .aep-card h2,#aePanelStage .aep-card h3,#aePanelStage .aep-card h4,#aePanelStage .aep-body>.dashboard-card h2,#aePanelStage .aep-body>.dashboard-card h3,#aePanelStage .aep-body>.dashboard-card h4{color:var(--p-tx)!important}
+#aePanelStage .aep-card p,#aePanelStage .aep-card li,#aePanelStage .aep-card label,#aePanelStage .aep-body>.dashboard-card p,#aePanelStage .aep-body>.dashboard-card li,#aePanelStage .aep-body>.dashboard-card label,#aePanelStage .aep-body>.dashboard-card td,#aePanelStage .aep-body>.dashboard-card th{color:#112036!important}
+#aePanelStage .aep-muted,#aePanelStage .aep-card small,#aePanelStage .aep-body>.dashboard-card small{color:var(--p-mu)!important}
+#aePanelStage .aep-card a,#aePanelStage .aep-body>.dashboard-card a{color:#005965}
+#aePanelStage .aep-input,#aePanelStage .aep-card input[type=text],#aePanelStage .aep-card input[type=number],#aePanelStage .aep-card input[type=email],#aePanelStage .aep-card input[type=password],#aePanelStage .aep-card input[type=date],#aePanelStage .aep-card textarea,#aePanelStage .aep-card select,#aePanelStage .aep-body>.dashboard-card input:not([type=checkbox]):not([type=radio]):not([type=file]),#aePanelStage .aep-body>.dashboard-card textarea,#aePanelStage .aep-body>.dashboard-card select{background:#e1e9f7!important;color:var(--p-tx)!important;border:1px solid var(--p-bd)!important;border-radius:12px!important}
+#aePanelStage .aep-card input::placeholder,#aePanelStage .aep-card textarea::placeholder,#aePanelStage .aep-body>.dashboard-card input::placeholder,#aePanelStage .aep-body>.dashboard-card textarea::placeholder{color:#5c6d8c!important}
+#aePanelStage .aep-card input:focus,#aePanelStage .aep-card textarea:focus,#aePanelStage .aep-card select:focus,#aePanelStage .aep-body>.dashboard-card input:focus,#aePanelStage .aep-body>.dashboard-card textarea:focus{outline:2px solid #0049c288!important;outline-offset:1px;border-color:var(--p-ac)!important}
+#aePanelStage .aep-card .aep-btn,#aePanelStage .aep-body>.dashboard-card .btn-secondary{background:#0a0a0a0d!important;color:var(--p-tx)!important;border:1px solid var(--p-bd)!important;border-radius:11px!important;transition:background .15s,transform .15s}
+#aePanelStage .aep-card .aep-btn:hover,#aePanelStage .aep-body>.dashboard-card .btn-secondary:hover{background:#0a0a0a1f!important;transform:translateY(-1px)}
+#aePanelStage .aep-card .aep-primary,#aePanelStage .aep-body>.dashboard-card .btn-primary{background:linear-gradient(135deg,#275fd3,#0049c2)!important;border:0!important;color:#ffffff!important;font-weight:700!important}
+#aePanelStage .aep-btn:focus-visible,#aePanelStage .aes-tab:focus-visible{outline:3px solid #00596588;outline-offset:2px}
+#aePanelStage .aep-item{background:#d1dcf2!important;border:1px solid var(--p-bd)!important;border-radius:14px!important}
+#aePanelStage .aep-item:hover{border-color:#0049c288!important}
+#aePanelStage .aep-item-name{color:var(--p-tx)!important}
+#aePanelStage .aep-fig{background:#d1dcf2!important;border:1px solid var(--p-bd)!important}
+#aePanelStage .aep-fig figcaption{color:var(--p-mu)!important}
+#aePanelStage .aes-tab{background:#0a0a0a0d!important;color:#081930!important;border:1px solid var(--p-bd)!important}
+#aePanelStage .aes-tab.on,#aePanelStage .aes-tab[aria-selected=true]{background:linear-gradient(135deg,#275fd3,#0049c2)!important;color:#ffffff!important;border-color:transparent!important}
+#aePanelStage .aes-stat,#aePanelStage .aes-pill,#aePanelStage .aes-field,#aePanelStage .aes-box{background:#d1dcf2!important;color:var(--p-tx)!important;border:1px solid var(--p-bd)!important}
+#aePanelStage .aes-msg{background:#cdd8ed!important;color:#000917!important;border:1px solid #1c3d641f!important}
+#aePanelStage .aes-msg.me{background:linear-gradient(135deg,#275fd3,#0033b5)!important;color:#ffffff!important}
+#aePanelStage .aes-empty{color:var(--p-mu)!important}
+#aePanelStage .aes-code,#aePanelStage pre{background:#eaeff9!important;color:#001530!important;border:1px solid var(--p-bd)!important;border-radius:12px}
+#aePanelStage table{border-collapse:collapse;width:100%}
+#aePanelStage td,#aePanelStage th{border-bottom:1px solid #1c3d641f!important}
+#aePanelStage .aep-body>.dashboard-card .stat-card,#aePanelStage .aep-body>.dashboard-card .project-item,#aePanelStage .aep-body>.dashboard-card .comment-item{background:#d1dcf2!important;color:var(--p-tx)!important;border:1px solid var(--p-bd)!important;border-radius:14px!important}
+@media (max-width:760px){#aePanelStage .aep-body{padding:14px 12px 40px}#aePanelStage .aep-card{padding:16px!important;border-radius:16px!important}}
+@media (prefers-reduced-motion:reduce){#aePanelStage .aep-btn{transition:none}}
+#aePanelStage .aep-body input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),#aePanelStage .aep-body textarea,#aePanelStage .aep-body select{background:#e1e9f7!important;color:var(--p-tx)!important;border:1px solid var(--p-bd)!important;border-radius:12px!important}
+#aePanelStage .aep-body input::placeholder,#aePanelStage .aep-body textarea::placeholder{color:#5c6d8c!important}
+body.aep-panel-on #aeHomeV7,body.aep-panel-on #aeHomeV7 *{visibility:hidden!important;pointer-events:none!important}
+#aePanelStage .aep-head .aep-title{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important;height:auto!important;text-shadow:none!important;outline:0!important}#aePanelStage .aep-head .aep-title::before,#aePanelStage .aep-head .aep-title::after{display:none!important}
+#aePanelStage .aep-head{background:#d4ddf0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* ===== marka eklemeleri ===== */
+#aePanelStage{--p-bg:#f5f7fc;--p-card:#ffffff;--p-card2:#f8faff;--p-bd:#dbe3f0;--p-tx:#0b1b3a;--p-mu:#4a5f86;--p-ac:#1f4fc6}
+#aePanelStage .aep-head .aep-title,#aePanelStage .aep-card h2,#aePanelStage .aep-card h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif!important;color:#0c2252!important;letter-spacing:-.01em}
+#aePanelStage .aep-card,#aePanelStage .aep-body>.dashboard-card{background:#fff!important;box-shadow:0 1px 2px rgba(11,27,58,.05),0 14px 34px -22px rgba(11,27,58,.22)!important}
+#aePanelStage .aep-card p,#aePanelStage .aep-card li,#aePanelStage .aep-card label{color:#2d4068!important}
+#aePanelStage .aep-card a{color:#1f4fc6!important}
+#aePanelStage .aep-card .aep-primary,#aePanelStage .aep-body>.dashboard-card .btn-primary,#aePanelStage .aes-tab.on,#aePanelStage .aes-tab[aria-selected=true]{background:linear-gradient(180deg,#2f67e8,#1f4fc6)!important;color:#fff!important}
+#aePanelStage .aes-tab{background:#fff!important;color:#2d4068!important}
+#aePanelStage .aep-card .aep-btn{background:#fff!important;color:#1f4fc6!important;border:1px solid #c8d4e8!important}
+#aePanelStage .aes-msg.me{background:linear-gradient(135deg,#2f67e8,#1f4fc6)!important;color:#fff!important}
+#aePanelStage .aes-code,#aePanelStage pre{background:#0c1b3a!important;color:#dbe8ff!important}
+#aePanelStage .aep-body input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),#aePanelStage .aep-body textarea,#aePanelStage .aep-body select{background:#fff!important;color:#0b1b3a!important;border:1px solid #c8d4e8!important}
+
+/* ===== AETHRION Suite panelleri (.aes-*) ===== */
+#aePanelStage .aes{color:#2d4068!important}
+#aePanelStage .aes h3{color:#0c2252!important;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+#aePanelStage .aes p{color:#4a5f86!important}
+#aePanelStage .aes-card{background:#fff!important;border:1px solid #dbe3f0!important;box-shadow:0 1px 2px rgba(11,27,58,.05),0 14px 34px -22px rgba(11,27,58,.22)}
+#aePanelStage .aes :is(input,textarea,select){background:#fff!important;color:#0b1b3a!important;border:1px solid #c8d4e8!important}
+#aePanelStage .aes-btn{background:#fff!important;color:#1f4fc6!important;border:1px solid #c8d4e8!important}
+#aePanelStage .aes-btn:hover{border-color:#1f4fc6!important;background:#eef3fd!important}
+#aePanelStage .aes-btn.pri{background:linear-gradient(180deg,#2f67e8,#1f4fc6)!important;color:#fff!important;border-color:transparent!important}
+#aePanelStage .aes-btn.bad{color:#c4364a!important;border-color:#e8b9c0!important}
+#aePanelStage .aes-item{background:#f8faff!important;border:1px solid #dbe3f0!important;color:#2d4068!important}
+#aePanelStage .aes-item.on{background:#e6eefe!important;border-color:#1f4fc6!important}
+#aePanelStage .aes-note{color:#62749a!important}
+#aePanelStage .aes-ok{color:#0e9a68!important}#aePanelStage .aes-bad{color:#c4364a!important}#aePanelStage .aes-warn{color:#a4801d!important}
+#aePanelStage .aes-tab{background:#fff!important;color:#2d4068!important;border:1px solid #c8d4e8!important}
+#aePanelStage .aes-tab.on{background:linear-gradient(180deg,#2f67e8,#1f4fc6)!important;color:#fff!important;border-color:transparent!important}
+#aePanelStage .aes-meter{background:#e6ecf7!important}
+#aePanelStage .aes-meter i{background:linear-gradient(90deg,#1f4fc6,#b68a2b)!important}
+#aePanelStage .aes-tbl :is(th,td){border-bottom:1px solid #e6ecf7!important;color:#2d4068!important}
+#aePanelStage .aes-out{background:#f8faff!important;border:1px solid #dbe3f0!important;color:#0b1b3a!important}
+#aePanelStage .aes-frame{border-color:#dbe3f0!important}
+
+/* ===== sahne zemini ve üst çubuk ===== */
+#aePanelStage{background:radial-gradient(900px 400px at 90% -10%,rgba(47,103,232,.10),transparent 60%),radial-gradient(700px 360px at 0 0,rgba(182,138,43,.08),transparent 60%),#f5f7fc!important}
+#aePanelStage .aep-head{background:rgba(255,255,255,.92)!important;border-bottom:1px solid #dbe3f0!important}
+#aePanelStage .aep-head :is(button,a,.aep-btn){background:#fff!important;color:#1f4fc6!important;border:1px solid #c8d4e8!important}
+#aePanelStage .aep-head :is(small,p,.aep-sub,span){color:#62749a!important}
+#aePanelStage input[type=checkbox],#aePanelStage input[type=radio]{accent-color:#1f4fc6;background:#fff!important;color-scheme:light}
