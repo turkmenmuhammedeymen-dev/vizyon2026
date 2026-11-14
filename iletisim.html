@@ -1237,6 +1237,32 @@ footer::before{
         </div>
     </div>
 
+
+<section id="destekFormu" style="max-width:760px;margin:30px auto;padding:22px;background:#fff;border:1px solid #dbe3f0;border-radius:16px;color:#0b1b3a;font-family:Inter,system-ui,sans-serif">
+<h2 style="margin:0 0 6px;font-family:Georgia,serif;color:#0c2252">Bize yazın / Write to us</h2>
+<p style="margin:0 0 14px;color:#62749a;font-size:14px">Mesajınız ekibimize ulaşır; e-postanıza dönüş yapılır. / Your message reaches our team.</p>
+<form id="spForm" novalidate style="display:grid;gap:10px">
+<input id="spName" maxlength="60" placeholder="Ad / Name" aria-label="Ad" style="padding:10px;border:1px solid #c8d4e8;border-radius:10px;font:inherit">
+<input id="spEmail" type="email" maxlength="120" placeholder="E-posta / Email" aria-label="E-posta" required style="padding:10px;border:1px solid #c8d4e8;border-radius:10px;font:inherit">
+<input id="spSubject" maxlength="120" placeholder="Konu / Subject" aria-label="Konu" style="padding:10px;border:1px solid #c8d4e8;border-radius:10px;font:inherit">
+<textarea id="spMsg" maxlength="4000" rows="5" placeholder="Mesaj / Message" aria-label="Mesaj" required style="padding:10px;border:1px solid #c8d4e8;border-radius:10px;font:inherit"></textarea>
+<input id="spWeb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0">
+<button id="spGo" type="submit" style="padding:12px;border:0;border-radius:10px;background:#1f4fc6;color:#fff;font:700 15px Inter,sans-serif;cursor:pointer">Gönder / Send</button>
+<div id="spSt" role="status" style="font-size:14px"></div>
+</form>
+<script>
+(function(){var f=document.getElementById('spForm'),st=document.getElementById('spSt'),b=document.getElementById('spGo');
+f.addEventListener('submit',function(e){e.preventDefault();var g=function(i){return document.getElementById(i).value};
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g('spEmail'))){st.style.color='#c4364a';st.textContent='Geçerli bir e-posta yazın.';return}
+if(g('spMsg').trim().length<10){st.style.color='#c4364a';st.textContent='Mesaj en az 10 karakter olmalı.';return}
+b.disabled=true;st.style.color='#62749a';st.textContent='Gönderiliyor…';
+fetch('https://parseapi.back4app.com/functions/aethrionSupportSubmit',{method:'POST',headers:{'Content-Type':'application/json','X-Parse-Application-Id':'Dr9SODgMburZ54QvC8RnIHc9dbjreozBbKLOpMjX','X-Parse-JavaScript-Key':'dCXRvnEcCcOFvpzVDAV9AAJnYvdrqaP1JFRkJzvv'},body:JSON.stringify({name:g('spName'),email:g('spEmail'),subject:g('spSubject'),message:g('spMsg'),website:g('spWeb')})})
+.then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Gönderilemedi');return j})})
+.then(function(){st.style.color='#0e9a68';st.textContent='Teşekkürler, mesajınız alındı.';f.reset()})
+.catch(function(x){st.style.color='#c4364a';st.textContent=x.message||'Gönderilemedi, daha sonra tekrar deneyin.'})
+.then(function(){b.disabled=false})})})();
+</script>
+</section>
 </main>
 
 <!-- FOOTER -->

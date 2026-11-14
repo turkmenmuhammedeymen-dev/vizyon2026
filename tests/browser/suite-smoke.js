@@ -42,6 +42,22 @@ async function main() {
     var txt = await page.evaluate(function () { var e = document.querySelector('#aePanelStage .aep-body'); return e ? e.innerText : ''; });
     var ok = EXPECT[i].test(txt); if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + NAMES[i]);
   }
+  await page.evaluate(function () {
+    var days = []; for (var k = 0; k < 14; k++) days.push({ day: '2026-11-' + (k + 1), min: k });
+    var ser = {}; ['signups', 'aiCredits', 'payments', 'miniapps', 'kbDocs', 'shares', 'follows', 'plans'].forEach(function (x) { ser[x] = days.map(function (d, i) { return i; }); });
+    var tot = {}, tr = {}; Object.keys(ser).forEach(function (x) { tot[x] = 5; tr[x] = 10; });
+    var X = { aethrionKbList: { items: [], limit: 3 }, aethrionShareList: { items: [], limit: 5 }, aethrionWsList: { items: [], cap: 1 }, aethrionPlanList: { items: [], limit: 20 },
+      aethrionStudyGet: { study: { goal: 20, today: 5, streak: 2, best: 3, xp: 10, quizzes: 1, totalMin: 40, days: days } }, aethrionFollowList: { items: [], limit: 2, minMinutes: 60 },
+      aethrionInviteMe: { code: 'ABC12345', invited: 0, bonusNow: 0, days: 30, perInvite: 20, cap: 200, canRedeem: true, redeemed: false },
+      aethrionDigest: { text: 'Günaydın özet' }, aethrionGrowth: { days: days.map(function (d) { return d.day; }), series: ser, totals: tot, trends: tr, note: 'not' }, aethrionCostGuardGet: { today: { total: 3, users: 1 }, limit: 0, autoPause: false, paused: false }, aethrionSupportList: { open: 0, items: [], canSend: false } };
+    var prev = window.Parse.Cloud.run; window.Parse.Cloud.run = function (n, p) { return X[n] ? Promise.resolve(Object.assign({ success: true }, X[n])) : prev(n, p); };
+  });
+  var XN = [['Bilgi Bankası ve Belge Sohbeti', /Belge ekle/], ['Paylaşımlarım', /Yeni paylaşım/], ['Ortak Çalışma Alanı', /Çalışma alanların/], ['Sesli Not ve Planlar', /Notunu söyle/], ['Dil Koçu ve Çalışma Takibi', /Mini sınav/], ['Takip Kuralları', /Yeni takip/], ['E-posta Asistanı', /E-postayı yapıştır/], ['Sunum Üretici', /Sunum konusu/], ['Hızlı Sor ve Eklenti', /Tarayıcı eklentisi/], ['Davet ve Bonus Kredi', /ABC12345/], ['Yönetici Özeti', /Maliyet bekçisi/], ['Destek Gelen Kutusu', /mesaj yok/], ['Kötüye Kullanım Tarayıcısı', /Taramayı çalıştır/], ['Sürüm Notu Yazıcısı', /Sürüm notunu yaz/]];
+  for (var j = 0; j < XN.length; j++) {
+    await page.evaluate(function (n) { return window.aethrionOpenFeature(n); }, XN[j][0]); await page.waitForTimeout(600);
+    var tx = await page.evaluate(function () { var e = document.querySelector('#aePanelStage .aep-body'); return e ? e.innerText : ''; });
+    var ok2 = XN[j][1].test(tx); if (!ok2) fail++; console.log((ok2 ? 'ok   ' : 'FAIL ') + XN[j][0]);
+  }
   if (errs.length) { fail++; console.log('Sayfa hataları:', errs.slice(0, 5)); }
   await browser.close(); server.close();
   if (fail) { console.error(fail + ' kontrol başarısız'); process.exit(1); }

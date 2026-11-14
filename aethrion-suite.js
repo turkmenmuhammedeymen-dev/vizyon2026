@@ -261,5 +261,5 @@
     else if (n < 40) w.setTimeout(function () { reg(n + 1); }, 250);
   })(0);
   checkoutReturn();
-  w.__aethrionSuiteUI = { panels: Object.keys(PANELS) };
+  w.__aethrionSuiteUI = { panels: Object.keys(PANELS), h: { frame: frame, guard: guard, esc: esc, msg: msg, run: run, wrap: wrap, on: on, busy: busy, toast: toast, bar: bar, ago: ago, needLogin: needLogin, user: user, css: css, setP: function (x) { P = x; } } };
 })(window, document);
