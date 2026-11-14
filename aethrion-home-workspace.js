@@ -69,25 +69,25 @@
     if (input) w.setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (_) {} }, 80);
     return true;
   }
-  /* Konsol gibi alta oturan AI: sayfa üstüne binmez, içerik küçülür; kapanınca eski boy. */
-  var DOCK_KEY = 'aeAiDockH';
-  function dockH() { var v = 0; try { v = parseInt(w.localStorage.getItem(DOCK_KEY), 10) || 0; } catch (_) {} var max = Math.round(w.innerHeight * 0.8); return Math.max(300, Math.min(max, v || Math.round(w.innerHeight * 0.58))); }
-  function setDockH(px) { d.documentElement.style.setProperty('--ae-dock-h', px + 'px'); try { w.localStorage.setItem(DOCK_KEY, String(px)); } catch (_) {} }
-  function undock() { d.body.classList.remove('ae-ai-dock'); d.documentElement.style.removeProperty('--ae-dock-h'); }
+  /* Konsol gibi sağ yana oturan AI: sayfa üstüne binmez, içerik küçülür; kapanınca eski boy. */
+  var DOCK_KEY = 'aeAiDockW';
+  function dockW() { var v = 0; try { v = parseInt(w.localStorage.getItem(DOCK_KEY), 10) || 0; } catch (_) {} var max = Math.round(w.innerWidth * 0.7); return Math.max(360, Math.min(max, v || Math.round(w.innerWidth * 0.4))); }
+  function setDockW(px) { d.documentElement.style.setProperty('--ae-dock-w', px + 'px'); try { w.localStorage.setItem(DOCK_KEY, String(px)); } catch (_) {} }
+  function undock() { d.body.classList.remove('ae-ai-dock'); d.documentElement.style.removeProperty('--ae-dock-w'); }
   function dockHandle(p) {
     if (p.querySelector('.ae-dock-grip')) return;
-    var g = d.createElement('div'); g.className = 'ae-dock-grip'; g.setAttribute('role', 'separator'); g.setAttribute('aria-label', 'Yüksekliği ayarla'); g.title = 'Sürükleyerek yüksekliği ayarla';
+    var g = d.createElement('div'); g.className = 'ae-dock-grip'; g.setAttribute('role', 'separator'); g.setAttribute('aria-label', 'Genişliği ayarla'); g.title = 'Sürükleyerek genişliği ayarla';
     p.insertBefore(g, p.firstChild);
     g.addEventListener('pointerdown', function (e) {
       e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (_) {}
-      function mv(ev) { var h = Math.round(w.innerHeight - ev.clientY); setDockH(Math.max(300, Math.min(Math.round(w.innerHeight * 0.8), h))); }
+      function mv(ev) { setDockW(Math.max(360, Math.min(Math.round(w.innerWidth * 0.7), Math.round(w.innerWidth - ev.clientX)))); }
       function up() { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); }
       g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up);
     });
   }
   w.openAethrionAIDock = function () {
     var ok = w.openFullAIPanel(); if (!ok) return false;
-    var p = getPanel(); dockHandle(p); setDockH(dockH());
+    var p = getPanel(); dockHandle(p); setDockW(dockW());
     d.body.classList.add('ae-ai-dock'); d.body.style.overflow = priorOverflow;
     return true;
   };
