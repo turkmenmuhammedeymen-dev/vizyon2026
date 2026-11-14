@@ -417,11 +417,160 @@
     });
   }
 
+
+  /* ---------------- Yönetici: Kullanıcı Yönetimi (beta/paket hediye/admin/engel/listeler) ---------------- */
+  var ROLE_TR = { user: 'Kullanıcı', beta: 'Beta', admin: 'Admin', founder: 'Kurucu', moderator: 'Moderatör' };
+  var PLAN_TR = { free: 'Ücretsiz', pro: 'Pro', team: 'Takım' };
+  function me() { var u = H.user(); return { id: u && u.id, email: u && String(u.get('email') || '').toLowerCase(), role: (u && u.get('role')) || 'user' }; }
+  function emailOk(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+  function userMgmtPanel(label) {
+    guard(label, 'Kullanıcılar, beta ve paket hediyeleri, rol atama, engelleme ve listeler', function (b) {
+      var M = me(), founder = M.role === 'founder', tab = 'users', cache = null, shown = 100;
+      if (M.role !== 'admin' && !founder) throw new Error('Bu panel yalnızca kurucu veya admin içindir.');
+      var TABS = [['users', '👥 Tüm kullanıcılar'], ['roles', '🎁 Rol ve hediye'], ['beta', '🧪 Beta listesi'], ['banned', '🚫 Engelliler'], ['notify', '📣 Bildirim']];
+      if (founder) TABS.splice(2, 0, ['admins', '👑 Adminler'], ['mods', '🎨 Moderatörler'], ['teams', '🏷️ Takımlar']);
+      function head() { return '<div class="aes-card"><div class="aes-tabs">' + TABS.map(function (t) { return '<button class="aes-tab' + (t[0] === tab ? ' on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div></div>'; }
+      function mount(inner) {
+        b.innerHTML = wrap(head() + inner);
+        all(b, '[data-tab]').forEach(function (x) { x.onclick = function () { tab = x.getAttribute('data-tab'); render(); }; });
+      }
+      function listRows(rows, extra) {
+        if (!rows.length) return '<p class="aes-note">Bu listede kimse yok.</p>';
+        return '<table class="aes-tbl"><thead><tr><th>E-posta</th><th>Ad</th><th></th></tr></thead><tbody>' + rows.map(function (u) { return '<tr><td>' + esc(u.email) + '</td><td>' + esc(u.name) + '</td><td>' + (extra ? extra(u) : '') + '</td></tr>'; }).join('') + '</tbody></table>';
+      }
+      function act(btn, fn, okMsg, after) { return busy(btn, function () { return fn().then(function (r) { toast((r && r.message) || okMsg || 'Tamam', 'success'); cache = null; return (after || render)(); }); }); }
+      function offer(email, role) { if (!emailOk(email)) return Promise.reject(new Error('Geçerli bir e-posta yaz.')); return run('sendRoleRequest', { email: email, role: role }); }
+      function gift(email, pkg) { if (!emailOk(email)) return Promise.reject(new Error('Geçerli bir e-posta yaz.')); return run('sendGiftRequest', { email: email, packageType: pkg }); }
+      function ban(email) { if (!w.confirm(email + ' engellensin mi?')) return Promise.reject(new Error('Vazgeçildi.')); return run('banUser', { targetEmail: email }); }
+      function unban(email) { return run('unbanUser', { targetEmail: email }); }
+      function users() { return cache ? Promise.resolve(cache) : run('getAllUsers').then(function (r) { cache = Array.isArray(r) ? r : (r && r.users) || []; return cache; }); }
+
+      function viewUsers() {
+        return users().then(function (list) {
+          var q = (b.querySelector('#umQ') ? val(b, '#umQ') : '').trim().toLowerCase(), rf = b.querySelector('#umR') ? val(b, '#umR') : '', pf = b.querySelector('#umP') ? val(b, '#umP') : '', bf = b.querySelector('#umB') ? val(b, '#umB') : '';
+          var f = list.filter(function (u) { return (!q || String(u.email).toLowerCase().indexOf(q) !== -1 || String(u.name).toLowerCase().indexOf(q) !== -1) && (!rf || u.role === rf) && (!pf || u.plan === pf) && (!bf || (bf === 'ban' ? u.isBanned : !u.isBanned)); });
+          var cnt = { beta: 0, admin: 0, banned: 0, pro: 0 }; list.forEach(function (u) { if (u.role === 'beta') cnt.beta++; if (u.role === 'admin') cnt.admin++; if (u.isBanned) cnt.banned++; if (u.plan !== 'free') cnt.pro++; });
+          mount('<div class="aes-card"><div class="aex-kpi"><div><b>' + list.length + '</b><span>toplam kullanıcı</span></div><div><b>' + cnt.beta + '</b><span>beta</span></div><div><b>' + cnt.admin + '</b><span>admin</span></div><div><b>' + cnt.pro + '</b><span>ücretli paket</span></div><div><b>' + cnt.banned + '</b><span>engelli</span></div></div></div>' +
+            '<div class="aes-card"><div class="aes-row"><input class="grow" id="umQ" placeholder="E-posta veya ad ara" value="' + esc(q) + '" aria-label="Ara"><select id="umR" style="max-width:140px" aria-label="Rol"><option value="">Tüm roller</option>' + Object.keys(ROLE_TR).map(function (k) { return '<option value="' + k + '"' + (rf === k ? ' selected' : '') + '>' + ROLE_TR[k] + '</option>'; }).join('') + '</select><select id="umP" style="max-width:130px" aria-label="Paket"><option value="">Tüm paketler</option><option value="free"' + (pf === 'free' ? ' selected' : '') + '>Ücretsiz</option><option value="pro"' + (pf === 'pro' ? ' selected' : '') + '>Pro</option><option value="team"' + (pf === 'team' ? ' selected' : '') + '>Takım</option></select><select id="umB" style="max-width:130px" aria-label="Durum"><option value="">Tüm durumlar</option><option value="ok"' + (bf === 'ok' ? ' selected' : '') + '>Aktif</option><option value="ban"' + (bf === 'ban' ? ' selected' : '') + '>Engelli</option></select><button class="aes-btn" id="umRef">Yenile</button></div>' +
+            '<p class="aes-note">' + f.length + ' sonuç' + (f.length > shown ? ' (ilk ' + shown + ' gösteriliyor)' : '') + '</p>' +
+            '<table class="aes-tbl"><thead><tr><th>Kullanıcı</th><th>Rol</th><th>Paket</th><th>Puan</th><th>Kayıt</th><th>İşlem</th></tr></thead><tbody>' + f.slice(0, shown).map(function (u, i) {
+              var self = u.email && String(u.email).toLowerCase() === M.email, prot = !founder && (u.role === 'admin' || u.role === 'founder');
+              return '<tr><td><b>' + esc(u.name) + '</b><br><span class="aes-note">' + esc(u.email) + '</span></td><td><span class="aex-chip ' + (u.role === 'founder' || u.role === 'admin' ? 'hi' : u.role === 'beta' ? 'ok' : 'lo') + '">' + esc(ROLE_TR[u.role] || u.role) + '</span>' + (u.isBanned ? ' <span class="aex-chip hi">engelli</span>' : '') + '</td><td>' + esc(PLAN_TR[u.plan] || u.plan) + '</td><td>' + (Number(u.points) || 0) + '</td><td class="aes-note">' + (u.createdAt ? H.ago(u.createdAt.iso || u.createdAt) : '') + '</td><td>' + (self ? '<span class="aes-note">sen</span>' : '<div class="aes-row">' + (prot ? '' : (u.isBanned ? '<button class="aes-btn" data-un="' + i + '">Engeli kaldır</button>' : '<button class="aes-btn bad" data-bn="' + i + '">Engelle</button>')) + '<button class="aes-btn" data-gf="' + i + '">Hediye</button>' + (u.role === 'user' ? '<button class="aes-btn" data-bt="' + i + '">Beta</button>' : '') + (founder ? '<button class="aes-btn" data-ed="' + i + '">Düzenle</button>' : '') + '</div>') + '</td></tr>';
+            }).join('') + '</tbody></table>' + (f.length > shown ? '<button class="aes-btn" id="umMore">Daha fazla göster</button>' : '') + '</div>');
+          var qi = b.querySelector('#umQ'); if (qi) { qi.oninput = function () { var pos = qi.selectionStart; shown = 100; viewUsers().then(function () { var n = b.querySelector('#umQ'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* imleç ayarı desteklenmiyor */ } } }); }; }
+          ['#umR', '#umP', '#umB'].forEach(function (s) { on(b, s, 'change', function () { shown = 100; viewUsers(); }); });
+          on(b, '#umRef', 'click', function (e) { cache = null; busy(e.currentTarget, viewUsers); });
+          on(b, '#umMore', 'click', function () { shown += 200; viewUsers(); });
+          all(b, '[data-bn]').forEach(function (x) { x.onclick = function () { var u = f[Number(x.getAttribute('data-bn'))]; act(x, function () { return ban(u.email); }, 'Engellendi', viewUsers); }; });
+          all(b, '[data-un]').forEach(function (x) { x.onclick = function () { var u = f[Number(x.getAttribute('data-un'))]; act(x, function () { return unban(u.email); }, 'Engel kaldırıldı', viewUsers); }; });
+          all(b, '[data-bt]').forEach(function (x) { x.onclick = function () { var u = f[Number(x.getAttribute('data-bt'))]; act(x, function () { return offer(u.email, 'beta'); }, 'Beta teklifi gönderildi', viewUsers); }; });
+          all(b, '[data-gf]').forEach(function (x) { x.onclick = function () { var u = f[Number(x.getAttribute('data-gf'))], p = (w.prompt('Hediye paket: pro veya team yaz', 'pro') || '').trim().toLowerCase(); if (!p) return; act(x, function () { if (p !== 'pro' && p !== 'team') return Promise.reject(new Error('Paket pro veya team olmalı.')); return gift(u.email, p); }, 'Hediye teklifi gönderildi', viewUsers); }; });
+          all(b, '[data-ed]').forEach(function (x) { x.onclick = function () { var u = f[Number(x.getAttribute('data-ed'))], row = x.closest('tr');
+            row.innerHTML = '<td colspan="6"><div class="aes-item"><b>' + esc(u.email) + '</b> — doğrudan değiştir (onay beklemez)<div class="aes-row"><select id="edR">' + Object.keys(ROLE_TR).map(function (k) { return '<option value="' + k + '"' + (u.role === k ? ' selected' : '') + '>' + ROLE_TR[k] + '</option>'; }).join('') + '</select><button class="aes-btn pri" id="edRS">Rolü uygula</button><select id="edP"><option value="free"' + (u.plan === 'free' ? ' selected' : '') + '>Ücretsiz</option><option value="pro"' + (u.plan === 'pro' ? ' selected' : '') + '>Pro</option><option value="team"' + (u.plan === 'team' ? ' selected' : '') + '>Takım</option></select><button class="aes-btn pri" id="edPS">Paketi uygula</button><button class="aes-btn" id="edC">Kapat</button></div></div></td>';
+            on(row, '#edC', 'click', viewUsers);
+            on(row, '#edRS', 'click', function (e) { var r = val(row, '#edR'); if (r === 'founder' && !w.confirm('Kurucu rolü verilsin mi? Bu yüksek yetkidir.')) return; act(e.currentTarget, function () { return run('setUserRole', { email: u.email, role: r }); }, 'Rol güncellendi', viewUsers); });
+            on(row, '#edPS', 'click', function (e) { act(e.currentTarget, function () { return run('setUserPlan', { email: u.email, plan: val(row, '#edP') }); }, 'Paket güncellendi', viewUsers); }); }; });
+        });
+      }
+
+      function viewRoles() {
+        mount('<div class="aes-card"><h3>E-posta ile ata / hediye et</h3><p class="aes-note">Teklifler kullanıcının Gelen Kutusu’na düşer; kabul edince rol veya paket etkinleşir.</p><input id="rlMail" type="email" placeholder="Kullanıcının e-postası" aria-label="E-posta">' +
+          '<div class="aes-row"><button class="aes-btn pri" id="rlBeta">🔬 Beta teklifi gönder</button></div>' +
+          '<div class="aes-row"><select id="rlPkg" style="max-width:200px" aria-label="Paket"><option value="pro">🌟 Pro paket</option><option value="team">👥 Takım paketi</option></select><button class="aes-btn pri" id="rlGift">🎁 Paket hediye et</button></div>' +
+          '<div class="aes-row"><button class="aes-btn" id="rlMod">🎨 Moderatör teklifi gönder</button>' + (founder ? '<button class="aes-btn" id="rlAdm">⚙️ Admin teklifi gönder</button>' : '') + '</div>' +
+          (founder ? '<p class="aes-note" style="margin-top:10px">Kurucu doğrudan işlemleri (onay beklemez):</p><div class="aes-row"><button class="aes-btn" id="rlAdmNow">Hemen admin yap</button><button class="aes-btn" id="rlModNow">Hemen moderatör yap</button><button class="aes-btn" id="rlModOff">Moderatörlüğü kaldır</button><button class="aes-btn" id="rlBetaNow">Hemen beta yap</button><button class="aes-btn bad" id="rlUser">Rolü kullanıcıya düşür</button></div>' : '') + '</div>' +
+          '<div class="aes-card"><h3>Engelle / engeli kaldır</h3><input id="rlBan" type="email" placeholder="E-posta" aria-label="E-posta"><div class="aes-row"><button class="aes-btn bad" id="rlBanGo">🚫 Engelle</button><button class="aes-btn" id="rlUnGo">🔓 Engeli kaldır</button></div><p class="aes-note">Engellenen hesap giriş yapamaz. Admin, admin/kurucu hesaplarını engelleyemez.</p></div>');
+        var mail = function () { return val(b, '#rlMail').trim().toLowerCase(); };
+        function bind(id, fn, ok) { on(b, id, 'click', function (e) { act(e.currentTarget, fn, ok, viewRoles); }); }
+        bind('#rlBeta', function () { return offer(mail(), 'beta'); }, 'Beta teklifi gönderildi');
+        bind('#rlGift', function () { return gift(mail(), val(b, '#rlPkg')); }, 'Hediye teklifi gönderildi');
+        bind('#rlMod', function () { return offer(mail(), 'moderator'); }, 'Moderatör teklifi gönderildi');
+        bind('#rlAdm', function () { return offer(mail(), 'admin'); }, 'Admin teklifi gönderildi');
+        function direct(id, fn, q, ok) { on(b, id, 'click', function (e) { if (!emailOk(mail())) { toast('Geçerli bir e-posta yaz.', 'error'); return; } if (!w.confirm(q + '\n' + mail())) return; act(e.currentTarget, fn, ok, viewRoles); }); }
+        direct('#rlAdmNow', function () { return run('assignAdmin', { email: mail() }); }, 'Admin yapılsın mı?', 'Admin yapıldı');
+        direct('#rlModNow', function () { return run('assignModeratorByEmail', { email: mail() }); }, 'Moderatör yapılsın mı?', 'Moderatör yapıldı');
+        direct('#rlModOff', function () { return run('removeModerator', { email: mail() }); }, 'Moderatörlük kaldırılsın mı?', 'Moderatörlük kaldırıldı');
+        direct('#rlBetaNow', function () { return run('setUserRole', { email: mail(), role: 'beta' }); }, 'Beta yapılsın mı?', 'Beta yapıldı');
+        direct('#rlUser', function () { return run('setUserRole', { email: mail(), role: 'user' }); }, 'Rolü kullanıcıya düşürülsün mü?', 'Rol güncellendi');
+        on(b, '#rlBanGo', 'click', function (e) { var m = val(b, '#rlBan').trim().toLowerCase(); act(e.currentTarget, function () { return emailOk(m) ? ban(m) : Promise.reject(new Error('Geçerli bir e-posta yaz.')); }, 'Engellendi', viewRoles); });
+        on(b, '#rlUnGo', 'click', function (e) { var m = val(b, '#rlBan').trim().toLowerCase(); act(e.currentTarget, function () { return emailOk(m) ? unban(m) : Promise.reject(new Error('Geçerli bir e-posta yaz.')); }, 'Engel kaldırıldı', viewRoles); });
+        return Promise.resolve();
+      }
+
+      function viewSimple(fn, title, rowAct) {
+        return run(fn).then(function (r) {
+          var rows = Array.isArray(r) ? r : (r && r.moderators) || [];
+          mount('<div class="aes-card"><h3>' + title + ' <small class="aes-note">(' + rows.length + ')</small></h3>' + listRows(rows, rowAct && function (u) { return rowAct(u); }) + '</div>');
+          all(b, '[data-ra]').forEach(function (x) { x.onclick = function () { var a = x.getAttribute('data-ra').split('|'); act(x, function () { return rowAct.run(a[0], a[1]); }, rowAct.ok, render); }; });
+        });
+      }
+      function attach(fnLabel, cls, kind, runner, ok) { var f = function (u) { return '<button class="aes-btn ' + cls + '" data-ra="' + kind + '|' + esc(u.email) + '">' + fnLabel + '</button>'; }; f.run = runner; f.ok = ok; return f; }
+
+      function viewNotify() {
+        mount('<div class="aes-card"><h3>📝 Blog bildirimi</h3><input id="bnS" maxlength="160" placeholder="Başlık" aria-label="Başlık"><textarea id="bnM" maxlength="4000" placeholder="Abonelere gidecek mesaj" aria-label="Mesaj"></textarea><button class="aes-btn pri" id="bnGo">Abonelere gönder</button></div>' +
+          '<div class="aes-card"><h3>⚡ Sistem güncellemesi bildirimi</h3><input id="snV" maxlength="40" placeholder="Sürüm (örn. 2.1)" aria-label="Sürüm"><textarea id="snC" maxlength="4000" placeholder="Değişiklikler" aria-label="Değişiklikler"></textarea><button class="aes-btn pri" id="snGo">Abonelere gönder</button><p class="aes-note">Metin yazmak için “Sürüm Notu Yazıcısı” panelini kullanabilirsin.</p></div>');
+        on(b, '#bnGo', 'click', function (e) { if (!w.confirm('Bu bildirim tüm abonelere gönderilsin mi?')) return; busy(e.currentTarget, function () { return run('sendBlogUpdateToSubscribers', { subject: val(b, '#bnS').trim(), message: val(b, '#bnM').trim() }).then(function (r) { toast('Gönderildi: ' + (r.sentCount || 0) + ' alıcı', 'success'); }); }); });
+        on(b, '#snGo', 'click', function (e) { if (!w.confirm('Bu bildirim tüm abonelere gönderilsin mi?')) return; busy(e.currentTarget, function () { return run('sendSystemUpdateToSubscribers', { version: val(b, '#snV').trim(), changes: val(b, '#snC').trim() }).then(function (r) { toast('Gönderildi: ' + (r.sentCount || 0) + ' alıcı', 'success'); }); }); });
+        return Promise.resolve();
+      }
+
+      function render() {
+        mount('<div class="aes-card"><p class="aes-note">Yükleniyor…</p></div>');
+        var p;
+        if (tab === 'users') p = viewUsers();
+        else if (tab === 'roles') p = viewRoles();
+        else if (tab === 'beta') p = viewSimple('getBetas', '🧪 Beta kullanıcılar', founder ? attach('Betadan çıkar', 'bad', 'beta', function (k, e) { return run('setUserRole', { email: e, role: 'user' }); }, 'Beta kaldırıldı') : null);
+        else if (tab === 'banned') p = viewSimple('getBannedUsers', '🚫 Engelli kullanıcılar', attach('Engeli kaldır', '', 'ban', function (k, e) { return unban(e); }, 'Engel kaldırıldı'));
+        else if (tab === 'admins') p = viewSimple('getAdmins', '👑 Adminler', attach('Adminlikten çıkar', 'bad', 'adm', function (k, e) { if (!w.confirm(e + ' adminlikten çıkarılsın mı?')) return Promise.reject(new Error('Vazgeçildi.')); return run('setUserRole', { email: e, role: 'user' }); }, 'Adminlik kaldırıldı'));
+        else if (tab === 'mods') p = viewSimple('getModerators', '🎨 Moderatörler', attach('Moderatörlüğü kaldır', 'bad', 'mod', function (k, e) { return run('removeModerator', { email: e }); }, 'Moderatörlük kaldırıldı'));
+        else if (tab === 'teams') p = run('getAllTeams').then(function (r) { var rows = Array.isArray(r) ? r : []; mount('<div class="aes-card"><h3>🏷️ Tüm takımlar <small class="aes-note">(' + rows.length + ')</small></h3>' + (rows.length ? '<table class="aes-tbl"><thead><tr><th>Takım</th><th>Kod</th><th>Sahip</th><th>Üye</th></tr></thead><tbody>' + rows.map(function (t) { return '<tr><td>' + esc(t.name) + '</td><td>' + esc(t.code) + '</td><td>' + esc(t.owner) + '</td><td>' + (Number(t.memberCount) || 0) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="aes-note">Takım yok.</p>') + '</div>'); });
+        else p = viewNotify();
+        return Promise.resolve(p).catch(function (e) { mount('<div class="aes-card"><p class="aes-bad">' + esc(H.msg(e)) + '</p></div>'); });
+      }
+      return render();
+    });
+  }
+
+
+  /* ---------------- Kurucu: Anket Yönetimi / Admin+Kurucu: Duyuru Yönetimi ---------------- */
+  function pollPanel(label) {
+    guard(label, 'Anket oluştur, düzenle veya sil; sonuçları canlı gör', function (b) {
+      if (me().role !== 'founder') throw new Error('Anket yönetimi yalnızca kurucu içindir.');
+      function paint() {
+        return run('getActivePoll').then(function (p) {
+          var opts = (p && p.options) || [], votes = (p && p.votes) || [], total = votes.reduce(function (a, v) { return a + (Number(v) || 0); }, 0);
+          b.innerHTML = wrap('<div class="aes-card"><h3>Aktif anket</h3>' + (p ? '<b>' + esc(p.question) + '</b>' + opts.map(function (o, i) { var v = Number(votes[i]) || 0; return '<div class="aes-note" style="margin-top:8px">' + esc(o) + ' — ' + v + ' oy (' + (total ? Math.round(v / total * 100) : 0) + '%)</div>' + H.bar(v, total || 1); }).join('') + '<p class="aes-note">Toplam ' + total + ' oy' + (p.end_date ? ' · bitiş ' + new Date(p.end_date.iso || p.end_date).toLocaleDateString('tr-TR') : '') + '</p><div class="aes-row"><button class="aes-btn" id="plEdit">Soruyu düzenle</button><button class="aes-btn bad" id="plDel">Anketi sil</button></div>' : '<p class="aes-note">Şu an aktif anket yok.</p>') + '</div>' +
+            '<div class="aes-card"><h3>Yeni anket</h3><p class="aes-note">Yeni anket oluşturulunca önceki aktif anket kapanır.</p><input id="plQ" maxlength="200" placeholder="Anket sorusu" aria-label="Soru"><div id="plOpts"><input maxlength="80" placeholder="Seçenek 1" aria-label="Seçenek 1"><input maxlength="80" placeholder="Seçenek 2" aria-label="Seçenek 2"></div><div class="aes-row"><button class="aes-btn" id="plAdd">➕ Seçenek ekle</button><select id="plD" style="max-width:150px" aria-label="Süre"><option value="1">1 gün</option><option value="3">3 gün</option><option value="7" selected>1 hafta</option><option value="30">30 gün</option></select><button class="aes-btn pri" id="plGo">Anketi yayınla</button></div></div>');
+          on(b, '#plAdd', 'click', function () { var h = b.querySelector('#plOpts'), n = h.querySelectorAll('input').length; if (n >= 8) { toast('En fazla 8 seçenek.', 'error'); return; } var i = d.createElement('input'); i.maxLength = 80; i.placeholder = 'Seçenek ' + (n + 1); i.setAttribute('aria-label', 'Seçenek ' + (n + 1)); h.appendChild(i); });
+          on(b, '#plGo', 'click', function (e) { var o = all(b, '#plOpts input').map(function (i) { return i.value.trim(); }).filter(Boolean); busy(e.currentTarget, function () { return run('createPoll', { question: val(b, '#plQ').trim(), options: o, duration: Number(val(b, '#plD')) }).then(function () { toast('Anket yayında', 'success'); return paint(); }); }); });
+          on(b, '#plDel', 'click', function (e) { if (!w.confirm('Anket silinsin mi?')) return; busy(e.currentTarget, function () { return run('deletePoll', { pollId: p.id }).then(paint); }); });
+          on(b, '#plEdit', 'click', function (e) { var q = w.prompt('Yeni soru metni:', p.question); if (!q || !q.trim()) return; busy(e.currentTarget, function () { return run('editPoll', { pollId: p.id, question: q.trim() }).then(paint); }); });
+        });
+      }
+      return paint();
+    });
+  }
+  function annPanel(label) {
+    guard(label, 'Duyuru yayınla, düzenle veya sil', function (b) {
+      var M = me(); if (M.role !== 'admin' && M.role !== 'founder') throw new Error('Duyuru yönetimi yalnızca kurucu veya admin içindir.');
+      function paint() {
+        return run('getAnnouncements').then(function (list) {
+          list = Array.isArray(list) ? list : [];
+          b.innerHTML = wrap('<div class="aes-card"><h3>Yeni duyuru</h3><input id="anT" maxlength="140" placeholder="Başlık" aria-label="Başlık"><textarea id="anC" maxlength="5000" placeholder="İçerik" aria-label="İçerik"></textarea><button class="aes-btn pri" id="anGo">📢 Yayınla</button></div><div class="aes-card"><h3>Yayındaki duyurular <small class="aes-note">(son 10)</small></h3>' + (list.length ? list.map(function (a, i) { return '<div class="aes-item"><b>' + esc(a.title) + '</b><div class="aes-note">' + esc(a.created_by || '') + ' · ' + H.ago(a.createdAt && a.createdAt.iso || a.createdAt) + '</div><div style="white-space:pre-wrap">' + esc(a.content) + '</div><div class="aes-row"><button class="aes-btn" data-ed="' + i + '">Düzenle</button><button class="aes-btn bad" data-dl="' + i + '">Sil</button></div></div>'; }).join('') : '<p class="aes-note">Duyuru yok.</p>') + '</div>');
+          on(b, '#anGo', 'click', function (e) { busy(e.currentTarget, function () { return run('addAnnouncement', { title: val(b, '#anT').trim(), content: val(b, '#anC').trim() }).then(function () { toast('Yayınlandı', 'success'); return paint(); }); }); });
+          all(b, '[data-dl]').forEach(function (x) { x.onclick = function () { if (!w.confirm('Duyuru silinsin mi?')) return; busy(x, function () { return run('deleteAnnouncement', { announcementId: list[Number(x.getAttribute('data-dl'))].id }).then(paint); }); }; });
+          all(b, '[data-ed]').forEach(function (x) { x.onclick = function () { var a = list[Number(x.getAttribute('data-ed'))], t = w.prompt('Başlık:', a.title); if (!t || !t.trim()) return; var c = w.prompt('İçerik:', a.content); if (!c || !c.trim()) return; busy(x, function () { return run('editAnnouncement', { announcementId: a.id, title: t.trim(), content: c.trim() }).then(paint); }); }; });
+        });
+      }
+      return paint();
+    });
+  }
+
   var PANELS = {
     'Bilgi Bankası ve Belge Sohbeti': kbPanel, 'Paylaşımlarım': sharesPanel, 'Ortak Çalışma Alanı': wsPanel, 'Sesli Not ve Planlar': planPanel,
     'Dil Koçu ve Çalışma Takibi': studyPanel, 'Takip Kuralları': followPanel, 'E-posta Asistanı': mailPanel, 'Sunum Üretici': deckPanel,
     'Hızlı Sor ve Eklenti': function (l) { quickPanel(l); }, 'Davet ve Bonus Kredi': invitePanel,
-    'Yönetici Özeti': digestPanel, 'Destek Gelen Kutusu': supportPanel, 'Kötüye Kullanım Tarayıcısı': abusePanel, 'Sürüm Notu Yazıcısı': releasePanel
+    'Yönetici Özeti': digestPanel, 'Destek Gelen Kutusu': supportPanel, 'Kötüye Kullanım Tarayıcısı': abusePanel, 'Sürüm Notu Yazıcısı': releasePanel, 'Kullanıcı Yönetimi': userMgmtPanel, 'Anket Yönetimi': pollPanel, 'Duyuru Yönetimi': annPanel
   };
 
   function register(n) {

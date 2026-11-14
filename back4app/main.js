@@ -10361,6 +10361,7 @@ Parse.Cloud.define("getAdmins", async function (request) {
     if (!user || user.get('role') !== 'founder') throw new Error('Sadece kurucu görebilir!');
     var query = new Parse.Query(Parse.User);
     query.equalTo('role', 'admin');
+    query.limit(1000);
     var admins = await query.find({ useMasterKey: true });
     return admins.map(function (u) { return { email: u.get('email'), name: u.get('name') || 'İsimsiz' }; });
 });
@@ -10370,6 +10371,7 @@ Parse.Cloud.define("getBetas", async function (request) {
     if (!user || ['admin', 'founder'].indexOf(user.get('role')) === -1) throw new Error('Yetkiniz yok!');
     var query = new Parse.Query(Parse.User);
     query.equalTo('role', 'beta');
+    query.limit(1000);
     var betas = await query.find({ useMasterKey: true });
     return betas.map(function (u) { return { email: u.get('email'), name: u.get('name') || 'İsimsiz' }; });
 });
@@ -10379,6 +10381,7 @@ Parse.Cloud.define("getBannedUsers", async function (request) {
     if (!user || ['admin', 'founder'].indexOf(user.get('role')) === -1) throw new Error('Yetkiniz yok!');
     var query = new Parse.Query(Parse.User);
     query.equalTo('isBanned', true);
+    query.limit(1000);
     var banned = await query.find({ useMasterKey: true });
     return banned.map(function (u) { return { email: u.get('email'), name: u.get('name') || 'İsimsiz' }; });
 });
@@ -10447,6 +10450,9 @@ Parse.Cloud.define("getAllUsers", async function (request) {
 
     var query = new Parse.Query(Parse.User);
     query.descending('createdAt');
+    var limit = Math.max(1, Math.min(1000, parseInt(request.params && request.params.limit, 10) || 1000));
+    var skip = Math.max(0, parseInt(request.params && request.params.skip, 10) || 0);
+    query.limit(limit); query.skip(skip);
     var users = await query.find({ useMasterKey: true });
 
     return users.map(function (u) {
