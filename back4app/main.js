@@ -13142,7 +13142,14 @@ Parse.Cloud.define('aethrionAccountSiteHealth', async function (request) {
 });
 
 // EMSYLLIS ID account-linking bridge (server-side; no cross-app session minting).
-require('./emsyllis-identity.js');
+// This is an optional identity-linking module: if a Cloud Code upload omits it,
+// core AETHRION auth and unrelated Cloud Functions must still initialize.
+try {
+    require('./emsyllis-identity.js');
+} catch (identityLoadError) {
+    console.error('[EMSYLLIS ID] optional module unavailable; core AETHRION services remain active:',
+        String(identityLoadError && identityLoadError.message || identityLoadError).slice(0, 240));
+}
 
 // AETHRION Suite (hafıza, görevler, onay, MCP, ödeme, mini uygulama, yönetim politikası).
 try {
