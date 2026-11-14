@@ -162,3 +162,13 @@ nav .nav-links>li>a{padding:8px 7px!important}
 .aeh-new{background:var(--b-gold-soft)!important;color:#7a5a12!important;border:1px solid #e5d49c!important}
 .aeh-search{border-radius:14px!important}
 @media (prefers-reduced-motion:reduce){.aeh-hero::after{animation:none}}
+
+/* ===== Teknoloji şeridi: yazılar okunur (açık zeminde beyaz yazı sorunu) ===== */
+.tech-section{background:var(--b-paper)!important;border-top:1px solid var(--b-line);border-bottom:1px solid var(--b-line);padding:26px 0!important;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.tech-item,#mainSite .tech-item{color:var(--b-navy)!important;-webkit-text-fill-color:var(--b-navy)!important;text-shadow:none!important;background:var(--b-canvas)!important;border:1px solid var(--b-line)!important;box-shadow:none!important;font:700 12.5px var(--b-sans)!important;letter-spacing:.1em!important;min-height:0!important;padding:11px 20px!important;gap:10px!important}
+.tech-item>i{color:var(--b-royal)!important;-webkit-text-fill-color:var(--b-royal)!important;background:none!important;border:0!important;box-shadow:none!important;width:auto!important;min-width:0!important;height:auto!important;font-size:15px!important}
+.tech-item:hover{border-color:var(--b-blue)!important;background:var(--b-sky)!important;transform:translateY(-2px)}
+html[data-theme="dark"] .tech-item{color:#eaf0ff!important;-webkit-text-fill-color:#eaf0ff!important}
+html[data-theme="dark"] .tech-item>i{color:#8fb0ff!important;-webkit-text-fill-color:#8fb0ff!important}
+.tech-scroll{width:max-content!important;min-width:max-content!important;flex-wrap:nowrap!important;gap:14px!important}
+.tech-item{flex:0 0 auto!important;width:auto!important}
