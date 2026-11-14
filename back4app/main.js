@@ -2793,7 +2793,7 @@ function _aethrionBrandEmailHtml(subject, content) {
       '<body style="margin:0;padding:0;background:#071326;color:#eaf0fb;font-family:Arial,Helvetica,sans-serif">' +
       '<div style="display:none;max-height:0;overflow:hidden;opacity:0">AETHRION — Intelligence Without Limits. ' + safeSubject + '</div>' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#071326;padding:32px 12px"><tr><td align="center">' +
-      '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border:1px solid #263957;background:#0c1b33;border-radius:18px;overflow:hidden">' +
+      '<table data-aethrion-email-shell="1" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border:1px solid #263957;background:#0c1b33;border-radius:18px;overflow:hidden">' +
       '<tr><td style="padding:26px 30px;background:linear-gradient(120deg,#10264a,#0b1830);border-bottom:1px solid #263957">' +
       '<div style="font-size:11px;letter-spacing:4px;color:#9eb5d5">EMSYLLIS TECHNOLOGY ECOSYSTEM</div>' +
       '<div style="margin-top:12px;font-size:27px;font-weight:800;letter-spacing:3px;color:#ffffff">AETHRION</div>' +
