@@ -48,7 +48,7 @@
       b.onclick = function () { open(t[4]); }; grid.appendChild(b);
     });
     /* Tüm özellikler: menüdeki bütün kayıtlar gruplanır; yeni eklenenler YENİ etiketi taşır. */
-    var NEW_FEATURES = ['Hafıza ve Kişiselleştirme', 'Gizlilik Modu', 'Ajan Şablonları', 'Görevler ve Site İzleme', 'Bildirim ve Onay Merkezi', 'Mini Uygulama Üretici', 'Toplantı Notları', 'MCP Sunucuları', 'Plan ve Ödeme', 'Uygulamayı Yükle', 'Yönetim Politikası'];
+    var NEW_FEATURES = ['Hafıza ve Kişiselleştirme', 'Gizlilik Modu', 'Ajan Şablonları', 'Görevler ve Site İzleme', 'Bildirim ve Onay Merkezi', 'Mini Uygulama Üretici', 'Toplantı Notları', 'MCP Sunucuları', 'Plan ve Ödeme', 'Uygulamayı Yükle', 'Yönetim Politikası', 'Bilgi Bankası ve Belge Sohbeti', 'Paylaşımlarım', 'Ortak Çalışma Alanı', 'Sesli Not ve Planlar', 'Dil Koçu ve Çalışma Takibi', 'Takip Kuralları', 'E-posta Asistanı', 'Sunum Üretici', 'Hızlı Sor ve Eklenti', 'Davet ve Bonus Kredi'];
     function fillAll() {
       var list = featureList(), box = el.querySelector('#aehAll'); if (!box || !list.length) return false;
       var groups = {}, order = [];

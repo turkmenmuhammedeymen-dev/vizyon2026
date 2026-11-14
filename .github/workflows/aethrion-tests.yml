@@ -25,6 +25,8 @@ jobs:
           package-manager-cache: false
       - name: Server unit test
         run: node tests/suite-server.test.js
+      - name: Extras server test
+        run: node tests/extras-server.test.js
       - name: Install Playwright
         run: |
           npm install --no-save --no-audit --no-fund playwright

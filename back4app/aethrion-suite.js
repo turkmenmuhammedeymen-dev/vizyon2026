@@ -23,13 +23,13 @@ module.exports = function installAethrionSuite(S) {
   const TIERS = ['guest', 'member', 'pro', 'team', 'beta', 'admin', 'founder'];
   const BIG = 5000;
   const DEFAULT_LIMITS = {
-    guest:   { memory: 0, templates: 0, tasks: 0, watches: 0, miniapps: 0, meetings: 0, mcpServers: 0, mcpCalls: 0, aiCredits: 0, taskMinMinutes: 360, watchMinMinutes: 60 },
-    member:  { memory: 50, templates: 3, tasks: 2, watches: 2, miniapps: 3, meetings: 5, mcpServers: 0, mcpCalls: 0, aiCredits: 10, taskMinMinutes: 360, watchMinMinutes: 60 },
-    pro:     { memory: 500, templates: 20, tasks: 20, watches: 10, miniapps: 30, meetings: 60, mcpServers: 5, mcpCalls: 300, aiCredits: 100, taskMinMinutes: 60, watchMinMinutes: 60 },
-    team:    { memory: 1000, templates: 50, tasks: 50, watches: 30, miniapps: 100, meetings: 200, mcpServers: 15, mcpCalls: 1000, aiCredits: 300, taskMinMinutes: 60, watchMinMinutes: 60 },
-    beta:    { memory: 1000, templates: 50, tasks: 50, watches: 30, miniapps: 100, meetings: 200, mcpServers: 15, mcpCalls: 1000, aiCredits: 300, taskMinMinutes: 60, watchMinMinutes: 60 },
-    admin:   { memory: BIG, templates: BIG, tasks: BIG, watches: BIG, miniapps: BIG, meetings: BIG, mcpServers: 50, mcpCalls: BIG, aiCredits: 2000, taskMinMinutes: 60, watchMinMinutes: 60 },
-    founder: { memory: BIG, templates: BIG, tasks: BIG, watches: BIG, miniapps: BIG, meetings: BIG, mcpServers: 50, mcpCalls: BIG, aiCredits: 2000, taskMinMinutes: 60, watchMinMinutes: 60 }
+    guest:   { memory: 0, templates: 0, tasks: 0, watches: 0, miniapps: 0, meetings: 0, mcpServers: 0, mcpCalls: 0, aiCredits: 0, taskMinMinutes: 360, watchMinMinutes: 60, kbDocs: 0, shares: 0, follows: 0, plans: 0 },
+    member:  { memory: 50, templates: 3, tasks: 2, watches: 2, miniapps: 3, meetings: 5, mcpServers: 0, mcpCalls: 0, aiCredits: 10, taskMinMinutes: 360, watchMinMinutes: 60, kbDocs: 3, shares: 5, follows: 2, plans: 20 },
+    pro:     { memory: 500, templates: 20, tasks: 20, watches: 10, miniapps: 30, meetings: 60, mcpServers: 5, mcpCalls: 300, aiCredits: 100, taskMinMinutes: 60, watchMinMinutes: 60, kbDocs: 40, shares: 100, follows: 15, plans: 200 },
+    team:    { memory: 1000, templates: 50, tasks: 50, watches: 30, miniapps: 100, meetings: 200, mcpServers: 15, mcpCalls: 1000, aiCredits: 300, taskMinMinutes: 60, watchMinMinutes: 60, kbDocs: 120, shares: 300, follows: 40, plans: 500 },
+    beta:    { memory: 1000, templates: 50, tasks: 50, watches: 30, miniapps: 100, meetings: 200, mcpServers: 15, mcpCalls: 1000, aiCredits: 300, taskMinMinutes: 60, watchMinMinutes: 60, kbDocs: 120, shares: 300, follows: 40, plans: 500 },
+    admin:   { memory: BIG, templates: BIG, tasks: BIG, watches: BIG, miniapps: BIG, meetings: BIG, mcpServers: 50, mcpCalls: BIG, aiCredits: 2000, taskMinMinutes: 60, watchMinMinutes: 60, kbDocs: BIG, shares: BIG, follows: 200, plans: BIG },
+    founder: { memory: BIG, templates: BIG, tasks: BIG, watches: BIG, miniapps: BIG, meetings: BIG, mcpServers: 50, mcpCalls: BIG, aiCredits: 2000, taskMinMinutes: 60, watchMinMinutes: 60, kbDocs: BIG, shares: BIG, follows: 200, plans: BIG }
   };
   const LIMIT_KEYS = Object.keys(DEFAULT_LIMITS.member);
   const TIER_LABEL = { guest: 'Ziyaretçi', member: 'Üye', pro: 'Pro', team: 'Takım', beta: 'Beta', admin: 'Admin', founder: 'Kurucu' };
@@ -182,7 +182,10 @@ module.exports = function installAethrionSuite(S) {
     return { text: cleanResponse(res.text), model: res.model, provider: res.provider, routed: pick.routed };
   }
   async function spend(user, kind, n) {
-    const tier = tierOf(user), lim = (await limitsFor(tier))[kind === 'mcp' ? 'mcpCalls' : 'aiCredits'];
+    const tier = tierOf(user);
+    if (global.__aethrionCostPaused && !isStaffTier(tier) && kind !== 'mcp') throw new Error('Yapay zekâ kullanımı yönetici tarafından geçici olarak duraklatıldı. Biraz sonra tekrar dene.');
+    let lim = (await limitsFor(tier))[kind === 'mcp' ? 'mcpCalls' : 'aiCredits'];
+    if (kind !== 'mcp' && typeof global.__aethrionBonusFor === 'function') { try { lim += await global.__aethrionBonusFor(user.id); } catch (e) { /* bonus okunamazsa taban limit */ } }
     const q = new Parse.Query('AethrionSuiteUsage');
     q.equalTo('user_id', user.id); q.equalTo('day', dayKey());
     let row = await q.first(MASTER);
@@ -899,13 +902,17 @@ module.exports = function installAethrionSuite(S) {
       if (oldNotices.length) await Parse.Object.destroyAll(oldNotices, MASTER);
       out.prunedNotices = oldNotices.length;
     } catch (e) { out.cleanup = 'hata'; }
+    for (const hook of (global.__aethrionSuite.runDueHooks || [])) {
+      try { const r = await hook(); if (r && r.name) out[r.name] = r.value; } catch (e) { out.hookError = clip(e && e.message, 120); }
+    }
     return Object.assign({ success: true }, out);
   });
 
   /* ------------------------------------------------------------------ dışa açılan yardımcılar */
   global.__aethrionSuite = {
     chatPre, tierOf, limitsFor, createApproval, notify, log, tokenOk, complexity, sanitizeHtml, looksSecret, formEncode, parseRpc,
-    DEFAULT_LIMITS, BUILTIN_TEMPLATES, isStaffTier
+    DEFAULT_LIMITS, BUILTIN_TEMPLATES, isStaffTier,
+    runAI, spend, refund, mk, findOwn, countOwn, getOwn, need, needStaff, rl, clip, isoOrNull, dayKey, parseJsonLoose, probeUrl, getPolicy, TIER_LABEL, MASTER, runDueHooks: []
   };
   console.log('[AETHRION Suite] yüklendi: hafıza, şablonlar, görevler, onay kuyruğu, mini uygulama, toplantı, MCP, ödeme, yönetim');
 };

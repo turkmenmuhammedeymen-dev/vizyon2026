@@ -13169,8 +13169,22 @@ try {
         rateLimitKey: _aethrionRateLimitKey,
         assertPublicHttps: function (u) { return _aethrionValidatePublicHttpsBaseUrl(u, 'Adres'); },
         getAPIKey: getAPIKey,
-        cleanResponse: cleanResponse
+        cleanResponse: cleanResponse,
+        tryResend: tryResend
     });
 } catch (suiteLoadError) {
     console.error('[AETHRION Suite] yüklenemedi:', String(suiteLoadError && suiteLoadError.message || suiteLoadError));
+}
+
+// AETHRION Extras (belge sohbeti, paylaşım, özet, takip, davet, sunum vb.) — Suite'e bağlıdır.
+try {
+    require('./aethrion-extras.js')({
+        enforceRateLimitStrict: enforceRateLimitStrict,
+        rateLimitKey: _aethrionRateLimitKey,
+        assertPublicHttps: function (u) { return _aethrionValidatePublicHttpsBaseUrl(u, 'Adres'); },
+        getAPIKey: getAPIKey,
+        tryResend: tryResend
+    });
+} catch (extrasLoadError) {
+    console.error('[AETHRION Extras] yüklenemedi:', String(extrasLoadError && extrasLoadError.message || extrasLoadError));
 }
