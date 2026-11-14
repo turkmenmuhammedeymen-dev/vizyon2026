@@ -1,0 +1,48 @@
+name: AETHRION Operasyon Ekibi
+
+# Arka plan operasyon turu: saatte bir ve elle çalıştırılabilir.
+# Sonuç Back4App aethrionOpsIngest fonksiyonuna iletilir; kurucu panelindeki "Operasyon Ekibi" bölümünde görünür.
+# Gerekli Secrets: OPS_INGEST_TOKEN, B4A_APP_ID, B4A_JS_KEY (isteğe bağlı: B4A_SERVER_URL, repo değişkeni SITE_URL).
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aethrion-ops-team
+  cancel-in-progress: false
+
+jobs:
+  ops-round:
+    name: Operasyon turu
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Run operations round
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          OPS_INGEST_TOKEN: ${{ secrets.OPS_INGEST_TOKEN }}
+          B4A_APP_ID: ${{ secrets.B4A_APP_ID }}
+          B4A_JS_KEY: ${{ secrets.B4A_JS_KEY }}
+          B4A_SERVER_URL: ${{ secrets.B4A_SERVER_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node scripts/ops-team-runner.js
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ops-report
+          path: ops-reports/latest.json
+          if-no-files-found: ignore
+          retention-days: 14
