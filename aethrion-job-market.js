@@ -114,6 +114,7 @@
     renderListings(filtered);
   }
   function refreshLimit() {
+    try { if (!(window.Parse && Parse.User && Parse.User.current && Parse.User.current())) return Promise.resolve(null); } catch (e) { return Promise.resolve(null); }
     return cloud('getJobListingLimit', {}).then(function (result) {
       if (!result || !result.success) return result;
       var limit = result.limit === -1 ? 'Sınırsız' : String(result.limit);
