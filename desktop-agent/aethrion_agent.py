@@ -313,6 +313,65 @@ def link_with_code():
         print("Kodun süresi doldu; yeni kod üretiliyor…")
 
 
+APP_NAMES = {"Windows": "AETHRION-Masaustu-Uygulamasi-Windows.exe", "Mac": "AETHRION-Masaustu-Uygulamasi-Mac", "Linux": "AETHRION-Masaustu-Uygulamasi-Linux"}
+REL_BASE = "https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/"
+
+
+def app_path():
+    return os.path.join(HOME, "uygulama", APP_NAMES[plat()])
+
+
+def download_app(progress=print):
+    """Masaüstü uygulamasını indirir (geçici dosyaya, bitince yerine taşır). Yolunu döner."""
+    dest = app_path(); os.makedirs(os.path.dirname(dest), exist_ok=True)
+    url = REL_BASE + APP_NAMES[plat()]; tmp = dest + ".indiriliyor"
+    req = urllib.request.Request(url, headers={"User-Agent": "AETHRION-Agent"})
+    with urllib.request.urlopen(req, timeout=60) as r, open(tmp, "wb") as f:
+        total = int(r.headers.get("Content-Length") or 0); got = 0
+        while True:
+            b = r.read(262144)
+            if not b:
+                break
+            f.write(b); got += len(b)
+            if total:
+                progress("  indiriliyor… %%%d" % (got * 100 // total))
+    if os.path.getsize(tmp) < 100000:
+        os.remove(tmp); raise RuntimeError("İndirilen dosya geçersiz.")
+    os.replace(tmp, dest)
+    if os.name != "nt":
+        os.chmod(dest, 0o755)
+    return dest
+
+
+def launch_app(path):
+    kw = {"close_fds": True}
+    if os.name == "nt":
+        kw["creationflags"] = 0x00000008 | 0x00000200  # DETACHED_PROCESS | NEW_PROCESS_GROUP
+    else:
+        kw["start_new_session"] = True
+    subprocess.Popen([path], **kw)
+
+
+def offer_app():
+    """Girişten sonra: uygulamayı indirip açmayı önerir. True = uygulama açıldı (bu konsol kapanabilir)."""
+    if getattr(sys, "frozen", False) and "Uygulamasi" in os.path.basename(sys.executable):
+        return False
+    path = app_path()
+    have = os.path.exists(path)
+    q = "Masaüstü uygulamasını %s ve açmak ister misin?" % ("aç" if have else "indir")
+    if input("\n" + q + " (E/H): ").strip().lower()[:1] not in ("e", "y"):
+        return False
+    try:
+        if not have:
+            print("İndirme başlıyor…"); path = download_app()
+        launch_app(path)
+        print("✅ Uygulama açıldı. Bu pencereyi kapatabilirsin; komutları artık uygulamadan verirsin.")
+        return True
+    except Exception as e:
+        print("⚠️ Uygulama indirilemedi/açılamadı: " + str(e)[:200] + "\nAjan bu pencerede çalışmaya devam edecek.")
+        return False
+
+
 def link_with_password():
     token = login()
     r = call("aethrionDeskRegister", {"label": ("Masaüstü · " + platform.node())[:40], "platform": plat()}, token)
@@ -329,7 +388,9 @@ def connect():
     ch = (input("Seçimin [1]: ").strip() or "1")
     token, name = link_with_password() if ch == "2" else link_with_code()
     save_config({"token": token, "name": name})
-    print("✅ Bağlandı" + ((" · " + name) if name else "") + ". Artık siteden komut verebilirsin.")
+    print("✅ Bağlandı" + ((" · " + name) if name else "") + ".")
+    if offer_app():
+        sys.exit(0)
     return token, name
 
 
@@ -365,8 +426,13 @@ def log_history(goal, outcome, steps):
         pass
 
 
+ASK_HOOK = None  # masaüstü uygulaması kendi izin penceresini buraya takar
+
+
 def ask_choice(question, allow_all=False):
     """E / H (/ T) sorar. 60 sn cevapsız = H. 'e' | 'h' | 't' döner."""
+    if ASK_HOOK:
+        return ASK_HOOK(question, allow_all)
     opts = "E=evet, H=hayır" + (", T=bu görevde hepsine evet" if allow_all else "")
     print("\n❓ " + question)
     sys.stdout.write("İzin ver? (%s): " % opts); sys.stdout.flush()

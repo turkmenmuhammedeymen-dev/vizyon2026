@@ -3,7 +3,7 @@ AETHRION Masaüstü Ajanı v2
 1) Programı çalıştır (Windows: çift tık). Bir komut penceresi açılır.
 2) Bağlan: ekrandaki KOD'u sitede Masaüstü > "Kodu gir"e yaz, ya da telefondan "QR oku" ile QR'ı okut.
    (Alternatif: seçenek 2 ile e-posta + şifre.)
-3) Siteden komut veya görev gönder. Her komut / ekran adımı bu pencerede E (evet) / H (hayır) ile onaylanır;
+3) Giriş sonrası ajan "Uygulamayı indireyim mi? (E/H)" diye sorar; E derse pencereli uygulama indirilip açılır. Komutlar uygulamadan verilir (siteden kontrol yok); site yalnızca canlı izleme sağlar.
    T = bu görevin kalan adımlarına toplu evet (komutlar hariç). 60 sn cevapsızlık = hayır.
 4) Tepside mavi "A" = hazır, yeşil "A" = çalışıyor. Sağ tık: duraklat / durdur / çıkış.
 5) Oturum kapanırsa ajan yeni kod + QR gösterir. Elle sıfırlama: --yeniden-bagla
