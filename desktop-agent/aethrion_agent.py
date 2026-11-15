@@ -314,27 +314,28 @@ def link_with_code():
 
 
 APP_NAMES = {"Windows": "AETHRION-Masaustu-Uygulamasi-Windows.exe", "Mac": "AETHRION-Masaustu-Uygulamasi-Mac", "Linux": "AETHRION-Masaustu-Uygulamasi-Linux"}
-REL_BASE = "https://github.com/EMSYLLIS/vizyon2026/releases/download/desktop-agent-latest/"
 
 
 def app_path():
     return os.path.join(HOME, "uygulama", APP_NAMES[plat()])
 
 
-def download_app(progress=print):
-    """Masaüstü uygulamasını indirir (geçici dosyaya, bitince yerine taşır). Yolunu döner."""
-    dest = app_path(); os.makedirs(os.path.dirname(dest), exist_ok=True)
-    url = REL_BASE + APP_NAMES[plat()]; tmp = dest + ".indiriliyor"
-    req = urllib.request.Request(url, headers={"User-Agent": "AETHRION-Agent"})
-    with urllib.request.urlopen(req, timeout=60) as r, open(tmp, "wb") as f:
-        total = int(r.headers.get("Content-Length") or 0); got = 0
+def download_app(token, progress=print):
+    """Masaüstü uygulamasını sunucunun verdiği kısa ömürlü bağlantıdan indirir (depo özel kalır). Yolunu döner."""
+    r = call("aethrionDesktopDownload", {"token": token, "platform": plat(), "kind": "app"})
+    dest = app_path(); os.makedirs(os.path.dirname(dest), exist_ok=True); tmp = dest + ".indiriliyor"
+    if not str(r.get("url", "")).startswith("https://"):
+        raise RuntimeError("İndirme bağlantısı alınamadı.")
+    req = urllib.request.Request(r["url"], headers={"User-Agent": "AETHRION-Agent"})
+    with urllib.request.urlopen(req, timeout=60) as resp, open(tmp, "wb") as f:
+        total = int(resp.headers.get("Content-Length") or r.get("size") or 0); got = 0; last = -1
         while True:
-            b = r.read(262144)
+            b = resp.read(262144)
             if not b:
                 break
             f.write(b); got += len(b)
-            if total:
-                progress("  indiriliyor… %%%d" % (got * 100 // total))
+            if total and got * 100 // total != last and got * 100 // total % 10 == 0:
+                last = got * 100 // total; progress("  indiriliyor… %%%d" % last)
     if os.path.getsize(tmp) < 100000:
         os.remove(tmp); raise RuntimeError("İndirilen dosya geçersiz.")
     os.replace(tmp, dest)
@@ -352,7 +353,7 @@ def launch_app(path):
     subprocess.Popen([path], **kw)
 
 
-def offer_app():
+def offer_app(token):
     """Girişten sonra: uygulamayı indirip açmayı önerir. True = uygulama açıldı (bu konsol kapanabilir)."""
     if getattr(sys, "frozen", False) and "Uygulamasi" in os.path.basename(sys.executable):
         return False
@@ -363,19 +364,13 @@ def offer_app():
         return False
     try:
         if not have:
-            print("İndirme başlıyor…"); path = download_app()
+            print("İndirme başlıyor…"); path = download_app(token)
         launch_app(path)
         print("✅ Uygulama açıldı. Bu pencereyi kapatabilirsin; komutları artık uygulamadan verirsin.")
         return True
     except Exception as e:
-        url = REL_BASE + APP_NAMES[plat()]
-        print("⚠️ Otomatik indirme olmadı: " + str(e)[:160])
-        print("Tarayıcında açılıyor (GitHub hesabınla giriş yaptıysan indirir):\n  " + url)
-        try:
-            webbrowser.open(url)
-        except Exception:
-            pass
-        print("İndirince dosyayı çift tıkla; bu ajan şimdilik bu pencerede çalışmaya devam edecek.")
+        print("⚠️ Uygulama indirilemedi: " + str(e)[:200])
+        print("Sitede giriş yapıp «AETHRION Masaüstü» panelinden indirebilirsin. Ajan şimdilik bu pencerede çalışmaya devam edecek.")
         return False
 
 
@@ -396,7 +391,7 @@ def connect():
     token, name = link_with_password() if ch == "2" else link_with_code()
     save_config({"token": token, "name": name})
     print("✅ Bağlandı" + ((" · " + name) if name else "") + ".")
-    if offer_app():
+    if offer_app(token):
         sys.exit(0)
     return token, name
 
