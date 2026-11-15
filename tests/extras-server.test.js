@@ -40,7 +40,7 @@ const JSONS = [
 fns.superAI = async r => { const p = r.params.prompt; const hit = JSONS.filter(j => p.indexOf(j[0]) !== -1)[0]; return { reply: hit ? hit[1] : 'Merhaba, bu bir test yanıtıdır, uzun yeterli.', model: 'm' }; };
 process.env.AETHRION_OPS_INGEST_TOKEN = 'x'.repeat(30);
 const sent = [];
-const shared = { enforceRateLimitStrict: async () => true, assertPublicHttps: async u => { if (!/^https:/.test(u)) throw new Error('https'); }, getAPIKey: async n => n === 'GITHUB_RELEASE_REPO' ? 'EMSYLLIS/vizyon2026' : 'k', cleanResponse: t => t, tryResend: async (to, sub, html) => { sent.push({ to, sub, html }); return { success: true }; } };
+const shared = { enforceRateLimitStrict: async () => true, assertPublicHttps: async u => { if (!/^https:/.test(u)) throw new Error('https'); }, getAPIKey: async n => n === 'GITHUB_RELEASE_REPO' ? ' `https://github.com/EMSYLLIS/vizyon2026.git` ' : 'k', cleanResponse: t => t, tryResend: async (to, sub, html) => { sent.push({ to, sub, html }); return { success: true }; } };
 require(require('path').resolve(__dirname, '..', 'back4app', 'aethrion-suite.js'))(shared);
 require(require('path').resolve(__dirname, '..', 'back4app', 'aethrion-extras.js'))(shared);
 let page = '<html><body>Fiyat: 1.299,90 TL</body></html>';

@@ -948,8 +948,9 @@ module.exports = function installAethrionExtras(S) {
     const plat = { Windows: '.exe', Mac: '', Linux: '' }, platform = String(p.platform || '');
     if (!(platform in plat)) throw new Error('Platform geçersiz.');
     const kind = p.kind === 'agent' ? 'Ajani' : 'Uygulamasi', name = 'AETHRION-Masaustu-' + kind + '-' + platform + plat[platform];
-    const key = await getAPIKey('GITHUB_RELEASE_TOKEN'); if (!key) throw new Error('İndirme servisi yapılandırılmamış (GITHUB_RELEASE_TOKEN).');
-    const repo = String((await getAPIKey('GITHUB_RELEASE_REPO')) || 'EMSYLLIS/vizyon2026');
+    const clean = v => String(v == null ? '' : v).trim().replace(/^[`'"]+|[`'"]+$/g, '').trim();
+    const key = clean(await getAPIKey('GITHUB_RELEASE_TOKEN')); if (!key) throw new Error('İndirme servisi yapılandırılmamış (GITHUB_RELEASE_TOKEN).');
+    const repo = clean(await getAPIKey('GITHUB_RELEASE_REPO')).replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '') || 'EMSYLLIS/vizyon2026';
     if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error('İndirme deposu geçersiz.');
     const H = { Authorization: 'Bearer ' + key, 'User-Agent': 'AETHRION', 'X-GitHub-Api-Version': '2022-11-28' };
     const rel = await fetch('https://api.github.com/repos/' + repo + '/releases/tags/desktop-agent-latest', { headers: Object.assign({ Accept: 'application/vnd.github+json' }, H) });
