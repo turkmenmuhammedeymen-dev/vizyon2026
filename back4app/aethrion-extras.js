@@ -955,6 +955,8 @@ module.exports = function installAethrionExtras(S) {
     const m1 = /github\.com[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/?#\s].*)?$/i.exec(rawRepo), m2 = /^([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec(rawRepo), m3 = /^([\w.-]+)$/.exec(rawRepo);
     if (m1) repo = m1[1] + '/' + m1[2]; else if (m2) repo = m2[1] + '/' + m2[2]; else if (m3 && rawRepo.length < 100) repo = 'EMSYLLIS/' + m3[1];
     if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) repo = DEF;
+    if (/(github_pat_|ghp_|gho_|ghs_|ghu_)/i.test(rawRepo)) repo = DEF; // depo alanına yanlışlıkla jeton yapıştırılmışsa kullanma
+    if (key && rawRepo.indexOf(key) !== -1) repo = DEF;
     if (/[^\x21-\x7e]/.test(key)) throw new Error('GITHUB_RELEASE_TOKEN içinde boşluk veya geçersiz karakter var. Jetonu yeniden, tek parça yapıştır.');
     const H = { Authorization: 'Bearer ' + key, 'User-Agent': 'AETHRION', 'X-GitHub-Api-Version': '2022-11-28' };
     const rel = await fetch('https://api.github.com/repos/' + repo + '/releases/tags/desktop-agent-latest', { headers: Object.assign({ Accept: 'application/vnd.github+json' }, H) });
