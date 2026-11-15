@@ -943,8 +943,8 @@ module.exports = function installAethrionExtras(S) {
   // Özel depodaki masaüstü dosyaları için kısa ömürlü (≈5 dk) indirme bağlantısı üretir. GitHub jetonu yalnızca sunucuda (GITHUB_RELEASE_TOKEN, salt-okuma) durur.
   Parse.Cloud.define('aethrionDesktopDownload', async request => {
     const p = request.params || {};
-    if (!request.user) await deskAuth(request, 'aethrionDesktopDownload', 20);
-    else await enforceRateLimitStrict(rlKey('aethrionDesktopDownload', request.user.id), 12, 3600000);
+    let rlWho;
+    if (!request.user) { const dv = await deskAuth(request, 'aethrionDesktopDownloadAuth', 120); rlWho = dv.id; } else rlWho = request.user.id;
     const plat = { Windows: '.exe', Mac: '', Linux: '' }, platform = String(p.platform || '');
     if (!(platform in plat)) throw new Error('Platform geçersiz.');
     const kind = p.kind === 'agent' ? 'Ajani' : 'Uygulamasi', name = 'AETHRION-Masaustu-' + kind + '-' + platform + plat[platform];
@@ -971,6 +971,7 @@ module.exports = function installAethrionExtras(S) {
     const loc = res.headers && res.headers.get && res.headers.get('location');
     if (!loc || !/^https:\/\//.test(loc)) throw new Error('İndirme bağlantısı alınamadı (HTTP ' + res.status + ').');
     if (assertPublicHttps) await assertPublicHttps(loc);
+    await enforceRateLimitStrict(rlKey('aethrionDesktopDownloadOk2', rlWho), 25, 3600000); // yalnızca başarılı bağlantılar sayılır
     return { success: true, url: loc, name, size: asset.size || 0, expiresIn: 300 };
   });
   async function deskCleanup() {
