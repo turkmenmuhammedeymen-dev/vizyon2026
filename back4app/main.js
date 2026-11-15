@@ -2569,6 +2569,7 @@ Parse.Cloud.define("superAI", async function (request) {
 // This wrapper is the supported frontend entry point; model credentials stay server-side.
 // ================================================================
 Parse.Cloud.define("aethrionChat", async function (request) {
+    if (request.user && global.__aethrionParentBlock) { var _pb = await global.__aethrionParentBlock(request.user, 'chat'); if (_pb) return { success: false, error: _pb }; }
     var message = String((request.params && (request.params.message || request.params.prompt)) || '').trim();
     var mode = String((request.params && request.params.mode) || 'normal').toLowerCase();
     if (!message) return { success: false, error: 'Lütfen bir mesaj yazın.' };
@@ -7642,6 +7643,7 @@ Parse.Cloud.define("markNotificationRead", async function (request) {
     var query = new Parse.Query(Notification);
     var n = await query.get(notificationId, { useMasterKey: true });
     if (!n) throw new Error('Bildirim bulunamadı!');
+    var _nu = n.get('user'); if (!_nu || _nu.id !== user.id) throw new Error('Bildirim bulunamadı!');
     n.set('is_read', true);
     await n.save(null, { useMasterKey: true });
     return { success: true };
@@ -8851,40 +8853,67 @@ Parse.Cloud.define("searchUsers", async function (request) {
 // ================================================================
 // ========== EBEVEYN AYARLARI (FULL) =============================
 // ================================================================
+// ---- Ebeveyn kontrolü: yetki (yalnız kendi hesabı veya ebeveyn e-postası bu kullanıcı olan bağlı çocuk), hash'li kod/PIN, hız sınırı
+function _parentHash(user, v) { return require('crypto').createHash('sha256').update('aethrion-parent|' + user.id + '|' + String(v)).digest('hex'); }
+function _parentEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function _parentEmail(v) { return String(v || '').trim().toLowerCase(); }
+async function _parentRate(user, name, max, ms) { var k = name + ':' + user.id; await checkRateLimit(k, max, ms); await recordAttempt(k); }
+// Hedef hesabı çözer ve yetkiyi doğrular. Boş/kendi e-postası = kendi hesabı (ebeveyn modu açık olmalı; PIN varsa pin istenir).
+async function _parentTarget(request, params) {
+    var user = request.user; if (!user) throw new Error('Giriş yapmalısınız!');
+    var email = _parentEmail(params && params.childEmail), own = _parentEmail(user.get('email'));
+    if (!email || email === own) {
+        if (!user.get('parent_mode')) throw new Error('Ebeveyn modu aktif değil!');
+        var ph = user.get('parent_pin_hash');
+        if (ph && _parentHash(user, String((params && params.pin) || '')) !== ph) throw new Error('Ebeveyn PIN\'i gerekli veya hatalı!');
+        return { user: user, child: user, self: true };
+    }
+    var q = new Parse.Query(Parse.User); q.equalTo('email', email);
+    var child = await q.first({ useMasterKey: true });
+    if (!child || !child.get('parent_mode') || _parentEmail(child.get('parent_email')) !== own) throw new Error('Bu hesap üzerinde ebeveyn yetkiniz yok.');
+    return { user: user, child: child, self: false };
+}
+global.__aethrionParentBlock = async function (user, feature) {
+    try {
+        if (!user) return '';
+        if (user.get('is_suspended')) {
+            var until = user.get('suspend_until');
+            if (until && new Date(until) < new Date()) { user.set('is_suspended', false); user.set('suspend_until', null); await user.save(null, { useMasterKey: true }); }
+            else return 'Hesabınız ebeveyn denetimiyle askıya alındı' + (until ? ' (' + new Date(until).toLocaleString('tr-TR') + ' tarihine kadar)' : '') + '.';
+        }
+        var f = user.get('parent_features') || {};
+        if (feature && f[feature] === false) return 'Bu özellik ebeveyn denetimiyle kapatıldı.';
+    } catch (e) { }
+    return '';
+};
+
 Parse.Cloud.define("requestParentVerification", async function (request) {
     var user = request.user;
     if (!user) throw new Error('Giriş yapmalısınız!');
-    var email = request.params.email;
-    if (!email) throw new Error('E-posta gerekli!');
-    if (email === user.get('email')) throw new Error('Ebeveyn e-postası kendi e-postanız ile aynı olamaz!');
-
-    var code = Math.floor(100000 + Math.random() * 900000).toString();
+    var email = _parentEmail(request.params && request.params.email);
+    if (!email || email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Geçerli bir e-posta gerekli!');
+    if (email === _parentEmail(user.get('email'))) throw new Error('Ebeveyn e-postası kendi e-postanız ile aynı olamaz!');
+    await _parentRate(user, 'parentVerifyRequest', 3, 60 * 60 * 1000);
+    var code = require('crypto').randomInt(100000, 1000000).toString();
     user.set('parent_email', email);
-    user.set('parent_verification_code', code);
+    user.set('parent_code_hash', _parentHash(user, code));
     user.set('parent_code_expires', new Date(Date.now() + 15 * 60000));
-    user.set('parent_temp_password', null);
+    user.unset('parent_verification_code');
     await user.save(null, { useMasterKey: true });
-
-    await Parse.Cloud.run('sendEmail', {
-        to: email,
-        subject: 'AETHRION Ebeveyn Doğrulama Kodu',
-        html: '<h3>Ebeveyn Doğrulama</h3><p>Kodunuz: <strong>' + code + '</strong></p><p>15 dakika geçerlidir.</p>'
-    }, { useMasterKey: true });
-
+    await Parse.Cloud.run('sendEmail', { to: email, subject: 'AETHRION Ebeveyn Doğrulama Kodu', html: '<h3>Ebeveyn Doğrulama</h3><p>Kodunuz: <strong>' + code + '</strong></p><p>15 dakika geçerlidir. Bu isteği siz yapmadıysanız yok sayın.</p>' }, { useMasterKey: true });
     return { success: true };
 });
 
 Parse.Cloud.define("verifyParentCode", async function (request) {
     var user = request.user;
     if (!user) throw new Error('Giriş yapmalısınız!');
-    var code = request.params.code;
+    var code = String((request.params && request.params.code) || '').trim();
     if (!code) throw new Error('Kod gerekli!');
-    if (user.get('parent_verification_code') !== code) throw new Error('Geçersiz kod!');
-    if (new Date(user.get('parent_code_expires')) < new Date()) throw new Error('Kod süresi doldu!');
-
-    user.set('parent_mode', true);
-    user.set('parent_verification_code', null);
-    user.set('parent_code_expires', null);
+    await _parentRate(user, 'parentVerifyCode', 8, 15 * 60 * 1000);
+    var h = user.get('parent_code_hash');
+    if (!h || _parentHash(user, code) !== h) throw new Error('Geçersiz kod!');
+    if (!user.get('parent_code_expires') || new Date(user.get('parent_code_expires')) < new Date()) throw new Error('Kod süresi doldu!');
+    user.set('parent_mode', true); user.unset('parent_code_hash'); user.set('parent_code_expires', null);
     await user.save(null, { useMasterKey: true });
     return { success: true };
 });
@@ -8892,263 +8921,127 @@ Parse.Cloud.define("verifyParentCode", async function (request) {
 Parse.Cloud.define("setParentPin", async function (request) {
     var user = request.user;
     if (!user) throw new Error('Giriş yapmalısınız!');
-    var pin = request.params.pin;
-    if (!pin || pin.length !== 4 || isNaN(pin)) throw new Error('PIN 4 haneli olmalı!');
-    user.set('parent_pin', pin);
+    if (!user.get('parent_mode')) throw new Error('Önce ebeveyn e-postasını doğrulayın!');
+    var pin = String((request.params && request.params.pin) || ''), oldPin = String((request.params && request.params.oldPin) || '');
+    if (!/^\d{4}$/.test(pin)) throw new Error('PIN 4 haneli olmalı!');
+    if (user.get('parent_pin_hash') && _parentHash(user, oldPin) !== user.get('parent_pin_hash')) throw new Error('Mevcut PIN hatalı! Unuttuysanız e-postayla sıfırlayın.');
+    user.set('parent_pin_hash', _parentHash(user, pin)); user.unset('parent_pin');
     await user.save(null, { useMasterKey: true });
     return { success: true, message: 'PIN başarıyla ayarlandı!' };
+});
+
+Parse.Cloud.define("verifyParentPin", async function (request) {
+    var user = request.user;
+    if (!user) throw new Error('Giriş yapmalısınız!');
+    await _parentRate(user, 'parentPin', 6, 10 * 60 * 1000);
+    var h = user.get('parent_pin_hash');
+    if (!h) return { success: true, hasPin: false };
+    if (_parentHash(user, String((request.params && request.params.pin) || '')) !== h) throw new Error('PIN hatalı!');
+    return { success: true, hasPin: true };
 });
 
 Parse.Cloud.define("getParentSettings", async function (request) {
     var user = request.user;
     if (!user) throw new Error('Giriş yapmalısınız!');
     return {
-        parent_mode: user.get('parent_mode') || false,
-        parent_email: user.get('parent_email'),
-        has_pin: !!user.get('parent_pin'),
-        live_tracking: user.get('live_tracking') || false,
-        daily_limit: user.get('daily_limit') || 0,
-        weekly_limit: user.get('weekly_limit') || 0,
-        monthly_limit: user.get('monthly_limit') || 0,
-        is_suspended: user.get('is_suspended') || false,
-        suspend_until: user.get('suspend_until'),
-        features: user.get('parent_features') || {}
+        parent_mode: user.get('parent_mode') || false, parent_email: user.get('parent_email'), has_pin: !!user.get('parent_pin_hash'),
+        live_tracking: user.get('live_tracking') || false, daily_limit: user.get('daily_limit') || 0, weekly_limit: user.get('weekly_limit') || 0, monthly_limit: user.get('monthly_limit') || 0,
+        is_suspended: user.get('is_suspended') || false, suspend_until: user.get('suspend_until'), features: user.get('parent_features') || {}
     };
 });
 
 Parse.Cloud.define("updateParentSettings", async function (request) {
-    var user = request.user;
-    if (!user) throw new Error('Giriş yapmalısınız!');
-    if (!user.get('parent_mode')) throw new Error('Ebeveyn modu aktif değil!');
-
-    var childEmail = request.params.childEmail;
-    var settings = request.params.settings;
-    if (!childEmail) throw new Error('Çocuk e-posta adresi gerekli!');
-
-    var childQuery = new Parse.Query(Parse.User);
-    childQuery.equalTo('email', childEmail);
-    var child = await childQuery.first({ useMasterKey: true });
-    if (!child) throw new Error('Çocuk kullanıcı bulunamadı!');
-
-    if (settings.daily_limit !== undefined) child.set('daily_limit', settings.daily_limit);
-    if (settings.weekly_limit !== undefined) child.set('weekly_limit', settings.weekly_limit);
-    if (settings.monthly_limit !== undefined) child.set('monthly_limit', settings.monthly_limit);
-    if (settings.features) child.set('parent_features', settings.features);
-    await child.save(null, { useMasterKey: true });
+    var t = await _parentTarget(request, request.params), settings = (request.params && request.params.settings) || {};
+    ['daily_limit', 'weekly_limit', 'monthly_limit'].forEach(function (k) {
+        if (settings[k] !== undefined) { var n = Number(settings[k]); if (!isFinite(n) || n < 0 || n > 1000000) throw new Error('Limit değeri geçersiz!'); t.child.set(k, n); }
+    });
+    if (settings.features && typeof settings.features === 'object') {
+        var f = {}; ['chat', 'store', 'game', 'academy', 'project', 'contest', 'dm'].forEach(function (k) { if (settings.features[k] !== undefined) f[k] = settings.features[k] !== false; });
+        t.child.set('parent_features', Object.assign({}, t.child.get('parent_features') || {}, f));
+    }
+    await t.child.save(null, { useMasterKey: true });
     return { success: true, message: 'Ebeveyn ayarları güncellendi!' };
 });
 
 Parse.Cloud.define("toggleParentFeature", async function (request) {
-    var user = request.user;
-    if (!user) throw new Error('Giriş yapmalısınız!');
-    if (!user.get('parent_mode')) throw new Error('Ebeveyn modu aktif değil!');
-
-    var childEmail = request.params.childEmail;
-    var feature = request.params.feature;
-    var enabled = request.params.enabled;
-    if (!childEmail || !feature) throw new Error('Çocuk e-posta ve özellik adı gerekli!');
-
-    var childQuery = new Parse.Query(Parse.User);
-    childQuery.equalTo('email', childEmail);
-    var child = await childQuery.first({ useMasterKey: true });
-    if (!child) throw new Error('Çocuk kullanıcı bulunamadı!');
-
-    var features = child.get('parent_features') || {};
-    features[feature] = enabled;
-    child.set('parent_features', features);
-    await child.save(null, { useMasterKey: true });
+    var t = await _parentTarget(request, request.params), feature = String((request.params && request.params.feature) || '');
+    if (['chat', 'store', 'game', 'academy', 'project', 'contest', 'dm'].indexOf(feature) === -1) throw new Error('Geçersiz özellik adı!');
+    var enabled = request.params.enabled !== false, features = Object.assign({}, t.child.get('parent_features') || {});
+    features[feature] = enabled; t.child.set('parent_features', features);
+    await t.child.save(null, { useMasterKey: true });
     return { success: true, message: '"' + feature + '" özelliği ' + (enabled ? 'açıldı' : 'kapatıldı') + '.' };
 });
 
 Parse.Cloud.define("getFullParentSettings", async function (request) {
-    var user = request.user;
-    if (!user) throw new Error('Giriş yapmalısınız!');
-    if (!user.get('parent_mode')) throw new Error('Ebeveyn modu aktif değil!');
-
-    var childEmail = request.params.childEmail;
-    if (!childEmail) throw new Error('Çocuk e-posta gerekli!');
-
-    var childQuery = new Parse.Query(Parse.User);
-    childQuery.equalTo('email', childEmail);
-    var child = await childQuery.first({ useMasterKey: true });
-    if (!child) throw new Error('Çocuk kullanıcı bulunamadı!');
-
-    var features = child.get('parent_features') || {};
-
+    var t = await _parentTarget(request, request.params), child = t.child, features = child.get('parent_features') || {};
     return {
-        parent_mode: child.get('parent_mode') || false,
-        parent_email: child.get('parent_email'),
-        has_pin: !!child.get('parent_pin'),
-        live_tracking: child.get('live_tracking') || false,
-        daily_limit: child.get('daily_limit') || 0,
-        weekly_limit: child.get('weekly_limit') || 0,
-        monthly_limit: child.get('monthly_limit') || 0,
-        is_suspended: child.get('is_suspended') || false,
-        suspend_until: child.get('suspend_until'),
-        features: {
-            chat: features.chat !== false,
-            store: features.store !== false,
-            game: features.game !== false,
-            academy: features.academy !== false,
-            project: features.project !== false,
-            contest: features.contest !== false,
-            dm: features.dm !== false
-        },
-        points: child.get('points') || 0,
-        level: child.get('level') || 'Çaylak',
-        lastActive: child.get('updatedAt') || child.get('createdAt')
+        parent_mode: child.get('parent_mode') || false, parent_email: child.get('parent_email'), has_pin: !!child.get('parent_pin_hash'), live_tracking: child.get('live_tracking') || false,
+        daily_limit: child.get('daily_limit') || 0, weekly_limit: child.get('weekly_limit') || 0, monthly_limit: child.get('monthly_limit') || 0,
+        is_suspended: child.get('is_suspended') || false, suspend_until: child.get('suspend_until'),
+        features: { chat: features.chat !== false, store: features.store !== false, game: features.game !== false, academy: features.academy !== false, project: features.project !== false, contest: features.contest !== false, dm: features.dm !== false },
+        points: child.get('points') || 0, level: child.get('level') || 'Çaylak', lastActive: child.get('updatedAt') || child.get('createdAt'), self: t.self
     };
 });
 
 Parse.Cloud.define("suspendChildAccount", async function (request) {
-    var user = request.user;
-    if (!user) throw new Error('Giriş yapmalısınız!');
-    if (!user.get('parent_mode')) throw new Error('Ebeveyn modu aktif değil!');
-
-    var childEmail = request.params.childEmail;
-    var durationHours = request.params.durationHours;
-    if (!childEmail || !durationHours) throw new Error('Çocuk e-posta ve süre gerekli!');
-
-    var childQuery = new Parse.Query(Parse.User);
-    childQuery.equalTo('email', childEmail);
-    var child = await childQuery.first({ useMasterKey: true });
-    if (!child) throw new Error('Çocuk kullanıcı bulunamadı!');
-
-    var suspendUntil = new Date(Date.now() + durationHours * 60 * 60 * 1000);
-    child.set('is_suspended', true);
-    child.set('suspend_until', suspendUntil);
-    await child.save(null, { useMasterKey: true });
-
-    await sendNotificationToUser(child, '⛔ Hesabınız ' + durationHours + ' saat süreyle askıya alındı.', 'parent');
-    return { success: true, message: 'Hesap ' + durationHours + ' saatliğine askıya alındı.' };
+    var t = await _parentTarget(request, request.params), hours = Number(request.params && request.params.durationHours);
+    if (!isFinite(hours) || hours < 1 || hours > 24 * 30) throw new Error('Süre 1 ile 720 saat arasında olmalı!');
+    t.child.set('is_suspended', true); t.child.set('suspend_until', new Date(Date.now() + hours * 3600000));
+    await t.child.save(null, { useMasterKey: true });
+    if (!t.self) await sendNotificationToUser(t.child, '⛔ Hesabınız ' + hours + ' saat süreyle askıya alındı.', 'parent');
+    return { success: true, message: 'Hesap ' + hours + ' saatliğine askıya alındı.' };
 });
 
 Parse.Cloud.define("unsuspendChildAccount", async function (request) {
-    var user = request.user;
-    if (!user) throw new Error('Giriş yapmalısınız!');
-    if (!user.get('parent_mode')) throw new Error('Ebeveyn modu aktif değil!');
-
-    var childEmail = request.params.childEmail;
-    if (!childEmail) throw new Error('Çocuk e-posta gerekli!');
-
-    var childQuery = new Parse.Query(Parse.User);
-    childQuery.equalTo('email', childEmail);
-    var child = await childQuery.first({ useMasterKey: true });
-    if (!child) throw new Error('Çocuk kullanıcı bulunamadı!');
-
-    child.set('is_suspended', false);
-    child.set('suspend_until', null);
-    await child.save(null, { useMasterKey: true });
-
-    await sendNotificationToUser(child, '✅ Hesabınızın askısı kaldırıldı.', 'parent');
+    var t = await _parentTarget(request, request.params);
+    t.child.set('is_suspended', false); t.child.set('suspend_until', null);
+    await t.child.save(null, { useMasterKey: true });
+    if (!t.self) await sendNotificationToUser(t.child, '✅ Hesabınızın askısı kaldırıldı.', 'parent');
     return { success: true, message: 'Askı kaldırıldı.' };
 });
 
 Parse.Cloud.define("toggleLiveTracking", async function (request) {
-    var user = request.user;
-    if (!user) throw new Error('Giriş yapmalısınız!');
-    if (!user.get('parent_mode')) throw new Error('Ebeveyn modu aktif değil!');
-    var current = user.get('live_tracking') || false;
-    user.set('live_tracking', !current);
-    await user.save(null, { useMasterKey: true });
+    var t = await _parentTarget(request, request.params), current = t.child.get('live_tracking') || false;
+    t.child.set('live_tracking', !current);
+    await t.child.save(null, { useMasterKey: true });
     return { success: true, enabled: !current };
 });
 
 Parse.Cloud.define("setDailyLimit", async function (request) {
-    var user = request.user;
-    if (!user) throw new Error('Giriş yapmalısınız!');
-    if (!user.get('parent_mode')) throw new Error('Ebeveyn modu aktif değil!');
-    var limit = request.params.limit;
-    user.set('daily_limit', limit);
-    await user.save(null, { useMasterKey: true });
+    var t = await _parentTarget(request, request.params), limit = Number(request.params && request.params.limit);
+    if (!isFinite(limit) || limit < 0 || limit > 1000000) throw new Error('Limit değeri geçersiz!');
+    t.child.set('daily_limit', limit);
+    await t.child.save(null, { useMasterKey: true });
     return { success: true, message: 'Günlük limit ayarlandı!' };
 });
 
 Parse.Cloud.define("getChildSessions", async function (request) {
-    var user = request.user;
-    if (!user) throw new Error('Giriş yapmalısınız!');
-    if (!user.get('parent_mode')) throw new Error('Ebeveyn modu aktif değil!');
-
-    var childEmail = request.params.childEmail;
-    if (!childEmail) throw new Error('Çocuk e-posta gerekli!');
-
-    var childQuery = new Parse.Query(Parse.User);
-    childQuery.equalTo('email', childEmail);
-    var child = await childQuery.first({ useMasterKey: true });
-    if (!child) throw new Error('Çocuk kullanıcı bulunamadı!');
-
-    var sessions = [
-        { time: child.get('createdAt') || new Date(), ip: '192.168.1.1', device: 'Chrome' },
-        { time: child.get('updatedAt') || new Date(), ip: '10.0.0.1', device: 'Firefox' }
-    ];
-    return { success: true, sessions: sessions };
+    var t = await _parentTarget(request, request.params), c = t.child;
+    return { success: true, sessions: [
+        { time: c.get('updatedAt') || new Date(), device: 'Son hesap etkinliği' },
+        { time: c.get('createdAt') || new Date(), device: 'Hesap oluşturuldu' }
+    ] };
 });
 
 Parse.Cloud.define("sendParentReport", async function (request) {
-    var user = request.user;
-    if (!user) throw new Error('Giriş yapmalısınız!');
-    if (!user.get('parent_mode')) throw new Error('Ebeveyn modu aktif değil!');
-
-    // ⚡ RATE LIMIT — saatte 3 kez
-    var _rlk = 'sendParentReport:' + user.get('email');
-    await checkRateLimit(_rlk, 3, 60 * 60 * 1000);
-    await recordAttempt(_rlk);
-
-    var childEmail = request.params.childEmail;
-    if (!childEmail) throw new Error('Çocuk e-posta gerekli!');
-
-    var childQuery = new Parse.Query(Parse.User);
-    childQuery.equalTo('email', childEmail);
-    var child = await childQuery.first({ useMasterKey: true });
-    if (!child) throw new Error('Çocuk kullanıcı bulunamadı!');
-
-    var points = child.get('points') || 0;
-    var level = child.get('level') || 'Çaylak';
+    var t = await _parentTarget(request, request.params), user = request.user;
+    await _parentRate(user, 'sendParentReport', 3, 60 * 60 * 1000);
+    var child = t.child, to = t.self ? child.get('parent_email') : user.get('email');
+    if (!to) throw new Error('Rapor için e-posta adresi yok!');
     var lastActive = child.get('updatedAt') || child.get('createdAt');
-
-    var html = '<h3>📊 AETHRION Haftalık Rapor</h3>' +
-        '<p><strong>Çocuk:</strong> ' + child.get('name') + ' (' + childEmail + ')</p>' +
-        '<p><strong>Puan:</strong> ' + points + '</p>' +
-        '<p><strong>Seviye:</strong> ' + level + '</p>' +
-        '<p><strong>Son Aktivite:</strong> ' + new Date(lastActive).toLocaleString('tr-TR') + '</p>';
-
-    await Parse.Cloud.run('sendEmail', {
-        to: user.get('email'),
-        subject: 'AETHRION - ' + child.get('name') + ' Haftalık Rapor',
-        html: html
-    }, { useMasterKey: true });
-
-    return { success: true, message: 'Rapor e-postanıza gönderildi.' };
+    var html = '<h3>📊 AETHRION Haftalık Rapor</h3><p><strong>Hesap:</strong> ' + _parentEsc(child.get('name') || child.get('username')) + ' (' + _parentEsc(child.get('email')) + ')</p>' +
+        '<p><strong>Puan:</strong> ' + (child.get('points') || 0) + '</p><p><strong>Seviye:</strong> ' + _parentEsc(child.get('level') || 'Çaylak') + '</p><p><strong>Son Aktivite:</strong> ' + new Date(lastActive).toLocaleString('tr-TR') + '</p>';
+    await Parse.Cloud.run('sendEmail', { to: to, subject: 'AETHRION - ' + String(child.get('name') || 'Hesap').slice(0, 60) + ' Haftalık Rapor', html: html }, { useMasterKey: true });
+    return { success: true, message: 'Rapor ' + (t.self ? 'ebeveyn e-postasına' : 'e-postanıza') + ' gönderildi.' };
 });
 
 Parse.Cloud.define("removeParentControl", async function (request) {
-    var user = request.user;
-    if (!user) throw new Error('Giriş yapmalısınız!');
-    if (!user.get('parent_mode')) throw new Error('Ebeveyn modu aktif değil!');
-
-    var childEmail = request.params.childEmail;
-    if (!childEmail) throw new Error('Çocuk e-posta gerekli!');
-
-    var childQuery = new Parse.Query(Parse.User);
-    childQuery.equalTo('email', childEmail);
-    var child = await childQuery.first({ useMasterKey: true });
-    if (!child) throw new Error('Çocuk kullanıcı bulunamadı!');
-
-    child.set('parent_mode', false);
-    child.set('parent_email', null);
-    child.set('parent_verification_code', null);
-    child.set('parent_code_expires', null);
-    child.set('parent_pin', null);
-    child.set('live_tracking', false);
-    child.set('daily_limit', null);
-    child.set('weekly_limit', null);
-    child.set('monthly_limit', null);
+    var t = await _parentTarget(request, request.params), child = t.child;
+    ['parent_mode', 'is_suspended', 'live_tracking'].forEach(function (k) { child.set(k, false); });
+    ['parent_email', 'parent_code_hash', 'parent_code_expires', 'parent_pin_hash', 'parent_reset_hash', 'parent_reset_expires', 'suspend_until', 'daily_limit', 'weekly_limit', 'monthly_limit'].forEach(function (k) { child.unset(k); });
     child.set('parent_features', {});
-    child.set('is_suspended', false);
-    child.set('suspend_until', null);
     await child.save(null, { useMasterKey: true });
-
-    await sendNotificationToUser(child, '🛡️ Ebeveyn denetimi kaldırıldı.', 'parent');
+    if (!t.self) await sendNotificationToUser(child, '🛡️ Ebeveyn denetimi kaldırıldı.', 'parent');
     return { success: true, message: 'Ebeveyn denetimi başarıyla kaldırıldı.' };
 });
 
@@ -9156,41 +9049,29 @@ Parse.Cloud.define("requestParentReset", async function (request) {
     var user = request.user;
     if (!user) throw new Error('Giriş yapmalısınız!');
     if (!user.get('parent_mode')) throw new Error('Ebeveyn modu aktif değil!');
-
     var parentEmail = user.get('parent_email');
     if (!parentEmail) throw new Error('Ebeveyn e-postası ayarlanmamış!');
-
-    var code = Math.floor(100000 + Math.random() * 900000).toString();
-    user.set('parent_reset_code', code);
-    user.set('parent_reset_expires', new Date(Date.now() + 15 * 60000));
+    await _parentRate(user, 'parentResetRequest', 3, 60 * 60 * 1000);
+    var code = require('crypto').randomInt(100000, 1000000).toString();
+    user.set('parent_reset_hash', _parentHash(user, 'reset|' + code)); user.set('parent_reset_expires', new Date(Date.now() + 15 * 60000)); user.unset('parent_reset_code');
     await user.save(null, { useMasterKey: true });
-
-    await Parse.Cloud.run('sendEmail', {
-        to: parentEmail,
-        subject: 'AETHRION Ebeveyn Şifre Sıfırlama',
-        html: '<h3>Ebeveyn Şifre Sıfırlama</h3><p>Kodunuz: <strong>' + code + '</strong></p><p>15 dakika geçerlidir.</p>'
-    }, { useMasterKey: true });
-
-    return { success: true, message: 'Şifre sıfırlama kodu ebeveyn e-postanıza gönderildi.' };
+    await Parse.Cloud.run('sendEmail', { to: parentEmail, subject: 'AETHRION Ebeveyn PIN Sıfırlama', html: '<h3>Ebeveyn PIN Sıfırlama</h3><p>Kodunuz: <strong>' + code + '</strong></p><p>15 dakika geçerlidir.</p>' }, { useMasterKey: true });
+    return { success: true, message: 'Sıfırlama kodu ebeveyn e-postanıza gönderildi.' };
 });
 
 Parse.Cloud.define("confirmParentReset", async function (request) {
     var user = request.user;
     if (!user) throw new Error('Giriş yapmalısınız!');
     if (!user.get('parent_mode')) throw new Error('Ebeveyn modu aktif değil!');
-
-    var code = request.params.code;
-    var newPassword = request.params.newPassword;
-    if (!code || !newPassword) throw new Error('Kod ve yeni şifre gerekli!');
-    if (newPassword.length < 8) throw new Error('Şifre en az 8 karakter olmalı!');
-    if (user.get('parent_reset_code') !== code) throw new Error('Geçersiz kod!');
-    if (new Date(user.get('parent_reset_expires')) < new Date()) throw new Error('Kod süresi doldu!');
-
-    user.set('parent_temp_password', newPassword);
-    user.set('parent_reset_code', null);
-    user.set('parent_reset_expires', null);
+    var code = String((request.params && request.params.code) || '').trim(), newPin = String((request.params && (request.params.newPin || request.params.newPassword)) || '');
+    if (!code || !newPin) throw new Error('Kod ve yeni PIN gerekli!');
+    if (!/^\d{4}$/.test(newPin)) throw new Error('Yeni PIN 4 haneli olmalı!');
+    await _parentRate(user, 'parentResetConfirm', 8, 15 * 60 * 1000);
+    if (!user.get('parent_reset_hash') || _parentHash(user, 'reset|' + code) !== user.get('parent_reset_hash')) throw new Error('Geçersiz kod!');
+    if (!user.get('parent_reset_expires') || new Date(user.get('parent_reset_expires')) < new Date()) throw new Error('Kod süresi doldu!');
+    user.set('parent_pin_hash', _parentHash(user, newPin)); user.unset('parent_reset_hash'); user.set('parent_reset_expires', null); user.unset('parent_temp_password');
     await user.save(null, { useMasterKey: true });
-    return { success: true, message: 'Şifre başarıyla sıfırlandı!' };
+    return { success: true, message: 'PIN başarıyla sıfırlandı!' };
 });
 
 // ================================================================
