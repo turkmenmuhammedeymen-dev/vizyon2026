@@ -93,6 +93,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
           WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          PUBLIC_RELEASE_REPO: ${{ vars.PUBLIC_RELEASE_REPO }}
+          PUBLIC_RELEASE_TOKEN: ${{ secrets.PUBLIC_RELEASE_TOKEN }}
         run: |
           ls -l out
           chmod +x out/* || true
@@ -104,3 +106,9 @@ jobs:
           gh release view desktop-agent-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create desktop-agent-latest --repo "$GITHUB_REPOSITORY" --title "AETHRION Masaüstü Ajanı" --notes "$NOTES"
           gh release edit desktop-agent-latest --repo "$GITHUB_REPOSITORY" --notes "$NOTES"
           gh release upload desktop-agent-latest out/* --clobber --repo "$GITHUB_REPOSITORY"
+          # Depo özel olduğu için anonim indirme 404 verir. İsteğe bağlı: herkese açık bir depoya da yayınla.
+          if [ -n "$PUBLIC_RELEASE_REPO" ] && [ -n "$PUBLIC_RELEASE_TOKEN" ]; then
+            export GH_TOKEN="$PUBLIC_RELEASE_TOKEN"
+            gh release view desktop-agent-latest --repo "$PUBLIC_RELEASE_REPO" >/dev/null 2>&1 || gh release create desktop-agent-latest --repo "$PUBLIC_RELEASE_REPO" --title "AETHRION Masaüstü Ajanı" --notes "$NOTES"
+            gh release upload desktop-agent-latest out/* --clobber --repo "$PUBLIC_RELEASE_REPO"
+          fi
