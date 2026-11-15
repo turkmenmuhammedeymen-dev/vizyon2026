@@ -5712,6 +5712,7 @@ async function processJarvisCommand(text) {
         }
 
         // Sesli yanıt ver
+        if (window.aethrionSpeak) { window.aethrionSpeak(reply, { lang: 'tr-TR' }); } else {
         if (window.speechSynthesis && window.speechSynthesis.speaking) {
             window.speechSynthesis.cancel();
         }
@@ -5723,6 +5724,7 @@ async function processJarvisCommand(text) {
         var trVoice = voices.find(function (v) { return v.lang.startsWith('tr'); });
         if (trVoice) utterance.voice = trVoice;
         window.speechSynthesis.speak(utterance);
+        }
 
         window.jarvisFinalTranscript = '';
         updateJarvisStatus('🔴 Sizi dinliyorum...', 'var(--danger)');
@@ -8445,6 +8447,7 @@ try{ if(typeof window.speakText!=="function"||__OVER.indexOf("speakText")>=0) wi
         showNotification('❌ Tarayıcınız metin okuma desteklemiyor!', 'error');
         return;
     }
+    if (window.aethrionSpeak) { window.aethrionSpeak(text, { lang: 'tr-TR' }); showNotification('🔊 Metin okunuyor...', 'success'); return; }
     if (window.speechSynthesis.speaking) {
         window.speechSynthesis.cancel();
     }
