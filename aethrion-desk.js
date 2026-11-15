@@ -2,7 +2,7 @@
 (function (w, d) {
   'use strict';
   if (w.__aethrionDesk) return; w.__aethrionDesk = true;
-  var REL = 'https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Ajani-';
+  var REL = 'https://github.com/EMSYLLIS/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Ajani-';
   var P = null, timer = null, state = { dev: '', since: '', events: [], devices: [] }, stream = null, scanning = false;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function run(fn, p) { if (!w.Parse || !w.Parse.Cloud) return Promise.reject(new Error('Bağlantı hazır değil.')); return w.Parse.Cloud.run(fn, p || {}); }

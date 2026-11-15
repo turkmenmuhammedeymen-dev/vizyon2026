@@ -314,7 +314,7 @@ def link_with_code():
 
 
 APP_NAMES = {"Windows": "AETHRION-Masaustu-Uygulamasi-Windows.exe", "Mac": "AETHRION-Masaustu-Uygulamasi-Mac", "Linux": "AETHRION-Masaustu-Uygulamasi-Linux"}
-REL_BASE = "https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/"
+REL_BASE = "https://github.com/EMSYLLIS/vizyon2026/releases/download/desktop-agent-latest/"
 
 
 def app_path():
@@ -368,7 +368,14 @@ def offer_app():
         print("✅ Uygulama açıldı. Bu pencereyi kapatabilirsin; komutları artık uygulamadan verirsin.")
         return True
     except Exception as e:
-        print("⚠️ Uygulama indirilemedi/açılamadı: " + str(e)[:200] + "\nAjan bu pencerede çalışmaya devam edecek.")
+        url = REL_BASE + APP_NAMES[plat()]
+        print("⚠️ Otomatik indirme olmadı: " + str(e)[:160])
+        print("Tarayıcında açılıyor (GitHub hesabınla giriş yaptıysan indirir):\n  " + url)
+        try:
+            webbrowser.open(url)
+        except Exception:
+            pass
+        print("İndirince dosyayı çift tıkla; bu ajan şimdilik bu pencerede çalışmaya devam edecek.")
         return False
 
 
