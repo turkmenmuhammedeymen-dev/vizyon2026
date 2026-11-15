@@ -173,6 +173,9 @@ const rej = async (pr, re, m) => { try { await pr; ok(false, m + ' (reddedilmedi
   const dst = await call('aethrionDeskAgentStep', null, { token: tkn, goal: 'Not defterini aç', screenshot: 'AAAA', width: 1280, height: 720, history: ['x'] }); ok(dst.action.type === 'click' && dst.action.x === 1279 && dst.action.y === 0, 'ekran adımı: eylem doğrulanıp koordinat sınırlanır');
   global.__visionReply = '{"thought":"x","action":{"type":"format_disk"}}'; await rej(call('aethrionDeskAgentStep', null, { token: tkn, goal: 'Not defterini aç', screenshot: 'AAAA', width: 1280, height: 720 }), /geçerli bir adım/, 'bilinmeyen eylem reddi'); global.__visionReply = '';
   await rej(call('aethrionDeskAgentStep', null, { token: tkn, goal: 'x', screenshot: 'AAAA', width: 1280, height: 720 }), /kısa/, 'çok kısa görev reddi');
+  global.__visionReply = '{"heard":"merhaba nasılsın","reply":"İyiyim, sağ ol."}'; const chat = await call('aethrionDeskChat', null, { token: tkn, audio: 'AAAA', history: [{ role: 'user', text: 'selam' }] }); ok(chat.heard === 'merhaba nasılsın' && chat.reply === 'İyiyim, sağ ol.', 'ajan sohbeti: ses -> duyulan + yanıt');
+  const chat2 = await call('aethrionDeskChat', null, { token: tkn, text: 'selam' }); ok(chat2.heard === 'selam' && !!chat2.reply, 'ajan sohbeti: metin'); global.__visionReply = '';
+  await rej(call('aethrionDeskChat', null, { token: tkn }), /boş/, 'ajan sohbeti: boş mesaj reddi'); await rej(call('aethrionDeskChat', null, { token: tkn, audio: '***' }), /geçersiz/, 'ajan sohbeti: bozuk ses reddi');
   await rej(call('aethrionDeskAgentStep', null, { token: tkn, goal: 'Not defterini aç', screenshot: '***', width: 1280, height: 720 }), /geçersiz/, 'bozuk ekran görüntüsü reddi');
   await call('aethrionDeskRevoke', free, { id: devId });
   await rej(call('aethrionDeskPull', null, { token: tkn }), /OTURUM_KAPALI/, 'kaldırılan cihaz oturumu kapanır');

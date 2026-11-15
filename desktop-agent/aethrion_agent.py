@@ -9,7 +9,7 @@ Güvenlik ilkeleri
   * Çıkmak için Ctrl+C. Fare sol-üst köşeye götürülürse otomasyon durur (pyautogui güvenliği).
 Gerekli: Python 3.8+. İsteğe bağlı (fare/klavye/ekran görüntüsü için): pip install pyautogui pillow
 """
-import base64, collections, datetime, getpass, io, json, os, platform, re, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request, webbrowser, uuid
+import array, base64, collections, datetime, getpass, io, json, os, platform, re, subprocess, sys, threading, time, wave, urllib.error, urllib.parse, urllib.request, webbrowser, uuid
 
 APP_ID = "Dr9SODgMburZ54QvC8RnIHc9dbjreozBbKLOpMjX"
 JS_KEY = "dCXRvnEcCcOFvpzVDAV9AAJnYvdrqaP1JFRkJzvv"
@@ -595,6 +595,97 @@ def handle_command(c, token, rep):
     print("📤 " + str(reply)[:300])
     rep.add("ok", str(reply), cid)
     return False
+
+
+# ======================================================================== sesli sohbet yardımcıları
+VOICE_RATE = 16000
+
+
+def rms_int16(raw):
+    """16-bit PCM bayt dizisinin ses şiddeti (RMS)."""
+    a = array.array("h"); a.frombytes(raw[: len(raw) // 2 * 2])
+    return 0.0 if not a else (sum(x * x for x in a) / len(a)) ** 0.5
+
+
+def pcm_to_wav_b64(raw, rate=VOICE_RATE):
+    buf = io.BytesIO()
+    w = wave.open(buf, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(raw); w.close()
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def record_voice(stop_event, level_cb=None, max_seconds=20, silence_after=1.3, threshold=450):
+    """Mikrofondan konuşmayı kaydeder; konuşma bittiğinde (sessizlik) ya da stop_event ile durur.
+    Ses algılanmazsa '' döner. Mikrofon bileşeni yoksa RuntimeError."""
+    try:
+        import sounddevice as sd
+    except Exception:
+        raise RuntimeError("Mikrofon bileşeni (sounddevice) bulunamadı; yazarak sohbet edebilirsin.")
+    chunks = []; heard = 0.0; quiet = 0.0; t0 = time.time(); block = int(VOICE_RATE * 0.1)
+    try:
+        with sd.RawInputStream(samplerate=VOICE_RATE, channels=1, dtype="int16", blocksize=block) as st:
+            while not stop_event.is_set() and time.time() - t0 < max_seconds:
+                data, _ = st.read(block); raw = bytes(data); chunks.append(raw)
+                lv = rms_int16(raw)
+                if level_cb:
+                    level_cb(lv)
+                if lv > threshold:
+                    heard += 0.1; quiet = 0.0
+                elif heard > 0.4:
+                    quiet += 0.1
+                    if quiet >= silence_after:
+                        break
+                elif time.time() - t0 > 8 and heard == 0:
+                    break  # hiç konuşulmadı
+    except Exception as e:
+        raise RuntimeError("Mikrofon açılamadı: " + str(e)[:120])
+    return pcm_to_wav_b64(b"".join(chunks)) if heard > 0.3 else ""
+
+
+class Speaker(object):
+    """İşletim sisteminin kendi sesiyle (Windows SAPI / macOS say / Linux espeak) yanıtı seslendirir."""
+    def __init__(self):
+        self.proc = None
+
+    @property
+    def speaking(self):
+        return bool(self.proc and self.proc.poll() is None)
+
+    def stop(self):
+        if self.speaking:
+            try:
+                self.proc.terminate()
+            except Exception:
+                pass
+        self.proc = None
+
+    def say(self, text, wait=True):
+        text = re.sub(r"[`*_#>~|]+", " ", re.sub(r"https?://\S+", " bağlantı ", str(text or "")))[:1500].strip()
+        if not text:
+            return
+        self.stop(); env = dict(os.environ); sysname = platform.system()
+        try:
+            if sysname == "Windows":
+                env["AE_TTS"] = text
+                ps = ("Add-Type -AssemblyName System.Speech;$s=New-Object System.Speech.Synthesis.SpeechSynthesizer;"
+                      "$v=$s.GetInstalledVoices()|Where-Object{$_.VoiceInfo.Culture.Name -eq 'tr-TR'}|Select-Object -First 1;"
+                      "if($v){$s.SelectVoice($v.VoiceInfo.Name)};$s.Speak($env:AE_TTS)")
+                self.proc = subprocess.Popen(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps], env=env, creationflags=0x08000000)
+            elif sysname == "Darwin":
+                self.proc = subprocess.Popen(["say", "-v", "Yelda", text])
+            else:
+                import shutil
+                cmd = (["spd-say", "-l", "tr", "-w", text] if shutil.which("spd-say") else ["espeak", "-v", "tr", text] if shutil.which("espeak") else None)
+                if not cmd:
+                    return
+                self.proc = subprocess.Popen(cmd)
+        except Exception:
+            self.proc = None; return
+        if wait and self.proc:
+            try:
+                self.proc.wait(timeout=180)
+            except Exception:
+                self.stop()
+
 
 
 def make_icon(color):
