@@ -8,4 +8,5 @@ AETHRION Masaüstü Ajanı v2
 4) Tepside mavi "A" = hazır, yeşil "A" = çalışıyor. Sağ tık: duraklat / durdur / çıkış.
 5) Oturum kapanırsa ajan yeni kod + QR gösterir. Elle sıfırlama: --yeniden-bagla
 Geçmiş: ~/AETHRION/ajan-gecmisi.jsonl
+Uygulamada «Sesli Ajan»: mikrofona basıp konuş (veya yaz), yanıt sesli okunur. Mikrofon için sounddevice bileşeni gerekir (exe içinde gelir).
 Ekran görme için sunucuda GEMINI_KEY tanımlı olmalıdır. Program imzasızdır (SmartScreen: Ek bilgi > Yine de çalıştır).

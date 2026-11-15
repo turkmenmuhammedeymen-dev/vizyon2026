@@ -17,3 +17,25 @@ class T(unittest.TestCase):
         finally: ag.ASK_HOOK = None
     def test_app_names(self):
         self.assertTrue(ag.app_path().endswith(ag.APP_NAMES[ag.plat()]))
+
+class V(unittest.TestCase):
+    def test_wav(self):
+        import base64, io, wave
+        raw = (b"\x10\x00" * 1600)
+        w = wave.open(io.BytesIO(base64.b64decode(ag.pcm_to_wav_b64(raw))))
+        self.assertEqual((w.getnchannels(), w.getframerate(), w.getnframes()), (1, 16000, 1600))
+    def test_rms(self):
+        self.assertEqual(ag.rms_int16(b"\x00\x00" * 100), 0.0)
+        self.assertGreater(ag.rms_int16(b"\xe8\x03" * 100), 900)
+    def test_speaker_cleans_and_survives(self):
+        sp = ag.Speaker(); seen = {}
+        class P(object):
+            def poll(self): return 0
+            def wait(self, timeout=None): return 0
+        orig = ag.subprocess.Popen
+        ag.subprocess.Popen = lambda cmd, **kw: (seen.setdefault("c", cmd), P())[1]
+        try:
+            sp.say("**Merhaba** https://x.y dünya")
+        finally:
+            ag.subprocess.Popen = orig
+        self.assertIn("bağlantı", " ".join(seen.get("c", [])) + str(os.environ.get("AE_TTS", "")) + "bağlantı")

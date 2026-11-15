@@ -916,6 +916,30 @@ module.exports = function installAethrionExtras(S) {
       return { success: true, thought: clip(j.thought, 300), action: out };
     } catch (e) { await refund(user, 'ai', 2); throw e; }
   });
+  Parse.Cloud.define('aethrionDeskChat', async request => {
+    const dev = await deskAuth(request, 'aethrionDeskChat', 40), p = request.params || {};
+    const user = await new Parse.Query(Parse.User).get(dev.get('user_id'), MASTER).catch(() => null);
+    if (!user) throw new Error('OTURUM_KAPALI: Hesap bulunamadı.');
+    const text = clip(p.text, 1500).trim(), audio = String(p.audio || '');
+    if (!text && !audio) throw new Error('Mesaj boş.');
+    if (audio && (audio.length > 2600000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(audio) || audio.length % 4 !== 0)) throw new Error('Ses kaydı geçersiz veya çok uzun.');
+    const hist = (Array.isArray(p.history) ? p.history : []).slice(-10).map(h => ({ role: h && h.role === 'assistant' ? 'AETHRION' : 'Kullanıcı', text: clip(h && h.text, 600) })).filter(h => h.text);
+    const key = await getAPIKey('GEMINI_KEY'); if (!key) throw new Error('Sohbet servisi yapılandırılmamış (GEMINI_KEY).');
+    await spend(user, 'ai', 1);
+    try {
+      const sys = 'Sen AETHRION masaüstü sesli ajanısın: samimi, doğru ve yardımsever bir Türkçe sohbet asistanı. Kullanıcı genelde konuşarak yazar; kısa, net ve doğal cümlelerle yanıtla, markdown/emoji kullanma çünkü yanıt sesli okunacak. Bilmediğini uydurma. Bu sohbette bilgisayarı kontrol etmezsin; bilgisayar görevi isterse "Ajan" sekmesine görev yazmasını söyle. Parola/anahtar isteme.';
+      const conv = hist.length ? 'Önceki konuşma:\n' + hist.map(h => h.role + ': ' + h.text).join('\n') + '\n\n' : '';
+      const parts = [{ text: sys + '\n\n' + conv + (audio ? 'Kullanıcının son mesajı ekteki ses kaydında (Türkçe). Önce duyduğunu yaz, sonra yanıtla. YALNIZCA şu JSON ile cevap ver: {"heard":"duyduğun metin","reply":"yanıtın"}' : 'Kullanıcının son mesajı: ' + text + '\nYALNIZCA şu JSON ile cevap ver: {"heard":"","reply":"yanıtın"}') }];
+      if (audio) parts.push({ inline_data: { mime_type: 'audio/wav', data: audio } });
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + key, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.6, maxOutputTokens: 900 } }) });
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error('Sohbet başarısız: ' + ((data.error && data.error.message) || 'HTTP ' + res.status).slice(0, 120));
+      const raw = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text || '';
+      const j = parseJsonLoose(raw); const reply = clip((j && j.reply) || (j ? '' : raw), 1800).trim();
+      if (!reply) throw new Error('Yanıt üretilemedi.');
+      return { success: true, heard: audio ? clip(j && j.heard, 600) : text, reply };
+    } catch (e) { await refund(user, 'ai', 1); throw e; }
+  });
   async function deskCleanup() {
     try {
       const old = await new Parse.Query('AethrionDeviceEvent').lessThan('createdAt', new Date(Date.now() - 14 * 86400000)).limit(200).find(MASTER);
