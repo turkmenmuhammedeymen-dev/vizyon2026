@@ -40,13 +40,15 @@ const JSONS = [
 fns.superAI = async r => { const p = r.params.prompt; const hit = JSONS.filter(j => p.indexOf(j[0]) !== -1)[0]; return { reply: hit ? hit[1] : 'Merhaba, bu bir test yanıtıdır, uzun yeterli.', model: 'm' }; };
 process.env.AETHRION_OPS_INGEST_TOKEN = 'x'.repeat(30);
 const sent = [];
-const shared = { enforceRateLimitStrict: async () => true, assertPublicHttps: async u => { if (!/^https:/.test(u)) throw new Error('https'); }, getAPIKey: async () => 'k', cleanResponse: t => t, tryResend: async (to, sub, html) => { sent.push({ to, sub, html }); return { success: true }; } };
+const shared = { enforceRateLimitStrict: async () => true, assertPublicHttps: async u => { if (!/^https:/.test(u)) throw new Error('https'); }, getAPIKey: async n => n === 'GITHUB_RELEASE_REPO' ? 'EMSYLLIS/vizyon2026' : 'k', cleanResponse: t => t, tryResend: async (to, sub, html) => { sent.push({ to, sub, html }); return { success: true }; } };
 require(require('path').resolve(__dirname, '..', 'back4app', 'aethrion-suite.js'))(shared);
 require(require('path').resolve(__dirname, '..', 'back4app', 'aethrion-extras.js'))(shared);
 let page = '<html><body>Fiyat: 1.299,90 TL</body></html>';
 global.fetch = async url => {
   const u = String(url);
   if (u.indexOf('generativelanguage') !== -1) return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: global.__visionReply || '{"thought":"başlat menüsü","action":{"type":"click","x":99999,"y":-5}}' }] } }] }) };
+  if (u.indexOf('api.github.com/repos/') !== -1 && u.indexOf('/releases/tags/') !== -1) return { ok: true, status: 200, json: async () => ({ assets: [{ id: 7, name: 'AETHRION-Masaustu-Uygulamasi-Windows.exe', size: 123 }] }) };
+  if (u.indexOf('api.github.com/repos/') !== -1 && u.indexOf('/releases/assets/') !== -1) return { ok: false, status: 302, headers: { get: h => h === 'location' ? 'https://objects.githubusercontent.com/x?sig=1' : null } };
   if (u.indexOf('news.google.com') !== -1) return { ok: true, status: 200, text: async () => '<rss><channel><item><title><![CDATA[Haber A]]></title><link>https://x/a</link><pubDate>Mon</pubDate><source>Kaynak</source></item><item><title>Haber B</title><link>https://x/b</link></item></channel></rss>' };
   return { ok: true, status: 200, text: async () => page, arrayBuffer: async () => new ArrayBuffer(1) };
 };
@@ -187,5 +189,9 @@ const rej = async (pr, re, m) => { try { await pr; ok(false, m + ' (reddedilmedi
     const past = await mkR('2020-01-01', '09:00', 'geçmiş'), future = await mkR('2099-01-01', '09:00', 'gelecek');
     await global.__aethrionSuite.reminderTick();
     ok(past.get('is_sent') === true && future.get('is_sent') === false, 'hatırlatıcı: zamanı gelen gönderildi, gelecek bekliyor'); }
+  { const dl = await call('aethrionDesktopDownload', null, { token: dreg.token, platform: 'Windows' }); ok(dl.url.indexOf('https://objects.githubusercontent.com/') === 0 && dl.name === 'AETHRION-Masaustu-Uygulamasi-Windows.exe', 'indirme: imzalı bağlantı döner');
+    await rej(call('aethrionDesktopDownload', null, { token: dreg.token, platform: 'Windows', kind: 'agent' }), /henüz hazır değil/, 'indirme: olmayan dosya');
+    await rej(call('aethrionDesktopDownload', null, { token: dreg.token, platform: '../x' }), /Platform geçersiz/, 'indirme: platform doğrulama');
+    await rej(call('aethrionDesktopDownload', null, { platform: 'Windows' }), /OTURUM_KAPALI/, 'indirme: oturumsuz reddi'); }
   console.log(bad ? 'BAŞARISIZ: ' + bad : 'TÜM EXTRAS TESTLERİ GEÇTİ');
 })().catch(e => { console.log('FAIL', e.stack || e); process.exit(1); });

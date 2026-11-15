@@ -940,6 +940,28 @@ module.exports = function installAethrionExtras(S) {
       return { success: true, heard: audio ? clip(j && j.heard, 600) : text, reply };
     } catch (e) { await refund(user, 'ai', 1); throw e; }
   });
+  // Özel depodaki masaüstü dosyaları için kısa ömürlü (≈5 dk) indirme bağlantısı üretir. GitHub jetonu yalnızca sunucuda (GITHUB_RELEASE_TOKEN, salt-okuma) durur.
+  Parse.Cloud.define('aethrionDesktopDownload', async request => {
+    const p = request.params || {};
+    if (!request.user) await deskAuth(request, 'aethrionDesktopDownload', 20);
+    else await enforceRateLimitStrict(rlKey('aethrionDesktopDownload', request.user.id), 12, 3600000);
+    const plat = { Windows: '.exe', Mac: '', Linux: '' }, platform = String(p.platform || '');
+    if (!(platform in plat)) throw new Error('Platform geçersiz.');
+    const kind = p.kind === 'agent' ? 'Ajani' : 'Uygulamasi', name = 'AETHRION-Masaustu-' + kind + '-' + platform + plat[platform];
+    const key = await getAPIKey('GITHUB_RELEASE_TOKEN'); if (!key) throw new Error('İndirme servisi yapılandırılmamış (GITHUB_RELEASE_TOKEN).');
+    const repo = String((await getAPIKey('GITHUB_RELEASE_REPO')) || 'EMSYLLIS/vizyon2026');
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error('İndirme deposu geçersiz.');
+    const H = { Authorization: 'Bearer ' + key, 'User-Agent': 'AETHRION', 'X-GitHub-Api-Version': '2022-11-28' };
+    const rel = await fetch('https://api.github.com/repos/' + repo + '/releases/tags/desktop-agent-latest', { headers: Object.assign({ Accept: 'application/vnd.github+json' }, H) });
+    if (!rel.ok) throw new Error('Sürüm bulunamadı (HTTP ' + rel.status + ').');
+    const asset = ((await rel.json()).assets || []).filter(a => a.name === name)[0];
+    if (!asset) throw new Error('Bu platform için dosya henüz hazır değil.');
+    const res = await fetch('https://api.github.com/repos/' + repo + '/releases/assets/' + asset.id, { headers: Object.assign({ Accept: 'application/octet-stream' }, H), redirect: 'manual' });
+    const loc = res.headers && res.headers.get && res.headers.get('location');
+    if (!loc || !/^https:\/\//.test(loc)) throw new Error('İndirme bağlantısı alınamadı (HTTP ' + res.status + ').');
+    if (assertPublicHttps) await assertPublicHttps(loc);
+    return { success: true, url: loc, name, size: asset.size || 0, expiresIn: 300 };
+  });
   async function deskCleanup() {
     try {
       const old = await new Parse.Query('AethrionDeviceEvent').lessThan('createdAt', new Date(Date.now() - 14 * 86400000)).limit(200).find(MASTER);

@@ -2,7 +2,6 @@
 (function (w, d) {
   'use strict';
   if (w.__aethrionDesk) return; w.__aethrionDesk = true;
-  var REL = 'https://github.com/EMSYLLIS/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Ajani-';
   var P = null, timer = null, state = { dev: '', since: '', events: [], devices: [] }, stream = null, scanning = false;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function run(fn, p) { if (!w.Parse || !w.Parse.Cloud) return Promise.reject(new Error('Bağlantı hazır değil.')); return w.Parse.Cloud.run(fn, p || {}); }
@@ -93,7 +92,7 @@
     var logged = !!(w.Parse && w.Parse.User && w.Parse.User.current && w.Parse.User.current());
     body.innerHTML = '<div class="aeds">' +
       '<div class="g"><div class="c"><h2>1 · Uygulamayı indir</h2><p>İndirdiğin program komut penceresinde hesabınla giriş yapar, istersen uygulamayı indirip açar.</p>' +
-      '<a class="b" href="' + REL + 'Windows.exe" rel="noopener">Windows</a><a class="b" href="' + REL + 'Mac" rel="noopener">Mac</a><a class="b" href="' + REL + 'Linux" rel="noopener">Linux</a>' +
+      (logged ? '<button data-a="dl" data-p="Windows">Windows</button><button data-a="dl" data-p="Mac">Mac</button><button data-a="dl" data-p="Linux">Linux</button><p>İndirilenler: konsol ajanı (kod/QR ile bağlanır; istersen pencereli uygulamayı da indirip açar).</p>' : '<p><b>İndirmek için önce giriş yap.</b></p>') +
       '<p>Windows SmartScreen uyarısı çıkarsa “Ek bilgi → Yine de çalıştır”. Program imzasız dağıtılır.</p></div>' +
       '<div class="c"><h2>2 · Bağla</h2><p>Uygulama açılınca ekranda kod ve QR gösterir.</p>' +
       (logged ? '<input id="aedsCode" placeholder="Ajandaki kod (ör. ABCD-2345)" maxlength="12" autocomplete="off"><button data-a="code">Kodu gir</button><button class="s" data-a="scan">📷 QR oku</button><div id="aedsCam"></div>' : '<p><b>Önce siteye giriş yap.</b></p>') + '</div></div>' +
@@ -108,6 +107,7 @@
       else if (a === 'scan') startScan(root, note);
       else if (a === 'camstop') { stopCam(); root.querySelector('#aedsCam').innerHTML = ''; }
       else if (a === 'revoke') { if (w.confirm('Bu cihaz hesabından kaldırılsın mı? Ajan oturumu kapanır.')) run('aethrionDeskRevoke', { id: b.getAttribute('data-id') }).then(function () { poll(root); }).catch(function (e) { note(e && e.message, 'error'); }); }
+      else if (a === 'dl') { var pl = b.getAttribute('data-p'); b.disabled = true; run('aethrionDesktopDownload', { platform: pl, kind: 'agent' }).then(function (r) { note('İndirme başlıyor: ' + r.name, 'success'); w.location.href = r.url; }).catch(function (e) { note(e && e.message || 'İndirilemedi', 'error'); }).then(function () { b.disabled = false; }); }
       else if (a === 'voice') voice(root, note);
       else send(root, a, note);
     });

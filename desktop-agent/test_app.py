@@ -39,3 +39,21 @@ class V(unittest.TestCase):
         finally:
             ag.subprocess.Popen = orig
         self.assertIn("bağlantı", " ".join(seen.get("c", [])) + str(os.environ.get("AE_TTS", "")) + "bağlantı")
+
+class D(unittest.TestCase):
+    def test_download_via_signed_url(self):
+        import io, tempfile
+        class R(io.BytesIO):
+            headers = {"Content-Length": "200000"}
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        with tempfile.TemporaryDirectory() as t:
+            ag.HOME = t
+            oc, ou = ag.call, ag.urllib.request.urlopen
+            ag.call = lambda fn, p, tok=None: {"url": "https://objects.githubusercontent.com/x", "size": 200000}
+            ag.urllib.request.urlopen = lambda req, timeout=0: R(b"x" * 200000)
+            try:
+                path = ag.download_app("ad_" + "0" * 48, progress=lambda m: None)
+            finally:
+                ag.call, ag.urllib.request.urlopen = oc, ou
+            self.assertTrue(os.path.getsize(path) == 200000)
