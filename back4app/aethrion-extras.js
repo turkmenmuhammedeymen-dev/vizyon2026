@@ -856,6 +856,7 @@ module.exports = function installAethrionExtras(S) {
     dev.set('last_seen', new Date()); if (p.state) dev.set('state', clip(p.state, 60));
     if (PLATFORMS.indexOf(p.platform) !== -1) dev.set('platform', p.platform);
     await dev.save(null, MASTER);
+    if (p.listen === false) return { success: true, commands: [] };
     const msgs = await new Parse.Query('AethrionDeviceMsg').equalTo('device_id', dev.id).equalTo('status', 'queued').ascending('createdAt').limit(5).find(MASTER);
     for (const m of msgs) { m.set('status', 'sent'); }
     if (msgs.length) await Parse.Object.saveAll(msgs, MASTER);

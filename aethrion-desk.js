@@ -87,23 +87,20 @@
     r.onerror = function () { note('Ses alınamadı (mikrofon izni gerekli).', 'warning'); }; r.start(); note('Dinleniyor…', 'info');
   }
   function build(label) {
-    css(); var st = P.stage(); P.setHead(st, label, 'Bilgisayarını onayınla uzaktan yönet', '');
+    css(); var st = P.stage(); P.setHead(st, label, 'Bilgisayardaki ajanı canlı izle', '');
     var body = P.$('.aep-body', st); body.className = 'aep-body'; st.classList.add('on'); stop();
     var note = function (m, t) { try { P.note(m, t); } catch (e) { } };
     var logged = !!(w.Parse && w.Parse.User && w.Parse.User.current && w.Parse.User.current());
     body.innerHTML = '<div class="aeds">' +
-      '<div class="g"><div class="c"><h2>1 · Uygulamayı indir</h2><p>Bilgisayarında açılan bir komut penceresi (console) olarak çalışır.</p>' +
+      '<div class="g"><div class="c"><h2>1 · Uygulamayı indir</h2><p>İndirdiğin program komut penceresinde hesabınla giriş yapar, istersen uygulamayı indirip açar.</p>' +
       '<a class="b" href="' + REL + 'Windows.exe" rel="noopener">Windows</a><a class="b" href="' + REL + 'Mac" rel="noopener">Mac</a><a class="b" href="' + REL + 'Linux" rel="noopener">Linux</a>' +
       '<p>Windows SmartScreen uyarısı çıkarsa “Ek bilgi → Yine de çalıştır”. Program imzasız dağıtılır.</p></div>' +
       '<div class="c"><h2>2 · Bağla</h2><p>Uygulama açılınca ekranda kod ve QR gösterir.</p>' +
       (logged ? '<input id="aedsCode" placeholder="Ajandaki kod (ör. ABCD-2345)" maxlength="12" autocomplete="off"><button data-a="code">Kodu gir</button><button class="s" data-a="scan">📷 QR oku</button><div id="aedsCam"></div>' : '<p><b>Önce siteye giriş yap.</b></p>') + '</div></div>' +
       '<div class="c"><h2>Bağlı cihazların</h2><div id="aedsDevs"><p>Yükleniyor…</p></div></div>' +
-      '<div class="c"><h2>Komut / görev gönder</h2><select id="aedsSel"></select>' +
-      '<textarea id="aedsText" rows="3" maxlength="1000" placeholder="Örn: cmd dir   ·   ya da görev: Chrome’u aç ve hava durumuna bak"></textarea>' +
-      '<button data-a="cmd">Komut gönder</button><button data-a="goal">Ekranı görerek görev yap</button><button class="s" data-a="voice">🎤 Sesle söyle</button><button class="r" data-a="stop">Görevi durdur</button>' +
-      '<p>Her komut ve her ekran adımı bilgisayardaki pencerede onayına sunulur; sen izin vermeden hiçbir şey yapılmaz.</p></div>' +
+      '<div class="c"><h2>Canlı izleme</h2><select id="aedsSel"></select><p>Komutlar yalnızca bilgisayardaki uygulamadan verilir; sitede ajanın yaptıkları canlı izlenir.</p></div>' +
       '<div class="c"><h2>Canlı akış · geçmiş</h2><div class="feed" id="aedsFeed"></div></div>' +
-      '<div class="c"><h2>Ajan neler yapabilir?</h2><ul><li>Terminal komutu çalıştırma (<code>cmd …</code>), her biri için onay</li><li>Ekranı görüp fare ile tıklama, yazı yazma, kısayol tuşları, kaydırma</li><li>Adres açma, uygulama başlatma, beklemelerle çok adımlı görevler</li><li>Sesli veya yazılı komut; tepsideki «A» simgesi ajanın durumunu gösterir</li><li>Parola/ödeme gibi hassas adımları sana bırakır; tehlikeli komutlar engellenir</li></ul></div></div>';
+      '<div class="c"><h2>Ajan neler yapabilir?</h2><ul><li>Terminal komutu (<code>cmd …</code>) — uygulamadan verilir, her biri için onay</li><li>Ekranı görüp fare ile tıklama, yazı yazma, kısayol tuşları, kaydırma</li><li>Adres açma, uygulama başlatma, beklemelerle çok adımlı görevler</li><li>Yazılı komut (uygulamada); tepsideki «A» simgesi ajanın durumunu gösterir</li><li>Parola/ödeme gibi hassas adımları sana bırakır; tehlikeli komutlar engellenir</li></ul></div></div>';
     var root = body.querySelector('.aeds');
     root.addEventListener('click', function (ev) {
       var b = ev.target.closest('button[data-a]'); if (!b) return; var a = b.getAttribute('data-a');

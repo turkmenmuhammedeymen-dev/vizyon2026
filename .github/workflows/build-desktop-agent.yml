@@ -29,14 +29,17 @@ jobs:
       - name: Run offline safety tests
         run: python -m unittest discover -s desktop-agent -p "test_*.py" -v
       - name: Compile-check agent source
-        run: python -m py_compile desktop-agent/aethrion_agent.py
+        run: python -m py_compile desktop-agent/aethrion_agent.py desktop-agent/aethrion_app.py
       - name: Build single-file program
         run: pyinstaller --onefile --console --name "AETHRION-Masaustu-Ajani-${{ matrix.label }}" --hidden-import pyautogui --hidden-import PIL --hidden-import pystray --hidden-import qrcode desktop-agent/aethrion_agent.py
+      - name: Build windowed desktop app
+        run: pyinstaller --onefile --windowed --name "AETHRION-Masaustu-Uygulamasi-${{ matrix.label }}" --hidden-import pyautogui --hidden-import PIL --hidden-import PIL.ImageTk --hidden-import pystray --hidden-import qrcode --hidden-import tkinter desktop-agent/aethrion_app.py
       - name: Verify packaged executable exists
         shell: bash
         run: |
           f="dist/AETHRION-Masaustu-Ajani-${{ matrix.label }}${{ matrix.ext }}"
           test -s "$f"
+          test -s "dist/AETHRION-Masaustu-Uygulamasi-${{ matrix.label }}${{ matrix.ext }}"
           ls -lh dist
       - name: Sign Windows executable when a trusted certificate is configured
         if: runner.os == 'Windows'
@@ -52,25 +55,29 @@ jobs:
           }
 
           $pfxPath = Join-Path $env:RUNNER_TEMP "aethrion-code-signing.pfx"
-          $exePath = Join-Path $PWD "dist/AETHRION-Masaustu-Ajani-Windows.exe"
+          $exePaths = @((Join-Path $PWD "dist/AETHRION-Masaustu-Ajani-Windows.exe"), (Join-Path $PWD "dist/AETHRION-Masaustu-Uygulamasi-Windows.exe"))
           [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE_BASE64))
 
           $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
             Sort-Object FullName -Descending | Select-Object -First 1
           if (-not $signtool) { throw "Windows SDK SignTool was not found on the runner." }
 
-          & $signtool.FullName sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $pfxPath /p $env:WINDOWS_CERTIFICATE_PASSWORD $exePath
-          if ($LASTEXITCODE -ne 0) { throw "Authenticode signing failed." }
+          foreach ($exePath in $exePaths) {
+            & $signtool.FullName sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $pfxPath /p $env:WINDOWS_CERTIFICATE_PASSWORD $exePath
+            if ($LASTEXITCODE -ne 0) { throw "Authenticode signing failed." }
 
-          & $signtool.FullName verify /pa /v $exePath
-          if ($LASTEXITCODE -ne 0) { throw "Signature verification failed." }
+            & $signtool.FullName verify /pa /v $exePath
+            if ($LASTEXITCODE -ne 0) { throw "Signature verification failed." }
+          }
 
           Remove-Item $pfxPath -Force
           Write-Host "Windows executable signature verified."
       - uses: actions/upload-artifact@v4
         with:
           name: agent-${{ matrix.label }}
-          path: dist/AETHRION-Masaustu-Ajani-${{ matrix.label }}${{ matrix.ext }}
+          path: |
+            dist/AETHRION-Masaustu-Ajani-${{ matrix.label }}${{ matrix.ext }}
+            dist/AETHRION-Masaustu-Uygulamasi-${{ matrix.label }}${{ matrix.ext }}
   release:
     needs: build
     permissions:
