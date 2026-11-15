@@ -952,6 +952,25 @@ module.exports = function installAethrionExtras(S) {
     return null;
   }
 
-  X.runDueHooks.push(runDueFollows, digestTick, costGuardTick, deskCleanup);
+  // Hatırlatıcılar: zamanı gelen (Türkiye saati, UTC+3) kayıtları kullanıcıya bildirim olarak gönderir.
+  async function reminderTick() {
+    try {
+      const today = new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+      const list = await new Parse.Query('Reminder').equalTo('is_sent', false).lessThanOrEqualTo('date', today).limit(100).find(MASTER);
+      for (const r of list) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(r.get('date') || '')), t = /^(\d{2}):(\d{2})$/.exec(String(r.get('time') || '09:00'));
+        if (!m || !t) { r.set('is_sent', true); await r.save(null, MASTER); continue; }
+        const due = Date.UTC(+m[1], +m[2] - 1, +m[3], +t[1] - 3, +t[2]);
+        if (due > Date.now()) continue;
+        r.set('is_sent', true); await r.save(null, MASTER);
+        const u = await new Parse.Query(Parse.User).equalTo('email', r.get('user_email')).first(MASTER);
+        if (u) await notify(u.id, '⏰ Hatırlatıcı', String(r.get('title') || '').slice(0, 200), 'info');
+      }
+    } catch (e) { console.warn('[Reminder] tick:', e && e.message); }
+    return null;
+  }
+  X.reminderTick = reminderTick;
+
+  X.runDueHooks.push(runDueFollows, digestTick, costGuardTick, deskCleanup, reminderTick);
   console.log('[AETHRION Extras] yüklendi: bilgi bankası, paylaşım, çalışma alanı, plan, dil koçu, takip, e-posta asistanı, sunum, davet, destek, maliyet, özet, büyüme, kötüye kullanım, sürüm notu');
 };

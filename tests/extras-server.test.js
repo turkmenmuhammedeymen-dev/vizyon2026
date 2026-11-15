@@ -183,5 +183,9 @@ const rej = async (pr, re, m) => { try { await pr; ok(false, m + ' (reddedilmedi
   const dreg = await call('aethrionDeskRegister', free, { label: 'Dizüstü', platform: 'Mac' }); ok(/^ad_/.test(dreg.token), 'e-posta ile cihaz kaydı');
   for (let i = 0; i < 4; i++) await call('aethrionDeskRegister', free, { label: 'C' + i });
   await rej(call('aethrionDeskRegister', free, { label: 'fazla' }), /En fazla 5/, 'cihaz sınırı 5');
+  { const mkR = async (date, time, title) => { const r = new Parse.Object('Reminder'); r.set('user_email', free.user ? free.user.get('email') : 'x@y.z'); r.set('date', date); r.set('time', time); r.set('title', title); r.set('is_sent', false); await r.save(null, { useMasterKey: true }); return r; };
+    const past = await mkR('2020-01-01', '09:00', 'geçmiş'), future = await mkR('2099-01-01', '09:00', 'gelecek');
+    await global.__aethrionSuite.reminderTick();
+    ok(past.get('is_sent') === true && future.get('is_sent') === false, 'hatırlatıcı: zamanı gelen gönderildi, gelecek bekliyor'); }
   console.log(bad ? 'BAŞARISIZ: ' + bad : 'TÜM EXTRAS TESTLERİ GEÇTİ');
 })().catch(e => { console.log('FAIL', e.stack || e); process.exit(1); });

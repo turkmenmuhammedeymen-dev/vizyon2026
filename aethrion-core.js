@@ -136,7 +136,7 @@
   install('showDownloadOptions', function () {
     var modal = byId('downloadModal');
     if (modal) { modal.style.display = 'flex'; modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); }
-    else go('/indir.html');
+    else go('/aethrion-desktop.html');
   });
   install('closeDownloadOptions', function () {
     var modal = byId('downloadModal');
