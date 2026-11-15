@@ -93,3 +93,17 @@ body.ae-ai-dock #vizyonAlPanel.vizyon-al-panel.open{top:0!important;bottom:0!imp
 .ae-dock-grip{display:none}
 body.ae-ai-dock .ae-dock-grip{display:block;position:absolute;top:0;bottom:0;left:-6px;width:12px;cursor:ew-resize;z-index:5;touch-action:none}
 body.ae-ai-dock .ae-dock-grip::after{content:"";position:absolute;top:50%;left:4px;height:48px;width:4px;margin-top:-24px;border-radius:4px;background:#9fb4e8}
+
+/* Dock çubuğu + JARVIS yan dock */
+#aeDockBar{position:fixed;top:10px;right:14px;z-index:2147483002;display:flex;gap:6px;padding:4px;border-radius:12px;background:#fff;border:1px solid #c8d4e8;box-shadow:0 8px 22px -12px rgba(12,34,82,.45)}
+#aeDockBar[hidden]{display:none}
+#aeDockBar button{border:0;border-radius:9px;padding:6px 11px;background:#eef3fd;color:#0c2252;font:700 12px Inter,system-ui,sans-serif;cursor:pointer}
+#aeDockBar button[aria-pressed="true"]{background:#1f4fc6;color:#fff}
+body.ae-ai-dock #aeDockBar,body.ae-jv-dock #aeDockBar{right:calc(var(--ae-dock-w,40vw) + 12px)}
+@media (max-width:900px){body #aeDockBar{display:none}}
+body.ae-jv-dock{padding-right:var(--ae-dock-w,40vw)!important}
+body.ae-jv-dock .ae-jv-launcher{display:none!important}
+body.ae-jv-dock #aeJvExpand{display:none!important}
+body.ae-jv-dock #aeJvPanel.ae-jv-panel,body.ae-jv-dock #aeJvPanel.ae-jv-panel.is-expanded{position:fixed!important;inset:0 0 0 auto!important;width:var(--ae-dock-w,40vw)!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;border-radius:0!important;border:0!important;border-left:3px solid #1f4fc6!important;box-shadow:-10px 0 30px -12px rgba(12,34,82,.35)!important}
+body.ae-jv-dock #aeJvPanel .ae-dock-grip{display:block;position:absolute;top:0;bottom:0;left:-6px;width:12px;cursor:ew-resize;z-index:5;touch-action:none}
+body.ae-jv-dock #aeJvPanel .ae-dock-grip::after{content:"";position:absolute;top:50%;left:4px;height:48px;width:4px;margin-top:-24px;border-radius:4px;background:#9fb4e8}

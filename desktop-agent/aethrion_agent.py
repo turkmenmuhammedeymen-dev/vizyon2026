@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""AETHRION Masaüstü Ajanı — bilgisayarında çalışan, siteyle eşleşen yardımcı program.
+"""AETHRION Masaüstü Ajanı v2 — bilgisayarında çalışan, hesabınla eşleşen yardımcı program.
 
 Güvenlik ilkeleri
   * Yalnızca senin hesabınla giriş yapar ve sitede ürettiğin tek kullanımlık kodla eşleşir.
@@ -9,7 +9,7 @@ Güvenlik ilkeleri
   * Çıkmak için Ctrl+C. Fare sol-üst köşeye götürülürse otomasyon durur (pyautogui güvenliği).
 Gerekli: Python 3.8+. İsteğe bağlı (fare/klavye/ekran görüntüsü için): pip install pyautogui pillow
 """
-import datetime, getpass, json, os, platform, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, webbrowser, uuid
+import base64, collections, datetime, getpass, io, json, os, platform, re, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request, webbrowser, uuid
 
 APP_ID = "Dr9SODgMburZ54QvC8RnIHc9dbjreozBbKLOpMjX"
 JS_KEY = "dCXRvnEcCcOFvpzVDAV9AAJnYvdrqaP1JFRkJzvv"
@@ -20,7 +20,7 @@ READ_ONLY = {"ping", "bilgi", "yardim"}
 APPROVE_TIMEOUT = 60
 INSTALLATION_ID_FILE = os.path.join(HOME, ".parse-installation-id")
 INSTALLATION_ID = None
-SAFE_HOTKEYS = {"ctrl+c", "ctrl+v", "ctrl+x", "ctrl+z", "ctrl+y", "ctrl+a", "ctrl+s", "ctrl+f", "alt+tab", "shift+tab", "enter", "esc", "tab", "space", "up", "down", "left", "right", "home", "end", "pageup", "pagedown", "backspace", "delete"}
+SAFE_HOTKEYS = {"ctrl+w", "ctrl+t", "ctrl+l", "ctrl+n", "ctrl+d", "ctrl+p", "ctrl+shift+t", "ctrl+tab", "f5", "f11", "ctrl+c", "ctrl+v", "ctrl+x", "ctrl+z", "ctrl+y", "ctrl+a", "ctrl+s", "ctrl+f", "alt+tab", "shift+tab", "enter", "esc", "tab", "space", "up", "down", "left", "right", "home", "end", "pageup", "pagedown", "backspace", "delete"}
 
 
 def get_installation_id():
@@ -196,32 +196,431 @@ def run_command(text):
     return "Bilinmeyen komut. " + HELP, False
 
 
-def main():
-    print("AETHRION Masaüstü Ajanı\n" + "-" * 28)
-    token = login()
-    print("✅ Giriş yapıldı.")
-    print("Sitede: JARVIS → 🖥️ Masaüstü düğmesine bas, çıkan kodu buraya yaz.")
-    code = input("Eşleştirme kodu: ").strip()
+
+# ======================================================================== v2: cihaz bağlama + ajan görevleri
+CONFIG_FILE = os.path.join(HOME, "desk.json")
+HISTORY_FILE = os.path.join(HOME, "ajan-gecmisi.jsonl")
+MAX_STEPS = 25
+SHOT_MAX_W = 1280
+DANGEROUS = re.compile(
+    r"(rm\s+-[a-z]*r[a-z]*f?\s+(/|~|\*)|rm\s+-rf|mkfs|dd\s+if=|:\(\)\s*\{|format\s+[a-z]:|del\s+/[sqf]|rd\s+/s|rmdir\s+/s|shutdown|reboot|poweroff|halt\b|"
+    r"reg\s+(delete|add)|diskpart|bcdedit|cipher\s+/w|net\s+user|chmod\s+-R\s+777\s+/|curl[^|]*\|\s*(ba)?sh|wget[^|]*\|\s*(ba)?sh|powershell[^|]*-enc|Invoke-Expression|iex\b)", re.I)
+ACTIONS = {"click", "double_click", "right_click", "type", "key", "scroll", "open_url", "run", "wait", "done", "ask_user"}
+STATE = {"text": "başlıyor", "working": False, "paused": False, "stop": False, "quit": False}
+PENDING = collections.deque()
+
+
+def parse_code(raw):
+    """Kullanıcının yazdığı veya QR'dan okunan metinden 8 haneli bağlama kodunu çıkarır (yoksa '')."""
+    t = str(raw or "").strip().upper()
+    m = re.search(r"[?&]DESK=([A-Z0-9-]{8,9})", t)
+    if m:
+        t = m.group(1)
+    t = re.sub(r"[^A-Z0-9]", "", t)
+    return t if len(t) == 8 else ""
+
+
+def is_dangerous(cmd):
+    return bool(DANGEROUS.search(str(cmd or "")))
+
+
+def scale_point(x, y, sent_w, sent_h, real_w, real_h):
+    """Gönderilen (küçültülmüş) görüntüdeki koordinatı gerçek ekran koordinatına çevirir; ekran dışına taşırmaz."""
+    rx = int(round(float(x) * real_w / max(1, sent_w))); ry = int(round(float(y) * real_h / max(1, sent_h)))
+    return max(0, min(real_w - 1, rx)), max(0, min(real_h - 1, ry))
+
+
+def valid_action(a):
+    """Sunucudan gelen eylemi istemcide yeniden doğrular. Geçersizse RuntimeError."""
+    if not isinstance(a, dict) or a.get("type") not in ACTIONS:
+        raise RuntimeError("Geçersiz eylem.")
+    t = a["type"]
+    if t == "key":
+        combo = "+".join(k.strip() for k in str(a.get("keys", "")).lower().split("+") if k.strip())
+        if combo not in SAFE_HOTKEYS:
+            raise RuntimeError("Bu tuş kombinasyonuna izin verilmiyor: " + combo)
+    if t == "open_url":
+        safe_url(str(a.get("url", "")))
+    if t == "run" and (not str(a.get("command", "")).strip() or is_dangerous(a.get("command"))):
+        raise RuntimeError("Bu komut güvenlik nedeniyle çalıştırılmaz.")
+    return a
+
+
+def save_config(data):
+    os.makedirs(HOME, exist_ok=True)
+    with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    try:
+        os.chmod(CONFIG_FILE, 0o600)
+    except OSError:
+        pass
+
+
+def load_config():
+    try:
+        with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) and re.match(r"^ad_[0-9a-f]{48}$", str(d.get("token", ""))) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def clear_config():
+    try:
+        os.remove(CONFIG_FILE)
+    except OSError:
+        pass
+
+
+def plat():
+    return {"Windows": "Windows", "Darwin": "Mac", "Linux": "Linux"}.get(platform.system(), "Linux")
+
+
+def show_qr(text):
+    try:
+        import qrcode
+        q = qrcode.QRCode(border=1); q.add_data(text); q.make(fit=True)
+        q.print_ascii(invert=True)
+        return True
+    except Exception:
+        return False
+
+
+def link_with_code():
+    """Kod + QR göster; kullanıcı siteden/telefondan onaylayınca cihaz jetonunu döndürür."""
     label = ("Masaüstü · " + platform.node())[:40]
-    call("aethrionPairClaim", {"code": code, "label": label}, token)
-    print("✅ Eşleşti. Siteden komut bekleniyor… (çıkmak için Ctrl+C)")
     while True:
+        r = call("aethrionDeskLinkStart", {"label": label, "platform": plat()})
+        print("\n" + "=" * 46)
+        print("  BAĞLANTI KODU:  " + r["code"])
+        print("=" * 46)
+        print("1) Telefonunda veya bilgisayarında aethrion.dev'e hesabınla gir.")
+        print("2) Masaüstü → «Kodu gir» alanına bu kodu yaz  —  veya  «QR oku» ile aşağıdaki QR'ı okut.")
+        if not show_qr(r["url"]):
+            print("   (QR göstermek için: pip install qrcode — kod ile bağlanabilirsin)")
+        print("   Adres: " + r["url"] + "\n   Kod 10 dakika geçerli. Bekleniyor…  (Çıkmak için Ctrl+C)")
+        end = time.time() + r.get("expiresIn", 600)
+        while time.time() < end:
+            time.sleep(2)
+            try:
+                p = call("aethrionDeskLinkPoll", {"code": r["rawCode"], "secret": r["secret"]})
+            except RuntimeError as e:
+                print("⚠️ " + str(e)); time.sleep(3); continue
+            if p.get("status") == "approved":
+                return p["token"], p.get("name", "")
+            if p.get("status") == "expired":
+                break
+        print("Kodun süresi doldu; yeni kod üretiliyor…")
+
+
+def link_with_password():
+    token = login()
+    r = call("aethrionDeskRegister", {"label": ("Masaüstü · " + platform.node())[:40], "platform": plat()}, token)
+    return r["token"], r.get("name", "")
+
+
+def connect():
+    """Kayıtlı cihaz oturumunu kullanır; yoksa kod/QR veya e-posta ile bağlar."""
+    cfg = load_config()
+    if cfg:
+        return cfg["token"], cfg.get("name", "")
+    print("Bu bilgisayar henüz hesabına bağlı değil.")
+    print("  1) Kod / QR ile bağlan (önerilen)\n  2) E-posta ve şifre ile giriş")
+    ch = (input("Seçimin [1]: ").strip() or "1")
+    token, name = link_with_password() if ch == "2" else link_with_code()
+    save_config({"token": token, "name": name})
+    print("✅ Bağlandı" + ((" · " + name) if name else "") + ". Artık siteden komut verebilirsin.")
+    return token, name
+
+
+class Reporter(object):
+    """Olayları siteye toplu gönderir (canlı akış). Ağ hatası ajanı durdurmaz."""
+    def __init__(self, token):
+        self.token = token; self.buf = []; self.lock = threading.Lock()
+
+    def add(self, typ, text, task=""):
+        with self.lock:
+            self.buf.append({"type": typ, "text": str(text)[:1500], "task": str(task)[:40]})
+
+    def flush(self):
+        with self.lock:
+            items, self.buf = self.buf[:12], self.buf[12:]
+        if not items:
+            return
         try:
-            r = call("aethrionPairPull", {"code": code}, token)
+            call("aethrionDeskReport", {"token": self.token, "events": items})
+        except RuntimeError as e:
+            if "OTURUM_KAPALI" in str(e):
+                raise
+            with self.lock:
+                self.buf = items + self.buf
+
+
+def log_history(goal, outcome, steps):
+    try:
+        os.makedirs(HOME, exist_ok=True)
+        with open(HISTORY_FILE, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"t": datetime.datetime.now().isoformat(timespec="seconds"), "goal": goal[:300], "outcome": outcome[:300], "steps": steps}, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
+def ask_choice(question, allow_all=False):
+    """E / H (/ T) sorar. 60 sn cevapsız = H. 'e' | 'h' | 't' döner."""
+    opts = "E=evet, H=hayır" + (", T=bu görevde hepsine evet" if allow_all else "")
+    print("\n❓ " + question)
+    sys.stdout.write("İzin ver? (%s): " % opts); sys.stdout.flush()
+    end = time.time() + APPROVE_TIMEOUT
+    try:
+        if os.name == "nt":
+            import msvcrt
+            while time.time() < end:
+                if msvcrt.kbhit():
+                    ch = msvcrt.getwch().lower(); print(ch)
+                    return "t" if (ch == "t" and allow_all) else ("e" if ch in ("e", "y") else "h")
+                time.sleep(0.1)
+        else:
+            import select
+            ready, _, _ = select.select([sys.stdin], [], [], APPROVE_TIMEOUT)
+            if ready:
+                ch = sys.stdin.readline().strip().lower()[:1]
+                return "t" if (ch == "t" and allow_all) else ("e" if ch in ("e", "y") else "h")
+    except Exception:
+        pass
+    print("(zaman aşımı → reddedildi)")
+    return "h"
+
+
+def capture_screen():
+    """Ekranı yakalar; (base64_jpeg, gönderilen_w, gönderilen_h, gerçek_w, gerçek_h) döner."""
+    g = need_gui()
+    img = g.screenshot().convert("RGB")
+    real_w, real_h = img.size
+    if real_w > SHOT_MAX_W:
+        img = img.resize((SHOT_MAX_W, int(real_h * SHOT_MAX_W / real_w)))
+    q = 60
+    while True:
+        buf = io.BytesIO(); img.save(buf, "JPEG", quality=q)
+        if buf.tell() < 1400000 or q <= 30:
+            break
+        q -= 10
+    return base64.b64encode(buf.getvalue()).decode("ascii"), img.size[0], img.size[1], real_w, real_h
+
+
+def type_text(g, text):
+    text = str(text)[:500]
+    if text.isascii():
+        g.write(text, interval=0.02); return
+    try:  # Türkçe/Unicode karakterler: panoya koyup yapıştır
+        import tkinter
+        r = tkinter.Tk(); r.withdraw(); r.clipboard_clear(); r.clipboard_append(text); r.update()
+        g.hotkey("command" if platform.system() == "Darwin" else "ctrl", "v"); time.sleep(0.2); r.destroy()
+    except Exception:
+        g.write("".join(c for c in text if c.isascii()), interval=0.02)
+
+
+def do_action(a, sent_w, sent_h, real_w, real_h):
+    """Doğrulanmış eylemi uygular; sonucu kısa metin olarak döner."""
+    t = a["type"]
+    if t in ("click", "double_click", "right_click"):
+        g = need_gui(); x, y = scale_point(a.get("x", 0), a.get("y", 0), sent_w, sent_h, real_w, real_h)
+        {"click": g.click, "double_click": g.doubleClick, "right_click": g.rightClick}[t](x, y); return "%s (%d,%d)" % (t, x, y)
+    if t == "type":
+        type_text(need_gui(), a.get("text", "")); return "yazıldı (%d karakter)" % len(str(a.get("text", ""))[:500])
+    if t == "key":
+        combo = "+".join(k.strip() for k in str(a.get("keys", "")).lower().split("+") if k.strip())
+        need_gui().hotkey(*combo.split("+")); return "tuş: " + combo
+    if t == "scroll":
+        need_gui().scroll(int(a.get("dy", 0))); return "kaydırıldı"
+    if t == "open_url":
+        webbrowser.open(safe_url(str(a.get("url", "")))); return "açıldı: " + str(a.get("url", ""))[:120]
+    if t == "run":
+        r = subprocess.run(str(a.get("command", "")), shell=True, capture_output=True, text=True, timeout=60)
+        out = ((r.stdout or "") + (r.stderr or "")).strip()
+        return "çıkış kodu %d · %s" % (r.returncode, out[:600])
+    if t == "wait":
+        time.sleep(max(1, min(5, float(a.get("seconds", 1))))); return "bekledi"
+    return ""
+
+
+def describe(a):
+    t = a.get("type")
+    if t in ("click", "double_click", "right_click"): return "%s → (%s,%s)" % (t, a.get("x"), a.get("y"))
+    if t == "type": return "şunu yaz: «%s»" % str(a.get("text", ""))[:80]
+    if t == "key": return "tuş: " + str(a.get("keys", ""))
+    if t == "scroll": return "kaydır: " + str(a.get("dy", 0))
+    if t == "open_url": return "adresi aç: " + str(a.get("url", ""))[:100]
+    if t == "run": return "KOMUT ÇALIŞTIR: " + str(a.get("command", ""))[:200]
+    return t
+
+
+def run_goal(goal, token, rep, task_id):
+    """Ekranı görerek çalışan ajan döngüsü. Her adım yerelde onaylanır; 'T' ile bu görevin kalanı için topluca onay verilebilir."""
+    rep.add("task", "Görev başladı: " + goal, task_id)
+    if ask_choice("Ajan ekranını GÖRÜP fare/klavyeyi kullanarak şu görevi yapmak istiyor:\n   «%s»\nEkran görüntüleri analiz için yapay zekâya gönderilir." % goal[:300]) != "e":
+        rep.add("err", "Kullanıcı ekran erişimine izin vermedi; görev iptal.", task_id); log_history(goal, "izin verilmedi", 0); return "Kullanıcı izin vermedi."
+    approve_all = False; history = []; STATE["working"] = True; STATE["stop"] = False
+    try:
+        for step in range(1, MAX_STEPS + 1):
+            if STATE["stop"] or STATE["quit"]:
+                rep.add("err", "Görev durduruldu.", task_id); log_history(goal, "durduruldu", step - 1); return "Durduruldu."
+            STATE["text"] = "ajan çalışıyor (%d/%d)" % (step, MAX_STEPS)
+            b64, sw, sh, rw, rh = capture_screen()
+            rep.add("step", "Adım %d: ekran analiz ediliyor…" % step, task_id); rep.flush()
+            r = call("aethrionDeskAgentStep", {"token": token, "goal": goal, "screenshot": b64, "width": sw, "height": sh, "history": history[-8:], "step": step})
+            a = valid_action(r.get("action"))
+            thought = r.get("thought", "")
+            if a["type"] == "done":
+                rep.add("ok", "Görev tamamlandı: " + (a.get("message") or thought), task_id); log_history(goal, a.get("message", "tamam"), step); return a.get("message") or "Tamamlandı."
+            if a["type"] == "ask_user":
+                rep.add("ask", "Ajan sana soruyor: " + (a.get("message") or thought), task_id); log_history(goal, "kullanıcıya soruldu", step); return "Ajan soruyor: " + (a.get("message") or "")
+            line = describe(a)
+            rep.add("step", "Adım %d: %s%s" % (step, line, (" — " + thought) if thought else ""), task_id)
+            if a["type"] == "run" or not approve_all:
+                c = ask_choice("Adım %d/%d: %s\n   (%s)" % (step, MAX_STEPS, line, thought[:160]), allow_all=(a["type"] != "run"))
+                if c == "h":
+                    rep.add("err", "Kullanıcı bu adımı reddetti; görev durdu.", task_id); log_history(goal, "adım reddedildi", step); return "Adım reddedildi, görev durdu."
+                if c == "t":
+                    approve_all = True
+            try:
+                res = do_action(a, sw, sh, rw, rh)
+            except Exception as e:
+                res = "hata: " + str(e)[:160]
+            history.append("%s → %s" % (line[:100], res[:100]))
+            rep.add("log", "   sonuç: " + res, task_id)
+            time.sleep(1.2)
+        rep.add("err", "Adım sınırına (%d) ulaşıldı." % MAX_STEPS, task_id); log_history(goal, "adım sınırı", MAX_STEPS); return "Adım sınırına ulaşıldı."
+    finally:
+        STATE["working"] = False; STATE["text"] = "boşta"
+
+
+def run_shell_command(arg, rep, task_id):
+    if not arg.strip():
+        return "Kullanım: cmd <komut>"
+    if is_dangerous(arg):
+        return "Bu komut güvenlik nedeniyle çalıştırılmaz."
+    if ask_choice("Siteden KOMUT İSTEĞİ — bilgisayarında çalıştırılacak:\n   " + arg[:300]) != "e":
+        return "Kullanıcı onaylamadı; çalıştırılmadı."
+    try:
+        r = subprocess.run(arg, shell=True, capture_output=True, text=True, timeout=60)
+        out = ((r.stdout or "") + (r.stderr or "")).strip()
+        return "çıkış kodu %d\n%s" % (r.returncode, out[:1200])
+    except subprocess.TimeoutExpired:
+        return "Komut 60 saniyede bitmedi; durduruldu."
+    except Exception as e:
+        return "Komut çalışmadı: " + str(e)[:200]
+
+
+def handle_command(c, token, rep):
+    kind, text, cid = c.get("kind", "cmd"), str(c.get("text", "")), str(c.get("id", ""))
+    if kind == "stop":
+        STATE["stop"] = True; rep.add("log", "Durdurma isteği alındı."); return False
+    print("\n📥 " + text[:200])
+    if kind == "goal":
+        reply = run_goal(text, token, rep, cid)
+    else:
+        parts = text.split(None, 1)
+        if parts and parts[0].lower() in ("cmd", "komut", "kabuk"):
+            reply = run_shell_command(parts[1] if len(parts) > 1 else "", rep, cid)
+        else:
+            reply, stop = run_command(text)
+            if stop:
+                rep.add("ok", reply, cid); rep.flush(); return True
+    print("📤 " + str(reply)[:300])
+    rep.add("ok", str(reply), cid)
+    return False
+
+
+def make_icon(color):
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.new("RGBA", (64, 64), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((2, 2, 62, 62), radius=16, fill=color)
+    try:
+        f = ImageFont.truetype("arialbd.ttf", 44)
+    except Exception:
+        try: f = ImageFont.truetype("DejaVuSans-Bold.ttf", 44)
+        except Exception: f = ImageFont.load_default()
+    d.text((32, 33), "A", fill="white", font=f, anchor="mm")
+    return im
+
+
+def start_tray():
+    """Bildirim alanında «A» simgesi: mavi = hazır, yeşil = ajan çalışıyor. pystray yoksa sessizce atlanır."""
+    try:
+        import pystray
+    except Exception:
+        return None
+    try:
+        def status(_=None):
+            return "AETHRION · " + STATE["text"]
+        def toggle(icon, item):
+            STATE["paused"] = not STATE["paused"]; STATE["text"] = "duraklatıldı" if STATE["paused"] else "boşta"
+        def stop_task(icon, item):
+            STATE["stop"] = True
+        def quit_app(icon, item):
+            STATE["quit"] = True; icon.stop()
+        menu = pystray.Menu(pystray.MenuItem(lambda i: status(), None, enabled=False),
+                            pystray.MenuItem(lambda i: "Sürdür" if STATE["paused"] else "Duraklat", toggle),
+                            pystray.MenuItem("Görevi durdur", stop_task), pystray.MenuItem("Çıkış", quit_app))
+        icon = pystray.Icon("aethrion", make_icon("#1f4fc6"), status(), menu)
+        def updater():
+            last = None
+            while not STATE["quit"]:
+                cur = (STATE["working"], STATE["text"])
+                if cur != last:
+                    try:
+                        icon.icon = make_icon("#0e9a68" if STATE["working"] else ("#8a97b1" if STATE["paused"] else "#1f4fc6")); icon.title = status()
+                    except Exception:
+                        pass
+                    last = cur
+                time.sleep(0.7)
+        icon.run_detached(); threading.Thread(target=updater, daemon=True).start()
+        return icon
+    except Exception:
+        return None
+
+
+def banner():
+    print("AETHRION Masaüstü Ajanı v2\n" + "-" * 30)
+    print("Yaptığın her şey için bu pencereden ONAY istenir. Çıkmak: Ctrl+C. Yeniden bağlamak: --yeniden-bagla")
+
+
+def main():
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+    global INSTALLATION_ID
+    INSTALLATION_ID = get_installation_id()
+    banner()
+    if "--yeniden-bagla" in sys.argv:
+        clear_config()
+    token, name = connect()
+    start_tray()
+    rep = Reporter(token)
+    rep.add("state", "Ajan çevrimiçi · " + platform.node() + " · " + plat())
+    STATE["text"] = "boşta"
+    print("✅ Hazır. Siteden komut bekleniyor… (tepside «A» simgesi çalışır; ekran/komut için izin istenir)")
+    while not STATE["quit"]:
+        try:
+            if STATE["paused"]:
+                call("aethrionDeskPull", {"token": token, "state": "duraklatıldı", "platform": plat()}); time.sleep(3); continue
+            r = call("aethrionDeskPull", {"token": token, "state": STATE["text"], "platform": plat()})
             for c in (r or {}).get("commands", []):
-                print("\n📥 " + c.get("text", "")[:200])
-                reply, stop = run_command(c.get("text", ""))
-                print("📤 " + reply)
-                call("aethrionPairReply", {"code": code, "forId": c.get("id", 0), "text": reply}, token)
-                if stop:
-                    call("aethrionPairClose", {"code": code}, token); return
+                PENDING.append(c)
+            while PENDING:
+                if handle_command(PENDING.popleft(), token, rep):
+                    rep.flush(); return
+                rep.flush()
+            rep.flush()
         except RuntimeError as e:
             msg = str(e)
-            if "süresi doldu" in msg or "bulunamadı" in msg:
-                print("Eşleştirme sona erdi."); return
-            print("⚠️ " + msg)
-            time.sleep(4)
-        time.sleep(1.5)
+            if "OTURUM_KAPALI" in msg:
+                print("\n🔒 OTURUM KAPALI — bu cihaz hesabından kaldırılmış veya oturum geçersiz.")
+                clear_config(); print("Yeniden bağlanmak için kod/QR gösteriliyor…")
+                token, name = connect(); rep = Reporter(token); continue
+            print("⚠️ " + msg); time.sleep(4)
+        time.sleep(2)
 
 
 if __name__ == "__main__":
@@ -232,6 +631,7 @@ if __name__ == "__main__":
         print("\nAjan kapatıldı.")
     except RuntimeError as e:
         print("Hata: " + str(e)); code = 1
+    STATE["quit"] = True
     if getattr(sys, "frozen", False):  # çift tıklanan program penceresi hemen kapanmasın
         try: input("\nKapatmak için Enter'a bas…")
         except Exception: pass

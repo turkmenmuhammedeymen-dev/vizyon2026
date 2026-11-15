@@ -88,7 +88,7 @@ function start(){
  });
  document.addEventListener('emsyllis:auth-state',function(){launch();});
  if(CFG.site==='aethrion'){
-  var mo=new MutationObserver(launch);mo.observe(document.body,{childList:true,subtree:true});
+  var moT=0;var mo=new MutationObserver(function(){if(moT)return;moT=setTimeout(function(){moT=0;launch()},400)});mo.observe(document.body,{childList:true,subtree:true});
  }
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
