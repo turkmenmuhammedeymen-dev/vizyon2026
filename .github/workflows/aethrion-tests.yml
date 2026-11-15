@@ -27,6 +27,8 @@ jobs:
         run: node tests/suite-server.test.js
       - name: Extras server test
         run: node tests/extras-server.test.js
+      - name: Parent control server tests
+        run: node tests/parent-server.test.js
       - name: Install Playwright
         run: |
           npm install --no-save --no-audit --no-fund playwright
