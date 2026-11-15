@@ -85,8 +85,10 @@
       g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up);
     });
   }
+  w.__aeDockApi = { width: dockW, setWidth: setDockW, grip: dockHandle };
+  function wide() { return w.innerWidth > 900; }
   w.openAethrionAIDock = function () {
-    var ok = w.openFullAIPanel(); if (!ok) return false;
+    if (w.__aeDockJv) w.__aeDockJv(false); var ok = w.__aeOpenAIPlain(); if (!ok) return false;
     var p = getPanel(); dockHandle(p); setDockW(dockW());
     d.body.classList.add('ae-ai-dock'); d.body.style.overflow = priorOverflow;
     return true;
@@ -132,16 +134,7 @@
     if(launcher){launcher.click();return true;}
     notify('JARVIS tam ekran paneli bulunamadı.','error');return false;
   };
-  w.openFullAIPanel = function () {
-    var opened = showChat('ai');
-    if (opened && !w.__aethrionAIHistoryLoaded && typeof w.loadConversationHistory === 'function') {
-      w.__aethrionAIHistoryLoaded = true;
-      w.__aethrionAIHistoryPromise = w.loadConversationHistory();
-    }
-    return opened;
-  };
-  w.openFullAIPanel = function () {
-    undock();
+  function openAIPlain() {
     var opened = showChat('ai');
     if (opened && !w.__aethrionAIHistoryLoaded && typeof w.loadConversationHistory === 'function') {
       w.__aethrionAIHistoryLoaded = true;
@@ -152,7 +145,9 @@
       });
     }
     return opened;
-  };
+  }
+  w.__aeOpenAIPlain = openAIPlain;
+  w.openFullAIPanel = function () { if (wide()) return w.openAethrionAIDock(); undock(); return openAIPlain(); };
   w.openAethrionAI = w.openFullAIPanel;
   w.openAethrionAlPanel = w.openFullAIPanel;
   w.openVizyonAlPanel = w.openAethrionAlPanel;

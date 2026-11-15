@@ -23,6 +23,7 @@ class Q {
     if (this.ord) { const [k, d] = this.ord; r.sort((a, b) => { const x = val(a, k), y = val(b, k); return (x > y ? 1 : x < y ? -1 : 0) * d; }); }
     return r.slice(0, this.lim);
   }
+  async get(id) { const o = (DB[this.c] || {})[id]; if (!o) throw new Error('Object not found.'); return o; }
   async find() { return this._r(); } async first() { return this._r()[0]; } async count() { return this._r().length; }
 }
 global.Parse = { Object: PObj, Query: Q, User, ACL: class { setPublicReadAccess() {} setPublicWriteAccess() {} }, Cloud: { define: (n, f) => { fns[n] = f; }, run: async (n, p) => fns[n]({ params: p, user: null, ip: 'x' }) } };
@@ -39,12 +40,13 @@ const JSONS = [
 fns.superAI = async r => { const p = r.params.prompt; const hit = JSONS.filter(j => p.indexOf(j[0]) !== -1)[0]; return { reply: hit ? hit[1] : 'Merhaba, bu bir test yanıtıdır, uzun yeterli.', model: 'm' }; };
 process.env.AETHRION_OPS_INGEST_TOKEN = 'x'.repeat(30);
 const sent = [];
-const shared = { enforceRateLimitStrict: async () => true, assertPublicHttps: async u => { if (!/^https:/.test(u)) throw new Error('https'); }, getAPIKey: async () => '', cleanResponse: t => t, tryResend: async (to, sub, html) => { sent.push({ to, sub, html }); return { success: true }; } };
+const shared = { enforceRateLimitStrict: async () => true, assertPublicHttps: async u => { if (!/^https:/.test(u)) throw new Error('https'); }, getAPIKey: async () => 'k', cleanResponse: t => t, tryResend: async (to, sub, html) => { sent.push({ to, sub, html }); return { success: true }; } };
 require(require('path').resolve(__dirname, '..', 'back4app', 'aethrion-suite.js'))(shared);
 require(require('path').resolve(__dirname, '..', 'back4app', 'aethrion-extras.js'))(shared);
 let page = '<html><body>Fiyat: 1.299,90 TL</body></html>';
 global.fetch = async url => {
   const u = String(url);
+  if (u.indexOf('generativelanguage') !== -1) return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: global.__visionReply || '{"thought":"başlat menüsü","action":{"type":"click","x":99999,"y":-5}}' }] } }] }) };
   if (u.indexOf('news.google.com') !== -1) return { ok: true, status: 200, text: async () => '<rss><channel><item><title><![CDATA[Haber A]]></title><link>https://x/a</link><pubDate>Mon</pubDate><source>Kaynak</source></item><item><title>Haber B</title><link>https://x/b</link></item></channel></rss>' };
   return { ok: true, status: 200, text: async () => page, arrayBuffer: async () => new ArrayBuffer(1) };
 };
@@ -146,5 +148,37 @@ const rej = async (pr, re, m) => { try { await pr; ok(false, m + ' (reddedilmedi
   await call('aethrionAbuseAct', adm, { userId: 'tmp', action: 'dismiss' }); ok(!(await call('aethrionAbuseScan', adm)).items.some(i => i.userId === 'tmp'), 'yok sayılan listeden çıkar');
   await rej(call('aethrionAbuseScan', pro), /kurucu veya admin/, 'üye tarayamaz');
   const rn = await call('aethrionReleaseNotes', adm, { commits: 'feat: belge sohbeti\nfix: hız', version: '2.0' }); ok(rn.items[0].tag === 'YENİ' && rn.items[1].tag === 'İYİLEŞTİRME' && /Yenilikler/.test(rn.blog), 'sürüm notu');
+  // ---- masaüstü ajanı
+  const dls = await call('aethrionDeskLinkStart', null, { label: 'PC <b>', platform: 'Windows' }); ok(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(dls.code) && /^[0-9a-f]{32}$/.test(dls.secret) && dls.url.endsWith(dls.rawCode), 'cihaz kodu üretildi');
+  ok((await call('aethrionDeskLinkPoll', null, { code: dls.code, secret: dls.secret })).status === 'pending', 'onay bekleniyor');
+  ok((await call('aethrionDeskLinkPoll', null, { code: dls.code, secret: 'b'.repeat(32) })).status === 'expired', 'yanlış sır ile bağlanılamaz');
+  await rej(call('aethrionDeskLinkApprove', null, { code: dls.code }), /Giriş/, 'misafir onaylayamaz');
+  const dinf = await call('aethrionDeskLinkInfo', free, { code: dls.code.toLowerCase() }); ok(dinf.label === 'PC b' && dinf.platform === 'Windows', 'onay öncesi cihaz bilgisi (etiket temizlenir)');
+  const dap = await call('aethrionDeskLinkApprove', free, { code: dls.code }); ok(!!dap.device.id, 'telefon/site kodu onayladı');
+  const dpl = await call('aethrionDeskLinkPoll', null, { code: dls.code, secret: dls.secret }); ok(dpl.status === 'approved' && /^ad_[0-9a-f]{48}$/.test(dpl.token) && dpl.name === 'u1', 'ajan jetonu bir kez alır');
+  ok((await call('aethrionDeskLinkPoll', null, { code: dls.code, secret: dls.secret })).status === 'expired', 'jeton ikinci kez verilmez');
+  await rej(call('aethrionDeskLinkApprove', free, { code: dls.code }), /bulunamadı/, 'aynı kod iki kez onaylanamaz');
+  const tkn = dpl.token, devId = dap.device.id;
+  const dpu = await call('aethrionDeskPull', null, { token: tkn, state: 'boşta', platform: 'Windows' }); ok(dpu.commands.length === 0, 'ajan boş çeker');
+  ok((await call('aethrionDeskList', free)).devices[0].online === true, 'cihaz çevrimiçi görünür');
+  ok((await call('aethrionDeskList', pro)).devices.length === 0, 'başka kullanıcının cihazı görünmez');
+  await call('aethrionDeskSend', free, { deviceId: devId, kind: 'cmd', text: 'ping' }); await call('aethrionDeskSend', free, { deviceId: devId, kind: 'goal', text: 'Not defterini aç ve merhaba yaz' });
+  await rej(call('aethrionDeskSend', pro, { deviceId: devId, kind: 'cmd', text: 'ping' }), /bulunamadı/, 'başkası cihaza komut gönderemez');
+  await rej(call('aethrionDeskSend', free, { deviceId: devId, kind: 'cmd', text: 'anahtar sk-abcdefghijklmnopqrstuvwxyz1234' }), /anahtar/, 'komutta gizli anahtar reddi');
+  const dp2 = await call('aethrionDeskPull', null, { token: tkn }); ok(dp2.commands.length === 2 && dp2.commands[1].kind === 'goal', 'komutlar sırayla çekilir');
+  ok((await call('aethrionDeskPull', null, { token: tkn })).commands.length === 0, 'komutlar tekrar verilmez');
+  await call('aethrionDeskReport', null, { token: tkn, events: [{ type: 'ok', text: 'pong', task: 'x' }, { type: 'bilinmeyen', text: 'a' }] });
+  const dfd = await call('aethrionDeskFeed', free, { deviceId: devId }); ok(dfd.events.some(e => e.text === 'pong') && dfd.events.some(e => /Görev: Not defteri/.test(e.text)) && dfd.events.every(e => ['log', 'ok', 'err', 'ask', 'task', 'step', 'state', 'user'].indexOf(e.type) !== -1), 'canlı akış olayları');
+  ok((await call('aethrionDeskFeed', pro, {})).events.length === 0, 'başkasının akışı görünmez');
+  const dst = await call('aethrionDeskAgentStep', null, { token: tkn, goal: 'Not defterini aç', screenshot: 'AAAA', width: 1280, height: 720, history: ['x'] }); ok(dst.action.type === 'click' && dst.action.x === 1279 && dst.action.y === 0, 'ekran adımı: eylem doğrulanıp koordinat sınırlanır');
+  global.__visionReply = '{"thought":"x","action":{"type":"format_disk"}}'; await rej(call('aethrionDeskAgentStep', null, { token: tkn, goal: 'Not defterini aç', screenshot: 'AAAA', width: 1280, height: 720 }), /geçerli bir adım/, 'bilinmeyen eylem reddi'); global.__visionReply = '';
+  await rej(call('aethrionDeskAgentStep', null, { token: tkn, goal: 'x', screenshot: 'AAAA', width: 1280, height: 720 }), /kısa/, 'çok kısa görev reddi');
+  await rej(call('aethrionDeskAgentStep', null, { token: tkn, goal: 'Not defterini aç', screenshot: '***', width: 1280, height: 720 }), /geçersiz/, 'bozuk ekran görüntüsü reddi');
+  await call('aethrionDeskRevoke', free, { id: devId });
+  await rej(call('aethrionDeskPull', null, { token: tkn }), /OTURUM_KAPALI/, 'kaldırılan cihaz oturumu kapanır');
+  await rej(call('aethrionDeskPull', null, { token: 'ad_yanlis' }), /OTURUM_KAPALI/, 'sahte jeton reddi');
+  const dreg = await call('aethrionDeskRegister', free, { label: 'Dizüstü', platform: 'Mac' }); ok(/^ad_/.test(dreg.token), 'e-posta ile cihaz kaydı');
+  for (let i = 0; i < 4; i++) await call('aethrionDeskRegister', free, { label: 'C' + i });
+  await rej(call('aethrionDeskRegister', free, { label: 'fazla' }), /En fazla 5/, 'cihaz sınırı 5');
   console.log(bad ? 'BAŞARISIZ: ' + bad : 'TÜM EXTRAS TESTLERİ GEÇTİ');
 })().catch(e => { console.log('FAIL', e.stack || e); process.exit(1); });

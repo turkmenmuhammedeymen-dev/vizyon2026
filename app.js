@@ -985,14 +985,20 @@ function polish() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', polish, { once: true });
 else polish();
 if (document.body && window.MutationObserver) {
+  var pendingScan = [], scanQueued = false;
+  function flushScan() {
+    scanQueued = false; var nodes = pendingScan; pendingScan = [];
+    nodes.forEach(function (node) { if (node.isConnected) scan(node); });
+    installOpsFeatureCards();
+    installAuditTelemetry();
+  }
   var observer = new MutationObserver(function (records) {
     records.forEach(function (record) {
       Array.prototype.forEach.call(record.addedNodes || [], function (node) {
-        if (node.nodeType === Node.TEXT_NODE || node.nodeType === Node.ELEMENT_NODE) scan(node);
+        if (node.nodeType === Node.TEXT_NODE || node.nodeType === Node.ELEMENT_NODE) pendingScan.push(node);
       });
-      installOpsFeatureCards();
-      installAuditTelemetry();
     });
+    if (pendingScan.length && !scanQueued) { scanQueued = true; (window.requestAnimationFrame || window.setTimeout)(flushScan, 80); }
   });
   observer.observe(document.body, { subtree: true, childList: true });
 }
