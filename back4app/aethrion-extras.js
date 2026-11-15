@@ -955,9 +955,14 @@ module.exports = function installAethrionExtras(S) {
     const m1 = /github\.com[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/?#\s].*)?$/i.exec(rawRepo), m2 = /^([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec(rawRepo), m3 = /^([\w.-]+)$/.exec(rawRepo);
     if (m1) repo = m1[1] + '/' + m1[2]; else if (m2) repo = m2[1] + '/' + m2[2]; else if (m3 && rawRepo.length < 100) repo = 'EMSYLLIS/' + m3[1];
     if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) repo = DEF;
+    if (/[^\x21-\x7e]/.test(key)) throw new Error('GITHUB_RELEASE_TOKEN içinde boşluk veya geçersiz karakter var. Jetonu yeniden, tek parça yapıştır.');
     const H = { Authorization: 'Bearer ' + key, 'User-Agent': 'AETHRION', 'X-GitHub-Api-Version': '2022-11-28' };
     const rel = await fetch('https://api.github.com/repos/' + repo + '/releases/tags/desktop-agent-latest', { headers: Object.assign({ Accept: 'application/vnd.github+json' }, H) });
-    if (!rel.ok) throw new Error('Sürüm bulunamadı (HTTP ' + rel.status + ').');
+    if (!rel.ok) {
+      let why = ''; try { why = String(((await rel.json()) || {}).message || '').slice(0, 80); } catch (e) { }
+      const hint = rel.status === 401 ? ' Jeton geçersiz veya süresi dolmuş.' : (rel.status === 404 || rel.status === 403) ? ' Jetonun bu depoya (Contents: Read-only) erişimi yok ya da depo adı yanlış.' : '';
+      throw new Error('Sürüm bulunamadı (HTTP ' + rel.status + ') · depo: ' + repo + (why ? ' · GitHub: ' + why : '') + '.' + hint);
+    }
     const asset = ((await rel.json()).assets || []).filter(a => a.name === name)[0];
     if (!asset) throw new Error('Bu platform için dosya henüz hazır değil.');
     const res = await fetch('https://api.github.com/repos/' + repo + '/releases/assets/' + asset.id, { headers: Object.assign({ Accept: 'application/octet-stream' }, H), redirect: 'manual' });
