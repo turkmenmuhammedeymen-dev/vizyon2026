@@ -314,7 +314,7 @@ assert.match(banEndpoint, /targetRole/, 'Admin must not ban admin/founder accoun
 
 // Regression: opening the AI panel must load its conversation history after the final override.
 const homeWorkspace = fs.readFileSync('aethrion-home-workspace.js', 'utf8');
-const finalAiOpen = homeWorkspace.slice(homeWorkspace.lastIndexOf('w.openFullAIPanel = function'));
+const finalAiOpen = homeWorkspace.slice(homeWorkspace.lastIndexOf('function openAIPlain'));
 assert.match(finalAiOpen, /loadConversationHistory/, 'The final AI panel handler must load saved conversation history.');
 assert.match(finalAiOpen, /__aethrionAIHistoryLoaded/, 'AI conversation history must not reload on every open.');
 
