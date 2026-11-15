@@ -109,9 +109,6 @@
     var p = {}; Object.keys(TG).forEach(function (id) { var e = d.getElementById(id); p[TG[id]] = !!(e && e.classList.contains('active')); });
     return run('saveAssistantSettings', p).then(function (r) { note((r && r.message) || 'Asistan ayarları kaydedildi!', 'success'); if (w.closeModal) w.closeModal('assistantSettingsModal'); }).catch(function (e) { note(e && e.message || 'Kaydedilemedi', 'error'); });
   }
-  function hydrateAssistant() {
-    run('getAssistantSettings').then(function (s) { Object.keys(TG).forEach(function (id) { var e = d.getElementById(id); if (e) e.classList.toggle('active', s[TG[id]] !== false); }); }).catch(function () { });
-  }
 
   /* ---------- Bildirimler ---------- */
   function closeNotif() { var pn = d.getElementById('aethrionNotificationPanel'); if (pn) pn.style.display = 'none'; }
@@ -146,18 +143,59 @@
   function home() { if (typeof w.showWelcome === 'function') return w.showWelcome(); if (typeof w.goHome === 'function') return w.goHome(); try { w.scrollTo(0, 0); } catch (e) { } }
   function open3D() { if (typeof w.open3DBuilder === 'function') return w.open3DBuilder(); if (w.aethrionOpenFeature) return w.aethrionOpenFeature('3D Studio'); note('3D Studio yüklenemedi.', 'warning'); }
 
+
+  /* ---------- Asistan: hatırlatıcılar, ayarlar, günlük özet (core.js'teki yönlendirme taslaklarının yerine) ---------- */
+  var MS = 'width:min(460px,96vw);max-height:86vh;overflow:auto;background:#0b1424;color:#e8f1ff;border:1px solid #9bbce340;border-radius:16px;padding:18px;font:500 14px Inter,system-ui,sans-serif';
+  var IS = 'width:100%;box-sizing:border-box;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid #9bbce340;background:#06101f;color:#e8f1ff';
+  var BS = 'padding:10px 16px;border:0;border-radius:10px;background:#2c64d8;color:#fff;font-weight:800;cursor:pointer;margin:4px 6px 0 0';
+  function modal(id, html) {
+    var o = d.getElementById(id); if (o) o.remove();
+    var m = d.createElement('div'); m.id = id; m.style.cssText = 'position:fixed;inset:0;z-index:2147483200;background:rgba(2,6,16,.7);display:flex;align-items:center;justify-content:center;padding:16px';
+    m.innerHTML = '<div style="' + MS + '">' + html + '</div>'; m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('[data-x]')) m.remove(); }); d.body.appendChild(m); return m;
+  }
+  function reminders() {
+    if (!user()) return note('Önce giriş yap.', 'warning');
+    var today = new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+    var m = modal('aeRemModal', '<h3 style="margin:0 0 10px">⏰ Akıllı Hatırlatıcı</h3><label>Ne için?<input id="aeRemT" maxlength="200" style="' + IS + '"></label><label>Tarih<input id="aeRemD" type="date" value="' + today + '" style="' + IS + '"></label><label>Saat (Türkiye saati)<input id="aeRemH" type="time" value="09:00" style="' + IS + '"></label>' +
+      '<button id="aeRemGo" style="' + BS + '">Ekle</button><button data-x style="' + BS + 'background:#1b2a45">Kapat</button><h4 style="margin:14px 0 6px">Son hatırlatıcılar</h4><div id="aeRemL">Yükleniyor…</div>');
+    function list() { run('getReminders').then(function (r) { var l = (r && r.reminders) || []; m.querySelector('#aeRemL').innerHTML = l.length ? l.slice(0, 15).map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #9bbce31a"><span>' + esc(x.title) + '</span><span style="color:#9fb1ca">' + esc(x.date) + ' ' + esc(x.time) + (x.is_sent ? ' ✓' : '') + '</span></div>'; }).join('') : '<p style="color:#9fb1ca">Henüz hatırlatıcı yok.</p>'; }).catch(function () { m.querySelector('#aeRemL').textContent = 'Liste alınamadı.'; }); }
+    list();
+    m.querySelector('#aeRemGo').onclick = function () {
+      var t = m.querySelector('#aeRemT').value.trim(), dt = m.querySelector('#aeRemD').value, h = m.querySelector('#aeRemH').value;
+      if (!t || !dt) return note('Başlık ve tarih gerekli.', 'warning');
+      run('createReminder', { title: t, date: dt, time: h || '09:00' }).then(function (r) { if (r && r.success) { note('Hatırlatıcı eklendi. Zamanı gelince bildirim alacaksın.', 'success'); m.querySelector('#aeRemT').value = ''; list(); } else note((r && r.error) || 'Kaydedilemedi', 'warning'); }).catch(function (e) { note(e && e.message || 'Kaydedilemedi', 'error'); });
+    };
+  }
+  function assistantSettings() {
+    if (!user()) return note('Önce giriş yap.', 'warning');
+    var rows = [['assistantLiveTracking', '🟢 Canlı takip'], ['assistantWeeklyReport', '📊 Haftalık analiz'], ['assistantNotifications', '🔔 Bildirimler'], ['assistantVoiceResponse', '🎤 Sesli yanıt']];
+    var m = modal('assistantSettingsModal', '<h3 style="margin:0 0 10px">⚙️ Asistan Ayarları</h3>' + rows.map(function (r) { return '<label style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #9bbce31a">' + r[1] + '<input type="checkbox" id="' + r[0] + '" checked></label>'; }).join('') + '<button id="aeAsSave" style="' + BS + '">💾 Kaydet</button><button data-x style="' + BS + 'background:#1b2a45">Kapat</button>');
+    run('getAssistantSettings').then(function (s) { rows.forEach(function (r) { var e = m.querySelector('#' + r[0]); if (e) e.checked = s[TG[r[0]]] !== false; }); }).catch(function () { });
+    m.querySelector('#aeAsSave').onclick = function () { var p = {}; rows.forEach(function (r) { p[TG[r[0]]] = !!m.querySelector('#' + r[0]).checked; }); run('saveAssistantSettings', p).then(function (r) { note((r && r.message) || 'Kaydedildi', 'success'); m.remove(); }).catch(function (e) { note(e && e.message || 'Kaydedilemedi', 'error'); }); };
+  }
+  function summary() {
+    var u = user(); if (!u) return note('Önce giriş yap.', 'warning');
+    var m = modal('aeSumModal', '<h3 style="margin:0 0 10px">📊 Bugünkü Özet</h3><div id="aeSumB">Hazırlanıyor…</div><button data-x style="' + BS + 'background:#1b2a45">Kapat</button>');
+    var today = new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+    Promise.all([run('getReminders').catch(function () { return { reminders: [] }; }), run('getNotifications').catch(function () { return []; }), run('getUserPoints').catch(function () { return {}; })]).then(function (a) {
+      var rem = (a[0].reminders || []).filter(function (x) { return x.date === today; }), un = (a[1] || []).filter(function (n) { return !n.is_read; }), pt = a[2] || {}, nm = (u.get && (u.get('name') || u.get('username'))) || '';
+      var h = new Date().getHours(), g = h < 6 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar';
+      m.querySelector('#aeSumB').innerHTML = '<p><b>' + g + (nm ? ' ' + esc(nm) : '') + '!</b></p><p>⏰ Bugünkü hatırlatıcı: <b>' + rem.length + '</b>' + (rem.length ? '<br>' + rem.map(function (x) { return '• ' + esc(x.time) + ' ' + esc(x.title); }).join('<br>') : '') + '</p><p>🔔 Okunmamış bildirim: <b>' + un.length + '</b></p><p>⭐ Puan: <b>' + esc(pt.points || 0) + '</b> · Seviye: ' + esc(pt.level || '-') + '</p>';
+    });
+  }
+  function force() { w.setAssistantReminder = reminders; w.openAssistantSettings = assistantSettings; w.refreshAssistantSummary = summary; w.saveAssistantSettings = saveAssistantSettings; w._saveAssistantSettings = saveAssistantSettings; }
+
   function def(n, f) { if (typeof w[n] !== 'function') w[n] = f; }
   def('saveAssistantSettings', saveAssistantSettings); def('_saveAssistantSettings', saveAssistantSettings);
   def('closeNotificationPanel', closeNotif); def('markAllNotificationsRead', markAll); def('publishProjectToStore', publishProject);
   def('wizardOpen3DBuilder', open3D); def('goWelcome', home); def('showAllCards', home); def('showDashboardCards', home); def('openDashboardCard', home);
   w.openParentSettings = openPanel; w.closeParentSettings = function () { try { var s = P && P.stage && P.stage(); if (s) s.classList.remove('on'); } catch (e) { } };
   w.createParentAccount = openPanel; w.loadParentSettings = openPanel;
-  var origOAS = null;
+  force(); w.addEventListener('load', function () { force(); w.setTimeout(force, 2500); });
   (function reg(n) {
     P = w.__aethrionPanels;
     if (P && P.builtin) {
       P.builtin['Ebeveyn Kontrolü'] = build;
-      if (typeof w.openAssistantSettings === 'function' && !origOAS) { origOAS = w.openAssistantSettings; w.openAssistantSettings = function () { var r = origOAS.apply(this, arguments); w.setTimeout(hydrateAssistant, 200); return r; }; }
     }
     if (n < 80) w.setTimeout(function () { reg(n + 1); }, 400);
   })(0);
