@@ -40,7 +40,7 @@ const JSONS = [
 fns.superAI = async r => { const p = r.params.prompt; const hit = JSONS.filter(j => p.indexOf(j[0]) !== -1)[0]; return { reply: hit ? hit[1] : 'Merhaba, bu bir test yanıtıdır, uzun yeterli.', model: 'm' }; };
 process.env.AETHRION_OPS_INGEST_TOKEN = 'x'.repeat(30);
 const sent = [];
-const shared = { enforceRateLimitStrict: async () => true, assertPublicHttps: async u => { if (!/^https:/.test(u)) throw new Error('https'); }, getAPIKey: async n => n === 'GITHUB_RELEASE_REPO' ? ' `https://github.com/EMSYLLIS/vizyon2026.git` ' : 'k', cleanResponse: t => t, tryResend: async (to, sub, html) => { sent.push({ to, sub, html }); return { success: true }; } };
+const shared = { enforceRateLimitStrict: async () => true, assertPublicHttps: async u => { if (!/^https:/.test(u)) throw new Error('https'); }, getAPIKey: async n => n === 'GITHUB_RELEASE_REPO' ? (global.__repoVal || ' `https://github.com/EMSYLLIS/vizyon2026.git` ') : 'k', cleanResponse: t => t, tryResend: async (to, sub, html) => { sent.push({ to, sub, html }); return { success: true }; } };
 require(require('path').resolve(__dirname, '..', 'back4app', 'aethrion-suite.js'))(shared);
 require(require('path').resolve(__dirname, '..', 'back4app', 'aethrion-extras.js'))(shared);
 let page = '<html><body>Fiyat: 1.299,90 TL</body></html>';
@@ -190,6 +190,7 @@ const rej = async (pr, re, m) => { try { await pr; ok(false, m + ' (reddedilmedi
     await global.__aethrionSuite.reminderTick();
     ok(past.get('is_sent') === true && future.get('is_sent') === false, 'hatırlatıcı: zamanı gelen gönderildi, gelecek bekliyor'); }
   { const dl = await call('aethrionDesktopDownload', null, { token: dreg.token, platform: 'Windows' }); ok(dl.url.indexOf('https://objects.githubusercontent.com/') === 0 && dl.name === 'AETHRION-Masaustu-Uygulamasi-Windows.exe', 'indirme: imzalı bağlantı döner');
+    global.__repoVal = 'github_pat_11ABCDEF'; const dl2 = await call('aethrionDesktopDownload', null, { token: dreg.token, platform: 'Windows' }); ok(!!dl2.url, 'indirme: depo alanındaki jeton yok sayılır'); global.__repoVal = '';
     await rej(call('aethrionDesktopDownload', null, { token: dreg.token, platform: 'Windows', kind: 'agent' }), /henüz hazır değil/, 'indirme: olmayan dosya');
     await rej(call('aethrionDesktopDownload', null, { token: dreg.token, platform: '../x' }), /Platform geçersiz/, 'indirme: platform doğrulama');
     await rej(call('aethrionDesktopDownload', null, { platform: 'Windows' }), /OTURUM_KAPALI/, 'indirme: oturumsuz reddi'); }
