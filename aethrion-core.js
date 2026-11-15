@@ -606,7 +606,7 @@
         var result = await aiCloud('aethrionChat', { message: said, mode: 'normal' });
         if (!result || result.success !== true) throw new Error(result && result.error || 'Yanıt alınamadı.');
         var reply = String(result.reply || 'Yanıt boş döndü.'); voiceLine(reply, 'assistant');
-        if (w.speechSynthesis && w.SpeechSynthesisUtterance) { w.speechSynthesis.cancel(); var utterance = new w.SpeechSynthesisUtterance(reply); utterance.lang = 'tr-TR'; w.speechSynthesis.speak(utterance); }
+        if (w.aethrionSpeak) { w.aethrionSpeak(reply, { lang: 'tr-TR' }); } else if (w.speechSynthesis && w.SpeechSynthesisUtterance) { w.speechSynthesis.cancel(); var utterance = new w.SpeechSynthesisUtterance(reply); utterance.lang = 'tr-TR'; w.speechSynthesis.speak(utterance); }
         voiceStatus('🎤 SESLİ SOHBET HAZIR');
       } catch (e) { voiceLine('Yanıt alınamadı: ' + (e && e.message || 'Hata'), 'assistant'); voiceStatus('BAĞLANTI HATASI'); }
     };
@@ -857,7 +857,8 @@
       if (!result || result.success !== true) throw new Error(result && result.error || 'JARVIS yanıt üretemedi.');
       var reply = String(result.reply || 'Yanıt alınamadı.');
       jarvisWrite(reply, 'assistant'); jarvisStatus('HAZIR');
-      if (!jarvisMuted && w.speechSynthesis && w.SpeechSynthesisUtterance) {
+      if (!jarvisMuted && w.aethrionSpeak) { w.aethrionSpeak(reply, { lang: 'tr-TR' }); }
+      else if (!jarvisMuted && w.speechSynthesis && w.SpeechSynthesisUtterance) {
         w.speechSynthesis.cancel();
         var utterance = new w.SpeechSynthesisUtterance(reply);
         utterance.lang = 'tr-TR'; w.speechSynthesis.speak(utterance);
