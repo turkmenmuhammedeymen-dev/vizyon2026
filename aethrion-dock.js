@@ -42,7 +42,7 @@
     var a = aiOpen(), j = jvOpen() && d.body.classList.contains('ae-jv-dock');
     bar.querySelector('[data-k="ai"]').setAttribute('aria-pressed', String(a));
     bar.querySelector('[data-k="jv"]').setAttribute('aria-pressed', String(j || jvOpen()));
-    
+
   }
   new MutationObserver(function () { sync(); if (jvPanel()) applyJv(); }).observe(d.body, { attributes: true, attributeFilter: ['class'] });
   function watchPanel(n) {
