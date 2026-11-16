@@ -5731,7 +5731,7 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
     var lowerCommand = command.toLowerCase();
 
     // Offline tetikleyiciler
-    var offlineTriggers = ['@aethrion destek the offline', '@aethrion ai the offline', '@aethrionsupporttheoffline', '@vizyondestektheoffline', '@vizyonaltheoffline', 'aethrion ai the offline', 'aethrion destek the offline', 'aethrionsupport the offline', 'vizyonal the offline', 'vizyondestek the offline'];
+    var offlineTriggers = ['@aethrion destek the offline', '@aethrion ai the offline', '@aethrionsupporttheoffline', '@vizyondestektheoffline', '@aethriontheoffline', '@vizyonaltheoffline', 'aethrion the offline', 'aethrion ai the offline', 'aethrion destek the offline', 'aethrionsupport the offline', 'vizyonal the offline', 'vizyondestek the offline'];
     for (var oi = 0; oi < offlineTriggers.length; oi++) {
         if (lowerCommand.indexOf(offlineTriggers[oi]) !== -1) { isOfflineCommand = true; break; }
     }
