@@ -1,16 +1,16 @@
 (function () {
 'use strict';
 var REPLACEMENTS = [
-  [/\\bA27\\s*API\\b/gi, 'AETHRION API'],
-  [/\\bA27\\s*KOÇ(?:\\s*ASİSTANI)?\\b/gi, 'AETHRION Coach'],
-  [/\\bA27\\s*AKADEMİ\\b/gi, 'AETHRION Academy'],
-  [/\\bA27\\b/gi, 'AETHRION'],
+  [/\bA27\s*API\b/gi, 'AETHRION API'],
+  [/\bA27\s*KOÇ(?:\s*ASİSTANI)?\b/gi, 'AETHRION Coach'],
+  [/\bA27\s*AKADEMİ\b/gi, 'AETHRION Academy'],
+  [/\bA27\b/gi, 'AETHRION'],
   [/V[İIıi]ZYON\s*2027\b/gi, 'AETHRION'],
   [/V[İIıi]ZYON\s*AL\b/gi, 'AETHRION AI'],
   [/V[İIıi]ZYON\s*AI\b/gi, 'AETHRION AI'],
   [/\bV27\s*KOÇ(?:\s*ASİSTANI)?\b/gi, 'AETHRION Coach'],
   [/\bV27\s*API\b/gi, 'AETHRION API'],
-  [/\bV27\b/gi, 'A27'],
+  [/\bV27\b/gi, 'AETHRION'],
   [/V[İIıi]ZYON2027\b/gi, 'AETHRION'],
   [/\bLGS\s*\/\s*YKS\s*Sınav Hazırlığı\b/gi, 'Öğrenme rehberi'],
   [/\bLGS\b/gi, 'öğrenme'],
