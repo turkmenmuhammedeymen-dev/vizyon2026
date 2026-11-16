@@ -564,7 +564,7 @@ footer::before{
     <h1>AETHRION API</h1>
     <p>AETHRION AETHRION API; uygulamada yapılandırılmış Cloud Code ve Parse SDK işlevlerine erişmek için kullanılan geliştirici katmanıdır. Bu rehber; örnek çağrıları, kimlik doğrulamayı, anahtar güvenliğini ve ilgili özellik gruplarını açıklar. Gerçek uç noktalar, sağlayıcıların erişilebilirliği ve limitler canlı backend yapılandırmasıyla doğrulanmalıdır.</p>
     <div class="api-hero-stats">
-        <div class="api-stat"><div class="api-stat-num">A27</div><div class="api-stat-label">Geliştirici API katmanı</div></div>
+        <div class="api-stat"><div class="api-stat-num">AETHRION</div><div class="api-stat-label">Geliştirici API katmanı</div></div>
         <div class="api-stat"><div class="api-stat-num">28</div><div class="api-stat-label">Tanımlı model seçeneği</div></div>
         <div class="api-stat"><div class="api-stat-num">Parse</div><div class="api-stat-label">Backend entegrasyonu</div></div>
     </div>
@@ -578,7 +578,7 @@ footer::before{
         <h3>📋 İçindekiler</h3>
         <ul class="api-nav-list">
             <li><a href="#baslangic">🚀 Başlangıç</a></li>
-            <li><a href="#AETHRION API">🔑 AETHRION API (Kullanıcı)</a></li>
+            <li><a href="#aethrion-api">🔑 AETHRION API (Kullanıcı)</a></li>
             <li><a href="#ai">🤖 AI Modelleri</a></li>
             <li><a href="#vizyon-al">✨ AETHRION AI</a></li>
             <li><a href="#koc">🧭 AETHRION Coach</a></li>
@@ -657,7 +657,7 @@ footer::before{
         </section>
 
         <!-- AETHRION API -->
-        <section id="AETHRION API">
+        <section id="aethrion-api">
             <div class="section-head">
                 <div class="section-icon">🔑</div>
                 <div class="section-title">
@@ -746,7 +746,7 @@ footer::before{
   duration: <span class="string">'1y'</span>  <span class="comment">// '1w' | '1m' | '5m' | '1y' | 'unlimited'</span>
 });
 console.log(result.plainKey);   <span class="comment">// Sadece 1 kez gösterilir!</span>
-console.log(result.maskedKey);  <span class="comment">// A27-XXXX••••••••-XXXX</span>
+console.log(result.maskedKey);  <span class="comment">// AETHRION-XXXX••••••••-XXXX</span>
             </div>
 
             <h3>🌐 REST ile Kullanım (cURL)</h3>
@@ -754,7 +754,7 @@ console.log(result.maskedKey);  <span class="comment">// A27-XXXX•••••
                 <span class="code-lang">Bash</span>
 curl -X POST <span class="string">"https://www.aethrion.dev/api/aethrionApiRest"</span> \
   -H <span class="string">"Content-Type: application/json"</span> \
-  -H <span class="string">"X-A27-Api-Key: A27-XXXX-XXXX-XXXX-XXXX"</span> \
+  -H <span class="string">"X-AETHRION-Api-Key: AETHRION-XXXX-XXXX-XXXX-XXXX"</span> \
   -d <span class="string">'{"prompt": "Merhaba, nasılsın?", "lang": "tr"}'</span>
             </div>
 
@@ -763,7 +763,7 @@ curl -X POST <span class="string">"https://www.aethrion.dev/api/aethrionApiRest"
                 <span class="code-lang">Python</span>
 <span class="keyword">import</span> requests
 
-<span class="keyword">class</span> <span class="function">V27Bot</span>:
+<span class="keyword">class</span> <span class="function">AethrionBot</span>:
     <span class="keyword">def</span> <span class="function">__init__</span>(self, api_key):
         self.api_key = api_key
         self.url = <span class="string">'https://www.aethrion.dev/api/aethrionApiRest'</span>
@@ -773,14 +773,14 @@ curl -X POST <span class="string">"https://www.aethrion.dev/api/aethrionApiRest"
             self.url,
             headers={
                 <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span>,
-                <span class="string">'X-A27-Api-Key'</span>: self.api_key
+                <span class="string">'X-AETHRION-Api-Key'</span>: self.api_key
             },
             json={<span class="string">'prompt'</span>: prompt, <span class="string">'lang'</span>: lang}
         )
         <span class="keyword">return</span> response.json().get(<span class="string">'reply'</span>, <span class="string">''</span>)
 
 <span class="comment"># Kullanım</span>
-bot = <span class="function">V27Bot</span>(<span class="string">'A27-XXXX-XXXX-XXXX-XXXX'</span>)
+bot = <span class="function">AethrionBot</span>(<span class="string">'AETHRION-XXXX-XXXX-XXXX-XXXX'</span>)
 cevap = bot.<span class="function">sor</span>(<span class="string">'Python ile REST API nasıl yazılır?'</span>)
 <span class="function">print</span>(cevap)
             </div>
@@ -2476,7 +2476,7 @@ console.log(<span class="string">'Takım kodu:'</span>, team.teamCode);
 });
 
 <span class="comment">// 2. Anahtarı kaydet (bir kez gösterilir!)</span>
-localStorage.setItem(<span class="string">'v27_key'</span>, apiKey.plainKey);
+localStorage.setItem(<span class="string">'aethrion_api_key'</span>, apiKey.plainKey);
 
 <span class="comment">// 3. Kendi backend'inden çağır</span>
 <span class="keyword">async function</span> <span class="function">chat</span>(message) {
@@ -2484,7 +2484,7 @@ localStorage.setItem(<span class="string">'v27_key'</span>, apiKey.plainKey);
     method: <span class="string">'POST'</span>,
     headers: {
       <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span>,
-      <span class="string">'X-A27-Api-Key'</span>: localStorage.getItem(<span class="string">'v27_key'</span>)
+      <span class="string">'X-AETHRION-Api-Key'</span>: localStorage.getItem(<span class="string">'aethrion_api_key'</span>)
     },
     body: JSON.stringify({ prompt: message, lang: <span class="string">'tr'</span> })
   });
