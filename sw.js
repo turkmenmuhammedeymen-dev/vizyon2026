@@ -1,6 +1,6 @@
 /* AETHRION service worker: ağ öncelikli; ağ yoksa çevrimdışı sayfa. API/Parse istekleri asla önbelleğe alınmaz. */
 'use strict';
-var VERSION = 'aethrion-v20261114';
+var VERSION = 'aethrion-v20261116';
 var SHELL = ['/offline.html', '/manifest.webmanifest', '/icon-192.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {
