@@ -1027,7 +1027,7 @@ var FALLBACK_FEATURES = [
 var ROUTES = {
  openAethrionAlPanel:'./aethrion-assistant.html', openVizyonAlPanel:'./aethrion-assistant.html',
  openFullAIPanel:'./aethrion-ai.html', openAethrionAI:'./aethrion-ai.html', openKocPanel:'./aethrion-assistant.html',
- open3DBuilder:'./3d-studio.html#demo', openAethrionApiGuide:'./api.html', openV27ApiGuide:'./api.html',
+ open3DBuilder:'./3d-studio.html#demo', openAethrionApiGuide:'./api.html', openAethrionApiGuide:'./api.html',
  openAethrionApiKeyGenerator:'./aethrion-developer.html', createAethrionApiKey:'./aethrion-developer.html',
  openVideoEditor:'./index.html#features', openVideoStudio:'./index.html#features',
  openModelsShowcase:'', openTeamWorkspace:'./aethrion-teams.html', toggleTeamPage:'./topluluk.html',
@@ -1294,7 +1294,7 @@ function runAction(action, name, href) {
   openFullAIPanel:['openFullAIPanel','openAethrionAI'],
   openKocPanel:['openKocPanel','openAethrionCoach','openCoachPanel'],
   open3DBuilder:['open3DBuilder','open3DStudio','open3DStudioPanel'],
-  openAethrionApiGuide:['openAethrionApiGuide','openV27ApiGuide'],
+  openAethrionApiGuide:['openAethrionApiGuide','openAethrionApiGuide'],
   openAethrionApiKeyGenerator:['openAethrionApiKeyGenerator','createAethrionApiKey'],
   openVideoEditor:['openVideoEditor','openVideoEditorModal'],
   openVideoStudio:['openVideoStudio','openVideoStudioModal'],
