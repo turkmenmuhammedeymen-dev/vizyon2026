@@ -1,9 +1,9 @@
 # AETHRION — Comprehensive Product Audit and Safe Delivery Plan
 
-**Audit start:** 2026-11-16  
-**Repository:** EMSYLLIS/vizyon2026  
-**Base:** main  
-**Work branch:** audit/aethrion-complete-product-hardening-2026-11-16  
+**Audit start:** 2026-11-16
+**Repository:** EMSYLLIS/vizyon2026
+**Base:** main
+**Work branch:** audit/aethrion-complete-product-hardening-2026-11-16
 **Scope:** AETHRION only. Vizyon2027, TdevKuantum and SENTRIX are out of scope.
 
 ## Delivery promise and limits
