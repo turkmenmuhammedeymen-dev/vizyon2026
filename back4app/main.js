@@ -10201,7 +10201,7 @@ Parse.Cloud.define("v27ApiRest", async function (request) {
 Parse.Cloud.define("createAethrionApiKey", async function (request) {
     var user = request.user;
     if (!user) throw new Error('Giriş yapmalısınız!');
-    return await _createAethrionApiKeyCore(user, request.params || {}, request.params && request.params.viaAethrionAI === true);
+    return await _createAethrionApiKeyCore(user, request.params || {}, request.params && (request.params.viaAethrionAI === true || request.params.viaVizyonAl === true));
 });
 Parse.Cloud.define("getMyAethrionApiKeys", async function (request) {
     if (!request.user) throw new Error('Giriş yapmalısınız!');
@@ -10220,7 +10220,7 @@ Parse.Cloud.define("aethrionApiChat", async function (request) {
 Parse.Cloud.define("aethrionApiRest", async function (request) {
     var headers = request.headers || {};
     var apiKey = headers['x-aethrion-api-key'] || headers['X-AETHRION-Api-Key'] ||
-        headers['x-v27-api-key'] || headers['X-AETHRION-Api-Key'] ||
+        headers['x-v27-api-key'] || headers['X-V27-Api-Key'] || headers['x-v27-key'] ||
         request.params.apiKey || request.params.aethrion_api_key || request.params.v27_api_key;
     if (!apiKey) throw new Error('AETHRION API anahtarı gerekli (X-AETHRION-Api-Key header).');
     return await Parse.Cloud.run("v27ApiRest", {
