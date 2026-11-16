@@ -91,7 +91,7 @@
       meta.appendChild(owner);
       var footer = textNode('div', 'job-card-footer', '');
       var salary = textNode('strong', 'job-card-salary', '');
-      salary.append(textNode('span', 'salary-icon', '🪙'), d.createTextNode((job.salary || 'Belirtilmedi') + ' A27 Puan'));
+      salary.append(textNode('span', 'salary-icon', '🪙'), d.createTextNode((job.salary || 'Belirtilmedi') + ' AETHRION Puan'));
       var views = textNode('span', 'job-card-views', '👁 ' + String(job.views || 0));
       var open = textNode('button', 'btn-secondary btn-sm', 'İlanı İncele →');
       open.type = 'button';
