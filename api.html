@@ -506,6 +506,8 @@ footer::before{
 <link rel="stylesheet" href="./aethrion-pages-v9.css?v=20261109-pg1">
 <link rel="stylesheet" href="./aethrion-pages-light.css?v=20261114-lt1">
 <script defer src="./aethrion-pages-v9.js?v=20261109-pg1"></script>
+<link rel="stylesheet" href="./aethrion-theme.css?v=20261117-th1">
+<script src="./aethrion-theme.js?v=20261117-th1"></script>
 </head>
 <body class="ae9">
 
@@ -2577,29 +2579,8 @@ console.log(<span class="string">'İndir:'</span>, presentation.fileDownloadUrl)
 /* ============================================================ */
 /* TEMA + UX                                                     */
 /* ============================================================ */
-function toggleTheme() {
-    var body = document.body;
-    var btn = document.querySelector('.nav-theme-btn');
-    if (body.getAttribute('data-theme') === 'light') {
-        body.removeAttribute('data-theme');
-        if (btn) btn.innerHTML = '🌙';
-        try { localStorage.setItem('vizyon_theme', 'dark'); } catch (e) {}
-    } else {
-        body.setAttribute('data-theme', 'light');
-        if (btn) btn.innerHTML = '☀️';
-        try { localStorage.setItem('vizyon_theme', 'light'); } catch (e) {}
-    }
-}
-(function applyTheme() {
-    try {
-        var saved = localStorage.getItem('vizyon_theme');
-        var btn = document.querySelector('.nav-theme-btn');
-        if (saved === 'light') {
-            document.body.setAttribute('data-theme', 'light');
-            if (btn) btn.innerHTML = '☀️';
-        }
-    } catch (e) {}
-})();
+
+
 
 /* Back to top göster/gizle */
 window.addEventListener('scroll', function () {
