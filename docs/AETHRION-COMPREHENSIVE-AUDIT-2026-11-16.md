@@ -142,3 +142,12 @@ AETHRION is ready for release only when:
 8. The full diff and rollback path are reviewed.
 
 **Important:** “Hatasız, eksiksiz, kusursuz” cannot be guaranteed in advance. The release target is measurable evidence, zero known critical defects, and a reversible deployment—not an unsupported promise.
+
+
+## Existing pull-request queue — integration risk
+
+A repository search for open pull requests found a substantial pending change queue, including PRs #84–#113. The visible titles cover the all-features home catalog, corporate/light theme layers, additional user/admin features, AI panel layout changes, desktop-agent capabilities, parent controls, reminders, download fixes, and other recent changes.
+
+These PRs are not automatically part of the current main branch. Their source, tests, base ancestry, conflicts, permissions, and dependencies must be reviewed individually before integration. Do not bulk-merge the queue or copy files from those branches into main: overlapping changes can undo newer fixes or introduce duplicate handlers and stale assets.
+
+PR #114 (this audit foundation) is a draft based directly on the current main commit. It is intentionally separate from the product-feature PR queue.
