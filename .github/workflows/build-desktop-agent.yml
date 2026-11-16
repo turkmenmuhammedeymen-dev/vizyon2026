@@ -31,7 +31,7 @@ jobs:
       - name: Compile-check agent source
         run: python -m py_compile desktop-agent/aethrion_agent.py desktop-agent/aethrion_app.py
       - name: Build single-file program
-        run: pyinstaller --onefile --console --name "AETHRION-Masaustu-Ajani-${{ matrix.label }}" --hidden-import pyautogui --hidden-import PIL --hidden-import pystray --hidden-import qrcode desktop-agent/aethrion_agent.py
+        run: pyinstaller --onefile --console --name "AETHRION-Masaustu-Ajani-${{ matrix.label }}" --hidden-import pyautogui --hidden-import PIL --hidden-import pystray --hidden-import qrcode --paths desktop-agent --hidden-import aethrion_app --hidden-import tkinter --hidden-import PIL.ImageTk --hidden-import sounddevice --collect-all sounddevice desktop-agent/aethrion_agent.py
       - name: Build windowed desktop app
         run: pyinstaller --onefile --windowed --name "AETHRION-Masaustu-Uygulamasi-${{ matrix.label }}" --hidden-import pyautogui --hidden-import PIL --hidden-import PIL.ImageTk --hidden-import pystray --hidden-import qrcode --hidden-import tkinter --hidden-import sounddevice --collect-all sounddevice desktop-agent/aethrion_app.py
       - name: Verify packaged executable exists
