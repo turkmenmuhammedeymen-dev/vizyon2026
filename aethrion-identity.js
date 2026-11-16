@@ -5,7 +5,7 @@ var REPLACEMENTS = [
   [/V[İIıi]ZYON\s*AL\b/gi, 'AETHRION AI'],
   [/V[İIıi]ZYON\s*AI\b/gi, 'AETHRION AI'],
   [/\bV27\s*KOÇ(?:\s*ASİSTANI)?\b/gi, 'AETHRION Coach'],
-  [/\bV27\s*API\b/gi, 'A27 API'],
+  [/\bV27\s*API\b/gi, 'AETHRION API'],
   [/\bV27\b/gi, 'A27'],
   [/V[İIıi]ZYON2027\b/gi, 'AETHRION'],
   [/\bLGS\s*\/\s*YKS\s*Sınav Hazırlığı\b/gi, 'Öğrenme rehberi'],
@@ -104,7 +104,7 @@ function ensurePolicyLinks() {
     '<a href="./kullanici-sozlesmesi.html">Kullanıcı Sözleşmesi</a>' +
     '<a href="./cerez-politikasi.html">Çerez Politikası</a>' +
     '<a href="./kvkk-aydinlatma.html">KVKK Aydınlatma</a>' +
-    '<a href="./api-kullanim-kosullari.html">A27 API Koşulları</a>' +
+    '<a href="./api-kullanim-kosullari.html">AETHRION API Koşulları</a>' +
     '<a href="./api-belgelendirme.html">API Belgeleri</a>' +
     '<a href="./ai-kullanim-politikasi.html">AI Kullanım Politikası</a>' +
     '<a href="./guvenlik-politikasi.html">Güvenlik Politikası</a>' +
