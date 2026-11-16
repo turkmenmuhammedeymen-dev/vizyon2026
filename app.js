@@ -478,7 +478,7 @@
           'AETHRION JARVIS task-assistant mode and task planning',
           'Browser-supported voice input using speech recognition where available',
           'Speech output using browser text-to-speech where available',
-          'AI model catalogue and A27 API documentation',
+          'AI model catalogue and AETHRION API documentation',
           'AI modes including normal chat, deep-thinking, agent and coding modes where available',
           'Screen reading and screen-related assistant tools where enabled',
           'File analysis and presentation-related workflows where available',
@@ -521,7 +521,7 @@ var REPLACEMENTS = [
   [/V[İIıi]ZYON\s*AL\b/gi, 'AETHRION AI'],
   [/V[İIıi]ZYON\s*AI\b/gi, 'AETHRION AI'],
   [/\bV27\s*KOÇ(?:\s*ASİSTANI)?\b/gi, 'AETHRION Coach'],
-  [/\bV27\s*API\b/gi, 'A27 API'],
+  [/\bV27\s*API\b/gi, 'AETHRION API'],
   [/\bV27\b/gi, 'A27'],
   [/V[İIıi]ZYON2027\b/gi, 'AETHRION'],
   [/\bLGS\s*\/\s*YKS\s*Sınav Hazırlığı\b/gi, 'Öğrenme rehberi'],
@@ -626,7 +626,7 @@ function ensurePolicyLinks() {
     '<a href="./kullanici-sozlesmesi.html">Kullanıcı Sözleşmesi</a>' +
     '<a href="./cerez-politikasi.html">Çerez Politikası</a>' +
     '<a href="./kvkk-aydinlatma.html">KVKK Aydınlatma</a>' +
-    '<a href="./api-kullanim-kosullari.html">A27 API Koşulları</a>' +
+    '<a href="./api-kullanim-kosullari.html">AETHRION API Koşulları</a>' +
     '<a href="./api-belgelendirme.html">API Belgeleri</a>' +
     '<a href="./ai-kullanim-politikasi.html">AI Kullanım Politikası</a>' +
     '<a href="./guvenlik-politikasi.html">Güvenlik Politikası</a>' +
@@ -1018,8 +1018,8 @@ var FALLBACK_FEATURES = [
  {group:'CREATE',icon:'▣',name:'Video Stüdyosu',desc:'Video fikirleri ve üretim araçları',action:'openVideoStudio'},
  {group:'PLATFORM',icon:'⌂',name:'Topluluk ve Takımlar',desc:'Takım ve ortak proje alanları',action:'toggleTeamPage',href:'./topluluk.html'},
  {group:'PLATFORM',icon:'▤',name:'Projelerim',desc:'Projelerine ve kayıtlarına eriş',action:'scrollToProjects'},
- {group:'ADVANCED',icon:'⌘',name:'A27 API Anahtarı',desc:'API erişim seçenekleri',action:'openA27ApiKeyGenerator',href:'./aethrion-developer.html'},
- {group:'ADVANCED',icon:'↗',name:'A27 API Rehberi',desc:'API belgeleri ve örnekler',action:'openA27ApiGuide',href:'./api.html'},
+ {group:'ADVANCED',icon:'⌘',name:'AETHRION API Anahtarı',desc:'API erişim seçenekleri',action:'openAETHRION APIKeyGenerator',href:'./aethrion-developer.html'},
+ {group:'ADVANCED',icon:'↗',name:'AETHRION API Rehberi',desc:'API belgeleri ve örnekler',action:'openAETHRION APIGuide',href:'./api.html'},
  {group:'ADVANCED',icon:'▥',name:'Dokümantasyon',desc:'Teknik belgeler ve kullanım rehberi',action:'openDocumentation',href:'./dokumantasyon.html'},
  {group:'ACCOUNT',icon:'⚙',name:'Ayarlar',desc:'Hesap ve uygulama tercihleri',action:'openSettingsModal'},
  {group:'ACCOUNT',icon:'◌',name:'Hesap bilgilerim',desc:'Profil, üyelik ve cihaz bilgileri',action:'openAccountInfo'}
@@ -1027,8 +1027,8 @@ var FALLBACK_FEATURES = [
 var ROUTES = {
  openAethrionAlPanel:'./aethrion-assistant.html', openVizyonAlPanel:'./aethrion-assistant.html',
  openFullAIPanel:'./aethrion-ai.html', openAethrionAI:'./aethrion-ai.html', openKocPanel:'./aethrion-assistant.html',
- open3DBuilder:'./3d-studio.html#demo', openA27ApiGuide:'./api.html', openV27ApiGuide:'./api.html',
- openA27ApiKeyGenerator:'./aethrion-developer.html', createA27ApiKey:'./aethrion-developer.html',
+ open3DBuilder:'./3d-studio.html#demo', openAETHRION APIGuide:'./api.html', openV27ApiGuide:'./api.html',
+ openAETHRION APIKeyGenerator:'./aethrion-developer.html', createAETHRION APIKey:'./aethrion-developer.html',
  openVideoEditor:'./index.html#features', openVideoStudio:'./index.html#features',
  openModelsShowcase:'', openTeamWorkspace:'./aethrion-teams.html', toggleTeamPage:'./topluluk.html',
  openContestPage:'./topluluk.html', scrollToAcademy:'./bana-ogret.html', openAcademy:'./bana-ogret.html',
@@ -1227,7 +1227,7 @@ function showWelcome() {
   '<div class="aew-grid">' +
    '<button type="button" class="aew-shortcut" data-ae-quick="menu"><span class="aew-shortcut-icon">⌘</span><span class="aew-shortcut-copy"><strong>Tüm özellikler</strong><small>Çalışma alanlarını görüntüleyin</small></span><span class="aew-shortcut-arrow">›</span></button>' +
    '<button type="button" class="aew-shortcut" data-ae-quick="ai"><span class="aew-shortcut-icon">✦</span><span class="aew-shortcut-copy"><strong>AETHRION AI</strong><small>Yapay zekâ araçlarını açın</small></span><span class="aew-shortcut-arrow">›</span></button>' +
-   '<button type="button" class="aew-shortcut" data-ae-quick="api"><span class="aew-shortcut-icon">⌘</span><span class="aew-shortcut-copy"><strong>A27 API</strong><small>Geliştirici araçları ve belgeler</small></span><span class="aew-shortcut-arrow">›</span></button>' +
+   '<button type="button" class="aew-shortcut" data-ae-quick="api"><span class="aew-shortcut-icon">⌘</span><span class="aew-shortcut-copy"><strong>AETHRION API</strong><small>Geliştirici araçları ve belgeler</small></span><span class="aew-shortcut-arrow">›</span></button>' +
   '</div><div class="aew-actions"><button class="aew-primary" type="button" data-ae-quick="menu">Özellikleri keşfet <span aria-hidden="true">↗</span></button><button class="aew-secondary" type="button" data-ae-quick="account">Hesap bilgilerim</button></div>';
  welcome.style.display = 'block';
  document.body.classList.add('logged-in-user');
@@ -1294,8 +1294,8 @@ function runAction(action, name, href) {
   openFullAIPanel:['openFullAIPanel','openAethrionAI'],
   openKocPanel:['openKocPanel','openAethrionCoach','openCoachPanel'],
   open3DBuilder:['open3DBuilder','open3DStudio','open3DStudioPanel'],
-  openA27ApiGuide:['openA27ApiGuide','openV27ApiGuide'],
-  openA27ApiKeyGenerator:['openA27ApiKeyGenerator','createA27ApiKey'],
+  openAETHRION APIGuide:['openAETHRION APIGuide','openV27ApiGuide'],
+  openAETHRION APIKeyGenerator:['openAETHRION APIKeyGenerator','createAETHRION APIKey'],
   openVideoEditor:['openVideoEditor','openVideoEditorModal'],
   openVideoStudio:['openVideoStudio','openVideoStudioModal'],
   openModelsShowcase:['openModelsShowcase','showModelsShowcase'],
@@ -2103,8 +2103,8 @@ var CORE=[
 ['PLATFORM','💼','A27 İş İlanları Mağazası','İş ilanlarını görüntüle ve yönet','openJobMarket',''],
 ['PLATFORM','🪙','Puan Mağazası + Cüzdan','Puan, dijital mağaza ve cüzdan alanı','openMarket',''],
 ['PLATFORM','✎','AETHRION Akademi','Eğitim ve öğrenme alanı','openAcademy','./bana-ogret.html'],
-['GELİŞTİRİCİ','⌘','A27 API Anahtarı','API anahtarı oluşturma ve yönetim','openA27ApiKeyGenerator','./aethrion-developer.html'],
-['GELİŞTİRİCİ','↗','API Belgeleri','Geliştirici rehberi ve örnekler','openA27ApiGuide','./api.html'],
+['GELİŞTİRİCİ','⌘','AETHRION API Anahtarı','API anahtarı oluşturma ve yönetim','openAETHRION APIKeyGenerator','./aethrion-developer.html'],
+['GELİŞTİRİCİ','↗','API Belgeleri','Geliştirici rehberi ve örnekler','openAETHRION APIGuide','./api.html'],
 ['GELİŞTİRİCİ','▥','Dokümantasyon','Teknik belgeler ve kullanım rehberi','openDocumentation','./dokumantasyon.html'],
 ['KİŞİSEL ASİSTAN','🧠','Hafıza ve Kişiselleştirme','Notların tüm sohbetlerde hatırlanır; özel mod ve akıllı model seçimi','','','',''],
 ['KİŞİSEL ASİSTAN','🔒','Gizlilik Modu','Yalnızca yerel modelle çalış, veri dışarı çıkmasın','','','',''],
@@ -2151,7 +2151,7 @@ var CORE=[
 ['MODERATÖR','🎬','Video Kesit Aracı','Moderatör video kesit ve analiz aracı','openModeratorVideoTool','','','moderator'],
 ['MODERATÖR','📨','Proje Talepleri','Moderatör, Admin ve Kurucuya atanmış proje taleplerini yönet','','','','moderator'],
 ['BETA','⚡','Beta Model Erişimi','Beta üyelerine tanımlı gelişmiş model erişimi','openModelsShowcase','','','beta'],
-['BETA','🔑','Beta API Yönetimi','Beta üyelerine tanımlı API erişimi','openA27ApiKeyGenerator','./aethrion-developer.html','','beta'],
+['BETA','🔑','Beta API Yönetimi','Beta üyelerine tanımlı API erişimi','openAETHRION APIKeyGenerator','./aethrion-developer.html','','beta'],
 ['TEAM PAKETİ','👥','Team Ortak Çalışma','Takım sohbeti, üyeler, roller ve ortak proje alanı','openTeamWorkspace','./aethrion-teams.html','','team'],
 ['TEAM PAKETİ','💼','Team İş İlanları','Takım paketine ait ilan limitleriyle mağaza','openJobMarket','','','team'],
 ['PRO PAKETİ','🌟','Pro Video Stüdyosu','Pro paket video üretim hakları','openVideoStudio','','','pro'],
@@ -2171,7 +2171,7 @@ var CORE=[
 ['HESAP','📜','Sohbet ve İşlem Geçmişi','Hesap etkinlik ve geçmiş alanı','toggleChatHistory',''],
 ['HESAP','🔐','Güvenlik Ayarları','Oturum ve güvenlik tercihleri','openParentSettings','./hesap-ve-oturum-guvenligi.html'],
 ['YAPAY ZEKÂ','✨','AETHRION AI · 4 Mod','Normal, Derin Düşünme, Ajan ve Yazılımcı çalışma alanı','openAethrionAIDock','./aethrion-assistant.html'],
-['YAPAY ZEKÂ','🧭','A27 Koç','A27 Koç sohbeti ve geçmişi','openKocPanel','./aethrion-assistant.html'],
+['YAPAY ZEKÂ','🧭','AETHRION Coach','AETHRION Coach sohbeti ve geçmişi','openKocPanel','./aethrion-assistant.html'],
 ['PLATFORM','📥','Gelen Kutusu','Davetler, hediyeler ve rol teklifleri','openAethrionInbox',''],
 ['PLATFORM','📋','Günlük Görevler ve Puan','Günlük görev ve puan kazanma araçlarını keşfet','openCategoryPanel','','gamification'],
 ['PLATFORM','🔥','Günlük Seri ve Uzay Modu','Seri ve oyunlaştırma araçları','openCategoryPanel','','gamification'],
@@ -2188,7 +2188,7 @@ var CORE=[
 function q(s,r){return(r||document).querySelector(s)}function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function logged(){try{return!!((window.Parse&&Parse.User&&Parse.User.current())||window.currentUser||document.body.classList.contains('logged-in-user'))}catch(e){return document.body.classList.contains('logged-in-user')}}
 function uname(){try{var u=window.currentUser||(window.Parse&&Parse.User&&Parse.User.current());return(u&&(u.get('name')||u.get('username_display')||u.get('email')))||'AETHRION Üyesi'}catch(e){return'AETHRION Üyesi'}}
-function accessInfo(){var u=window.currentUser||(window.Parse&&window.Parse.User&&window.Parse.User.current());var get=function(k){try{return u&&typeof u.get==='function'?u.get(k):(u&&u[k])||''}catch(e){return''}};var saved={};try{saved=JSON.parse(localStorage.getItem('aethrion_user')||'{}')||{}}catch(e){};var role=String(get('role')||get('accountRole')||saved.role||saved.accountRole||'member').toLowerCase().replace(/[ _-]+/g,'');var plan=String(get('plan')||get('subscriptionPlan')||get('package')||get('subscription')||saved.plan||saved.subscriptionPlan||saved.package||'free').toLowerCase().replace(/[ _-]+/g,'');return{role:role,plan:plan,founder:get('isFounder')===true||saved.isFounder===true,admin:get('isAdmin')===true||saved.isAdmin===true,moderator:get('isModerator')===true||saved.isModerator===true,beta:get('isBeta')===true||saved.isBeta===true}}function canSee(item){var gate=String(item[7]||'');if(!gate)return true;var a=accessInfo(),r=a.role,p=a.plan;var founder=a.founder||r==='founder'||r==='owner';var admin=founder||a.admin||r==='admin'||r==='superadmin';var moderator=admin||a.moderator||r==='moderator';var beta=admin||a.beta||r==='beta';if(gate==='founder')return founder;if(gate==='admin')return admin;if(gate==='moderator')return moderator;if(gate==='beta')return beta;if(gate==='team')return /team|takim|takimuyeligi/.test(p)||admin||moderator||beta;if(gate==='pro')return /pro|team|takim|takimuyeligi/.test(p)||admin||moderator||beta;if(gate==='logs')return /pro|team|takim|takimuyeligi/.test(p)||admin||moderator||beta;return false}var NAME_ALIAS={'aethrion 3d studio':'3d studio','görsel üret':'görsel üretimi','aethrion academy':'aethrion akademi','aethrion community':'takım','a27 puan mağazası':'puan mağazası + cüzdan','a27 api rehberi':'api belgeleri','ebeveyn ayarları':'güvenlik ve ebeveyn ayarları','28 model showcase':'model kataloğu','aethrion al':'aethrion ai · 4 mod','aethrion ai':'aethrion ai','aethrion coach':'aethrion coach','i̇ş i̇lanları mağazası':'a27 i̇ş i̇lanları mağazası','iş ilanları mağazası':'a27 iş ilanları mağazası','profilim':'profilim','hesap bilgilerim':'hesap bilgilerim'};
+function accessInfo(){var u=window.currentUser||(window.Parse&&window.Parse.User&&window.Parse.User.current());var get=function(k){try{return u&&typeof u.get==='function'?u.get(k):(u&&u[k])||''}catch(e){return''}};var saved={};try{saved=JSON.parse(localStorage.getItem('aethrion_user')||'{}')||{}}catch(e){};var role=String(get('role')||get('accountRole')||saved.role||saved.accountRole||'member').toLowerCase().replace(/[ _-]+/g,'');var plan=String(get('plan')||get('subscriptionPlan')||get('package')||get('subscription')||saved.plan||saved.subscriptionPlan||saved.package||'free').toLowerCase().replace(/[ _-]+/g,'');return{role:role,plan:plan,founder:get('isFounder')===true||saved.isFounder===true,admin:get('isAdmin')===true||saved.isAdmin===true,moderator:get('isModerator')===true||saved.isModerator===true,beta:get('isBeta')===true||saved.isBeta===true}}function canSee(item){var gate=String(item[7]||'');if(!gate)return true;var a=accessInfo(),r=a.role,p=a.plan;var founder=a.founder||r==='founder'||r==='owner';var admin=founder||a.admin||r==='admin'||r==='superadmin';var moderator=admin||a.moderator||r==='moderator';var beta=admin||a.beta||r==='beta';if(gate==='founder')return founder;if(gate==='admin')return admin;if(gate==='moderator')return moderator;if(gate==='beta')return beta;if(gate==='team')return /team|takim|takimuyeligi/.test(p)||admin||moderator||beta;if(gate==='pro')return /pro|team|takim|takimuyeligi/.test(p)||admin||moderator||beta;if(gate==='logs')return /pro|team|takim|takimuyeligi/.test(p)||admin||moderator||beta;return false}var NAME_ALIAS={'aethrion 3d studio':'3d studio','görsel üret':'görsel üretimi','aethrion academy':'aethrion akademi','aethrion community':'takım','AETHRION Puan mağazası':'puan mağazası + cüzdan','AETHRION API rehberi':'api belgeleri','ebeveyn ayarları':'güvenlik ve ebeveyn ayarları','28 model showcase':'model kataloğu','aethrion al':'aethrion ai · 4 mod','aethrion ai':'aethrion ai','aethrion coach':'aethrion coach','i̇ş i̇lanları mağazası':'a27 i̇ş i̇lanları mağazası','iş ilanları mağazası':'a27 iş ilanları mağazası','profilim':'profilim','hesap bilgilerim':'hesap bilgilerim'};
 function baseName(n){return String(n||'').toLocaleLowerCase('tr-TR').replace(/ı/g,'i').replace(/\u0307/g,'').trim()}
 var NAME_ALIAS_N=(function(){var o={};Object.keys(NAME_ALIAS).forEach(function(k){o[baseName(k)]=baseName(NAME_ALIAS[k])});return o})();
 function normName(n){var k=baseName(n);return NAME_ALIAS_N[k]||k}
@@ -2226,11 +2226,11 @@ function active(label){Array.prototype.forEach.call(document.querySelectorAll('.
 function welcome(){if(!logged())return;document.body.classList.add('ae-shell-on');document.body.classList.remove('aews-home-view');document.body.classList.remove('aews-feature-view','aews-nav-open');sidebar();navRender('');var w=q('#aethrionExperienceWelcome');if(w){var grid=q('.aew-grid',w),actions=q('.aew-actions',w);var g=q('.aew-greeting',w),c=q('.aew-copy',w),t=q('.aew-name',w);if(g)g.textContent='Kişisel çalışma alanınız hazır.';if(c)c.textContent='Yapay zekâ, üretim ve geliştirici araçlarına sol menüden ulaşın. Her özellik kendi çalışma alanında açılır.';if(t)t.innerHTML='Hoş geldiniz,<br><em>'+esc(uname())+'</em>';if(!q('.aews-home-cta',w)){var note=document.createElement('div');note.className='aews-home-cta';note.textContent='Çalışma alanınızı sol menüden seçin  →';w.appendChild(note)}}var un=q('#aewsUserName'),av=q('#aewsAvatar');if(un)un.textContent=uname();if(av)av.textContent=uname().slice(0,1).toUpperCase();var main=q('#mainSite');if(main)main.style.setProperty('display','none','important')}
 function home(){document.body.classList.remove('aews-nav-open','aews-feature-view');document.body.classList.remove('aews-home-view');if(typeof window.showWelcome==='function'&&!window.showWelcome.__aewsWrap)window.showWelcome();welcome();active('Ana ekran')}
 function findMatchingControl(label){var nodes=document.querySelectorAll('button,a,[role="button"],[data-action],[onclick]');var wanted=String(label||'').toLocaleLowerCase('tr-TR');for(var i=0;i<nodes.length;i++){var n=nodes[i];if(n.closest('#aeWorkspaceSidebar'))continue;var txt=(n.innerText||n.textContent||'').trim().toLocaleLowerCase('tr-TR');if(txt&&((txt===wanted)||(txt.indexOf(wanted)>=0&&txt.length<100))&&(n.hasAttribute('onclick')||n.hasAttribute('data-action')||n.getAttribute('role')==='button'||n.tagName==='BUTTON'))return n}return null}
-function callAction(action,label,arg){var aliases={openKocPanel:['openKocPanel','openCoachPanel','openAethrionCoach','openKocOverlay'],openAethrionAlPanel:['openAethrionAlPanel','openAethrionAssistant','openAethrionAgents','openAssistantPanel'],openFullAIPanel:['openFullAIPanel','openAethrionAI','openAIAssistant'],openModelsShowcase:['openModelsShowcase','showModelsShowcase'],open3DBuilder:['open3DBuilder','open3DStudio'],openVideoEditor:['openVideoEditor','openVideoStudio'],openVideoStudio:['openVideoStudio','openVideoEditor'],scrollToImageGen:['scrollToImageGen','openImageGenerator'],openCodeEditor:['openCodeEditor','openKodEditor'],toggleTeamPage:['toggleTeamPage','openCommunityPage'],scrollToProjects:['scrollToProjects','openProjects'],openAcademy:['openAcademy','openAethrionAcademy'],openA27ApiKeyGenerator:['openA27ApiKeyGenerator','openApiKeyGenerator'],openA27ApiGuide:['openA27ApiGuide','openApiDocs'],openDocumentation:['openDocumentation','openDocs'],openSettingsModal:['openSettingsModal','openSettings'],openAccountInfo:['openAccountInfo','openProfile'],openCategoryPanel:['openCategoryPanel'],openJobMarket:['openJobMarket'],openMarket:['openMarket'],openModeratorVideoTool:['openModeratorVideoTool'],scrollToProjectRequests:['scrollToProjectRequests'],openLogsPanel:['openLogsPanel']};var list=aliases[action]||[action];for(var i=0;i<list.length;i++){var fn=window[list[i]];if(typeof fn==='function'){fn(arg);return true}}if(typeof window.safeFeatureCall==='function'){try{var safeResult=window.safeFeatureCall(action,label,'');if(safeResult===true)return true;if(safeResult===false||safeResult===undefined)return false;return true}catch(e){}}var match=findMatchingControl(label);if(match){try{match.click();return true}catch(e){}}return false}
+function callAction(action,label,arg){var aliases={openKocPanel:['openKocPanel','openCoachPanel','openAethrionCoach','openKocOverlay'],openAethrionAlPanel:['openAethrionAlPanel','openAethrionAssistant','openAethrionAgents','openAssistantPanel'],openFullAIPanel:['openFullAIPanel','openAethrionAI','openAIAssistant'],openModelsShowcase:['openModelsShowcase','showModelsShowcase'],open3DBuilder:['open3DBuilder','open3DStudio'],openVideoEditor:['openVideoEditor','openVideoStudio'],openVideoStudio:['openVideoStudio','openVideoEditor'],scrollToImageGen:['scrollToImageGen','openImageGenerator'],openCodeEditor:['openCodeEditor','openKodEditor'],toggleTeamPage:['toggleTeamPage','openCommunityPage'],scrollToProjects:['scrollToProjects','openProjects'],openAcademy:['openAcademy','openAethrionAcademy'],openAETHRION APIKeyGenerator:['openAETHRION APIKeyGenerator','openApiKeyGenerator'],openAETHRION APIGuide:['openAETHRION APIGuide','openApiDocs'],openDocumentation:['openDocumentation','openDocs'],openSettingsModal:['openSettingsModal','openSettings'],openAccountInfo:['openAccountInfo','openProfile'],openCategoryPanel:['openCategoryPanel'],openJobMarket:['openJobMarket'],openMarket:['openMarket'],openModeratorVideoTool:['openModeratorVideoTool'],scrollToProjectRequests:['scrollToProjectRequests'],openLogsPanel:['openLogsPanel']};var list=aliases[action]||[action];for(var i=0;i<list.length;i++){var fn=window[list[i]];if(typeof fn==='function'){fn(arg);return true}}if(typeof window.safeFeatureCall==='function'){try{var safeResult=window.safeFeatureCall(action,label,'');if(safeResult===true)return true;if(safeResult===false||safeResult===undefined)return false;return true}catch(e){}}var match=findMatchingControl(label);if(match){try{match.click();return true}catch(e){}}return false}
 function openFeature(label){
  /* The v6 click dispatcher runs before the legacy bubble handler. Delegate to the canonical in-page panel router first so built-in panels never fall through to stale external-page routes. */
  if(window.__aethrionPanels&&typeof window.__aethrionPanels.openFeature==='function'){try{if(window.__aethrionPanels.openFeature(label)===true)return true}catch(panelError){console.error('[AETHRION] Canonical panel router failed:',label,panelError)}}
- var panelOnly=['Anket Yönetimi','Duyuru Yönetimi','Kullanıcı Yönetimi','Bilgi Bankası ve Belge Sohbeti','Paylaşımlarım','Ortak Çalışma Alanı','Sesli Not ve Planlar','Dil Koçu ve Çalışma Takibi','Takip Kuralları','E-posta Asistanı','Sunum Üretici','Hızlı Sor ve Eklenti','Davet ve Bonus Kredi','Yönetici Özeti','Destek Gelen Kutusu','Kötüye Kullanım Tarayıcısı','Sürüm Notu Yazıcısı','JARVIS Eklentileri','Klasik Sistem','Operasyon Ekibi','Hafıza ve Kişiselleştirme','Gizlilik Modu','Ajan Şablonları','Görevler ve Site İzleme','Bildirim ve Onay Merkezi','Mini Uygulama Üretici','Toplantı Notları','MCP Sunucuları','Plan ve Ödeme','Uygulamayı Yükle','Yönetim Politikası','3D Studio','Görsel Üretimi','Projelerim','Takım','Team Ortak Çalışma','Topluluk ve Takımlar','Yorumlar ve Topluluk','AETHRION Akademi','Günlük ve Sosyal Görevler','Puan Mağazası + Cüzdan','Davet Liderlik Tablosu','Davet Kodu','Anketler','Proje Talepleri','Kod Editörü','A27 API Anahtarı','Beta API Yönetimi','Güvenlik ve Ebeveyn Ayarları','Ebeveyn Kontrolü','Güvenlik Ayarları','Savaş Modu + Çoklu AI','Günlük Görevler ve Puan','Günlük Seri ve Uzay Modu','Zeka Testi ve Quiz','Kazanç Araçları'];
+ var panelOnly=['Anket Yönetimi','Duyuru Yönetimi','Kullanıcı Yönetimi','Bilgi Bankası ve Belge Sohbeti','Paylaşımlarım','Ortak Çalışma Alanı','Sesli Not ve Planlar','Dil Koçu ve Çalışma Takibi','Takip Kuralları','E-posta Asistanı','Sunum Üretici','Hızlı Sor ve Eklenti','Davet ve Bonus Kredi','Yönetici Özeti','Destek Gelen Kutusu','Kötüye Kullanım Tarayıcısı','Sürüm Notu Yazıcısı','JARVIS Eklentileri','Klasik Sistem','Operasyon Ekibi','Hafıza ve Kişiselleştirme','Gizlilik Modu','Ajan Şablonları','Görevler ve Site İzleme','Bildirim ve Onay Merkezi','Mini Uygulama Üretici','Toplantı Notları','MCP Sunucuları','Plan ve Ödeme','Uygulamayı Yükle','Yönetim Politikası','3D Studio','Görsel Üretimi','Projelerim','Takım','Team Ortak Çalışma','Topluluk ve Takımlar','Yorumlar ve Topluluk','AETHRION Akademi','Günlük ve Sosyal Görevler','Puan Mağazası + Cüzdan','Davet Liderlik Tablosu','Davet Kodu','Anketler','Proje Talepleri','Kod Editörü','AETHRION API Anahtarı','Beta API Yönetimi','Güvenlik ve Ebeveyn Ayarları','Ebeveyn Kontrolü','Güvenlik Ayarları','Savaş Modu + Çoklu AI','Günlük Görevler ve Puan','Günlük Seri ve Uzay Modu','Zeka Testi ve Quiz','Kazanç Araçları'];
  if(panelOnly.indexOf(label)!==-1){if(typeof window.showNotification==='function')window.showNotification('Bu özellik için uygulama içi panel yüklenemedi. Başka bir sayfaya yönlendirilmedi; sayfayı yenileyip tekrar dene.','warning');return false}
  var f=features().filter(function(a){return a[2]===label})[0];if(!f)return;
  document.body.classList.remove('aews-nav-open','aews-home-view');active(label);
@@ -2274,8 +2274,8 @@ var fallback={
 'Topluluk':['toggleTeamPage','./topluluk.html'],
 'Projelerim':['scrollToProjects',''],
 'Akademi':['openAcademy','./bana-ogret.html'],
-'A27 API':['openA27ApiKeyGenerator','./aethrion-developer.html'],
-'API Belgeleri':['openA27ApiGuide','./api.html'],
+'AETHRION API':['openAETHRION APIKeyGenerator','./aethrion-developer.html'],
+'API Belgeleri':['openAETHRION APIGuide','./api.html'],
 'Dokümantasyon':['openDocumentation','./dokumantasyon.html'],
 'Ayarlar':['openSettingsModal',''],
 'Hesap bilgilerim':['openAccountInfo',''],
@@ -2396,7 +2396,7 @@ function home(){document.body.classList.remove('aews-nav-open','aews-feature-vie
 function openFeature(label){
  /* Canonical panel router owns restored legacy workspaces (3D, projects, Team, Academy, tasks, polls, referral and image tools). */
  if(window.__aethrionPanels&&typeof window.__aethrionPanels.openFeature==='function'){try{if(window.__aethrionPanels.openFeature(label)===true)return true}catch(panelError){console.error('[AETHRION] Canonical panel router failed:',label,panelError)}}
- var panelOnly=['Anket Yönetimi','Duyuru Yönetimi','Kullanıcı Yönetimi','Bilgi Bankası ve Belge Sohbeti','Paylaşımlarım','Ortak Çalışma Alanı','Sesli Not ve Planlar','Dil Koçu ve Çalışma Takibi','Takip Kuralları','E-posta Asistanı','Sunum Üretici','Hızlı Sor ve Eklenti','Davet ve Bonus Kredi','Yönetici Özeti','Destek Gelen Kutusu','Kötüye Kullanım Tarayıcısı','Sürüm Notu Yazıcısı','JARVIS Eklentileri','Klasik Sistem','Operasyon Ekibi','Hafıza ve Kişiselleştirme','Gizlilik Modu','Ajan Şablonları','Görevler ve Site İzleme','Bildirim ve Onay Merkezi','Mini Uygulama Üretici','Toplantı Notları','MCP Sunucuları','Plan ve Ödeme','Uygulamayı Yükle','Yönetim Politikası','3D Studio','Görsel Üretimi','Projelerim','Takım','Team Ortak Çalışma','Topluluk ve Takımlar','Yorumlar ve Topluluk','AETHRION Akademi','Günlük ve Sosyal Görevler','Puan Mağazası + Cüzdan','Davet Liderlik Tablosu','Davet Kodu','Anketler','Proje Talepleri','Kod Editörü','A27 API Anahtarı','Beta API Yönetimi','Güvenlik ve Ebeveyn Ayarları','Ebeveyn Kontrolü','Güvenlik Ayarları','Savaş Modu + Çoklu AI','Günlük Görevler ve Puan','Günlük Seri ve Uzay Modu','Zeka Testi ve Quiz','Kazanç Araçları'];
+ var panelOnly=['Anket Yönetimi','Duyuru Yönetimi','Kullanıcı Yönetimi','Bilgi Bankası ve Belge Sohbeti','Paylaşımlarım','Ortak Çalışma Alanı','Sesli Not ve Planlar','Dil Koçu ve Çalışma Takibi','Takip Kuralları','E-posta Asistanı','Sunum Üretici','Hızlı Sor ve Eklenti','Davet ve Bonus Kredi','Yönetici Özeti','Destek Gelen Kutusu','Kötüye Kullanım Tarayıcısı','Sürüm Notu Yazıcısı','JARVIS Eklentileri','Klasik Sistem','Operasyon Ekibi','Hafıza ve Kişiselleştirme','Gizlilik Modu','Ajan Şablonları','Görevler ve Site İzleme','Bildirim ve Onay Merkezi','Mini Uygulama Üretici','Toplantı Notları','MCP Sunucuları','Plan ve Ödeme','Uygulamayı Yükle','Yönetim Politikası','3D Studio','Görsel Üretimi','Projelerim','Takım','Team Ortak Çalışma','Topluluk ve Takımlar','Yorumlar ve Topluluk','AETHRION Akademi','Günlük ve Sosyal Görevler','Puan Mağazası + Cüzdan','Davet Liderlik Tablosu','Davet Kodu','Anketler','Proje Talepleri','Kod Editörü','AETHRION API Anahtarı','Beta API Yönetimi','Güvenlik ve Ebeveyn Ayarları','Ebeveyn Kontrolü','Güvenlik Ayarları','Savaş Modu + Çoklu AI','Günlük Görevler ve Puan','Günlük Seri ve Uzay Modu','Zeka Testi ve Quiz','Kazanç Araçları'];
  if(panelOnly.indexOf(label)!==-1){if(typeof window.showNotification==='function')window.showNotification('Bu özellik için uygulama içi panel yüklenemedi. Başka bir sayfaya yönlendirilmedi; sayfayı yenileyip tekrar dene.','warning');return false}
  var f=feature(label);document.body.classList.remove('aews-nav-open');setActive(label);
  if(label==='Oturumu kapat'){if(typeof window.logout==='function')return window.logout();if(window.Parse&&Parse.User)return Parse.User.logOut().then(function(){location.reload()});location.reload();return}
