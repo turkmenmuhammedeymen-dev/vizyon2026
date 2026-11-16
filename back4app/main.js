@@ -9982,7 +9982,7 @@ async function _createAethrionApiKeyCore(user, params, viaAethrionAI) {
 Parse.Cloud.define("createV27ApiKey", async function (request) {
     var user = request.user;
     if (!user) throw new Error('Giriş yapmalısınız!');
-    return await _createAethrionApiKeyCore(user, request.params, request.params.viaAethrionAI === true);
+    return await _createAethrionApiKeyCore(user, request.params, (request.params.viaAethrionAI === true || request.params.viaVizyonAl === true));
 });
 
 // ✅ [YENİ] AETHRION AI üzerinden anahtar oluşturma — düz değer sohbete dönmez
