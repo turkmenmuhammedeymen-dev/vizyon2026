@@ -517,6 +517,10 @@
 (function () {
 'use strict';
 var REPLACEMENTS = [
+  [/\\bA27\\s*API\\b/gi, 'AETHRION API'],
+  [/\\bA27\\s*KOÇ(?:\\s*ASİSTANI)?\\b/gi, 'AETHRION Coach'],
+  [/\\bA27\\s*AKADEMİ\\b/gi, 'AETHRION Academy'],
+  [/\\bA27\\b/gi, 'AETHRION'],
   [/V[İIıi]ZYON\s*2027\b/gi, 'AETHRION'],
   [/V[İIıi]ZYON\s*AL\b/gi, 'AETHRION AI'],
   [/V[İIıi]ZYON\s*AI\b/gi, 'AETHRION AI'],
@@ -1027,7 +1031,7 @@ var FALLBACK_FEATURES = [
 var ROUTES = {
  openAethrionAlPanel:'./aethrion-assistant.html', openVizyonAlPanel:'./aethrion-assistant.html',
  openFullAIPanel:'./aethrion-ai.html', openAethrionAI:'./aethrion-ai.html', openKocPanel:'./aethrion-assistant.html',
- open3DBuilder:'./3d-studio.html#demo', openAethrionApiGuide:'./api.html', openAethrionApiGuide:'./api.html',
+ open3DBuilder:'./3d-studio.html#demo', openAethrionApiGuide:'./api.html', openV27ApiGuide:'./api.html', openA27ApiGuide:'./api.html',
  openAethrionApiKeyGenerator:'./aethrion-developer.html', createAethrionApiKey:'./aethrion-developer.html',
  openVideoEditor:'./index.html#features', openVideoStudio:'./index.html#features',
  openModelsShowcase:'', openTeamWorkspace:'./aethrion-teams.html', toggleTeamPage:'./topluluk.html',
@@ -1294,8 +1298,8 @@ function runAction(action, name, href) {
   openFullAIPanel:['openFullAIPanel','openAethrionAI'],
   openKocPanel:['openKocPanel','openAethrionCoach','openCoachPanel'],
   open3DBuilder:['open3DBuilder','open3DStudio','open3DStudioPanel'],
-  openAethrionApiGuide:['openAethrionApiGuide','openAethrionApiGuide'],
-  openAethrionApiKeyGenerator:['openAethrionApiKeyGenerator','createAethrionApiKey'],
+  openAethrionApiGuide:['openAethrionApiGuide','openV27ApiGuide','openA27ApiGuide'],
+  openAethrionApiKeyGenerator:['openAethrionApiKeyGenerator','createAethrionApiKey','openV27ApiKeyGenerator','openA27ApiKeyGenerator'],
   openVideoEditor:['openVideoEditor','openVideoEditorModal'],
   openVideoStudio:['openVideoStudio','openVideoStudioModal'],
   openModelsShowcase:['openModelsShowcase','showModelsShowcase'],
@@ -2558,3 +2562,13 @@ if(window.MutationObserver&&document.body){
  workspaceObserver.observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true});
 }
 })();
+
+/* Canonical AETHRION API navigation; legacy window names remain aliases. */
+(function(w){'use strict';
+ if(typeof w.openAethrionApiGuide!=='function') w.openAethrionApiGuide=function(){w.location.href='./api.html';};
+ if(typeof w.openAethrionApiKeyGenerator!=='function') w.openAethrionApiKeyGenerator=function(){w.location.href='./aethrion-developer.html';};
+ if(typeof w.openV27ApiGuide!=='function') w.openV27ApiGuide=w.openAethrionApiGuide;
+ if(typeof w.openA27ApiGuide!=='function') w.openA27ApiGuide=w.openAethrionApiGuide;
+ if(typeof w.openV27ApiKeyGenerator!=='function') w.openV27ApiKeyGenerator=w.openAethrionApiKeyGenerator;
+ if(typeof w.openA27ApiKeyGenerator!=='function') w.openA27ApiKeyGenerator=w.openAethrionApiKeyGenerator;
+})(window);
