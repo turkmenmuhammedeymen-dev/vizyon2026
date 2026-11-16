@@ -11,8 +11,8 @@ var FALLBACK_FEATURES = [
  {group:'CREATE',icon:'▣',name:'Video Stüdyosu',desc:'Video fikirleri ve üretim araçları',action:'openVideoStudio'},
  {group:'PLATFORM',icon:'⌂',name:'Topluluk ve Takımlar',desc:'Takım ve ortak proje alanları',action:'toggleTeamPage',href:'/topluluk.html'},
  {group:'PLATFORM',icon:'▤',name:'Projelerim',desc:'Projelerine ve kayıtlarına eriş',action:'scrollToProjects'},
- {group:'ADVANCED',icon:'⌘',name:'A27 API Anahtarı',desc:'API erişim seçenekleri',action:'openA27ApiKeyGenerator',href:'/api.html#keys'},
- {group:'ADVANCED',icon:'↗',name:'A27 API Rehberi',desc:'API belgeleri ve örnekler',action:'openA27ApiGuide',href:'/api.html'},
+ {group:'ADVANCED',icon:'⌘',name:'AETHRION API Anahtarı',desc:'API erişim seçenekleri',action:'openAETHRION APIKeyGenerator',href:'/api.html#keys'},
+ {group:'ADVANCED',icon:'↗',name:'AETHRION API Rehberi',desc:'API belgeleri ve örnekler',action:'openAETHRION APIGuide',href:'/api.html'},
  {group:'ADVANCED',icon:'▥',name:'Dokümantasyon',desc:'Teknik belgeler ve kullanım rehberi',action:'openDocumentation',href:'/dokumantasyon.html'},
  {group:'ACCOUNT',icon:'⚙',name:'Ayarlar',desc:'Hesap ve uygulama tercihleri',action:'openSettingsModal'},
  {group:'ACCOUNT',icon:'◌',name:'Hesap bilgilerim',desc:'Profil, üyelik ve cihaz bilgileri',action:'openAccountInfo'}
@@ -20,8 +20,8 @@ var FALLBACK_FEATURES = [
 var ROUTES = {
  openAethrionAlPanel:'/aethrion-assistant.html', openVizyonAlPanel:'/aethrion-assistant.html',
  openFullAIPanel:'', openAethrionAI:'', openKocPanel:'/aethrion-assistant.html',
- open3DBuilder:'./3d-studio.html#demo', openA27ApiGuide:'/api.html', openV27ApiGuide:'/api.html',
- openA27ApiKeyGenerator:'/api.html#keys', createA27ApiKey:'/api.html#keys',
+ open3DBuilder:'./3d-studio.html#demo', openAETHRION APIGuide:'/api.html', openV27ApiGuide:'/api.html',
+ openAETHRION APIKeyGenerator:'/api.html#keys', createAETHRION APIKey:'/api.html#keys',
  openVideoEditor:'/index.html#features', openVideoStudio:'/index.html#features',
  openModelsShowcase:'/aethrion-ai.html#models', toggleTeamPage:'/topluluk.html',
  openContestPage:'/topluluk.html', scrollToAcademy:'/bana-ogret.html', openAcademy:'/bana-ogret.html',
@@ -180,7 +180,7 @@ function showWelcome() {
   '<div class="aew-grid">' +
    '<button type="button" class="aew-shortcut" data-ae-quick="menu"><span class="aew-shortcut-icon">⌘</span><span class="aew-shortcut-copy"><strong>Tüm özellikler</strong><small>Çalışma alanlarını görüntüleyin</small></span><span class="aew-shortcut-arrow">›</span></button>' +
    '<button type="button" class="aew-shortcut" data-ae-quick="ai"><span class="aew-shortcut-icon">✦</span><span class="aew-shortcut-copy"><strong>AETHRION AI</strong><small>Yapay zekâ araçlarını açın</small></span><span class="aew-shortcut-arrow">›</span></button>' +
-   '<button type="button" class="aew-shortcut" data-ae-quick="api"><span class="aew-shortcut-icon">⌘</span><span class="aew-shortcut-copy"><strong>A27 API</strong><small>Geliştirici araçları ve belgeler</small></span><span class="aew-shortcut-arrow">›</span></button>' +
+   '<button type="button" class="aew-shortcut" data-ae-quick="api"><span class="aew-shortcut-icon">⌘</span><span class="aew-shortcut-copy"><strong>AETHRION API</strong><small>Geliştirici araçları ve belgeler</small></span><span class="aew-shortcut-arrow">›</span></button>' +
   '</div><div class="aew-actions"><button class="aew-primary" type="button" data-ae-quick="menu">Özellikleri keşfet <span aria-hidden="true">↗</span></button><button class="aew-secondary" type="button" data-ae-quick="account">Hesap bilgilerim</button></div>';
  welcome.style.display = 'block';
  document.body.classList.add('logged-in-user');
@@ -255,8 +255,8 @@ function runAction(action, name, href) {
   openFullAIPanel:['openFullAIPanel','openAethrionAI'],
   openKocPanel:['openKocPanel','openAethrionCoach','openCoachPanel'],
   open3DBuilder:['open3DBuilder','open3DStudio','open3DStudioPanel'],
-  openA27ApiGuide:['openA27ApiGuide','openV27ApiGuide'],
-  openA27ApiKeyGenerator:['openA27ApiKeyGenerator','createA27ApiKey'],
+  openAETHRION APIGuide:['openAETHRION APIGuide','openV27ApiGuide'],
+  openAETHRION APIKeyGenerator:['openAETHRION APIKeyGenerator','createAETHRION APIKey'],
   openVideoEditor:['openVideoEditor','openVideoEditorModal'],
   openVideoStudio:['openVideoStudio','openVideoStudioModal'],
   openModelsShowcase:['openModelsShowcase','showModelsShowcase'],
