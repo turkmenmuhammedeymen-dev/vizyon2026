@@ -1,6 +1,10 @@
 (function () {
 'use strict';
 var REPLACEMENTS = [
+  [/\\bA27\\s*API\\b/gi, 'AETHRION API'],
+  [/\\bA27\\s*KOÇ(?:\\s*ASİSTANI)?\\b/gi, 'AETHRION Coach'],
+  [/\\bA27\\s*AKADEMİ\\b/gi, 'AETHRION Academy'],
+  [/\\bA27\\b/gi, 'AETHRION'],
   [/V[İIıi]ZYON\s*2027\b/gi, 'AETHRION'],
   [/V[İIıi]ZYON\s*AL\b/gi, 'AETHRION AI'],
   [/V[İIıi]ZYON\s*AI\b/gi, 'AETHRION AI'],
