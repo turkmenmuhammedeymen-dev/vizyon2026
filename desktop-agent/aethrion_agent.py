@@ -353,10 +353,45 @@ def launch_app(path):
     subprocess.Popen([path], **kw)
 
 
+def explain_launch_error(e):
+    if getattr(e, "winerror", None) == 4551 or "4551" in str(e):
+        return ("Windows (Akıllı Uygulama Denetimi) imzasız uygulamayı engelledi. "
+                "Çözüm: Windows Güvenliği → Uygulama ve tarayıcı denetimi → Akıllı Uygulama Denetimi'ni kapat "
+                "ya da uygulamayı kod imzasıyla yayınla.")
+    return str(e)[:200]
+
+
+def _app_script():
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "aethrion_app.py")
+
+
+def can_self_launch():
+    return bool(getattr(sys, "frozen", False)) or os.path.exists(_app_script())
+
+
+def launch_self_app():
+    """Aynı (zaten çalışan) programı --uygulama ile açar: ayrı imzasız exe gerekmez."""
+    cmd = [sys.executable, "--uygulama"] if getattr(sys, "frozen", False) else [sys.executable, _app_script()]
+    if os.name == "nt":
+        subprocess.Popen(cmd, creationflags=0x00000008 | 0x00000200, close_fds=True)
+    else:
+        subprocess.Popen(cmd, start_new_session=True, close_fds=True)
+
+
 def offer_app(token):
     """Girişten sonra: uygulamayı indirip açmayı önerir. True = uygulama açıldı (bu konsol kapanabilir)."""
     if getattr(sys, "frozen", False) and "Uygulamasi" in os.path.basename(sys.executable):
         return False
+    if can_self_launch():
+        if input("\nMasaüstü uygulamasını açmak ister misin? (E/H): ").strip().lower()[:1] not in ("e", "y"):
+            return False
+        try:
+            launch_self_app()
+            print("✅ Uygulama açıldı. Bu pencereyi kapatabilirsin; komutları artık uygulamadan verirsin.")
+            return True
+        except Exception as e:
+            print("⚠️ Uygulama açılamadı: " + explain_launch_error(e))
+            return False
     path = app_path()
     have = os.path.exists(path)
     q = "Masaüstü uygulamasını %s ve açmak ister misin?" % ("aç" if have else "indir")
@@ -369,7 +404,7 @@ def offer_app(token):
         print("✅ Uygulama açıldı. Bu pencereyi kapatabilirsin; komutları artık uygulamadan verirsin.")
         return True
     except Exception as e:
-        print("⚠️ Uygulama indirilemedi: " + str(e)[:200])
+        print("⚠️ Uygulama " + ("açılamadı: " if os.path.exists(path) else "indirilemedi: ") + explain_launch_error(e))
         print("Sitede giriş yapıp «AETHRION Masaüstü» panelinden indirebilirsin. Ajan şimdilik bu pencerede çalışmaya devam edecek.")
         return False
 
@@ -783,6 +818,10 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--uygulama" in sys.argv:
+        import aethrion_app
+        aethrion_app.App().run()
+        sys.exit(0)
     code = 0
     try:
         main()
