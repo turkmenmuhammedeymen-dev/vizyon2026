@@ -11,6 +11,9 @@
   function ACL(){}ACL.prototype.setPublicReadAccess=ACL.prototype.setPublicWriteAccess=ACL.prototype.setReadAccess=ACL.prototype.setWriteAccess=ACL.prototype.setRoleReadAccess=ACL.prototype.setRoleWriteAccess=function(){};
   var cloud=window.__cloud=function(n,p){window.__cloudCalls=(window.__cloudCalls||[]);window.__cloudCalls.push(n);
     if(n==='getMarketProjects')return [{id:'m1',title:'Örnek Proje',description:'Açıklama',price_points:50,type:'web',owner_name:'x'}];
+    if(n==='getAnnouncements')return [{id:'a1',title:'Bakım duyurusu',content:'Yarın 02:00 bakım.',createdAt:new Date().toISOString()}];
+    if(n==='getActivePoll')return {id:'p1',question:'Yeni özellik?',options:['Evet','Hayır'],votes:[3,1],voted:!!window.__voted};
+    if(n==='votePoll'){window.__voted=true;return {success:true}}
     if(n==='aethrionOpsCatalog')return {success:true,workers:[],departments:[],workerCount:0,maxWorkersPerTask:6};
     return {success:true}};
   window.Parse={initialize:function(){},serverURL:'',User:{current:function(){return user},logOut:function(){user=null;return Promise.resolve()},logIn:function(){user=mkUser();return Promise.resolve(user)},become:function(){user=mkUser();return Promise.resolve(user)},signUp:function(){user=mkUser();return Promise.resolve(user)},requestPasswordReset:function(){return Promise.resolve()},currentAsync:function(){return Promise.resolve(user)},_registerAuthenticationProvider:function(){}},Query:Q,Object:O,ACL:ACL,Role:O,File:function(){},GeoPoint:function(){},Cloud:{run:function(n,p){return Promise.resolve(cloud(n,p))}},LiveQueryClient:function(){},CoreManager:{set:function(){},get:function(){return null}},Config:{get:function(){return Promise.resolve({get:function(){return null}})}},Session:{current:function(){return Promise.resolve(null)}},enableLocalDatastore:function(){},enableEncryptedUser:function(){},Analytics:{track:function(){}}};

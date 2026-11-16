@@ -8520,6 +8520,7 @@ Parse.Cloud.define("getActivePoll", async function (request) {
             question: poll.get('question'),
             options: poll.get('options') || [],
             votes: poll.get('votes') || [],
+            voted: !!(request.user && (poll.get('voters') || []).indexOf(request.user.id) !== -1),
             end_date: endDate || null
         };
     }
@@ -8633,12 +8634,14 @@ Parse.Cloud.define("getAnnouncements", async function (request) {
     query.descending('createdAt');
     query.limit(10);
     var announcements = await query.find({ useMasterKey: true });
+    var viewerRole = String(request.user && request.user.get('role') || '').toLowerCase();
+    var viewerStaff = ['admin', 'founder'].indexOf(viewerRole) !== -1;
     return announcements.map(function (a) {
         return {
             id: a.id,
             title: a.get('title_'),
             content: a.get('content'),
-            created_by: a.get('created_by_email'),
+            created_by: viewerStaff ? a.get('created_by_email') : undefined,
             createdAt: a.get('createdAt')
         };
     });
