@@ -42,7 +42,7 @@ jobs:
           python3 - <<'PY'
           import zipfile
           z = zipfile.ZipFile('downloads/aethrion-desktop-agent.zip')
-          for n in ('aethrion_agent.py', 'BASLAT.bat', 'baslat.sh', 'OKU-BENI.txt'):
+          for n in ('aethrion_agent.py', 'aethrion_app.py', 'BASLAT.bat', 'baslat.sh', 'OKU-BENI.txt'):
               assert z.read('AETHRION-Masaustu-Ajani/' + n) == open('desktop-agent/' + n, 'rb').read(), n
           print('zip ok')
           PY
