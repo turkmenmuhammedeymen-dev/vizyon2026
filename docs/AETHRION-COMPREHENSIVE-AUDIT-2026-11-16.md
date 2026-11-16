@@ -151,3 +151,36 @@ A repository search for open pull requests found a substantial pending change qu
 These PRs are not automatically part of the current main branch. Their source, tests, base ancestry, conflicts, permissions, and dependencies must be reviewed individually before integration. Do not bulk-merge the queue or copy files from those branches into main: overlapping changes can undo newer fixes or introduce duplicate handlers and stale assets.
 
 PR #114 (this audit foundation) is a draft based directly on the current main commit. It is intentionally separate from the product-feature PR queue.
+
+
+## Open pull request review — 2026-11-16
+
+The repository's open PR search currently returns PRs #1, #17, #34, #48, #114 and #115. The GitHub connector provides their descriptions and the current-main comparison, but not the complete PR file diffs in this workflow; therefore this is a scope/overlap review, not a claim that every changed line in each PR has been reviewed.
+
+| PR | Declared scope | Current-main overlap / decision |
+|---|---|---|
+| #1 | Site-wide refresh: security/legal/API/SEO/voice | High overlap with legal pages, API docs, identity metadata and voice; review exact diff before selective integration. |
+| #17 | IPQS IP-classification diagnostics in Cloud Code | Back4App Cloud Code overlap; security-sensitive and must be independently reviewed and staged before combining. |
+| #34 | index.html structure and user-agreement metadata | Direct overlap with homepage and legal metadata changed in this branch; compare exact HTML structure before combining. |
+| #48 | Secure Kaggle Gateway and 29-model routing | Critical AI routing and Back4App overlap. PR description itself says all 29 routes are not production-verified; do not merge until credentials/provider tests pass. |
+| #114 | Read-only audit baseline | Included as the audit foundation in this branch; keep its audit script/workflow and documentation. |
+| #115 | AETHRION identity/API compatibility migration | This branch; draft pending full review and live integration checks. |
+
+No open PR was bulk-merged. In particular, #17 and #48 modify or depend on the same Cloud Code surface touched by the identity/API migration; their exact file diffs and staging behavior must be checked before any merge.
+
+## Current branch automation evidence
+
+For head commit `42fb1c682f38978d5eec2dc5d62e345e1ebe3128`, GitHub Actions reported success for:
+- browser and Back4App JavaScript syntax;
+- syntax/auth wiring;
+- full repository source validation;
+- security/legal syntax validation;
+- project unit/browser test workflow;
+- read-only repository audit;
+- JARVIS safety smoke.
+
+These checks are evidence only for the checks implemented by those workflows. They do not verify a real Back4App deployment, credentials, provider availability, account-role isolation, or visual rendering on physical mobile devices.
+
+## Legacy feature labels needing product-owner decision
+
+The current active pages still contain legacy labels for **Vizyon Devriye**, **Vizyon Destek**, and internal `vizyonAl*` panel/function identifiers. Their references are used as moderation/support/AI panel concepts, not proven to be an isolated unused Vizyon2027 product. Renaming these to AETHRION Guard, AETHRION Support and AETHRION AI is safer than deleting them without dependency tracing. If the owner explicitly wants those capabilities removed rather than renamed, that requires a separate removal plan and confirmation because it changes product functionality.
