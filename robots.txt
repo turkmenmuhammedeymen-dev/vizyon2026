@@ -1,3 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /aethrion-project-audit.html
+Disallow: /paylasim.html
+Disallow: /offline.html
+Disallow: /back4app/
+Disallow: /tests/
+Disallow: /yedek/
 Sitemap: https://www.aethrion.dev/sitemap.xml
