@@ -8488,7 +8488,9 @@ Parse.Cloud.define("createPoll", async function (request) {
     poll.set('is_active', true);
     await poll.save(null, { useMasterKey: true });
 
-    /* Yeni kayıt en güncel aktif ankettir; eski aktif kayıtları artık kapat. */
+    /* En fazla 5 aktif anket: en yeni 4 eskisi açık kalır, daha eskiler kapanır. */
+    previousPolls.sort(function (a, b) { return b.createdAt - a.createdAt; });
+    previousPolls = previousPolls.slice(4);
     for (var i = 0; i < previousPolls.length; i++) {
         try {
             previousPolls[i].set('is_active', false);
@@ -8533,10 +8535,17 @@ Parse.Cloud.define("votePoll", async function (request) {
     var optionIndex = Number(request.params.optionIndex);
     if (!Number.isInteger(optionIndex)) throw new Error('Geçersiz seçenek!');
 
-    var query = new Parse.Query(Poll);
-    query.equalTo('is_active', true);
-    query.descending('createdAt');
-    var poll = await query.first({ useMasterKey: true });
+    var poll;
+    var votePollId = String(request.params.pollId || '').trim();
+    if (votePollId) {
+        try { poll = await new Parse.Query(Poll).get(votePollId, { useMasterKey: true }); } catch (e) { poll = null; }
+        if (poll && poll.get('is_active') !== true) poll = null;
+    } else {
+        var query = new Parse.Query(Poll);
+        query.equalTo('is_active', true);
+        query.descending('createdAt');
+        poll = await query.first({ useMasterKey: true });
+    }
     if (!poll) throw new Error('Aktif anket yok!');
     var endDate = poll.get('end_date');
     if (endDate && new Date(endDate) < new Date()) {
@@ -13114,6 +13123,13 @@ try {
     });
 } catch (suiteLoadError) {
     console.error('[AETHRION Suite] yüklenemedi:', String(suiteLoadError && suiteLoadError.message || suiteLoadError));
+}
+
+// AETHRION Secure (oturum/cihaz yönetimi, iki adımlı doğrulama, çoklu anket listesi)
+try {
+    require('./aethrion-secure.js')({ enforceRateLimitStrict: enforceRateLimitStrict, rateLimitKey: _aethrionRateLimitKey });
+} catch (secureLoadError) {
+    console.error('[AETHRION Secure] yüklenemedi:', String(secureLoadError && secureLoadError.message || secureLoadError));
 }
 
 // AETHRION Extras (belge sohbeti, paylaşım, özet, takip, davet, sunum vb.) — Suite'e bağlıdır.

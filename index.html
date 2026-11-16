@@ -122,7 +122,7 @@
         "@id": "https://www.aethrion.dev/#app"
       },
       "inLanguage": "tr-TR",
-      "dateModified": "2026-11-10"
+      "dateModified": "2026-11-16"
     },
     {
       "@type": "SoftwareApplication",
@@ -151,7 +151,13 @@
         "Privacy-aware diagnostics and log redaction",
         "AETHRION Academy and learning resources",
         "Job listings and productivity workflows",
-        "Account registration, sign-in and account verification"
+        "Account registration, sign-in and account verification",
+        "Announcements with unread badges on the home screen",
+        "Multiple concurrent polls, voting and past poll results",
+        "Two-factor authentication (TOTP) with one-time backup codes",
+        "Active session and device list with remote sign-out",
+        "Role-based home screen shortcuts for members, admins and founders",
+        "Desktop agent with windowed voice assistant (Python package available)"
       ],
       "dateModified": "2026-11-10"
     }
@@ -1023,6 +1029,9 @@
             <div class="feature-card"><div class="feature-icon">📧</div><div class="feature-title">Google + Facebook Giriş</div><p class="feature-desc">Google veya Facebook ile giriş yap, profil tamamla ekranında ad + şifre + kurtarma maili belirle. Artık sosyal medya olmadan da mail/şifre ile giriş yapabilirsin.</p></div>
 
             <div class="feature-card"><div class="feature-icon">🛡️</div><div class="feature-title">Ebeveyn Kontrolü</div><p class="feature-desc">Hesap askıya alma, günlük/haftalık/aylık limitler, özellik kontrolleri, canlı takip, oturum geçmişi, haftalık rapor.</p></div>
+            <div class="feature-card"><div class="feature-icon">📢</div><div class="feature-title">Duyurular ve Anketler</div><p class="feature-desc">Kurucu ve yöneticilerin duyurularını ana ekranda gör, okunmamış rozetiyle kaçırma. Aynı anda birden fazla aktif anket, oy ver, biten anketlerin sonuçlarını incele.</p></div>
+            <div class="feature-card"><div class="feature-icon">🔐</div><div class="feature-title">İki Adımlı Doğrulama ve Oturum Yönetimi</div><p class="feature-desc">Authenticator uygulamasıyla ikinci doğrulama kodu, tek kullanımlık yedek kodlar. Giriş yaptığın cihazları gör, tanımadığın oturumu uzaktan sonlandır.</p></div>
+            <div class="feature-card"><div class="feature-icon">⚡</div><div class="feature-title">Rütbeye Özel Kısayollar</div><p class="feature-desc">Kurucu, yönetici ve üye için ana ekranda sana göre dizilen hızlı erişim düğmeleri; en çok kullandığın özellikler öne çıkar.</p></div>
 
             <div class="feature-card"><div class="feature-icon">🔥</div><div class="feature-title">Günlük Seri (Streak)</div><p class="feature-desc">Her gün ödül al, seriyi devam ettir. 30. günde 2000 puana kadar katlanan ödüller. E-posta hatırlatması.</p></div>
 
@@ -3562,7 +3571,7 @@ def root():
     <!-- aethrion-experience.js is bundled in app.js; do not load a second event/splash controller. -->
     <!-- aethrion-auth-recovery.js is bundled in app.js; keep a single auth click dispatcher. -->
     <!-- Core application actions must load before menu/auth enhancements. -->
-    <script defer src="./aethrion-core.js?v=20261107-shared-ai-quota2"></script>
+    <script defer src="./aethrion-core.js?v=20261107-shared-ai-quota2x"></script>
     <script defer src="./app.js?v=20261112-session-isolation1"></script>
     <script defer src="./aethrion-referral-leaderboard.js?v=20261103-leaderboardfix1"></script>
     <!-- Full-screen AI/Coach/Agents workspaces open in-page instead of redirecting away from the home experience. -->
@@ -3571,7 +3580,8 @@ def root():
 <script defer src="./aethrion-jarvis.js?v=20261108-realtime-transcription2"></script>
 <script defer src="./aethrion-qr.js?v=20261108-qr1"></script>
 <script defer src="./aethrion-net.js?v=20261116-net2"></script>
-<script defer src="./aethrion-home-news.js?v=20261116-hn1"></script>
+<script defer src="./aethrion-home-news.js?v=20261116-hn2"></script>
+<script defer src="./aethrion-security.js?v=20261116-sec1"></script>
 <script defer src="./aethrion-voice.js?v=20261115-voice1"></script>
 <script defer src="./aethrion-jarvis-live.js?v=20261112-session-token-explicit1"></script>
 <script defer src="./aethrion-connectors.js?v=20261109-conn2"></script>
