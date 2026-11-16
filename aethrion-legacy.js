@@ -2587,7 +2587,6 @@ try{ if(typeof window.FEATURE_LIST==="undefined") window.FEATURE_LIST=[
     { group: 'CREATE', icon: '🎬', name: 'Video Editör', desc: 'Timeline + trim + overlay', action: 'openVideoEditor', color: 'ember' },
     { group: 'CREATE', icon: '🎥', name: 'Video Stüdyosu', desc: 'Senaryo + Reels + Analiz', action: 'openVideoStudio', color: 'ember' },
     { group: 'CREATE', icon: '🎨', name: 'Görsel Üret', desc: 'FLUX + Stable Diffusion', action: 'scrollToImageGen', color: 'purple' },
-    { group: 'CREATE', icon: '🖼️', name: 'Pexels GIF Ara', desc: 'Giphy GIF picker', action: 'openGifPicker', color: 'pink' },
     { group: 'PLATFORM', icon: '💼', name: 'İş İlanları Mağazası', desc: 'İlan ver, iş kabul et', action: 'openJobMarket', color: 'gold' },
     { group: 'PLATFORM', icon: '🛒', name: 'A27 Puan Mağazası', desc: 'Kazan, harca, takas', action: 'openMarket', color: 'gold' },
     { group: 'PLATFORM', icon: '👥', name: 'Aethrion Community', desc: 'Takım + ortak proje', action: 'toggleTeamPage', color: 'platinum' },

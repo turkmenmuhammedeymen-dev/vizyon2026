@@ -37,3 +37,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Browser smoke test
         run: node tests/browser/suite-smoke.js
+      - name: Theme smoke test
+        run: node tests/browser/theme-smoke.js
