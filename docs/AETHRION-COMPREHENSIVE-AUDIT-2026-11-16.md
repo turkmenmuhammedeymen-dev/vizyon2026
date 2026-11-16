@@ -183,4 +183,4 @@ These checks are evidence only for the checks implemented by those workflows. Th
 
 ## Legacy feature labels needing product-owner decision
 
-The current active pages still contain legacy labels for **Vizyon Devriye**, **Vizyon Destek**, and internal `vizyonAl*` panel/function identifiers. Their references are used as moderation/support/AI panel concepts, not proven to be an isolated unused Vizyon2027 product. Renaming these to AETHRION Guard, AETHRION Support and AETHRION AI is safer than deleting them without dependency tracing. If the owner explicitly wants those capabilities removed rather than renamed, that requires a separate removal plan and confirmation because it changes product functionality.
+The active product labels have now been migrated: **AETHRION Guard** and **AETHRION Support** retain the original moderation/support capabilities. The new `@aethrionsupport` command is accepted alongside the legacy `@vizyondestek` alias for compatibility. Internal `vizyonAl*` identifiers and persisted `V27ApiKey`/`V27KeyReveal` storage names remain only where required to preserve existing clients and user data; they are not user-facing product labels.

@@ -5731,7 +5731,7 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
     var lowerCommand = command.toLowerCase();
 
     // Offline tetikleyiciler
-    var offlineTriggers = ['@aethrion destek the offline', '@aethrion ai the offline', '@vizyondestektheoffline', '@vizyonaltheoffline', 'aethrion ai the offline', 'aethrion destek the offline', 'vizyonal the offline', 'vizyondestek the offline'];
+    var offlineTriggers = ['@aethrion destek the offline', '@aethrion ai the offline', '@aethrionsupporttheoffline', '@vizyondestektheoffline', '@aethriontheoffline', '@vizyonaltheoffline', 'aethrion the offline', 'aethrion ai the offline', 'aethrion destek the offline', 'aethrionsupport the offline', 'vizyonal the offline', 'vizyondestek the offline'];
     for (var oi = 0; oi < offlineTriggers.length; oi++) {
         if (lowerCommand.indexOf(offlineTriggers[oi]) !== -1) { isOfflineCommand = true; break; }
     }
@@ -5758,7 +5758,7 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
         }
 
         // AETHRION Destek tetikleyiciler
-        var supportTriggers = ['@aethrion destek', 'aethrion destek', '@vizyondestek', 'vizyon destek', 'vizyondetsek', 'vizyondestek'];
+        var supportTriggers = ['@aethrionsupport', 'aethrionsupport', '@aethrion destek', 'aethrion destek', '@vizyondestek', 'vizyon destek', 'vizyondetsek', 'vizyondestek'];
         for (var si = 0; si < supportTriggers.length; si++) {
             if (lowerCommand.indexOf(supportTriggers[si]) !== -1) {
                 isSupportCommand = true;
@@ -5886,7 +5886,7 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
                     'AETHRION sitesi hakkında bilgi: ' + siteContent.substring(0, 2000) + '\n\n' +
                     'Kurallar:\n' +
                     '- Kısa, net ve DIRECT cevap ver. Uzatma.\n' +
-                    '- "Vizyon Destek:" diye başlama, doğrudan cevabı yaz.\n' +
+                    '- "AETHRION Support:" diye başlama, doğrudan cevabı yaz.\n' +
                     '- Resmi ve saygılı ol.\n' +
                     '- Cevabın 3 cümleyi geçmesin.';
 
@@ -5902,7 +5902,7 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
                 await msgSupport.save(null, { useMasterKey: true });
                 return { success: true };
             } catch (e) {
-                console.error('Vizyon Destek hatası:', e);
+                console.error('AETHRION Support hatası:', e);
                 var msgErr = new TeamMessage();
                 msgErr.set("team_id", teamId);
                 msgErr.set("user_email", 'system@aethrion.dev');
