@@ -101,7 +101,7 @@
           'AETHRION JARVIS task-assistant mode and task planning',
           'Browser-supported voice input using speech recognition where available',
           'Speech output using browser text-to-speech where available',
-          'AI model catalogue and A27 API documentation',
+          'AI model catalogue and AETHRION API documentation',
           'AI modes including normal chat, deep-thinking, agent and coding modes where available',
           'Screen reading and screen-related assistant tools where enabled',
           'File analysis and presentation-related workflows where available',

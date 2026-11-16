@@ -46,12 +46,12 @@
       label: 'AETHRION · BANA ÖĞRET'
     },
     {
-      title: 'A27 API ve geliştirici belgeleri',
-      text: 'A27 API sayfası geliştirici dokümantasyonunu sunar. Kimlik doğrulama, erişim izinleri ve kullanım limitlerini inceleyin; gizli anahtarları herkese açık kodlarda paylaşmayın.',
+      title: 'AETHRION API ve geliştirici belgeleri',
+      text: 'AETHRION API sayfası geliştirici dokümantasyonunu sunar. Kimlik doğrulama, erişim izinleri ve kullanım limitlerini inceleyin; gizli anahtarları herkese açık kodlarda paylaşmayın.',
       caption: 'Geliştirici belgeleriyle entegrasyon dünyasını keşfedin.',
-      voice: 'Geliştiriciler için A27 API belgeleri ayrı bir sayfada bulunur. Entegrasyonları kullanmadan önce kimlik doğrulama, kullanım limitleri ve güvenlik kurallarını dikkatle okuyun. Gizli anahtarlarınızı asla herkese açık kodlarda paylaşmayın.',
+      voice: 'Geliştiriciler için AETHRION API belgeleri ayrı bir sayfada bulunur. Entegrasyonları kullanmadan önce kimlik doğrulama, kullanım limitleri ve güvenlik kurallarını dikkatle okuyun. Gizli anahtarlarınızı asla herkese açık kodlarda paylaşmayın.',
       url: './api.html',
-      label: 'A27 API · GELİŞTİRİCİ BELGELERİ'
+      label: 'AETHRION API · GELİŞTİRİCİ BELGELERİ'
     }
   ];
 

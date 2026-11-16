@@ -185,7 +185,7 @@ The archive-to-current comparison uses exact names as discovery signals, not as 
 - Dashboard AI send, notification drawer and parent/security settings are installed by `aethrion-core.js`; the dashboard sender forwards into the canonical `vzInput` / `sendVizyonAlMessage` path.
 - Full AI panel, AETHRION Al/Vizyon Al panel and full-screen voice panel are routed by `aethrion-home-workspace.js`.
 - Market and contest functions are implemented in `aethrion-market-contest.js`; video editor/studio functions are in `aethrion-video-editor.js`.
-- Legacy V27/A27 quick-create and reveal functions have been superseded by the dedicated `aethrion-developer.html` + `aethrion-developer.js` flow: authenticated key creation, scoped permissions, one-time plaintext display, revocation, quota display and API test.
+- Legacy API key storage and Cloud Function names remain compatibility adapters for existing records and older clients; new UI uses the canonical AETHRION API functions and dedicated developer flow: authenticated key creation, scoped permissions, one-time plaintext display, revocation, quota display and API test.
 - Parent/security settings route to `hesap-ve-oturum-guvenligi.html`; the page includes session/security and parent-control content. Coach history/share flows are in `aethrion-coach.js`.
 - JARVIS voice, speech and screen interactions are implemented in `aethrion-jarvis.js` and its authenticated Cloud Code endpoints; old `initJarvis`/screen helper names are not the current lifecycle API.
 

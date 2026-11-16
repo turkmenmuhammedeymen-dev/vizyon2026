@@ -5,7 +5,7 @@
 // ✅ BACK4APP UYUMLU (Parse Server Standard + Node.js)
 // ✅ OTOMATİK SCHEMA (Tüm sınıflar/kolonlar initSchemas'ta)
 // ✅ 28 AI MODELİ (13 Ollama + 7 NVIDIA NIM + 8 Bulut API)
-// ✅ A27 API ANAHTAR SİSTEMİ (AES-256-GCM)
+// ✅ AETHRION API ANAHTAR SİSTEMİ (AES-256-GCM)
 // ✅ AETHRION KOÇ ASİSTANI
 // ✅ AETHRION AI PANELİ (4 mod + ekran + sesli + dosya + sunum)
 // ✅ MODERATÖR / TASARIMCI RÜTBESİ
@@ -398,6 +398,10 @@ var UserApiKey = Parse.Object.extend("UserApiKey");
 var ContestParticipant = Parse.Object.extend("ContestParticipant");
 var ContestProject = Parse.Object.extend("ContestProject");
 var ContestWinner = Parse.Object.extend("ContestWinner");
+// Persisted Parse classes "V27ApiKey" and "V27KeyReveal" are retained as
+// storage-compatibility names. Existing user keys/reveal records live in these
+// classes; renaming them requires an explicit data migration and rollback plan.
+// Public/UI-facing names and newly generated key prefixes use AETHRION.
 var V27ApiKey = Parse.Object.extend("V27ApiKey");
 var KocConversation = Parse.Object.extend("KocConversation");
 var KocUsage = Parse.Object.extend("KocUsage");
@@ -838,7 +842,7 @@ async function getSiteContent() {
         return siteContentCache;
     }
     try {
-        var baseUrl = 'https://vizyon2026.vercel.app';
+        var baseUrl = 'https://www.aethrion.dev';
         var pages = ['/', '/bana-ogret.html', '/hakkimizda.html', '/vizyon-ai.html', '/gizlilik.html', '/kullanici-sozlesmesi.html'];
         var fullText = '';
         var rawHtml = '';
@@ -1027,7 +1031,7 @@ Parse.Cloud.define("initSchemas", async function (request) {
         "JarvisMemory": ["user_id", "scope", "project_id", "memory_key", "encrypted_value", "source", "created_at", "updated_at", "expires_at"],
         // ✅ [YENİ] İş İlanları Mağazası
         "JobListing": ["job_number", "title", "owner_email", "owner_name", "job_type", "description", "salary", "payment_method", "image_url", "status", "accepted_by", "accepted_at", "views", "is_active"],
-        // ✅ [YENİ] AETHRION AI üzerinden oluşturulan V27 key'lerin güvenli tek-seferlik gösterimi
+        // ✅ [YENİ] AETHRION AI üzerinden oluşturulan AETHRION API key'lerin güvenli tek-seferlik gösterimi
         "V27KeyReveal": ["user_email", "key_id", "plain_key", "key_name", "reveal_token", "expires_at"]
     };
 
@@ -1750,7 +1754,7 @@ Parse.Cloud.define("shareConversation", async function (request) {
     var shareId = Math.random().toString(36).substring(2, 12);
     conv.set('shareId', shareId);
     await conv.save(null, { useMasterKey: true });
-    var shareUrl = 'https://vizyon2026.vercel.app/share.html?id=' + shareId;
+    var shareUrl = 'https://www.aethrion.dev/share.html?id=' + shareId;
     return { success: true, shareUrl: shareUrl, shareId: shareId, passwordRequired: false };
 });
 
@@ -1814,7 +1818,7 @@ Parse.Cloud.define("sendAIMessage", async function (request) {
     if (!user) throw new Error('Giriş yapmalısınız!');
     var conversationId = request.params.conversationId;
     var text = request.params.text;
-    var fromEmail = request.params.fromEmail || 'system@vizyon2027.com';
+    var fromEmail = request.params.fromEmail || 'system@aethrion.dev';
     var fromName = request.params.fromName || '🧠 AETHRION AI';
     if (!conversationId) throw new Error('Konuşma ID gerekli!');
     if (!text) throw new Error('Mesaj metni gerekli!');
@@ -1944,7 +1948,7 @@ Parse.Cloud.define("callOpenRouter", async function (request) {
             headers: {
                 'Authorization': 'Bearer ' + key,
                 'Content-Type': 'application/json',
-                'HTTP-Referer': 'https://vizyon2026.vercel.app',
+                'HTTP-Referer': 'https://www.aethrion.dev',
                 'X-Title': 'AETHRION'
             },
             body: JSON.stringify({
@@ -2360,7 +2364,7 @@ async function callCustomAIWithSingleKey(keyName, rawValue, prompt) {
     } else if (lname.indexOf('openrouter') !== -1 || lname.indexOf('router') !== -1) {
         targetUrl = 'https://openrouter.ai/api/v1/chat/completions';
         model = 'meta-llama/llama-3.1-8b-instruct:free';
-        customHeaders['HTTP-Referer'] = 'https://vizyon2026.vercel.app';
+        customHeaders['HTTP-Referer'] = 'https://www.aethrion.dev';
         customHeaders['X-Title'] = 'AETHRION';
         requestBody = { model: model, messages: [{ role: 'user', content: prompt }], temperature: 0.7, max_tokens: 1000 };
     } else if (lname.indexOf('cohere') !== -1) {
@@ -3130,7 +3134,7 @@ Parse.Cloud.define("getSiteInfoForVizyonAl", async function (request) {
             version: 'v7.10.0',
             features: [
                 '21 farklı AI modeli (13 Ollama + 8 bulut)',
-                'A27 API anahtarı sistemi',
+                'AETHRION API anahtarı sistemi',
                 'AETHRION Koç Asistanı',
                 'AETHRION AI Paneli (4 mod)',
                 'Sesli Sohbet',
@@ -3614,7 +3618,7 @@ function _aethrionOpsRequireStaff(request) {
 }
 
 async function _aethrionOpsHealthProbe() {
-    var base = 'https://vizyon2026.vercel.app/';
+    var base = 'https://www.aethrion.dev/';
     var pages = await Promise.all(AETHRION_OPS_PROBE_PAGES.map(async function (page) {
         var t0 = Date.now();
         try {
@@ -4607,9 +4611,9 @@ Parse.Cloud.define("toggleVizyonSupport", async function (request) {
 //     - getUserApiKeyValue, deleteUserApiKey
 //     - updateUserApiKey, setApiPassword, verifyApiPassword
 //
-// 35. A27 API ANAHTAR SİSTEMİ (FULL)
-//     - getV27ApiKeyLimit, durationToMs, durationLabel
-//     - generateV27KeyString, maskV27Key
+// 35. AETHRION API ANAHTAR SİSTEMİ (FULL)
+//     - getAethrionApiKeyLimit, durationToMs, durationLabel
+//     - generateAethrionKeyString, maskAethrionKey
 //     - createV27ApiKey, getMyV27ApiKeys
 //     - revokeV27ApiKey, validateV27ApiKey
 //     - v27ApiChat, v27ApiRest
@@ -4672,7 +4676,7 @@ console.log('🇹🇷 AETHRION v7.10.0 — BÖLÜM 1 AKTİF (Back4App)');
 // ================================================================
 // BÖLÜM 2 BAŞLANGICI
 // ================================================================
-// ADMIN GİRİŞLERİ + FACEBOOK + TAKIM FULL + KOÇ FULL + V27 API FULL
+// ADMIN GİRİŞLERİ + FACEBOOK + TAKIM FULL + KOÇ FULL + AETHRION API FULL
 // + MODERATÖR + EBEVEYN + YARIŞMA + ANKET + BLOG + TÜM JOB'LAR
 // ================================================================
 
@@ -4716,7 +4720,7 @@ Parse.Cloud.define("initAdminUsers", async function (request) {
             admin0.set('recovery_email', founderEmail);
             admin0.set('points', 0);
             admin0.set('level', 'Çaylak');
-            admin0.set('referral_code', 'V27-EYME-1144');
+            admin0.set('referral_code', 'AETHRION-EYME-1144');
             await admin0.save(null, { useMasterKey: true });
         }
 
@@ -5569,7 +5573,7 @@ Parse.Cloud.define("handleRequest", async function (request) {
     await inboxMsg.save(null, { useMasterKey: true });
 
     var notify = new Inbox();
-    notify.set('sender_email', 'system@vizyon2027.com');
+    notify.set('sender_email', 'system@aethrion.dev');
     notify.set('receiver_email', inboxMsg.get('sender_email'));
     notify.set('type', 'notification');
     notify.set('message', '✅ ' + user.get('email') + ' teklifi kabul etti!');
@@ -5722,7 +5726,7 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
     var isVizyonCommand = false;
     var isSupportCommand = false;
     var isOfflineCommand = false;
-    var isV27Command = false;
+    var isAethrionApiCommand = false;
     var command = message || '';
     var lowerCommand = command.toLowerCase();
 
@@ -5733,12 +5737,12 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
     }
 
     if (!isOfflineCommand) {
-        // A27 API tetikleyiciler
-        var v27Triggers = ['@a27', 'a27 api', 'aethrion api', '@v27', 'v27 api', 'vizyon api'];
-        for (var v27i = 0; v27i < v27Triggers.length; v27i++) {
-            if (lowerCommand.indexOf(v27Triggers[v27i]) !== -1) {
-                isV27Command = true;
-                command = command.replace(new RegExp(v27Triggers[v27i], 'gi'), '').trim();
+        // AETHRION API tetikleyiciler
+        var aethrionApiTriggers = ['@aethrionapi', 'aethrion api', 'aethrion api anahtarı', 'api anahtarı'];
+        for (var aethrionApiTriggerIndex = 0; aethrionApiTriggerIndex < aethrionApiTriggers.length; aethrionApiTriggerIndex++) {
+            if (lowerCommand.indexOf(aethrionApiTriggers[aethrionApiTriggerIndex]) !== -1) {
+                isAethrionApiCommand = true;
+                command = command.replace(new RegExp(aethrionApiTriggers[aethrionApiTriggerIndex], 'gi'), '').trim();
                 break;
             }
         }
@@ -5787,7 +5791,7 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
     if (isOfflineCommand) {
         var msgOff = new TeamMessage();
         msgOff.set("team_id", teamId);
-        msgOff.set("user_email", 'system@vizyon2027.com');
+        msgOff.set("user_email", 'system@aethrion.dev');
         msgOff.set("user_name", '🧠 AETHRION AI');
         msgOff.set("message", '🧠 AETHRION AI: Anladım, sohbetten ayrılıyorum. Beni tekrar çağırmak için @AETHRION AI veya @AETHRION DESTEK yazabilirsiniz. 👋');
         msgOff.set("deleted", false);
@@ -5797,14 +5801,14 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
         return { success: true };
     }
 
-    // A27 API KOMUTU
-    if (isV27Command) {
-        var msgV27 = new TeamMessage();
-        msgV27.set("team_id", teamId);
-        msgV27.set("user_email", 'system@vizyon2027.com');
-        msgV27.set("user_name", '🔑 A27 API DESTEK');
-        msgV27.set("message", '🔑 **A27 API Anahtarı Bilgisi**\n\n' +
-            'A27 API anahtarı oluşturmak için:\n' +
+    // AETHRION API KOMUTU
+    if (isAethrionApiCommand) {
+        var msgAethrionApi = new TeamMessage();
+        msgAethrionApi.set("team_id", teamId);
+        msgAethrionApi.set("user_email", 'system@aethrion.dev');
+        msgAethrionApi.set("user_name", '🔑 AETHRION API DESTEK');
+        msgAethrionApi.set("message", '🔑 **AETHRION API Anahtarı Bilgisi**\n\n' +
+            'AETHRION API anahtarı oluşturmak için:\n' +
             '1. Dashboard\'a gidin\n' +
             '2. "AETHRION Yapay Zekasının API Anahtarı" bölümünü bulun\n' +
             '3. "Anahtarını Al" butonuna tıklayın\n' +
@@ -5815,11 +5819,11 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
             '• Takım Paketi: 100 anahtar\n' +
             '• Pro Paket: 20 anahtar\n' +
             '• Ücretsiz Üye: 2 anahtar\n\n' +
-            'Anahtarınızı V27_API_KEY başlığı ile kullanabilirsiniz.');
-        msgV27.set("deleted", false);
-        msgV27.set("deleted_by_founder", false);
-        msgV27.set("edited", false);
-        await msgV27.save(null, { useMasterKey: true });
+            'Anahtarınızı AETHRION_API_KEY başlığı ile kullanabilirsiniz.');
+        msgAethrionApi.set("deleted", false);
+        msgAethrionApi.set("deleted_by_founder", false);
+        msgAethrionApi.set("edited", false);
+        await msgAethrionApi.save(null, { useMasterKey: true });
         return { success: true };
     }
 
@@ -5859,7 +5863,7 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
                 if (isGreeting) {
                     var msgGreet = new TeamMessage();
                     msgGreet.set("team_id", teamId);
-                    msgGreet.set("user_email", 'system@vizyon2027.com');
+                    msgGreet.set("user_email", 'system@aethrion.dev');
                     msgGreet.set("user_name", '🧠 AETHRION DESTEK');
                     msgGreet.set("message", '🧠 AETHRION DESTEK: Merhaba! Ben AETHRION Destek. Size nasıl yardımcı olabilirim?');
                     await msgGreet.save(null, { useMasterKey: true });
@@ -5869,7 +5873,7 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
                 if (!isSupportRelated) {
                     var msgNoSupport = new TeamMessage();
                     msgNoSupport.set("team_id", teamId);
-                    msgNoSupport.set("user_email", 'system@vizyon2027.com');
+                    msgNoSupport.set("user_email", 'system@aethrion.dev');
                     msgNoSupport.set("user_name", '🧠 AETHRION DESTEK');
                     msgNoSupport.set("message", '🧠 AETHRION DESTEK: Bu konuda yetkim yok. Ben sadece AETHRION sitesi hakkında yardım, destek, şikayet ve öneriler için buradayım. Diğer konular için lütfen @AETHRION AI yazarak tekrar sorun. 🙏');
                     await msgNoSupport.save(null, { useMasterKey: true });
@@ -5892,7 +5896,7 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
 
                 var msgSupport = new TeamMessage();
                 msgSupport.set("team_id", teamId);
-                msgSupport.set("user_email", 'system@vizyon2027.com');
+                msgSupport.set("user_email", 'system@aethrion.dev');
                 msgSupport.set("user_name", '🧠 AETHRION DESTEK');
                 msgSupport.set("message", '🧠 AETHRION DESTEK: ' + reply);
                 await msgSupport.save(null, { useMasterKey: true });
@@ -5901,7 +5905,7 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
                 console.error('Vizyon Destek hatası:', e);
                 var msgErr = new TeamMessage();
                 msgErr.set("team_id", teamId);
-                msgErr.set("user_email", 'system@vizyon2027.com');
+                msgErr.set("user_email", 'system@aethrion.dev');
                 msgErr.set("user_name", '🧠 AETHRION DESTEK');
                 msgErr.set("message", '🧠 AETHRION DESTEK: Şu anda teknik bir sorun nedeniyle cevap veremiyorum.');
                 await msgErr.save(null, { useMasterKey: true });
@@ -5923,7 +5927,7 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
 
                 var msgAI = new TeamMessage();
                 msgAI.set("team_id", teamId);
-                msgAI.set("user_email", 'system@vizyon2027.com');
+                msgAI.set("user_email", 'system@aethrion.dev');
                 msgAI.set("user_name", '🧠 AETHRION AI');
                 msgAI.set("message", '🧠 AETHRION AI: ' + reply2);
                 await msgAI.save(null, { useMasterKey: true });
@@ -5932,7 +5936,7 @@ Parse.Cloud.define("sendTeamMessage", async function (request) {
                 console.error('AETHRION AI hatası:', e);
                 var msgAIErr = new TeamMessage();
                 msgAIErr.set("team_id", teamId);
-                msgAIErr.set("user_email", 'system@vizyon2027.com');
+                msgAIErr.set("user_email", 'system@aethrion.dev');
                 msgAIErr.set("user_name", '🧠 AETHRION AI');
                 msgAIErr.set("message", '🧠 AETHRION AI: Üzgünüm, şu anda size cevap veremiyorum.');
                 await msgAIErr.save(null, { useMasterKey: true });
@@ -5976,7 +5980,7 @@ Parse.Cloud.define("deleteTeamMessage", async function (request) {
     if (deleteRole === 'viewer' && !isOwner && !isManager && !isFounder && !isModerator) throw new Error('Görüntüleyici rolü mesaj silemez.');
 
     if (!isMyMessage && !isOwner && !isManager && !isFounder && !isModerator && !isTeamAdmin) throw new Error('Bu mesajı silme yetkiniz yok!');
-    if (msg.get('user_email') === 'system@vizyon2027.com' && !isVizyonFounder) throw new Error('Sistem mesajlarını sadece kurucu silebilir!');
+    if (msg.get('user_email') === 'system@aethrion.dev' && !isVizyonFounder) throw new Error('Sistem mesajlarını sadece kurucu silebilir!');
 
     msg.set('deleted', true);
     msg.set('deleted_by', user.get('email'));
@@ -6326,7 +6330,7 @@ Parse.Cloud.define("transferOwnership", async function (request) {
     await team.save(null, { useMasterKey: true });
 
     var inbox = new Inbox();
-    inbox.set("sender_email", 'system@vizyon2027.com');
+    inbox.set("sender_email", 'system@aethrion.dev');
     inbox.set("receiver_email", targetEmail);
     inbox.set("type", "notification");
     inbox.set("message", '👑 ' + user.get('name') + ' size ' + team.get('name') + ' takımının sahipliğini devretti.');
@@ -6354,7 +6358,7 @@ Parse.Cloud.define("closeTeam", async function (request) {
     for (var ci = 0; ci < members.length; ci++) {
         var email = members[ci].get('user_email');
         var inbox = new Inbox();
-        inbox.set("sender_email", 'system@vizyon2027.com');
+        inbox.set("sender_email", 'system@aethrion.dev');
         inbox.set("receiver_email", email);
         inbox.set("type", "notification");
         inbox.set("message", '🚫 ' + team.get('name') + ' (' + team.get('teamCode') + ') takımı kapatıldı.');
@@ -6461,7 +6465,7 @@ Parse.Cloud.define("forceCloseTeam", async function (request) {
     for (var ci = 0; ci < members.length; ci++) {
         var email = members[ci].get('user_email');
         var inbox = new Inbox();
-        inbox.set("sender_email", 'system@vizyon2027.com');
+        inbox.set("sender_email", 'system@aethrion.dev');
         inbox.set("receiver_email", email);
         inbox.set("type", "notification");
         inbox.set("message", '🚫 ' + team.get('name') + ' takımı Vizyon Kurucu tarafından kapatıldı.');
@@ -6816,7 +6820,7 @@ Parse.Cloud.define("kocChat", async function (request) {
     try {
         var userMsg = new Message();
         userMsg.set('from_email', user.get('email'));
-        userMsg.set('to_email', 'system@vizyon2027.com');
+        userMsg.set('to_email', 'system@aethrion.dev');
         userMsg.set('conversationId', conv.id);
         userMsg.set('text', message.trim());
         userMsg.set('is_read', true);
@@ -6824,7 +6828,7 @@ Parse.Cloud.define("kocChat", async function (request) {
         await userMsg.save(null, { useMasterKey: true });
 
         var coachMsg = new Message();
-        coachMsg.set('from_email', 'system@vizyon2027.com');
+        coachMsg.set('from_email', 'system@aethrion.dev');
         coachMsg.set('to_email', user.get('email'));
         coachMsg.set('conversationId', conv.id);
         coachMsg.set('text', reply);
@@ -6981,7 +6985,7 @@ Parse.Cloud.define("shareKocConversation", async function (request) {
     conv.set('is_shared', true);
     await conv.save(null, { useMasterKey: true });
 
-    var shareUrl = 'https://vizyon2026.vercel.app/share.html?id=' + shareId + '&password_required=1';
+    var shareUrl = 'https://www.aethrion.dev/share.html?id=' + shareId + '&password_required=1';
     console.log('🔒 Koç sohbeti paylaşıldı:', user.get('email'), '→', shareId);
 
     return { success: true, shareId: shareId, shareUrl: shareUrl, message: 'Paylaşım linki oluşturuldu.' };
@@ -7030,7 +7034,7 @@ Parse.Cloud.define("getSharedKocConversation", async function (request) {
 
     var userName = conv.get('user_name') || 'Kullanıcı';
     var messages = msgs.map(function (m) {
-        var isCoach = m.get('is_ai') === true || m.get('from_email') === 'system@vizyon2027.com';
+        var isCoach = m.get('is_ai') === true || m.get('from_email') === 'system@aethrion.dev';
         return {
             name: isCoach ? '🧭 AETHRION KOÇ' : userName,
             text: m.get('text') || '',
@@ -7947,7 +7951,7 @@ Parse.Cloud.define("getCourses", async function (request) {
         { id: 'sample2', title: '🧊 3D Modelleme ve Tasarım', description: 'Three.js ile 3D nesneler oluşturun.', total_lessons: 3, completed: false },
         { id: 'sample3', title: '📊 Veri Analizi ve Görselleştirme', description: 'Python ile veri analizi.', total_lessons: 5, completed: false },
         { id: 'sample4', title: '🔐 Güvenlik ve Ebeveyn Kontrolleri', description: 'Kullanıcı güvenliği ve ebeveyn ayarları.', total_lessons: 3, completed: false },
-        { id: 'sample5', title: '🔑 A27 API ile Kendi Projeni Yap', description: 'A27 API anahtarı ile uygulama geliştir.', total_lessons: 4, completed: false }
+        { id: 'sample5', title: '🔑 AETHRION API ile Kendi Projeni Yap', description: 'AETHRION API anahtarı ile uygulama geliştir.', total_lessons: 4, completed: false }
     ];
 });
 
@@ -7994,12 +7998,12 @@ Parse.Cloud.define("getCourseDetails", async function (request) {
         };
     } else if (courseId === 'sample5') {
         return {
-            id: 'sample5', title: '🔑 A27 API', description: 'A27 API anahtarı ile uygulama geliştir.',
+            id: 'sample5', title: '🔑 AETHRION API', description: 'AETHRION API anahtarı ile uygulama geliştir.',
             lessons: [
-                { id: 'l16', title: 'A27 API Anahtarı Alma', content: 'Dashboard\'dan A27 API anahtarı oluştur.', points_reward: 10 },
-                { id: 'l17', title: 'v27ApiChat Kullanımı', content: 'A27 API\'yi kendi uygulamanda kullan.', points_reward: 20 },
+                { id: 'l16', title: 'AETHRION API Anahtarı Alma', content: 'Dashboard\'dan AETHRION API anahtarı oluştur.', points_reward: 10 },
+                { id: 'l17', title: 'AETHRION API Kullanımı', content: 'AETHRION API\'yi kendi uygulamanda kullan.', points_reward: 20 },
                 { id: 'l18', title: 'Rate Limiting', content: 'Dakikada 60 istek limitini anla.', points_reward: 15 },
-                { id: 'l19', title: 'Örnek Proje', content: 'A27 API ile basit bir chatbot yap.', points_reward: 25 }
+                { id: 'l19', title: 'Örnek Proje', content: 'AETHRION API ile basit bir chatbot yap.', points_reward: 25 }
             ]
         };
     }
@@ -8081,7 +8085,7 @@ Parse.Cloud.define("getQuizQuestions", async function (request) {
         { id: 'q2', question: 'AETHRION AI kaç modeli tek çatı altında birleştirir?', options: ['7', '13', '21', '30'], points_reward: 15 },
         { id: 'q3', question: '3D model oluşturmak için hangi kütüphane kullanılır?', options: ['Three.js', 'React.js', 'Vue.js', 'Angular'], points_reward: 10 },
         { id: 'q4', question: 'Veri analizi için hangi Python kütüphanesi yaygın olarak kullanılır?', options: ['Pandas', 'NumPy', 'Matplotlib', 'Hepsi'], points_reward: 15 },
-        { id: 'q5', question: 'V27 API anahtarı ücretsiz üye için kaç adet?', options: ['0', '1', '2', '5'], points_reward: 10 }
+        { id: 'q5', question: 'AETHRION API anahtarı ücretsiz üye için kaç adet?', options: ['0', '1', '2', '5'], points_reward: 10 }
     ];
 });
 
@@ -8395,7 +8399,7 @@ async function runFinalizeContest() {
         return { success: false, message: 'Katılımcı yok.' };
     }
 
-    var rewards = ['Takım Paketi', 'Pro Paketi', '5000 V27 Mağaza Puanı'];
+    var rewards = ['Takım Paketi', 'Pro Paketi', '5000 AETHRION Puanı'];
     var winnerEmails = [];
 
     for (var i = 0; i < top3.length && i < 3; i++) {
@@ -8431,7 +8435,7 @@ async function runFinalizeContest() {
         } catch (e) { console.error('Ödül uygulanamadı:', e.message); }
 
         var inbox = new Inbox();
-        inbox.set('sender_email', 'system@vizyon2027.com');
+        inbox.set('sender_email', 'system@aethrion.dev');
         inbox.set('receiver_email', userEmail);
         inbox.set('type', 'contest_winner');
         inbox.set('status', 'done');
@@ -9121,7 +9125,7 @@ Parse.Cloud.define("generateReferralCode", async function (request) {
     if (!code) {
         var name = (user.get('name') || user.get('username') || 'KULLANICI').toUpperCase().substring(0, 4);
         var random = Math.floor(1000 + Math.random() * 9000);
-        code = 'V27-' + name + '-' + random;
+        code = 'AETHRION-' + name + '-' + random;
         user.set('referral_code', code);
         await user.save(null, { useMasterKey: true });
     }
@@ -9813,9 +9817,9 @@ Parse.Cloud.define("verifyApiPassword", async function (request) {
 });
 
 // ================================================================
-// ========== A27 API ANAHTAR SİSTEMİ (FULL) ======================
+// ========== AETHRION API ANAHTAR SİSTEMİ (FULL) ======================
 // ================================================================
-function getV27ApiKeyLimit(user) {
+function getAethrionApiKeyLimit(user) {
     var role = user.get('role');
     var plan = user.get('plan');
     if (role === 'founder' || role === 'admin' || role === 'beta' || role === 'moderator') return -1;
@@ -9843,7 +9847,7 @@ function durationLabel(duration) {
     return map[duration] || 'Bilinmiyor';
 }
 
-function generateV27KeyString() {
+function generateAethrionKeyString() {
     if (!crypto) throw new Error('crypto modülü yüklü değil!');
     var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     var parts = [];
@@ -9854,10 +9858,10 @@ function generateV27KeyString() {
         }
         parts.push(part);
     }
-    return 'V27-' + parts.join('-');
+    return 'AETHRION-' + parts.join('-');
 }
 
-function maskV27Key(key) {
+function maskAethrionKey(key) {
     if (!key || key.length < 12) return '****';
     var mid = Math.floor(key.length / 2);
     var before = key.substring(0, mid - 1).replace(/[^-]/g, '•');
@@ -9867,8 +9871,8 @@ function maskV27Key(key) {
 }
 
 // ✅ [FIX A11] Ortak çekirdek: limit kontrolü artık kayıttan SONRA da doğrulanır (race condition),
-// aşım varsa yeni kayıt geri alınır. viaVizyonAl=true ise düz anahtar dönmez (güvenli reveal akışı).
-async function _createV27ApiKeyCore(user, params, viaVizyonAl) {
+// aşım varsa yeni kayıt geri alınır. viaAethrionAI=true ise düz anahtar dönmez (güvenli reveal akışı).
+async function _createAethrionApiKeyCore(user, params, viaAethrionAI) {
     var keyName = params.keyName;
     var keyDescription = params.keyDescription || '';
     var duration = params.duration || 'unlimited';
@@ -9882,7 +9886,7 @@ async function _createV27ApiKeyCore(user, params, viaVizyonAl) {
     if (keyDescription && keyDescription.length > 150) throw new Error('Açıklama en fazla 150 karakter olabilir!');
     if (['1w', '1m', '5m', '1y', 'unlimited'].indexOf(duration) === -1) duration = 'unlimited';
 
-    var limit = getV27ApiKeyLimit(user);
+    var limit = getAethrionApiKeyLimit(user);
     if (limit === 0) throw new Error('Bu özellik size açık değil!');
 
     var _rlk = 'createV27ApiKey:' + user.get('email');
@@ -9908,9 +9912,9 @@ async function _createV27ApiKeyCore(user, params, viaVizyonAl) {
     var existingName = await nameQuery.first({ useMasterKey: true });
     if (existingName) throw new Error('Bu isimde aktif bir anahtarınız zaten var!');
 
-    var plainKey = generateV27KeyString();
+    var plainKey = generateAethrionKeyString();
     var keyHash = crypto.createHash('sha256').update(plainKey).digest('hex');
-    var keyMasked = maskV27Key(plainKey);
+    var keyMasked = maskAethrionKey(plainKey);
     var keyPrefix = plainKey.substring(0, 8);
 
     var durationMs = durationToMs(duration);
@@ -9937,12 +9941,12 @@ async function _createV27ApiKeyCore(user, params, viaVizyonAl) {
     if (limit !== -1) {
         var afterCount = await countActive();
         if (afterCount > limit) {
-            try { await record.destroy({ useMasterKey: true }); } catch (delErr) { console.warn('V27 key geri alma hatası:', delErr.message); }
+            try { await record.destroy({ useMasterKey: true }); } catch (delErr) { console.warn('AETHRION API key rollback warning:', delErr.message); }
             throw new Error('Maksimum API anahtarı sayısına ulaştınız! (' + limit + ')');
         }
     }
 
-    console.log('🔑 A27 API anahtarı oluşturuldu: ' + user.get('email') + ' → ' + keyName + (viaVizyonAl ? ' (AETHRION AI)' : ''));
+    console.log('🔑 AETHRION API anahtarı oluşturuldu: ' + user.get('email') + ' → ' + keyName + (viaAethrionAI ? ' (AETHRION AI)' : ''));
 
     var base = {
         success: true,
@@ -9954,7 +9958,7 @@ async function _createV27ApiKeyCore(user, params, viaVizyonAl) {
         expiresAt: expiresAt
     };
 
-    if (viaVizyonAl) {
+    if (viaAethrionAI) {
         // Düz anahtar sohbete/log'a GİTMEZ; kısa ömürlü tek kullanımlık reveal kaydı oluşturulur.
         var revealToken = crypto.randomBytes(24).toString('hex');
         var reveal = new Parse.Object('V27KeyReveal');
@@ -9978,14 +9982,14 @@ async function _createV27ApiKeyCore(user, params, viaVizyonAl) {
 Parse.Cloud.define("createV27ApiKey", async function (request) {
     var user = request.user;
     if (!user) throw new Error('Giriş yapmalısınız!');
-    return await _createV27ApiKeyCore(user, request.params, request.params.viaVizyonAl === true);
+    return await _createAethrionApiKeyCore(user, request.params, (request.params.viaAethrionAI === true || request.params.viaVizyonAl === true));
 });
 
 // ✅ [YENİ] AETHRION AI üzerinden anahtar oluşturma — düz değer sohbete dönmez
 Parse.Cloud.define("generateV27KeyForUser", async function (request) {
     var user = request.user;
     if (!user) throw new Error('Giriş yapmalısınız!');
-    return await _createV27ApiKeyCore(user, request.params, true);
+    return await _createAethrionApiKeyCore(user, request.params, true);
 });
 
 // ✅ [YENİ] Onay ekranında "Göster" denince anahtarı TEK SEFER verir ve kaydı siler
@@ -10021,7 +10025,7 @@ Parse.Cloud.define("getMyV27ApiKeys", async function (request) {
     var user = request.user;
     if (!user) throw new Error('Giriş yapmalısınız!');
 
-    var limit = getV27ApiKeyLimit(user);
+    var limit = getAethrionApiKeyLimit(user);
     if (limit === 0) throw new Error('Bu özellik size açık değil!');
 
     var query = new Parse.Query(V27ApiKey);
@@ -10131,9 +10135,9 @@ Parse.Cloud.define("v27ApiChat", async function (request) {
 
 Parse.Cloud.define("v27ApiRest", async function (request) {
     var apiKey = (request.headers && (
-                        request.headers['x-v27-api-key'] ||
-                        request.headers['X-V27-Api-Key'] ||
-                        request.headers['x-v27-key']
+                        request.headers['x-aethrion-api-key'] ||
+                        request.headers['X-AETHRION-Api-Key'] ||
+                        request.headers['x-aethrion-key']
                    ))
                  || request.params.apiKey
                  || request.params.v27_api_key;
@@ -10145,7 +10149,7 @@ Parse.Cloud.define("v27ApiRest", async function (request) {
 
     var lang = (request.params.lang || request.params.language || 'tr').toLowerCase();
 
-    if (!apiKey) throw new Error('API anahtarı gerekli (X-V27-Api-Key header veya apiKey body parametresi).');
+    if (!apiKey) throw new Error('API anahtarı gerekli (X-AETHRION-Api-Key header veya apiKey body parametresi).');
     if (!prompt || String(prompt).trim().length === 0) throw new Error('prompt (veya message) parametresi gerekli.');
     if (String(prompt).length > 8000) throw new Error('prompt çok uzun (max 8000 karakter).');
 
@@ -10172,7 +10176,7 @@ Parse.Cloud.define("v27ApiRest", async function (request) {
         reply = await Parse.Cloud.run('superAI', {
             _internalUserId: request.user ? request.user.id : (request.ip || request.installationId || 'internal'), prompt: fullPrompt }, { useMasterKey: true });
     } catch (e) {
-        console.error('v27ApiRest superAI hatası:', e.message);
+        console.error('aethrionApiRest superAI hatası:', e.message);
         throw new Error('AI yanıt veremedi: ' + e.message);
     }
 
@@ -10186,6 +10190,52 @@ Parse.Cloud.define("v27ApiRest", async function (request) {
         expiresAt: validation.expires_at || null,
         timestamp: new Date().toISOString()
     };
+});
+
+// ================================================================
+// AETHRION API — canonical Cloud Function names.
+// Legacy V27 function names and Parse classes remain as compatibility
+// adapters for already-issued keys, stored records and older clients.
+// New frontend/docs must use the AETHRION names below.
+// ================================================================
+Parse.Cloud.define("createAethrionApiKey", async function (request) {
+    var user = request.user;
+    if (!user) throw new Error('Giriş yapmalısınız!');
+    return await _createAethrionApiKeyCore(user, request.params || {}, request.params && (request.params.viaAethrionAI === true || request.params.viaVizyonAl === true));
+});
+Parse.Cloud.define("getMyAethrionApiKeys", async function (request) {
+    if (!request.user) throw new Error('Giriş yapmalısınız!');
+    return await Parse.Cloud.run("getMyV27ApiKeys", {}, { sessionToken: request.user.getSessionToken() });
+});
+Parse.Cloud.define("revokeAethrionApiKey", async function (request) {
+    if (!request.user) throw new Error('Giriş yapmalısınız!');
+    return await Parse.Cloud.run("revokeV27ApiKey", request.params || {}, { sessionToken: request.user.getSessionToken() });
+});
+Parse.Cloud.define("validateAethrionApiKey", async function (request) {
+    return await Parse.Cloud.run("validateV27ApiKey", request.params || {}, { useMasterKey: true });
+});
+Parse.Cloud.define("aethrionApiChat", async function (request) {
+    return await Parse.Cloud.run("v27ApiChat", request.params || {}, { useMasterKey: true });
+});
+Parse.Cloud.define("aethrionApiRest", async function (request) {
+    var headers = request.headers || {};
+    var apiKey = headers['x-aethrion-api-key'] || headers['X-AETHRION-Api-Key'] ||
+        headers['x-v27-api-key'] || headers['X-V27-Api-Key'] || headers['x-v27-key'] ||
+        request.params.apiKey || request.params.aethrion_api_key || request.params.v27_api_key;
+    if (!apiKey) throw new Error('AETHRION API anahtarı gerekli (X-AETHRION-Api-Key header).');
+    return await Parse.Cloud.run("v27ApiRest", {
+        apiKey: apiKey,
+        prompt: request.params.prompt || request.params.message || request.params.text || request.params.q,
+        lang: request.params.lang || request.params.language || 'tr'
+    }, { useMasterKey: true });
+});
+Parse.Cloud.define("generateAethrionKeyForUser", async function (request) {
+    if (!request.user) throw new Error('Giriş yapmalısınız!');
+    return await _createAethrionApiKeyCore(request.user, request.params || {}, true);
+});
+Parse.Cloud.define("revealAethrionKeyOnce", async function (request) {
+    if (!request.user) throw new Error('Giriş yapmalısınız!');
+    return await Parse.Cloud.run("revealV27KeyOnce", request.params || {}, { sessionToken: request.user.getSessionToken() });
 });
 
 // ================================================================
@@ -10590,7 +10640,7 @@ Parse.Cloud.job("refreshQuizQuestions", async function (request) {
         { question: 'AETHRION AI kaç modeli tek çatı altında birleştirir?', options: ['7', '13', '21', '30'], correct: 2, points: 15 },
         { question: '3D model oluşturmak için hangi kütüphane kullanılır?', options: ['Three.js', 'React.js', 'Vue.js', 'Angular'], correct: 0, points: 10 },
         { question: 'Veri analizi için hangi Python kütüphanesi yaygın olarak kullanılır?', options: ['Pandas', 'NumPy', 'Matplotlib', 'Hepsi'], correct: 3, points: 15 },
-        { question: 'V27 API anahtarı ücretsiz üye için kaç adet?', options: ['0', '1', '2', '5'], correct: 2, points: 10 }
+        { question: 'AETHRION API anahtarı ücretsiz üye için kaç adet?', options: ['0', '1', '2', '5'], correct: 2, points: 10 }
     ];
 
     for (var qi2 = 0; qi2 < questions.length; qi2++) {
@@ -10615,7 +10665,7 @@ Parse.Cloud.job("refreshAcademyCourses", async function (request) {
         { title: '🧊 3D Modelleme ve Tasarım', description: 'Three.js ile 3D nesneler oluşturun.', total_lessons: 3 },
         { title: '📊 Veri Analizi ve Görselleştirme', description: 'Python ile veri analizi.', total_lessons: 5 },
         { title: '🔐 Güvenlik ve Ebeveyn Kontrolleri', description: 'Kullanıcı güvenliği ve ebeveyn ayarları.', total_lessons: 3 },
-        { title: '🔑 A27 API ile Kendi Projeni Yap', description: 'A27 API anahtarı ile uygulama geliştir.', total_lessons: 4 }
+        { title: '🔑 AETHRION API ile Kendi Projeni Yap', description: 'AETHRION API anahtarı ile uygulama geliştir.', total_lessons: 4 }
     ];
 
     for (var ci = 0; ci < courseData.length; ci++) {
@@ -10778,7 +10828,7 @@ Parse.Cloud.job("vizyonPatrol", async function (request) {
         var cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
         var msgQuery = new Parse.Query(TeamMessage);
         msgQuery.greaterThan('createdAt', cutoff);
-        msgQuery.notEqualTo('user_email', 'system@vizyon2027.com');
+        msgQuery.notEqualTo('user_email', 'system@aethrion.dev');
         msgQuery.limit(500);
         var messages = await msgQuery.find({ useMasterKey: true });
 
@@ -10807,7 +10857,7 @@ Parse.Cloud.job("vizyonPatrol", async function (request) {
                     var user = await userQuery.first({ useMasterKey: true });
                     if (user) {
                         var inbox = new Inbox();
-                        inbox.set('sender_email', 'system@vizyon2027.com');
+                        inbox.set('sender_email', 'system@aethrion.dev');
                         inbox.set('receiver_email', userEmail);
                         inbox.set('type', 'patrol_warning');
                         inbox.set('message', '⚠️ AETHRION Devriye Uyarısı: ' + reason + ' tespit edildi. Lütfen topluluk kurallarına uyun.');
@@ -10818,7 +10868,7 @@ Parse.Cloud.job("vizyonPatrol", async function (request) {
                 // Log kaydet
                 try {
                     var log = new VizyonLog();
-                    log.set('user_email', 'system@vizyon2027.com');
+                    log.set('user_email', 'system@aethrion.dev');
                     log.set('user_name', '🛡️ AETHRION Devriye');
                     log.set('action', 'patrol_warning');
                     log.set('message', '⚠️ ' + reason + ' tespit edildi. Kullanıcı: ' + userEmail);
@@ -12731,7 +12781,7 @@ Parse.Cloud.define("aethrionScrubAuditPersonalData", async function (request) {
 });
 
 Parse.Cloud.define("aethrionGetApiUsage", async function (request) {
-    var apiKey = (request.headers && (request.headers["x-v27-api-key"] || request.headers["X-V27-Api-Key"])) || (request.params && request.params.apiKey);
+    var apiKey = (request.headers && (request.headers["x-aethrion-api-key"] || request.headers["X-AETHRION-Api-Key"])) || (request.params && request.params.apiKey);
     if (!apiKey || String(apiKey).length > 512) throw new Error("API anahtarı gerekli.");
     var hash = crypto.createHash("sha256").update(String(apiKey)).digest("hex");
     var query = new Parse.Query(V27ApiKey);
