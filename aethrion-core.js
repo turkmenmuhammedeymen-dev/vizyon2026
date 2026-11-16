@@ -537,7 +537,7 @@
     var list = byId('aethrionNotificationList'); if (list) list.textContent = 'Bildirimler yükleniyor…';
     return aiCloud('getNotifications', {}).then(function (items) {
       items = Array.isArray(items) ? items : [];
-      var unread = items.filter(function (n) { return !n.is_read; }).length;
+      var unread = items.filter(function (n) { return !n.is_read; }).length; w.__aethrionNotifBase = unread; unread += Number(w.__aethrionAnnUnread) || 0;
       var badge = byId('notificationBadge'); if (badge) { badge.textContent = String(unread); badge.style.display = unread ? '' : 'none'; }
       if (list) {
         list.innerHTML = '';

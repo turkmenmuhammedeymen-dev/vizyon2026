@@ -183,6 +183,7 @@ module.exports = function installAethrionSuite(S) {
   }
   async function spend(user, kind, n) {
     if (typeof global.__aethrionParentBlock === 'function') { const pb = await global.__aethrionParentBlock(user, 'chat'); if (pb) throw new Error(pb); }
+    if (typeof global.__aethrionTotpBlock === 'function') { const tb = await global.__aethrionTotpBlock(user); if (tb) throw new Error(tb); }
     const tier = tierOf(user);
     if (global.__aethrionCostPaused && !isStaffTier(tier) && kind !== 'mcp') throw new Error('Yapay zekâ kullanımı yönetici tarafından geçici olarak duraklatıldı. Biraz sonra tekrar dene.');
     let lim = (await limitsFor(tier))[kind === 'mcp' ? 'mcpCalls' : 'aiCredits'];
