@@ -784,6 +784,14 @@ def start_tray():
 
 # ======================================================================== konsolda yazılı + sesli sohbet
 CHAT_HISTORY = []
+
+
+def _p(*args):
+    try:
+        print(*args)
+    except UnicodeEncodeError:
+        print(" ".join(str(x) for x in args).encode("ascii", "replace").decode("ascii"))
+
 CHAT_HELP = ("Burada doğrudan yazarak sohbet edebilirsin. Sesle konuşmak için «ses» yaz + Enter (konuş, susunca yanıtlar). "
              "Sesli yanıtı kapatmak/açmak: «sessiz» / «sesli». Komutlar: ping, bilgi, yardim, cmd <komut>… Çıkış: Ctrl+C.")
 _SPEAKER = {"obj": None, "mute": False}
@@ -795,11 +803,11 @@ def _console_reply(token, text, wav):
     r = call("aethrionDeskChat", {"token": token, "text": text, "audio": wav, "history": CHAT_HISTORY[-10:]})
     heard = ((r or {}).get("heard") or text or "").strip(); reply = ((r or {}).get("reply") or "").strip()
     if wav and heard:
-        print("🗣️  Duyduğum: " + heard)
+        _p("🗣️  Duyduğum: " + heard)
     if heard:
         CHAT_HISTORY.append({"role": "user", "text": heard})
     CHAT_HISTORY.append({"role": "assistant", "text": reply})
-    print("🤖 " + reply)
+    _p("🤖 " + reply)
     if reply and not _SPEAKER["mute"]:
         if _SPEAKER["obj"] is None:
             _SPEAKER["obj"] = Speaker()
@@ -807,14 +815,14 @@ def _console_reply(token, text, wav):
 
 
 def console_voice_turn(token):
-    print("🎤 Dinliyorum… konuş (sustuğunda göndereceğim).")
+    _p("🎤 Dinliyorum… konuş (sustuğunda göndereceğim).")
     ev = threading.Event()
     try:
         wav = record_voice(ev)
     except RuntimeError as e:
-        print("⚠️ " + str(e) + "\n   Mikrofon için: pip install sounddevice  (yazarak sohbet çalışmaya devam eder)"); return
+        _p("⚠️ " + str(e) + "\n   Mikrofon için: pip install sounddevice  (yazarak sohbet çalışmaya devam eder)"); return
     if not wav:
-        print("Ses algılanmadı. Mikrofonun açık ve doğru seçili olduğundan emin ol."); return
+        _p("Ses algılanmadı. Mikrofonun açık ve doğru seçili olduğundan emin ol."); return
     _console_reply(token, "", wav)
 
 
@@ -826,19 +834,19 @@ def console_chat_line(line, token, rep):
     if low in ("ses", "/ses", "konus", "konuş", "mikrofon"):
         console_voice_turn(token); return
     if low in ("sessiz", "/sessiz"):
-        _SPEAKER["mute"] = True; print("🔇 Sesli yanıt kapalı."); return
+        _SPEAKER["mute"] = True; _p("🔇 Sesli yanıt kapalı."); return
     if low in ("sesli", "/sesli"):
-        _SPEAKER["mute"] = False; print("🔊 Sesli yanıt açık."); return
+        _SPEAKER["mute"] = False; _p("🔊 Sesli yanıt açık."); return
     if low in ("?", "yardim", "yardım", "help"):
-        print(CHAT_HELP + "\n" + HELP); return
+        _p(CHAT_HELP + "\n" + HELP); return
     first = low.split(None, 1)[0]
     if first in ("cmd", "komut", "kabuk", "ping", "bilgi", "ac", "aç", "uygulama", "ekran", "kapat"):
         parts = t.split(None, 1)
         if first in ("cmd", "komut", "kabuk"):
-            print("📤 " + str(run_shell_command(parts[1] if len(parts) > 1 else "", rep, "")))
+            _p("📤 " + str(run_shell_command(parts[1] if len(parts) > 1 else "", rep, "")))
         else:
             reply, stop = run_command(t)
-            print("📤 " + str(reply))
+            _p("📤 " + str(reply))
             if stop:
                 STATE["quit"] = True
         return
@@ -879,7 +887,7 @@ def _read_console_line():
 
 
 def console_chat_loop(token, rep):
-    print(CHAT_HELP)
+    _p(CHAT_HELP)
     while not STATE["quit"]:
         try:
             line = _read_console_line()
@@ -892,9 +900,9 @@ def console_chat_loop(token, rep):
         try:
             console_chat_line(line, token, rep)
         except RuntimeError as e:
-            print("⚠️ " + str(e)[:200])
+            _p("⚠️ " + str(e)[:200])
         except Exception as e:
-            print("⚠️ Beklenmeyen hata: " + str(e)[:200])
+            _p("⚠️ Beklenmeyen hata: " + str(e)[:200])
 
 
 def banner():
