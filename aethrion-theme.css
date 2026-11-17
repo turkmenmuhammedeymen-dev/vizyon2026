@@ -66,3 +66,26 @@ html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) :is(.legal-hero-badge
 
 /* Giriş sonrası kabukta sol alttaki dil/tema düğmeleri kenar çubuğunun üstüne binmesin. */
 @media(min-width:1001px){body.ae-shell-on.logged-in-user #aeLangBtn{left:calc(var(--a6-sidebar,286px) + 12px)!important}body.ae-shell-on.logged-in-user #aeThemeBtn{left:calc(var(--a6-sidebar,286px) + 84px)!important}}
+
+/* ===== Her cihaza uyum (telefon / tablet): yatay taşmayı engelle ===== */
+html,body{max-width:100%;overflow-x:clip}
+img,video,canvas,svg,iframe{max-width:100%}
+@media (max-width:900px){
+  nav .container,nav>.container,nav.navbar,.container.nav{flex-wrap:wrap!important;max-width:100%;row-gap:8px}
+  .container.nav>nav.nav-links{flex:1 1 100%;order:3}
+  nav .button-group,nav .nav-actions{flex-wrap:wrap!important;max-width:100%!important;min-width:0;justify-content:flex-end;gap:6px!important}
+  nav .button-group>*,nav .nav-actions>*{max-width:100%}
+  nav nav.nav-links,nav.nav-links,.nav-links{flex-wrap:wrap!important;max-width:100%!important;min-width:0!important;justify-content:center;gap:0 4px!important}
+  nav.nav-links a,.nav-links a{white-space:normal}
+  .language-selector,.language-selector select{max-width:100%!important;min-width:0}
+  .legal-banner-line,.community-line{flex-wrap:wrap!important;max-width:100%;overflow-wrap:anywhere}
+  .tech-section{overflow:hidden!important;max-width:100vw}
+  table{max-width:100%}
+  pre,code{overflow-x:auto;max-width:100%}
+  .container,.wrap,main,section{min-width:0}
+}
+@media (max-width:480px){
+  input,select,textarea,button{max-width:100%;box-sizing:border-box}
+  #mainSubscribeEmail{min-width:0!important;width:100%!important;flex:1 1 100%!important}
+  div[style*="max-width:800px"][style*="margin:45px auto"]{padding:20px 16px!important;margin-left:12px!important;margin-right:12px!important}
+}
