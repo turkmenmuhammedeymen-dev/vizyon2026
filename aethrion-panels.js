@@ -572,6 +572,7 @@
     var action = m[4];
     if (action === 'doLogout') {
       if (typeof w.logout === 'function') return w.logout();
+      if (typeof w.aethrionSoftLogout === 'function') return w.aethrionSoftLogout();
       if (w.Parse && w.Parse.User) return w.Parse.User.logOut().then(function () { w.location.reload(); }, function () { w.location.reload(); });
       return w.location.reload();
     }

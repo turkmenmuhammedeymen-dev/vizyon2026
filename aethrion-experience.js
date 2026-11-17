@@ -236,6 +236,7 @@ function runAction(action, name, href) {
  if (action === 'goHome' || action === 'showWelcome' || action === 'renderWelcome') { showWelcome(); return; }
  if (action === 'doLogout') {
   if (typeof window.logout === 'function') { window.logout(); return; }
+  if (typeof window.aethrionSoftLogout === 'function') { window.aethrionSoftLogout(); return; }
   try { if (window.Parse && Parse.User) { Parse.User.logOut().then(function () { location.reload(); }).catch(function () { location.reload(); }); return; } } catch (e) {}
   location.reload(); return;
  }

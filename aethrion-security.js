@@ -3,6 +3,7 @@
   'use strict';
   if (w.__aethrionSecurity) return; w.__aethrionSecurity = true;
   var P = null, gateShown = false, lastUid = '', nextTry = 0;
+  w.addEventListener('aethrion:logout', function () { gateShown = false; lastUid = ''; nextTry = 0; });
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function run(n, p) { return w.Parse && w.Parse.Cloud ? w.Parse.Cloud.run(n, p || {}) : Promise.reject(new Error('Bağlantı hazır değil.')); }
   function me() { try { return w.Parse.User.current(); } catch (e) { return null; } }
@@ -69,7 +70,7 @@
       var go = o.querySelector('#aeTotpGo'), inp = o.querySelector('#aeTotpIn');
       function submit() { go.disabled = true; run('aethrionTotpVerify', { code: inp.value }).then(function () { o.remove(); gateShown = false; w.location.reload(); }, function (e) { msg(o, e.message || 'Kod hatalı', false); go.disabled = false; }); }
       go.onclick = submit; inp.onkeydown = function (e) { if (e.key === 'Enter') submit(); };
-      o.querySelector('#aeTotpOut').onclick = function () { var f = function () { w.location.reload(); }; try { w.Parse.User.logOut().then(f, f); } catch (e) { f(); } };
+      o.querySelector('#aeTotpOut').onclick = function () { if (typeof w.aethrionSoftLogout === 'function') { var g = o; w.aethrionSoftLogout().then(function () { if (g.parentNode) g.parentNode.removeChild(g); }); return; } var f = function () { w.location.reload(); }; try { w.Parse.User.logOut().then(f, f); } catch (e) { f(); } };
       inp.focus();
     }).catch(function () { lastUid = ''; nextTry = Date.now() + 60000; });
   }

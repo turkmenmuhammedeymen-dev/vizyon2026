@@ -3,6 +3,17 @@
  * Yalnızca güncel sitede tanımsız olanlar eklenir; mevcut çalışan kod ezilmez (OVERRIDE listesi hariç).
  */
 (function(){
+/* superAI yalnızca sunucu içinden çağrılabilir (tarayıcıdan reddedilir). Tarayıcıdaki eski paneller bunun yerine oturumlu vizyonAlChat'i kullanır. */
+window.__aeSiteAI = async function (o) {
+    var text = String((o && o.prompt) || o || '').trim().slice(0, 4000);
+    if (!text) return '';
+    var r = await Parse.Cloud.run('vizyonAlChat', { message: text, mode: 'normal' });
+    if (typeof r === 'string') return r;
+    if (r && r.success === false) throw new Error(r.error || 'AI isteği başarısız oldu.');
+    return (r && (r.reply || r.response || r.text || r.message)) || '';
+};
+})();
+(function(){
 /* currentUser güvenli erişimci: eski kod çıplak "currentUser" okur. Oturum sayfa yenilenince Parse'tan
    geri yüklendiğinde değişken tanımsız kalıp ReferenceError veriyordu (JARVIS Classic, limit kontrolleri). */
 try{
@@ -1299,7 +1310,7 @@ async function callAllAIModels(prompt, conversationId) {
 if(typeof window.callAllAIModels!=="function"||__OVER.indexOf("callAllAIModels")>=0)window.callAllAIModels=callAllAIModels;
 async function callSiteAI(prompt) {
     try {
-        var result = await Parse.Cloud.run('superAI', { prompt: prompt });
+        var result = await window.__aeSiteAI({ prompt: prompt });
         return result;
     } catch (e) {
         console.error('Site AI hatası:', e);
@@ -4152,7 +4163,7 @@ try{ if(typeof window.wizardGenerateCode!=="function"||__OVER.indexOf("wizardGen
     if (!prompt) return showNotification('Lütfen bir komut yazın!', 'error');
     showNotification('⏳ Kod üretiliyor...', 'success');
     try {
-        var result = await Parse.Cloud.run('superAI', { prompt: 'Sadece kod ver, açıklama yapma: ' + prompt });
+        var result = await window.__aeSiteAI({ prompt: 'Sadece kod ver, açıklama yapma: ' + prompt });
         var resultDiv = document.getElementById('wizardCodeResult');
         resultDiv.style.display = 'block';
         resultDiv.innerHTML = '<pre style="white-space:pre-wrap; word-break:break-word; color:var(--accent2);">' + window.escapeHtml(result) + '</pre>';
@@ -4193,7 +4204,7 @@ try{ if(typeof window.wizardFinish!=="function"||__OVER.indexOf("wizardFinish")>
                 var promptCode = document.getElementById('wizardCodePrompt').value.trim();
                 if (!promptCode) return showNotification('AI\'ya ne yazdırmak istediğinizi yazın!', 'error');
                 try {
-                    var result = await Parse.Cloud.run('superAI', { prompt: 'Sadece kod ver, açıklama yapma: ' + promptCode });
+                    var result = await window.__aeSiteAI({ prompt: 'Sadece kod ver, açıklama yapma: ' + promptCode });
                     content = 'Kod (AI):\n' + result;
                 } catch (e) {
                     return showNotification('AI kod üretemedi: ' + e.message, 'error');
@@ -5700,7 +5711,7 @@ async function processJarvisCommand(text) {
 
     try {
         // 28 modeli kullan
-        var result = await Parse.Cloud.run('superAI', { prompt: text });
+        var result = await window.__aeSiteAI({ prompt: text });
         var reply = result || 'Üzgünüm, cevap veremiyorum.';
 
         if (window.jarvisTranscriptEl) {
@@ -5972,7 +5983,7 @@ try{ if(typeof window.refreshAssistantSummary!=="function"||__OVER.indexOf("refr
     summaryBox.classList.add('loading');
     summaryBox.innerHTML = '⏳ Günlük özet hazırlanıyor...';
     try {
-        var result = await Parse.Cloud.run('superAI', {
+        var result = await window.__aeSiteAI({
             prompt: 'Bugün için kısa bir günlük özet hazırla: motivasyon cümlesi, hava durumu hatırlatması ve 3 öneri. Türkçe olsun.'
         });
         summaryBox.classList.remove('loading');
@@ -6950,7 +6961,7 @@ try{ if(typeof window.openInfoPage!=="function"||__OVER.indexOf("openInfoPage")>
                     <li><code>v27ApiRest</code> – REST endpoint (Postman/cURL için)</li>
                 </ul>
                 <p><strong>Örnek çağrı:</strong></p>
-                <pre style="background:#0a0a0a; padding:10px; border-radius:8px; border:1px solid #262632; color:#b8c0d0;">Parse.Cloud.run('superAI', { prompt: 'Merhaba' })
+                <pre style="background:#0a0a0a; padding:10px; border-radius:8px; border:1px solid #262632; color:#b8c0d0;">window.__aeSiteAI({ prompt: 'Merhaba' })
   .then(console.log)
   .catch(console.error);</pre>
                 <p style="text-align:center;color:var(--accent2);font-style:italic;margin-top:14px;">AETHRION — Intelligence Without Limits.</p>
@@ -9395,7 +9406,7 @@ try{ if(typeof window.analyzeModeratorVideo!=="function"||__OVER.indexOf("analyz
             'Zaman aralığı: ' + start + 's - ' + end + 's\n' +
             'Not: ' + (note || '-') + '\n\n' +
             'Kısa bir analiz ve tavsiye ver. Türkçe olsun.';
-        var result = await Parse.Cloud.run('superAI', { prompt: prompt });
+        var result = await window.__aeSiteAI({ prompt: prompt });
         resultEl.innerHTML = '<strong style="color:var(--moderator);">📊 Analiz Sonucu:</strong><br>' +
             window.escapeHtml(result).replace(/\n/g, '<br>');
         showNotification('✅ Analiz tamamlandı!', 'success');

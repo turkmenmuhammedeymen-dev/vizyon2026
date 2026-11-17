@@ -35,6 +35,29 @@ class DesktopAgentSafetyTests(unittest.TestCase):
         self.assertTrue(result.startswith("pong"))
         self.assertFalse(stop)
 
+    def test_console_chat_typed_message_is_sent_and_spoken_reply_can_be_muted(self):
+        sent = []
+        orig = agent.call
+        agent.call = lambda fn, params, token=None: (sent.append((fn, params)) or {"reply": "merhaba", "heard": params.get("text")})
+        agent._SPEAKER["mute"] = True
+        try:
+            agent.console_chat_line("selam nasılsın", "tok", None)
+        finally:
+            agent.call = orig; agent._SPEAKER["mute"] = False
+        self.assertEqual(sent[0][0], "aethrionDeskChat")
+        self.assertEqual(sent[0][1]["text"], "selam nasılsın")
+        self.assertEqual(agent.CHAT_HISTORY[-1]["text"], "merhaba")
+
+    def test_console_chat_ping_is_local(self):
+        out = []
+        orig = agent.call
+        agent.call = lambda *a, **k: out.append("net")
+        try:
+            agent.console_chat_line("ping", "tok", None)
+        finally:
+            agent.call = orig
+        self.assertEqual(out, [])
+
 
 if __name__ == "__main__":
     unittest.main()

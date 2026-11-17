@@ -196,6 +196,7 @@
     return false;
   });
   install('logout', function () {
+    if (typeof w.aethrionSoftLogout === 'function') return w.aethrionSoftLogout();
     var P = w.Parse;
     if (P && P.User && typeof P.User.logOut === 'function') {
       return P.User.logOut().finally(function () { try { localStorage.removeItem('aethrion_user'); } catch (e) {} w.location.reload(); });

@@ -38,9 +38,27 @@
     };
     var s = d.createElement('script'); s.async = true; s.src = 'https://translate.google.com/translate_a/element.js?cb=aeGoogleInit'; s.onerror = function () { loading = false; }; d.head.appendChild(s);
   }
+  function isTranslated() { var c = d.documentElement.classList; return c.contains('translated-ltr') || c.contains('translated-rtl'); }
+  // Sayfayı YENİLEMEDEN orijinal (Türkçe) metne döner.
+  function restoreOriginal() {
+    if (!isTranslated() && !(loaded && combo())) { direction(SRC); return; }
+    var c = combo();
+    if (c) {
+      var has = Array.prototype.some.call(c.options, function (o) { return o.value === SRC; });
+      c.value = has ? SRC : '';
+      c.dispatchEvent(new Event('change'));
+    }
+    try {
+      var fr = d.querySelector('iframe.goog-te-banner-frame'), doc = fr && (fr.contentDocument || fr.contentWindow.document);
+      var btn = doc && doc.querySelector('button[id$="restore"], .goog-close-link'); if (btn) btn.click();
+    } catch (e) { }
+    w.setTimeout(function () { direction(SRC); }, 300);
+    // Son çare: hâlâ çevrilmiş görünüyorsa tek seferlik yenile.
+    w.setTimeout(function () { if (current === SRC && isTranslated()) w.location.reload(); }, 2500);
+  }
   function apply(l) {
     current = l; save(l); setCookie(l); direction(l); syncSelects(l); markModal(l);
-    if (l === SRC) { if (loaded && combo()) { w.location.reload(); } else if (d.documentElement.classList.contains('translated-ltr') || d.documentElement.classList.contains('translated-rtl')) w.location.reload(); return; }
+    if (l === SRC) { restoreOriginal(); return; }
     css(); protect();
     load(function () { var c = combo(); if (!c) return; c.value = l; c.dispatchEvent(new Event('change')); w.setTimeout(function () { direction(l); }, 600); });
   }
