@@ -206,7 +206,7 @@ DANGEROUS = re.compile(
     r"(rm\s+-[a-z]*r[a-z]*f?\s+(/|~|\*)|rm\s+-rf|mkfs|dd\s+if=|:\(\)\s*\{|format\s+[a-z]:|del\s+/[sqf]|rd\s+/s|rmdir\s+/s|shutdown|reboot|poweroff|halt\b|"
     r"reg\s+(delete|add)|diskpart|bcdedit|cipher\s+/w|net\s+user|chmod\s+-R\s+777\s+/|curl[^|]*\|\s*(ba)?sh|wget[^|]*\|\s*(ba)?sh|powershell[^|]*-enc|Invoke-Expression|iex\b)", re.I)
 ACTIONS = {"click", "double_click", "right_click", "type", "key", "scroll", "open_url", "run", "wait", "done", "ask_user"}
-STATE = {"text": "başlıyor", "working": False, "paused": False, "stop": False, "quit": False}
+STATE = {"asking": False, "text": "başlıyor", "working": False, "paused": False, "stop": False, "quit": False}
 PENDING = collections.deque()
 
 
@@ -467,6 +467,14 @@ ASK_HOOK = None  # masaüstü uygulaması kendi izin penceresini buraya takar
 
 
 def ask_choice(question, allow_all=False):
+    STATE["asking"] = True
+    try:
+        return _ask_choice(question, allow_all)
+    finally:
+        STATE["asking"] = False
+
+
+def _ask_choice(question, allow_all=False):
     """E / H (/ T) sorar. 60 sn cevapsız = H. 'e' | 'h' | 't' döner."""
     if ASK_HOOK:
         return ASK_HOOK(question, allow_all)
@@ -774,6 +782,121 @@ def start_tray():
         return None
 
 
+# ======================================================================== konsolda yazılı + sesli sohbet
+CHAT_HISTORY = []
+CHAT_HELP = ("Burada doğrudan yazarak sohbet edebilirsin. Sesle konuşmak için «ses» yaz + Enter (konuş, susunca yanıtlar). "
+             "Sesli yanıtı kapatmak/açmak: «sessiz» / «sesli». Komutlar: ping, bilgi, yardim, cmd <komut>… Çıkış: Ctrl+C.")
+_SPEAKER = {"obj": None, "mute": False}
+
+
+def _console_reply(token, text, wav):
+    """Yazılı ya da sesli mesajı sohbete gönderir, yanıtı yazar ve sesli okur."""
+    token = STATE.get("token") or token
+    r = call("aethrionDeskChat", {"token": token, "text": text, "audio": wav, "history": CHAT_HISTORY[-10:]})
+    heard = ((r or {}).get("heard") or text or "").strip(); reply = ((r or {}).get("reply") or "").strip()
+    if wav and heard:
+        print("🗣️  Duyduğum: " + heard)
+    if heard:
+        CHAT_HISTORY.append({"role": "user", "text": heard})
+    CHAT_HISTORY.append({"role": "assistant", "text": reply})
+    print("🤖 " + reply)
+    if reply and not _SPEAKER["mute"]:
+        if _SPEAKER["obj"] is None:
+            _SPEAKER["obj"] = Speaker()
+        _SPEAKER["obj"].say(reply)
+
+
+def console_voice_turn(token):
+    print("🎤 Dinliyorum… konuş (sustuğunda göndereceğim).")
+    ev = threading.Event()
+    try:
+        wav = record_voice(ev)
+    except RuntimeError as e:
+        print("⚠️ " + str(e) + "\n   Mikrofon için: pip install sounddevice  (yazarak sohbet çalışmaya devam eder)"); return
+    if not wav:
+        print("Ses algılanmadı. Mikrofonun açık ve doğru seçili olduğundan emin ol."); return
+    _console_reply(token, "", wav)
+
+
+def console_chat_line(line, token, rep):
+    t = line.strip()
+    if not t:
+        return
+    low = t.lower()
+    if low in ("ses", "/ses", "konus", "konuş", "mikrofon"):
+        console_voice_turn(token); return
+    if low in ("sessiz", "/sessiz"):
+        _SPEAKER["mute"] = True; print("🔇 Sesli yanıt kapalı."); return
+    if low in ("sesli", "/sesli"):
+        _SPEAKER["mute"] = False; print("🔊 Sesli yanıt açık."); return
+    if low in ("?", "yardim", "yardım", "help"):
+        print(CHAT_HELP + "\n" + HELP); return
+    first = low.split(None, 1)[0]
+    if first in ("cmd", "komut", "kabuk", "ping", "bilgi", "ac", "aç", "uygulama", "ekran", "kapat"):
+        parts = t.split(None, 1)
+        if first in ("cmd", "komut", "kabuk"):
+            print("📤 " + str(run_shell_command(parts[1] if len(parts) > 1 else "", rep, "")))
+        else:
+            reply, stop = run_command(t)
+            print("📤 " + str(reply))
+            if stop:
+                STATE["quit"] = True
+        return
+    _console_reply(token, t, "")
+
+
+def _read_console_line():
+    """Onay sorusu sırasında tuşları çalmaz; satırı Enter'a kadar okur. Kapanışta None."""
+    buf = ""
+    if os.name == "nt":
+        import msvcrt
+        while not STATE["quit"]:
+            if STATE["asking"] or not msvcrt.kbhit():
+                time.sleep(0.05); continue
+            ch = msvcrt.getwch()
+            if ch in ("\r", "\n"):
+                sys.stdout.write("\n"); return buf
+            if ch == "\x03":
+                raise KeyboardInterrupt
+            if ch == "\x08":
+                if buf:
+                    buf = buf[:-1]; sys.stdout.write("\b \b")
+            elif ch in ("\x00", "\xe0"):
+                msvcrt.getwch()
+            else:
+                buf += ch; sys.stdout.write(ch)
+            sys.stdout.flush()
+        return None
+    import select
+    while not STATE["quit"]:
+        if STATE["asking"]:
+            time.sleep(0.05); continue
+        ready, _, _ = select.select([sys.stdin], [], [], 0.3)
+        if ready:
+            ln = sys.stdin.readline()
+            return None if ln == "" else ln.rstrip("\n")
+    return None
+
+
+def console_chat_loop(token, rep):
+    print(CHAT_HELP)
+    while not STATE["quit"]:
+        try:
+            line = _read_console_line()
+        except KeyboardInterrupt:
+            STATE["quit"] = True; return
+        except Exception:
+            time.sleep(1); continue
+        if line is None:
+            return
+        try:
+            console_chat_line(line, token, rep)
+        except RuntimeError as e:
+            print("⚠️ " + str(e)[:200])
+        except Exception as e:
+            print("⚠️ Beklenmeyen hata: " + str(e)[:200])
+
+
 def banner():
     print("AETHRION Masaüstü Ajanı v2\n" + "-" * 30)
     print("Yaptığın her şey için bu pencereden ONAY istenir. Çıkmak: Ctrl+C. Yeniden bağlamak: --yeniden-bagla")
@@ -790,11 +913,14 @@ def main():
     if "--yeniden-bagla" in sys.argv:
         clear_config()
     token, name = connect()
+    STATE["token"] = token
     start_tray()
     rep = Reporter(token)
     rep.add("state", "Ajan çevrimiçi · " + platform.node() + " · " + plat())
     STATE["text"] = "boşta"
     print("✅ Hazır. Siteden komut bekleniyor… (tepside «A» simgesi çalışır; ekran/komut için izin istenir)")
+    if sys.stdin is not None and "--sohbetsiz" not in sys.argv:
+        threading.Thread(target=console_chat_loop, args=(token, rep), daemon=True).start()
     while not STATE["quit"]:
         try:
             if STATE["paused"]:
@@ -812,7 +938,7 @@ def main():
             if "OTURUM_KAPALI" in msg:
                 print("\n🔒 OTURUM KAPALI — bu cihaz hesabından kaldırılmış veya oturum geçersiz.")
                 clear_config(); print("Yeniden bağlanmak için kod/QR gösteriliyor…")
-                token, name = connect(); rep = Reporter(token); continue
+                token, name = connect(); STATE["token"] = token; rep = Reporter(token); continue
             print("⚠️ " + msg); time.sleep(4)
         time.sleep(2)
 

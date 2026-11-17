@@ -4178,7 +4178,7 @@ Parse.Cloud.define("vizyonAlVoiceChat", async function (request) {
         var result = await Parse.Cloud.run('vizyonAlChat', {
             message: message,
             mode: mode
-        }, { useMasterKey: true });
+        }, { sessionToken: user.getSessionToken() });
         return result;
     } catch (e) {
         return { success: false, error: _aeSafeMsg(e) };

@@ -1279,6 +1279,7 @@ function runAction(action, name, href) {
  if (action === 'goHome' || action === 'showWelcome' || action === 'renderWelcome') { showWelcome(); return; }
  if (action === 'doLogout') {
   if (typeof window.logout === 'function') { window.logout(); return; }
+  if (typeof window.aethrionSoftLogout === 'function') { window.aethrionSoftLogout(); return; }
   try { if (window.Parse && Parse.User) { Parse.User.logOut().then(function () { location.reload(); }).catch(function () { location.reload(); }); return; } } catch (e) {}
   location.reload(); return;
  }
@@ -2241,7 +2242,7 @@ function openFeature(label){
  var f=features().filter(function(a){return a[2]===label})[0];if(!f)return;
  document.body.classList.remove('aews-nav-open','aews-home-view');active(label);
  var toggle=q('#aewsMobileToggle');if(toggle)toggle.setAttribute('aria-expanded','false');
- if(f[4]==='doLogout'){if(typeof window.logout==='function'){window.logout();return}if(window.Parse&&Parse.User){Parse.User.logOut().then(function(){location.reload()}).catch(function(){location.reload()});return}location.href='.';return}
+ if(f[4]==='doLogout'){if(typeof window.logout==='function'){window.logout();return}if(window.aethrionSoftLogout){window.aethrionSoftLogout();return}if(window.Parse&&Parse.User){Parse.User.logOut().then(function(){location.reload()}).catch(function(){location.reload()});return}location.href='.';return}
  var action=String(f[4]||''),opened=false;
  if(/^scrollTo/.test(action)){document.body.classList.remove('aews-feature-view');var main=q('#mainSite');if(main)main.style.removeProperty('display');var dash=q('#dashboardArea');if(dash)dash.style.setProperty('display','block','important');var stage=q('#aethrionWorkspaceStage');if(stage)stage.style.setProperty('display','none','important')}
  var actionFn=action&&window[action];
@@ -2405,7 +2406,7 @@ function openFeature(label){
  var panelOnly=['Duyurular ve Anketler','Güvenlik ve Oturumlar','Anket Yönetimi','Duyuru Yönetimi','Kullanıcı Yönetimi','Bilgi Bankası ve Belge Sohbeti','Paylaşımlarım','Ortak Çalışma Alanı','Sesli Not ve Planlar','Dil Koçu ve Çalışma Takibi','Takip Kuralları','E-posta Asistanı','Sunum Üretici','Hızlı Sor ve Eklenti','Davet ve Bonus Kredi','Yönetici Özeti','Destek Gelen Kutusu','Kötüye Kullanım Tarayıcısı','Sürüm Notu Yazıcısı','JARVIS Eklentileri','Klasik Sistem','Operasyon Ekibi','Hafıza ve Kişiselleştirme','Gizlilik Modu','Ajan Şablonları','Görevler ve Site İzleme','Bildirim ve Onay Merkezi','Mini Uygulama Üretici','Toplantı Notları','MCP Sunucuları','Plan ve Ödeme','Uygulamayı Yükle','Yönetim Politikası','3D Studio','Görsel Üretimi','Projelerim','Takım','Team Ortak Çalışma','Topluluk ve Takımlar','Yorumlar ve Topluluk','AETHRION Akademi','Günlük ve Sosyal Görevler','Puan Mağazası + Cüzdan','Davet Liderlik Tablosu','Davet Kodu','Anketler','Proje Talepleri','Kod Editörü','AETHRION API Anahtarı','Beta API Yönetimi','Güvenlik ve Ebeveyn Ayarları','Ebeveyn Kontrolü','Güvenlik Ayarları','Savaş Modu + Çoklu AI','Günlük Görevler ve Puan','Günlük Seri ve Uzay Modu','Zeka Testi ve Quiz','Kazanç Araçları'];
  if(panelOnly.indexOf(label)!==-1){if(typeof window.showNotification==='function')window.showNotification('Bu özellik için uygulama içi panel yüklenemedi. Başka bir sayfaya yönlendirilmedi; sayfayı yenileyip tekrar dene.','warning');return false}
  var f=feature(label);document.body.classList.remove('aews-nav-open');setActive(label);
- if(label==='Oturumu kapat'){if(typeof window.logout==='function')return window.logout();if(window.Parse&&Parse.User)return Parse.User.logOut().then(function(){location.reload()});location.reload();return}
+ if(label==='Oturumu kapat'){if(typeof window.logout==='function')return window.logout();if(window.aethrionSoftLogout)return window.aethrionSoftLogout();if(window.Parse&&Parse.User)return Parse.User.logOut().then(function(){location.reload()});location.reload();return}
  var meta=(Array.isArray(window.FEATURE_LIST)?window.FEATURE_LIST:[]).filter(function(x){return x&&String(x.name||x.title||'')===label})[0];
  var desc=meta&&String(meta.desc||meta.description||'')||'Bu özellik AETHRION çalışma alanı üzerinden kullanılabilir.';
  var action=String(f.action||''),opened=false;
