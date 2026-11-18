@@ -587,15 +587,6 @@
 
             <span id="queryLimitBadge" class="query-limit-badge" style="display:none;">🔋 25 sorgu kaldı</span>
 
-            <div class="language-selector" style="display:inline-block; margin-left:10px;">
-                <select id="languageSelect" onchange="window.changeLanguage(this.value)" style="background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:20px; padding:5px 10px;">
-                    <option value="tr">🇹🇷 Türkçe</option>
-                    <option value="en">🇬🇧 English</option>
-                    <option value="es">🇪🇸 Español</option>
-                    <option value="ru">🇷🇺 Русский</option>
-                    <option value="fr">🇫🇷 Français</option>
-                </select>
-            </div>
             <button class="theme-toggle-btn" onclick="toggleTheme()" title="Tema Değiştir">🌙</button>
             <span style="font-size:24px; line-height:1; margin-left:4px;">🇹🇷</span>
         </div>
@@ -3573,20 +3564,20 @@ def root():
     <!-- aethrion-experience.js is bundled in app.js; do not load a second event/splash controller. -->
     <!-- aethrion-auth-recovery.js is bundled in app.js; keep a single auth click dispatcher. -->
     <!-- Core application actions must load before menu/auth enhancements. -->
-    <script defer src="./aethrion-softlogout.js?v=20261117-sl1"></script>
-    <script defer src="./aethrion-core.js?v=20261107-shared-ai-quota2x"></script>
-    <script defer src="./app.js?v=20261112-session-isolation1"></script>
+    <script defer src="./aethrion-softlogout.js?v=20261118-r1"></script>
+    <script defer src="./aethrion-core.js?v=20261118-r1"></script>
+    <script defer src="./app.js?v=20261118-r1"></script>
     <script defer src="./aethrion-referral-leaderboard.js?v=20261103-leaderboardfix1"></script>
     <!-- Full-screen AI/Coach/Agents workspaces open in-page instead of redirecting away from the home experience. -->
     <script defer src="./aethrion-home-workspace.js?v=20261109-home-ai-route1"></script>
 <!-- aethrion-experience.js removed: its welcome and feature router duplicated app.js and overrode the canonical workspace. -->
-<script defer src="./aethrion-jarvis.js?v=20261108-realtime-transcription2"></script>
+<script defer src="./aethrion-jarvis.js?v=20261118-r1"></script>
 <script defer src="./aethrion-qr.js?v=20261108-qr1"></script>
-<script defer src="./aethrion-net.js?v=20261116-net2"></script>
+<script defer src="./aethrion-net.js?v=20261118-r1"></script>
 <script defer src="./aethrion-home-news.js?v=20261116-hn2"></script>
-<script defer src="./aethrion-security.js?v=20261116-sec1"></script>
+<script defer src="./aethrion-security.js?v=20261118-r1"></script>
 <script defer src="./aethrion-voice.js?v=20261115-voice1"></script>
-<script defer src="./aethrion-jarvis-live.js?v=20261112-session-token-explicit1"></script>
+<script defer src="./aethrion-jarvis-live.js?v=20261118-r1"></script>
 <script defer src="./aethrion-connectors.js?v=20261109-conn2"></script>
 <script defer src="./aethrion-ai-v8.js?v=20261109-ai1"></script>
 <script defer src="./aethrion-desktop-panel.js?v=20261109-dk1"></script>
@@ -3611,9 +3602,9 @@ def root():
 <script defer src="./aethrion-job-market.js?v=20261103-workspace-release2"></script>
 <script defer src="./aethrion-video-editor.js?v=20261103-videoeditor2"></script>
 <script defer src="./aethrion-moderator-tools.js?v=20261103-modtools2"></script>
-<script defer src="./aethrion-legacy.js?v=20261111-currentuser1"></script>
+<script defer src="./aethrion-legacy.js?v=20261118-r1"></script>
 <script defer src="./aethrion-workforce.js?v=20261108-workforce2"></script>
-    <script defer src="./aethrion-panels.js?v=20261114-workspace-click-owner1"></script>
+    <script defer src="./aethrion-panels.js?v=20261118-r1"></script>
 <script defer src="./aethrion-studio-panels.js?v=20261107-poll-announcement-admin1"></script>
 <script defer src="./aethrion-session-guard.js?v=20261107-login-workspace-v6fix1"></script>
     <!-- Independent splash failsafe: never allow a failed app.js boot to block every page control. -->
@@ -3646,10 +3637,10 @@ def root():
     </script>
 <script async src="https://cdn.jsdelivr.net/gh/turkmenmuhammedeymen-dev/SENTRIX@633a82c7a0c3546e8b263b6b49018c459e371745/tracker.js" data-site-id="4bdf262827cfa07b2e3d845f5b04e022" integrity="sha384-rDrslOY+jv5kJzXTvnCQPD7wMng0hll/AnIrOzNnfd+4TuSS0dK1UiHm9T3kX2kL" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="./emsyllis-hub.css"><link rel="stylesheet" href="./aethrion-corporate-final.css?v=20261113-cf2"><link rel="stylesheet" href="./aethrion-brand.css?v=20261114-br2"><link rel="stylesheet" href="./aethrion-panels-light.css?v=20261116-pl6">
-<link rel="stylesheet" href="./aethrion-theme.css?v=20261117-th1">
+<link rel="stylesheet" href="./aethrion-theme.css?v=20261118-r1">
 <script src="./aethrion-theme.js?v=20261117-th1"></script><script src="./emsyllis-hub.js?v=20261110-auth-state1" defer></script><script defer src="./emsyllis-account-bridge.js?v=20261111-link1"></script>
 <script defer src="./my-account-insights.js?v=20261112-account1"></script>
-<script defer src="./aethrion-lang.js?v=20261117-l2"></script>
+<script defer src="./aethrion-lang.js?v=20261118-r1"></script>
 </body>
 </html>
     
