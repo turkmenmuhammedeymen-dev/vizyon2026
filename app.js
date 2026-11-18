@@ -2142,6 +2142,7 @@ var CORE=[
 ['HESAP','⚙','Ayarlar','Uygulama tercihleri','openSettingsModal',''],
 ['HESAP','◌','Hesap Bilgilerim','Profil, üyelik ve cihaz bilgileri','openAccountInfo',''],
 ['HESAP','👤','Profilim','Profil bilgileri, puan ve seviye','openProfileModal',''],
+['HESAP','✨','Avatar Değiştir','Profil avatarını oluştur veya değiştir','openAvatarCreator',''],
 ['HESAP','🛡️','Güvenlik ve Ebeveyn Ayarları','Güvenli mod ve hesap güvenliği','openParentSettings','./hesap-ve-oturum-guvenligi.html'],
 ['HESAP','👨‍👩‍👧','Ebeveyn Kontrolü','Limitler, PIN, özellik izinleri, çocuk hesabı','',''],
 ['HESAP','🔐','Güvenlik ve Oturumlar','İki adımlı doğrulama, giriş yapılan cihazlar ve uzaktan çıkış','',''],
