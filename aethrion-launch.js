@@ -18,6 +18,7 @@
   '#aeLaunch .aeL-gold{background:linear-gradient(100deg,#e0a21a 0%,#ffd76a 22%,#fff6c9 38%,#ffcf4a 52%,#e0a21a 70%,#ffd76a 88%,#e0a21a 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:aeLShine 5s linear infinite;filter:drop-shadow(0 0 18px rgba(255,200,70,.45))}' +
   '#aeLaunch .aeL-num{font-size:1.25em}' +
   '#aeLaunch .aeL-sub{max-width:760px;margin:0 auto 38px;font:500 clamp(15px,2vw,19px)/1.6 system-ui,sans-serif;color:#e6e8ff!important}' +
+  '#aeLaunch .aeL-pills{list-style:none;margin:-14px auto 34px;padding:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#aeLaunch .aeL-pills li{margin:0;padding:8px 16px;border-radius:999px;font:700 13px/1 system-ui,sans-serif;color:#fff!important;background:linear-gradient(135deg,rgba(255,215,106,.25),rgba(122,107,255,.25));border:1px solid rgba(255,215,106,.6);box-shadow:0 0 18px rgba(255,215,106,.2)}' +
   '#aeLaunch .aeL-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;text-align:left}' +
   '#aeLaunch .aeL-card{position:relative;padding:22px 20px 20px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .35s,box-shadow .35s,border-color .35s}' +
   '#aeLaunch .aeL-card:hover{transform:translateY(-6px);border-color:rgba(255,215,106,.8);box-shadow:0 18px 44px rgba(122,107,255,.35),0 0 30px rgba(255,215,106,.25)}' +
@@ -57,9 +58,10 @@
       return '<article class="aeL-card" style="--c1:' + c[3] + ';--c2:' + c[4] + '"><div class="aeL-ic" aria-hidden="true">' + c[0] + '</div><h3>' + c[1] + '</h3><p>' + c[2] + '</p></article>';
     }).join('');
     s.innerHTML = stars + '<div class="aeL-in">' +
-      '<span class="aeL-tag">✦ Yeni · Kendi yapay zekâmız</span>' +
+      '<span class="aeL-tag">✦ Çok Yakında · Kendi yapay zekâmız</span>' +
       '<h2 id="aeLaunchTitle"><span class="aeL-gold"><span class="aeL-num">11</span> Modelli</span><br><span class="aeL-gold">AETHRION Yapay Zekâ</span></h2>' +
-      '<p class="aeL-sub">Kodlamadan analize, sohbetten 3D ve görsel üretime kadar her işi tek çatı altında, kendi modellerimizle yapın.</p>' +
+      '<p class="aeL-sub">Kodlamadan analize, sohbetten 3D ve görsel üretime kadar her işi tek çatı altında, kendi modellerimizle yapın. Çok yakında sizlerle.</p>' +
+      '<ul class="aeL-pills" aria-label="Bağımsız altyapı"><li>Harici API yok</li><li>Ollama yok</li><li>%100 bağımsız</li><li>Baştan sona özenle kodlandı</li></ul>' +
       '<div class="aeL-grid">' + cards + '</div>' +
       '<div class="aeL-cta"><button type="button" class="aeL-btn" data-aeL="start">Ücretsiz Başla</button><button type="button" class="aeL-btn alt" data-aeL="more">Modelleri keşfet</button></div></div>';
     anchor.parentNode.insertBefore(s, anchor);
