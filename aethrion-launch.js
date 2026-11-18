@@ -46,7 +46,7 @@
 
   function build() {
     var host = d.querySelector('#mainSite') || d.body;
-    var anchor = d.getElementById('ecosystem');
+    var anchor = d.querySelector('section.hero') || d.getElementById('ecosystem');
     if (!anchor || d.getElementById('aeLaunch')) return;
     var st = d.createElement('style'); st.id = 'aeLaunchCss'; st.textContent = CSS; d.head.appendChild(st);
     var s = d.createElement('section'); s.id = 'aeLaunch'; s.className = 'ae-keep'; s.setAttribute('aria-labelledby', 'aeLaunchTitle');
@@ -60,8 +60,8 @@
     s.innerHTML = stars + '<div class="aeL-in">' +
       '<span class="aeL-tag">✦ Çok Yakında · Kendi yapay zekâmız</span>' +
       '<h2 id="aeLaunchTitle"><span class="aeL-gold"><span class="aeL-num">11</span> Modelli</span><br><span class="aeL-gold">AETHRION Yapay Zekâ</span></h2>' +
-      '<p class="aeL-sub">Kodlamadan analize, sohbetten 3D ve görsel üretime kadar her işi tek çatı altında, kendi modellerimizle yapın. Çok yakında sizlerle.</p>' +
-      '<ul class="aeL-pills" aria-label="Bağımsız altyapı"><li>Harici API yok</li><li>Ollama yok</li><li>%100 bağımsız</li><li>Baştan sona özenle kodlandı</li></ul>' +
+      '<p class="aeL-sub">Kodlamadan analize, sohbetten 3D ve görsel üretime kadar her işi tek çatı altında, kendi modellerimizle yapın. Yeni model ailemiz geliştirme aşamasında; çok yakında sizlerle.</p>' +
+      '<ul class="aeL-pills" aria-label="Geliştirme yaklaşımı"><li>Harici API’ye bağlı olmayacak</li><li>Ollama kullanılmayacak</li><li>Bağımsız altyapı</li><li>Baştan sona özenle kodlanıyor</li></ul>' +
       '<div class="aeL-grid">' + cards + '</div>' +
       '<div class="aeL-cta"><button type="button" class="aeL-btn" data-aeL="start">Ücretsiz Başla</button><button type="button" class="aeL-btn alt" data-aeL="more">Modelleri keşfet</button></div></div>';
     anchor.parentNode.insertBefore(s, anchor);
