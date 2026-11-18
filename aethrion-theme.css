@@ -89,3 +89,6 @@ img,video,canvas,svg,iframe{max-width:100%}
   #mainSubscribeEmail{min-width:0!important;width:100%!important;flex:1 1 100%!important}
   div[style*="max-width:800px"][style*="margin:45px auto"]{padding:20px 16px!important;margin-left:12px!important;margin-right:12px!important}
 }
+
+/* Profil menüsü ana ekranda gösterilmez; Profilim, Hesap Bilgilerim, Avatar Değiştir, Ayarlar ve Çıkış «Özellikler» listesindedir. */
+#navbarAvatarWrapper,#navbarAvatarMenu,.navbar-avatar-wrapper,.navbar-avatar-menu{display:none!important}
