@@ -78,8 +78,10 @@
   ['toggleTheme', 'applyTheme'].forEach(function (n) { try { Object.defineProperty(w, n, { configurable: true, get: function () { return n === 'toggleTheme' ? toggle : function () { paint(saved()); }; }, set: function () { } }); } catch (e) { } });
   w.aethrionSetTheme = set;
   function floatBtn() {
-    if (d.querySelector('.theme-toggle-btn,.nav-theme-btn,#aeThemeBtn') || !d.body) return;
-    var b = d.createElement('button'); b.id = 'aeThemeBtn'; b.type = 'button'; b.className = 'theme-toggle-btn notranslate'; b.setAttribute('translate', 'no'); b.onclick = toggle;
+    if (d.getElementById('aeThemeBtn') || !d.body) return;
+    // Sayfada zaten üst menü düğmesi varsa, yüzen düğme yalnızca giriş yapılmış ekranda (menü gizliyken) görünür.
+    var hasNav = !!d.querySelector('.theme-toggle-btn,.nav-theme-btn');
+    var b = d.createElement('button'); b.id = 'aeThemeBtn'; b.type = 'button'; b.className = 'theme-toggle-btn notranslate' + (hasNav ? ' ae-login-only' : ''); b.setAttribute('translate', 'no'); b.onclick = toggle;
     b.style.cssText = 'position:fixed;left:84px;bottom:12px;z-index:2147482000;width:36px;height:36px;border-radius:999px;border:1px solid rgba(120,160,210,.45);background:rgba(14,24,42,.92);color:#fff;font-size:16px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.35)';
     d.body.appendChild(b); paint(cur);
   }

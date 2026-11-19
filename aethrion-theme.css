@@ -92,3 +92,7 @@ img,video,canvas,svg,iframe{max-width:100%}
 
 /* Profil menüsü ana ekranda gösterilmez; Profilim, Hesap Bilgilerim, Avatar Değiştir, Ayarlar ve Çıkış «Özellikler» listesindedir. */
 #navbarAvatarWrapper,#navbarAvatarMenu,.navbar-avatar-wrapper,.navbar-avatar-menu{display:none!important}
+
+/* Giriş yapılmış ekranda da koyu/açık tema düğmesi */
+#aeThemeBtn.ae-login-only{display:none!important}
+body.logged-in-user #aeThemeBtn.ae-login-only,body.ae-shell-on #aeThemeBtn.ae-login-only{display:block!important}
