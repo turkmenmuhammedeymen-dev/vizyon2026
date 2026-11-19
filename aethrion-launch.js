@@ -46,7 +46,7 @@
 
   function build() {
     var host = d.querySelector('#mainSite') || d.body;
-    var anchor = d.querySelector('section.hero') || d.getElementById('ecosystem');
+    var anchor = d.getElementById('aethrion-video-guide') || d.getElementById('categories') || d.querySelector('section.hero');
     if (!anchor || d.getElementById('aeLaunch')) return;
     var st = d.createElement('style'); st.id = 'aeLaunchCss'; st.textContent = CSS; d.head.appendChild(st);
     var s = d.createElement('section'); s.id = 'aeLaunch'; s.className = 'ae-keep'; s.setAttribute('aria-labelledby', 'aeLaunchTitle');
