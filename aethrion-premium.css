@@ -162,3 +162,27 @@ body.logged-in-user #navbarLoginBtn,body.ae-shell-on #navbarLoginBtn{display:non
 html body:not(#_):not(#__):not(#___) section.hero .hero-actions .btn-primary,html body:not(#_):not(#__):not(#___) section.hero .hero-actions .btn-primary *{color:#1a1204!important;-webkit-text-fill-color:#1a1204!important}
 html body:not(#_):not(#__):not(#___) section.hero .hero-visual .ae-mark,html body:not(#_):not(#__):not(#___) section.hero .hero-visual [class*="mark"]{color:#1a1204!important;-webkit-text-fill-color:#1a1204!important}
 @media(max-width:700px){html body:not(#_):not(#__) nav .logo>*:not(.logo-icon):not(svg){display:none!important}html body:not(#_):not(#__) nav .logo-icon{width:44px!important;height:44px!important}html body:not(#_):not(#__) nav .logo-icon svg{width:44px!important;height:44px!important}}
+
+/* ===== v3 TÜM SAYFALAR: sinematik alt sayfa hero ===== */
+html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero){position:relative;overflow:hidden;color:#e8edff!important;background:radial-gradient(900px 420px at 15% 0%,rgba(99,102,241,.38),transparent 60%),radial-gradient(800px 420px at 90% 10%,rgba(212,175,55,.22),transparent 60%),linear-gradient(160deg,#050b21 0%,#0b1440 55%,#0a1030 100%)!important;border-bottom:1px solid rgba(212,175,55,.35)!important}
+html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero)::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 1px,transparent 1.5px);background-size:46px 46px;opacity:.12;pointer-events:none}
+html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero)>*{position:relative}
+html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) h1{background:linear-gradient(100deg,#fff 0%,#fff6d6 40%,#f2cf6b 60%,#fff 100%)!important;background-size:220% auto!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;animation:pHeroShine 7s linear infinite;text-shadow:none!important}
+html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) p,html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) li{color:#cfd8f5!important}
+html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) p strong,html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) strong{color:#f6d77a!important}
+html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) [class*="-badge"]{background:rgba(255,255,255,.08)!important;border:1px solid rgba(212,175,55,.5)!important;color:#f6d77a!important;backdrop-filter:blur(8px)}
+html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) [class*="-meta"] *,html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) a:not(.btn){color:#f6d77a!important}
+html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) [class*="stat"]{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;border-radius:16px}
+html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) [class*="stat"] *{color:#f6d77a!important}
+/* ürün sayfaları üst bandı */
+html body.ae9:not(#_):not(#__) header.page-header{background:linear-gradient(160deg,#050b21,#0b1440)!important;border:1px solid rgba(212,175,55,.35)!important;color:#e8edff!important;box-shadow:0 20px 60px rgba(5,11,33,.35)!important}
+html body.ae9:not(#_):not(#__) header.page-header h1,html body.ae9:not(#_):not(#__) header.page-header .logo-text{color:#fff!important;-webkit-text-fill-color:#fff!important}
+/* tüm kartlar: kurumsal altın çizgi + yumuşak yükselme */
+html body.ae9:not(#_):not(#__) :is(.feature-card,.card,.panel,.content-card,.info-card,.policy-card,.legal-card){transition:transform .35s,box-shadow .35s,border-color .35s}
+html body.ae9:not(#_):not(#__) :is(.feature-card,.card,.panel,.content-card,.info-card,.policy-card,.legal-card):hover{transform:translateY(-4px);border-color:rgba(212,175,55,.55)!important;box-shadow:0 18px 50px rgba(15,23,80,.18)!important}
+@media(max-width:700px){html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) h1{font-size:clamp(30px,9vw,44px)!important;line-height:1.1!important}}
+html body.ae9:not(#_):not(#__) header.page-header :is(a,.btn,button){background:rgba(255,255,255,.1)!important;color:#f6d77a!important;border:1px solid rgba(212,175,55,.55)!important}
+html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) [class*="-stats"]{background:none!important;border:0!important;box-shadow:none!important;justify-content:center}
+html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) [class*="-stats"]>*{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:16px;backdrop-filter:blur(8px)}
+html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) [class*="-stats"]>* *{background:none!important;border:0!important;box-shadow:none!important;color:#f6d77a!important;-webkit-text-fill-color:#f6d77a!important}
+html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) [class*="-stats"]>* *:last-child{color:#cfd8f5!important;-webkit-text-fill-color:#cfd8f5!important}
