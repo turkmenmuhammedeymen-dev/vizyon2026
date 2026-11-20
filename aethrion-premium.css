@@ -1,0 +1,88 @@
+/* AETHRION · Premium kurumsal katman (en son yüklenir; yalnızca görünüm, işlev değiştirmez).
+ * Geri dönmek için: yedek/yedek-4-2026-11-20-kurumsal-tasarim-oncesi  ya da bu dosyayı ve aethrion-premium.js satırlarını kaldır. */
+:root{
+  --p-navy:#0a1b45;--p-royal:#1f4fc6;--p-blue:#3b74ff;--p-cyan:#26c6e8;--p-violet:#7a5cff;--p-gold:#c99a2e;--p-gold2:#f1d27a;
+  --p-ink:#0b1b3a;--p-card:#ffffff;--p-line:rgba(31,79,198,.14);
+  --p-glow:0 0 0 1px rgba(31,79,198,.10),0 18px 40px -22px rgba(31,79,198,.45);
+  --p-ease:cubic-bezier(.22,.8,.24,1);
+}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+::selection{background:rgba(59,116,255,.28)}
+@supports (scrollbar-color:auto){html{scrollbar-color:#8fa6d8 transparent;scrollbar-width:thin}}
+
+/* —— Kaydırma ilerleme çizgisi —— */
+#aePremProgress{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);z-index:2147483000;pointer-events:none;
+  background:linear-gradient(90deg,var(--p-cyan),var(--p-blue),var(--p-violet),var(--p-gold2));box-shadow:0 0 12px rgba(59,116,255,.6)}
+
+/* —— Üst menü: cam efekti —— */
+nav{backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);transition:box-shadow .3s var(--p-ease),background .3s}
+html.ae-scrolled nav{box-shadow:0 10px 30px -18px rgba(10,27,69,.45)}
+
+/* —— Hero: aurora + ızgara + yüzen kart —— */
+section.hero{position:relative;isolation:isolate;overflow:clip}
+section.hero::before{content:"";position:absolute;inset:-20% -10% auto -10%;height:120%;z-index:-2;pointer-events:none;
+  background:radial-gradient(520px 340px at 12% 18%,rgba(59,116,255,.20),transparent 70%),radial-gradient(560px 380px at 88% 10%,rgba(122,92,255,.18),transparent 70%),radial-gradient(520px 340px at 60% 95%,rgba(38,198,232,.16),transparent 70%),radial-gradient(420px 280px at 25% 85%,rgba(241,210,122,.20),transparent 70%);
+  animation:pAurora 18s ease-in-out infinite alternate}
+section.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(31,79,198,.16) 1px,transparent 1.2px);background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 25%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 40%,#000 25%,transparent 75%)}
+@keyframes pAurora{0%{transform:translate3d(-2%,0,0) scale(1)}100%{transform:translate3d(2%,3%,0) scale(1.06)}}
+.hero-title{background:linear-gradient(100deg,#0a1b45 0%,#1f4fc6 45%,#0a1b45 70%,#c99a2e 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:pShine 9s ease-in-out infinite alternate}
+@keyframes pShine{to{background-position:100% 0}}
+.hero-visual{animation:pFloat 7s ease-in-out infinite;box-shadow:0 40px 80px -40px rgba(10,27,69,.55),0 0 0 1px rgba(31,79,198,.12),inset 0 1px 0 rgba(255,255,255,.7)!important;backdrop-filter:blur(8px)}
+@keyframes pFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.hero-visual-card{transition:transform .35s var(--p-ease),box-shadow .35s var(--p-ease)}
+.hero-visual-card:hover{transform:translateY(-4px);box-shadow:var(--p-glow)}
+
+/* —— Düğmeler —— */
+.btn-primary,.hero-actions a:first-child,button.btn-primary{position:relative;overflow:hidden;transition:transform .25s var(--p-ease),box-shadow .25s var(--p-ease)}
+.btn-primary::after,.hero-actions a:first-child::after{content:"";position:absolute;inset:0;transform:translateX(-120%) skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transition:transform .7s var(--p-ease);pointer-events:none}
+.btn-primary:hover,.hero-actions a:first-child:hover{transform:translateY(-2px);box-shadow:0 14px 30px -12px rgba(31,79,198,.7)}
+.btn-primary:hover::after,.hero-actions a:first-child:hover::after{transform:translateX(120%) skewX(-20deg)}
+.btn-secondary,.hero-actions a{transition:transform .25s var(--p-ease),box-shadow .25s var(--p-ease),border-color .25s}
+.btn-secondary:hover,.hero-actions a:hover{transform:translateY(-2px);border-color:rgba(31,79,198,.45)}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid rgba(59,116,255,.55);outline-offset:2px;border-radius:10px}
+
+/* —— Bölüm başlıkları —— */
+.section-title,.features>.container>h2,.category-section h2{letter-spacing:-.01em}
+.section-title::after{content:"";display:block;width:64px;height:3px;border-radius:3px;margin:14px auto 0;background:linear-gradient(90deg,var(--p-blue),var(--p-gold))}
+.section-tag{border-radius:999px;background:linear-gradient(135deg,rgba(59,116,255,.12),rgba(201,154,46,.14))!important;border:1px solid rgba(31,79,198,.18)!important;letter-spacing:.16em}
+
+/* —— Kartlar —— */
+.feature-card,.category-card,.price-card,.model-tile,.model-mini-card{position:relative;transition:transform .4s var(--p-ease),box-shadow .4s var(--p-ease),border-color .4s}
+.feature-card::before,.category-card::before,.price-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:linear-gradient(135deg,var(--p-cyan),var(--p-blue),var(--p-violet),var(--p-gold2));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.feature-card:hover,.category-card:hover,.price-card:hover{transform:translateY(-6px);box-shadow:0 30px 60px -30px rgba(31,79,198,.5)!important}
+.feature-card:hover::before,.category-card:hover::before,.price-card:hover::before{opacity:1}
+.feature-icon{background:linear-gradient(135deg,rgba(59,116,255,.14),rgba(122,92,255,.14))!important;box-shadow:inset 0 0 0 1px rgba(31,79,198,.12);transition:transform .4s var(--p-ease)}
+.feature-card:hover .feature-icon{transform:scale(1.1) rotate(-4deg)}
+.price-card.featured{box-shadow:0 0 0 2px rgba(201,154,46,.55),0 40px 80px -36px rgba(201,154,46,.55)!important}
+.price-badge{background:linear-gradient(100deg,#b68a2b,#f1d27a,#b68a2b)!important;color:#2a1a00!important}
+.category-feature-chip{transition:transform .25s var(--p-ease),background .25s}
+.category-feature-chip:hover{transform:translateY(-2px)}
+
+/* —— Kod penceresi —— */
+.code,.code-window{box-shadow:0 40px 80px -40px rgba(10,27,69,.5)}
+
+/* —— Görünürken beliren öğeler (JS html'ye ae-reveal-on ekler) —— */
+html.ae-reveal-on .ae-rv{opacity:0;transform:translateY(26px);transition:opacity .8s var(--p-ease),transform .8s var(--p-ease);transition-delay:var(--rv-d,0ms)}
+html.ae-reveal-on .ae-rv.ae-in{opacity:1;transform:none}
+
+/* —— Alt bilgi —— */
+footer{position:relative}
+footer::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--p-cyan),var(--p-blue),var(--p-violet),var(--p-gold2))}
+.footer-col a{transition:color .2s,transform .2s}.footer-col a:hover{transform:translateX(3px)}
+
+/* —— Koyu tema —— */
+html[data-ae-theme="dark"] .hero-title{background:linear-gradient(100deg,#ffffff 0%,#9db8ff 45%,#ffffff 70%,#f1d27a 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+html[data-ae-theme="dark"] section.hero::after{background-image:radial-gradient(rgba(140,170,255,.20) 1px,transparent 1.2px)}
+html[data-ae-theme="dark"] .hero-visual{box-shadow:0 40px 80px -40px rgba(0,0,0,.8),0 0 0 1px rgba(120,150,255,.18)!important}
+html[data-ae-theme="dark"] .feature-card:hover,html[data-ae-theme="dark"] .category-card:hover,html[data-ae-theme="dark"] .price-card:hover{box-shadow:0 30px 60px -30px rgba(59,116,255,.6)!important}
+
+@media (prefers-reduced-motion:reduce){
+  section.hero::before,.hero-title,.hero-visual{animation:none!important}
+  html.ae-reveal-on .ae-rv{opacity:1!important;transform:none!important;transition:none!important}
+  .feature-card,.category-card,.price-card{transition:none}
+}
+@media (max-width:700px){.hero-visual{animation:none}.feature-card:hover,.category-card:hover,.price-card:hover{transform:none}}
+
