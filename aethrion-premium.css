@@ -181,8 +181,32 @@ html body.ae9:not(#_):not(#__) header.page-header h1,html body.ae9:not(#_):not(#
 html body.ae9:not(#_):not(#__) :is(.feature-card,.card,.panel,.content-card,.info-card,.policy-card,.legal-card){transition:transform .35s,box-shadow .35s,border-color .35s}
 html body.ae9:not(#_):not(#__) :is(.feature-card,.card,.panel,.content-card,.info-card,.policy-card,.legal-card):hover{transform:translateY(-4px);border-color:rgba(212,175,55,.55)!important;box-shadow:0 18px 50px rgba(15,23,80,.18)!important}
 @media(max-width:700px){html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) h1{font-size:clamp(30px,9vw,44px)!important;line-height:1.1!important}}
-html body.ae9:not(#_):not(#__) header.page-header :is(a,.btn,button){background:rgba(255,255,255,.1)!important;color:#f6d77a!important;border:1px solid rgba(212,175,55,.55)!important}
+html body.ae9:not(#_):not(#__) header.page-header :is(a,.btn,button):not(:has(svg)):not(.logo){background:rgba(255,255,255,.1)!important;color:#f6d77a!important;border:1px solid rgba(212,175,55,.55)!important}
 html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) [class*="-stats"]{background:none!important;border:0!important;box-shadow:none!important;justify-content:center}
 html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) [class*="-stats"]>*{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:16px;backdrop-filter:blur(8px)}
 html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) [class*="-stats"]>* *{background:none!important;border:0!important;box-shadow:none!important;color:#f6d77a!important;-webkit-text-fill-color:#f6d77a!important}
 html body.ae9:not(#_):not(#__) section[class*="-hero"]:not(.hero) [class*="-stats"]>* *:last-child{color:#cfd8f5!important;-webkit-text-fill-color:#cfd8f5!important}
+
+/* ===== v4 TÜM SİTE: footer, ürün sayfası gövdesi, tek dil butonu ===== */
+html body.ae9:not(#_):not(#__) .lang-selector{display:none!important}
+html body:not(#_):not(#__) footer{background:radial-gradient(700px 260px at 10% 0,rgba(99,102,241,.28),transparent 60%),radial-gradient(600px 240px at 95% 0,rgba(212,175,55,.16),transparent 60%),linear-gradient(180deg,#07102e,#040a1f)!important;color:#b9c4e8!important;border-top:0!important;position:relative}
+html body:not(#_):not(#__) footer::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#6366f1,#d4af37,#6366f1);background-size:200% 100%;animation:pHeroShine 8s linear infinite}
+html body:not(#_):not(#__) footer :is(h1,h2,h3,h4,h5,strong,.footer-title){color:#f6d77a!important;-webkit-text-fill-color:#f6d77a!important}
+html body:not(#_):not(#__) footer :is(p,li,span,small,div):not(.ae-keep){color:#b9c4e8!important}
+html body:not(#_):not(#__) footer a{color:#dbe3ff!important}
+html body:not(#_):not(#__) footer a:hover{color:#f6d77a!important}
+html body:not(#_):not(#__) footer :is(.footer-bottom,[class*="bottom"]){border-color:rgba(255,255,255,.12)!important}
+/* ürün/içerik sayfaları gövdesi */
+html body.ae9:not(#_):not(#__){background:radial-gradient(900px 500px at 8% -5%,rgba(99,102,241,.14),transparent 60%),radial-gradient(800px 500px at 100% 0,rgba(212,175,55,.12),transparent 60%),#f3f6ff!important}
+html body.ae9:not(#_):not(#__) .container>h1,html body.ae9:not(#_):not(#__) main h1{letter-spacing:-.02em}
+html body.ae9:not(#_):not(#__) :is(h2,.section-title,.page-section h2,.sec-title){position:relative}
+html body.ae9:not(#_):not(#__) :is(.container,main)>section>h2::after,html body.ae9:not(#_):not(#__) .container>h2::after{content:"";display:block;width:64px;height:3px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,#d4af37,#6366f1)}
+html body.ae9:not(#_):not(#__) .container{box-shadow:0 30px 80px rgba(15,23,80,.14)!important;border:1px solid rgba(99,102,241,.18)!important;border-top:3px solid #d4af37!important}
+html body.ae9:not(#_):not(#__) :is(button,.btn,a.btn):not(.lang-btn):not(.ae-keep):not([class*="nav"]):not(#aeLangBtn):not(#aeThemeBtn):hover{transform:translateY(-2px)}
+html body.ae9:not(#_):not(#__) :is(table){border-radius:14px;overflow:hidden}
+html body.ae9:not(#_):not(#__) :is(th){background:linear-gradient(90deg,#0b1440,#1a2570)!important;color:#f6d77a!important}
+html body:not(#_):not(#__) footer .ae-legal-nav,html body:not(#_):not(#__) .ae-legal-nav{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important;border-radius:16px!important}
+html body:not(#_):not(#__) .ae-legal-nav strong{color:#f6d77a!important}
+html body:not(#_):not(#__) .ae-legal-nav small{color:#aab6dc!important}
+html body:not(#_):not(#__) .ae-legal-nav a{color:#dbe3ff!important;background:transparent!important;border-color:rgba(255,255,255,.14)!important}
+html body:not(#_):not(#__) .ae-legal-nav a:hover{color:#f6d77a!important}
