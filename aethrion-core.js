@@ -683,7 +683,7 @@
       var result = await aiCloud('aethrionChat', { message: message, mode: 'normal', model: 'auto' });
       if (!result || result.success !== true) throw new Error(result && result.error || 'AETHRION AI yanıt üretemedi.');
       var reply = String(result.reply || 'Yanıt alınamadı.');
-      addMessage('assistant', reply, result.model || result.provider || '28 model');
+      addMessage('assistant', reply, result.model || result.provider || 'çoklu model');
       w.lastAIResponse = reply;
       var quota = await aiCloud('getAethrionAIQuota', {});
       var quotaBadge = byId('queryLimitBadge');

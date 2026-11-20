@@ -13,7 +13,7 @@
   function greet() { var h = new Date().getHours(); return h < 5 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar'; }
   function open(label) { if (typeof w.aethrionOpenFeature === 'function') w.aethrionOpenFeature(label); }
   var TILES = [
-    ['✦', 'AETHRION AI', '28 modelli sohbet, dosya ve web aramasıyla', '#3d86ff', 'AETHRION AI', 'Eklentili'],
+    ['✦', 'AETHRION AI', 'çoklu modelli sohbet, dosya ve web aramasıyla', '#3d86ff', 'AETHRION AI', 'Eklentili'],
     ['🧠', 'JARVIS', 'Sesli asistan: "Aktif et" ile sürekli dinler', '#8c6bff', 'JARVIS', 'Sesli'],
     ['🖼️', 'Görsel Üretimi', 'Metinden görsel oluştur, projene kaydet', '#ec4899', 'Görsel Üretimi', ''],
     ['🧊', '3D Studio', 'Üç boyutlu model üret, GLB indir', '#06b6d4', '3D Studio', ''],

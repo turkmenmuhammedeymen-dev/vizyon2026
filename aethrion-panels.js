@@ -1,6 +1,6 @@
 /* AETHRION Panel Router v1
  * Giriş yaptıktan sonra yan menüdeki her özelliği, menünün yanındaki çalışma alanında açar.
- *  - Hiçbir özellik seçilmemişse karşılama ekranı (28 AI Modeli Tek Yerde) görünür.
+ *  - Hiçbir özellik seçilmemişse karşılama ekranı (Çoklu AI Modeli Tek Yerde) görünür.
  *  - Bir özelliğe basınca karşılama gider; o özelliğin kendi paneli gelir.
  *  - "Ana ekran" / "Geri dön" karşılama ekranına döndürür.
  * Üç tür panel vardır:
@@ -85,7 +85,7 @@
       /* Giriş yapılınca karşılama (dashboardArea) en üstte; tanıtım bölümleri altında devam eder. */
       'body.ae-shell-on{display:flex!important;flex-direction:column!important}body.ae-shell-on>*{min-width:0}body.ae-shell-on>#dashboardArea{order:-10!important}',
       '@media(min-width:1001px){body.ae-shell-on{padding-left:var(--a6-sidebar,286px)!important;box-sizing:border-box}html body.ae-shell-on.logged-in-user #dashboardArea{z-index:1!important;left:0!important;margin-left:0!important;width:100%!important;max-width:none!important}html body.ae-shell-on #dashboardArea .dashboard-content-wrapper,html body.ae-shell-on #dashboardArea .dashboard-header{margin-left:0!important;width:100%!important;max-width:none!important;box-sizing:border-box!important}}',
-      /* Ana ekrandaki "28 AI Modeli" bölümü: koyu metin renkleri açık zemin için tasarlanmış, koyu zeminde okunmuyordu */
+      /* Ana ekrandaki "Çoklu AI Modeli" bölümü: koyu metin renkleri açık zemin için tasarlanmış, koyu zeminde okunmuyordu */
       'body.ae-shell-on #ai .ai-showcase,body.ae-shell-on #ai .ai-left,body.ae-shell-on #ai .ai-right{background:#f7faff!important;background-image:none!important}',
       'body.ae-shell-on #ai .ai-showcase{border:1px solid #d6e2ef!important;box-shadow:0 24px 70px rgba(16,36,58,.12)!important}',
       'body.ae-shell-on #ai .ai-right{border-left:1px solid #d6e2ef!important}',
