@@ -86,3 +86,79 @@ html[data-ae-theme="dark"] .feature-card:hover,html[data-ae-theme="dark"] .categ
 }
 @media (max-width:700px){.hero-visual{animation:none}.feature-card:hover,.category-card:hover,.price-card:hover{transform:none}}
 
+
+/* ===================================================================
+   SİNEMATİK HERO (her iki temada koyu, mücevher gibi) — v2
+   =================================================================== */
+html body:not(#_) section.hero{background:radial-gradient(1100px 600px at 12% 0%,#17327f 0%,transparent 60%),radial-gradient(900px 620px at 95% 15%,#4b2fb8 0%,transparent 58%),radial-gradient(900px 600px at 60% 110%,#0c6b8c 0%,transparent 60%),linear-gradient(180deg,#050b21 0%,#07122e 60%,#050b21 100%)!important;color:#eaf0ff;padding-bottom:70px!important;border-bottom:0}
+html body:not(#_) section.hero::before{opacity:1;background:radial-gradient(520px 340px at 18% 22%,rgba(241,210,122,.22),transparent 70%),radial-gradient(560px 380px at 82% 12%,rgba(122,92,255,.30),transparent 70%),radial-gradient(520px 340px at 55% 95%,rgba(38,198,232,.26),transparent 70%)}
+html body:not(#_) section.hero::after{opacity:.55;background-image:radial-gradient(rgba(170,195,255,.32) 1px,transparent 1.3px)}
+html body:not(#_) section.hero #aePremCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html body:not(#_) section.hero .hero-badge{background:rgba(255,255,255,.08)!important;border:1px solid rgba(241,210,122,.45)!important;color:#ffe9a8!important;backdrop-filter:blur(8px);box-shadow:0 0 28px rgba(241,210,122,.18)}
+html body:not(#_) section.hero .hero-badge span:last-child{color:#ffe9a8!important}
+html body:not(#_) section.hero .hero-title .line1{display:block;font-size:clamp(54px,9.2vw,132px)!important;line-height:.98!important;letter-spacing:.015em;
+  background:linear-gradient(100deg,#ffffff 0%,#cfe0ff 25%,#fff3c4 45%,#f1d27a 55%,#ffffff 75%,#bcd0ff 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent!important;color:transparent!important;animation:pHeroShine 7s linear infinite;filter:drop-shadow(0 6px 34px rgba(80,120,255,.55))}
+@keyframes pHeroShine{to{background-position:-260% 0}}
+html body:not(#_) section.hero .hero-title{background:none!important;-webkit-text-fill-color:initial!important;animation:none!important}
+html body:not(#_) section.hero .hero-title .line2{display:block;color:#bcd0ff!important;-webkit-text-fill-color:#bcd0ff!important;font-style:italic;text-shadow:0 2px 24px rgba(80,120,255,.5)}
+html body:not(#_) section.hero .hero-title .line3{display:block;color:#f1d27a!important;-webkit-text-fill-color:#f1d27a!important;letter-spacing:.26em}
+html body:not(#_) section.hero .hero-sub{color:#cdd8f5!important}
+html body:not(#_) section.hero .hero-actions .btn-primary{background:linear-gradient(100deg,#f1d27a,#ffe9a8 50%,#e0b24a)!important;color:#2a1a00!important;border:0!important;font-weight:800;box-shadow:0 14px 40px -10px rgba(241,210,122,.6),0 0 0 1px rgba(255,255,255,.3) inset}
+html body:not(#_) section.hero .hero-actions .btn-secondary{background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.24)!important;backdrop-filter:blur(8px)}
+html body:not(#_) section.hero .hero-actions .btn-secondary:hover{background:rgba(255,255,255,.16)!important;border-color:rgba(241,210,122,.7)!important}
+html body:not(#_) section.hero .stats-bar{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.16)!important;backdrop-filter:blur(10px);box-shadow:0 20px 50px -30px rgba(0,0,0,.7)}
+html body:not(#_) section.hero .stat-item{border-color:rgba(255,255,255,.14)!important}
+html body:not(#_) section.hero .stat-num{color:#f1d27a!important;-webkit-text-fill-color:#f1d27a!important;text-shadow:0 0 24px rgba(241,210,122,.4)}
+html body:not(#_) section.hero .stat-label{color:#b9c8ee!important}
+html body:not(#_) section.hero .hero-secondary,html body:not(#_) section.hero .hero-secondary span{color:#9fb2df!important}
+html body:not(#_) section.hero .hero-secondary a{color:#cfe0ff!important}
+html body:not(#_) section.hero .hero-visual{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04))!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 50px 100px -40px rgba(0,0,0,.8),0 0 80px -20px rgba(80,120,255,.55),inset 0 1px 0 rgba(255,255,255,.25)!important;transform-style:preserve-3d;transition:transform .15s ease-out}
+html body:not(#_) section.hero .hero-visual *{color:inherit}
+html body:not(#_) section.hero .hero-visual strong{color:#fff!important}
+html body:not(#_) section.hero .hero-visual small,html body:not(#_) section.hero .hero-visual p,html body:not(#_) section.hero .hero-visual-top,html body:not(#_) section.hero .hero-visual-index,html body:not(#_) section.hero .hero-visual-footer span{color:#b9c8ee!important}
+html body:not(#_) section.hero .hero-visual-card{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.16)!important}
+html body:not(#_) section.hero .hero-visual-card:hover{background:rgba(255,255,255,.14)!important;border-color:rgba(241,210,122,.65)!important}
+html body:not(#_) section.hero .hero-visual-icon{background:linear-gradient(135deg,rgba(59,116,255,.5),rgba(122,92,255,.5))!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
+html body:not(#_) section.hero .hero-visual-orb{background:linear-gradient(135deg,#f1d27a,#c99a2e)!important;color:#2a1a00!important;box-shadow:0 0 40px rgba(241,210,122,.6)}
+html body:not(#_) section.hero .hero-visual-pills span{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)!important;color:#dfe8ff!important}
+html body:not(#_) section.hero .hero-visual-footer strong{color:#f1d27a!important}
+/* hero'dan sayfaya yumuşak geçiş */
+html body:not(#_) section.hero + *{position:relative}
+/* —— Kayan yetenek şeridi —— */
+#aePremTicker{overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,#050b21,#0d1f55,#050b21);border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(241,210,122,.35);padding:16px 0;position:relative;z-index:2}
+#aePremTicker .pt-track{display:inline-flex;gap:46px;animation:pTick 38s linear infinite;padding-left:46px}
+#aePremTicker:hover .pt-track{animation-play-state:paused}
+#aePremTicker span{font:700 13px/1 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#cfe0ff!important}
+#aePremTicker span::before{content:"✦";color:#f1d27a;margin-right:16px}
+@keyframes pTick{to{transform:translateX(-50%)}}
+/* —— Işık takipli kartlar —— */
+.feature-card::after,.category-card::after,.price-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),rgba(59,116,255,.16),rgba(241,210,122,.10) 40%,transparent 70%)}
+.feature-card:hover::after,.category-card:hover::after,.price-card:hover::after{opacity:1}
+/* —— Bölüm başlıkları daha iddialı —— */
+.features .section-header h2,.section-header h2{font-size:clamp(34px,5.2vw,64px)!important;line-height:1.08!important;letter-spacing:-.015em}
+/* —— Telefon üst menü —— */
+@media(max-width:700px){
+  nav .logo-icon{width:40px!important;height:40px!important}nav .logo-icon svg{width:40px;height:40px}
+  nav .logo-text{font-size:17px!important;letter-spacing:.14em!important}
+  nav .logo>div>div:nth-child(2){display:none}
+  nav .button-group{gap:6px!important;flex-wrap:nowrap!important}
+  nav .button-group .koc-assistant-btn,nav .button-group button.nav-cta:not(#navbarLoginBtn),nav .button-group .nav-theme-btn{display:none!important}
+  nav #navbarLoginBtn,nav #navbarRegisterBtn{padding:9px 12px!important;font-size:12.5px!important;white-space:nowrap}
+  html body:not(#_) section.hero .hero-title .line3{letter-spacing:.14em}
+  html body:not(#_) section.hero{padding-bottom:50px!important}
+}
+@media (prefers-reduced-motion:reduce){html body:not(#_) section.hero .hero-title .line1,#aePremTicker .pt-track{animation:none!important}}
+
+html body:not(#_) section.hero .hero-visual-intro,html body:not(#_) section.hero .hero-visual-footer,html body:not(#_) section.hero .hero-visual-top{background:transparent!important}
+html body:not(#_) section.hero .hero-visual-intro{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important}
+html body:not(#_) section.hero .hero-visual-intro p,html body:not(#_) section.hero .hero-visual small{color:#c3d1f4!important;opacity:1!important}
+html body:not(#_) section.hero .hero-sub{opacity:1!important}
+html body:not(#_) section.hero .hero-title .line1{-webkit-text-fill-color:transparent!important}
+html body:not(#_):not(#__):not(#___) section.hero .hero-title .line1{background:linear-gradient(100deg,#ffffff 0%,#cfe0ff 25%,#fff3c4 45%,#f1d27a 55%,#ffffff 75%,#bcd0ff 100%)!important;background-size:260% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;font-size:clamp(44px,7vw,104px)!important;line-height:1!important;letter-spacing:.015em!important;white-space:nowrap!important;animation:pHeroShine 7s linear infinite!important}
+@media(max-width:700px){html body:not(#_):not(#__) nav #navbarLoginBtn{display:inline-flex!important;align-items:center}}
+body.logged-in-user #navbarLoginBtn,body.ae-shell-on #navbarLoginBtn{display:none!important}
+html body:not(#_):not(#__):not(#___) section.hero .hero-actions .btn-primary,html body:not(#_):not(#__):not(#___) section.hero .hero-actions .btn-primary *{color:#1a1204!important;-webkit-text-fill-color:#1a1204!important}
+html body:not(#_):not(#__):not(#___) section.hero .hero-visual .ae-mark,html body:not(#_):not(#__):not(#___) section.hero .hero-visual [class*="mark"]{color:#1a1204!important;-webkit-text-fill-color:#1a1204!important}
+@media(max-width:700px){html body:not(#_):not(#__) nav .logo>*:not(.logo-icon):not(svg){display:none!important}html body:not(#_):not(#__) nav .logo-icon{width:44px!important;height:44px!important}html body:not(#_):not(#__) nav .logo-icon svg{width:44px!important;height:44px!important}}
