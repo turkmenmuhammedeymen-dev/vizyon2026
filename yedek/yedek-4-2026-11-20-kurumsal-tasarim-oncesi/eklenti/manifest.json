@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"AETHRION'a sor","version":"1.0.0","description":"Seçili metni AETHRION'da sor, özetle, çevir veya açıkla. Hesap bilgisi tutmaz.","permissions":["contextMenus"],"background":{"service_worker":"background.js"},"action":{"default_title":"AETHRION","default_popup":"popup.html"},"icons":{"128":"icon-128.png"}}
