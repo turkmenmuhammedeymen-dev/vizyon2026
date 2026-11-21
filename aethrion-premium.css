@@ -210,3 +210,17 @@ html body:not(#_):not(#__) .ae-legal-nav strong{color:#f6d77a!important}
 html body:not(#_):not(#__) .ae-legal-nav small{color:#aab6dc!important}
 html body:not(#_):not(#__) .ae-legal-nav a{color:#dbe3ff!important;background:transparent!important;border-color:rgba(255,255,255,.14)!important}
 html body:not(#_):not(#__) .ae-legal-nav a:hover{color:#f6d77a!important}
+
+/* ===== v5 ANA SAYFA: bölüm bantları, kartlar, fiyat, anket, yorumlar ===== */
+html body:not(#_):not(#__) section.features:nth-of-type(even){background:linear-gradient(180deg,rgba(99,102,241,.06),rgba(212,175,55,.05))!important}
+html body:not(#_):not(#__) :is(.feature-card,.cat-card,.category-card,.eco-card,.price-card,.pricing-card,.plan-card){position:relative;border:1px solid rgba(99,102,241,.16)!important;border-radius:20px!important;box-shadow:0 14px 40px rgba(15,23,80,.08)!important;overflow:hidden}
+html body:not(#_):not(#__) :is(.feature-card,.cat-card,.category-card,.eco-card,.price-card,.pricing-card,.plan-card)::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#6366f1,#d4af37);opacity:.85}
+html body:not(#_):not(#__) :is(.feature-card,.cat-card,.category-card) :is(.feature-icon,.icon,.cat-icon){background:linear-gradient(135deg,#eef0ff,#fff6d9)!important;border:1px solid rgba(212,175,55,.35)!important}
+html body:not(#_):not(#__) section.pricing{background:radial-gradient(800px 360px at 20% 0,rgba(99,102,241,.35),transparent 60%),radial-gradient(700px 360px at 90% 10%,rgba(212,175,55,.2),transparent 60%),linear-gradient(170deg,#050b21,#0b1440)!important}
+html body:not(#_):not(#__) section.pricing :is(.section-header h2,.section-header p,.section-tag){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body:not(#_):not(#__) section.pricing .section-header p{color:#cfd8f5!important;-webkit-text-fill-color:#cfd8f5!important}
+html body:not(#_):not(#__) #pollContainer,html body:not(#_):not(#__) .poll-container{background:linear-gradient(135deg,#0a1237,#16206b)!important;border:1px solid rgba(212,175,55,.5)!important;border-radius:22px!important;padding:28px!important;box-shadow:0 24px 70px rgba(10,18,55,.35)!important}
+html body:not(#_):not(#__) #pollQuestion{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body:not(#_):not(#__) #pollStatus{color:#f6d77a!important}
+html body:not(#_):not(#__) #aethrion-api .features-grid>*,html body:not(#_):not(#__) #aethrion-api>*{color:inherit}
+html body:not(#_):not(#__) .lang-bar,html body:not(#_):not(#__) .lang-switcher,html body:not(#_):not(#__) .lang-selector{display:none!important}
