@@ -31,7 +31,7 @@
     var cs = w.getComputedStyle(e); if (cs.display === 'none') return;
     var bg = rgb(cs.backgroundColor);
     if (bg && bg.a > .6 && lum(bg) > .42 && sat(bg) < 90) { setImp(e, 'background-color', '#000000', 'data-ae-ob'); if (cs.backgroundImage !== 'none' && String(cs.backgroundImage).indexOf('url(') === -1) setImp(e, 'background-image', 'none', 'data-ae-oi'); }
-    else if (cs.backgroundImage !== 'none' && gradLight(cs.backgroundImage)) { setImp(e, 'background-image', 'none', 'data-ae-oi'); setImp(e, 'background-color', '#0b0c10', 'data-ae-ob'); }
+    else if (cs.backgroundImage !== 'none' && gradLight(cs.backgroundImage)) { setImp(e, 'background-image', 'none', 'data-ae-oi'); setImp(e, 'background-color', '#000000', 'data-ae-ob'); }
   }
   function fixText(e) {
     if (SKIP[e.tagName] || e.closest('#aeLangModal,#aeLangBtn,#aeThemeBtn,.ae-keep')) return;
