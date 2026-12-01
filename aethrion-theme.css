@@ -96,3 +96,8 @@ img,video,canvas,svg,iframe{max-width:100%}
 /* Giriş yapılmış ekranda da koyu/açık tema düğmesi */
 #aeThemeBtn.ae-login-only{display:none!important}
 body.logged-in-user #aeThemeBtn.ae-login-only,body.ae-shell-on #aeThemeBtn.ae-login-only{display:block!important}
+
+/* Shared theme contract: light mode must be explicit so legacy [data-theme=light] pages render correctly. */
+html[data-ae-theme="light"] body{background:#f5f7fc!important;color:#1b2a3d!important}
+html[data-ae-theme="light"]{color-scheme:light}
+html[data-ae-theme="dark"] body{background:#000!important;color:#eef1f6!important}
