@@ -1,0 +1,14 @@
+/* AETHRION — cohesive premium all-in-one experience layer */
+:root{--ae-gold:#d8b86b;--ae-ink:#0c1220;--ae-panel:#121b2b;--ae-line:rgba(190,205,228,.15);--ae-muted:#aab6c9}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{overflow-x:hidden}
+a,button{ -webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #e5c77a!important;outline-offset:3px!important}
+button,[role=button],a{touch-action:manipulation}
+img,video,canvas{max-width:100%}
+main{min-width:0}
+@media(max-width:900px){.sidebar,.ae-sidebar,.app-sidebar{max-width:min(86vw,340px)}}
+@media(max-width:640px){.container,.wrap,.ae-container{width:min(100% - 28px,100%)!important}.hero h1,h1{overflow-wrap:anywhere}.card,.panel,.tool-card{border-radius:16px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* Unified surfaces without replacing provider- or feature-specific contracts */
+.ae-card,.ae-panel,.feature-card,.tool-card,.workspace-card{border-color:var(--ae-line)}
