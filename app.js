@@ -1479,9 +1479,17 @@ function initSplash() {
   if (!hasPlayed || video.currentTime < 1) return;
   runLoadingBar();
  }, {once:true});
+ // Availability fallback: if the (third-party hosted) video cannot load or never starts, do not trap the visitor.
+ function continueWithoutVideo() {
+  if (finished || hasPlayed || videoEnded) return;
+  hasPlayed = true;
+  runLoadingBar();
+ }
  video.addEventListener('error', function () {
-  showAudioNote('Açılış videosu yüklenemedi. Bağlantı düzelene kadar ana ekrana geçiş yapılmayacak.');
+  showAudioNote('Açılış videosu yüklenemedi. Ana ekrana geçiliyor.');
+  window.setTimeout(continueWithoutVideo, 1200);
  });
+ window.setTimeout(continueWithoutVideo, 15000);
  splash.addEventListener('pointerdown', function () {
   if (finished || videoEnded) return;
   if (video.paused) tryPlayFromGesture();
