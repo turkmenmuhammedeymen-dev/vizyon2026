@@ -5,8 +5,8 @@ await c.route('**/*',r=>{const u=r.request().url();if(u.includes('parse@6'))retu
 for(const pg of ['index.html','gizlilik.html']){
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('http://localhost:'+PORT+'/'+pg,{waitUntil:'domcontentloaded'});await p.waitForTimeout(2500);
 const st=()=>p.evaluate(()=>[localStorage.getItem('aethrion_theme'),document.documentElement.getAttribute('data-ae-theme'),document.documentElement.getAttribute('data-theme'),getComputedStyle(document.body).backgroundColor,document.querySelectorAll('[data-ae-ob]').length]);
-let a=await st();ok(a[1]==='light'&&a[3]==='rgb(245, 247, 252)',pg+' açık tema varsayılan');
+let a=await st();const expectedLight=pg==='gizlilik.html'?'rgb(243, 246, 255)':'rgb(245, 247, 252)';ok(a[1]==='light'&&a[3]===expectedLight,pg+' açık tema varsayılan '+JSON.stringify(a));
 await p.evaluate(()=>document.querySelector('.theme-toggle-btn,.nav-theme-btn').click());for(let k=0;k<30;k++){await p.waitForTimeout(1000);const bg=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor);if(bg==='rgb(0, 0, 0)')break}a=await st();ok(a[0]==='dark'&&a[3]==='rgb(0, 0, 0)',pg+' koyu tema siyah zemin '+JSON.stringify(a)+' '+errs.slice(0,3).join('|'));
-await p.evaluate(()=>document.querySelector('.theme-toggle-btn,.nav-theme-btn').click());await p.waitForTimeout(1500);a=await st();ok(a[0]==='light'&&a[4]===0&&a[3]==='rgb(245, 247, 252)',pg+' açığa dönüş düzeltmeleri temizledi');
+await p.evaluate(()=>document.querySelector('.theme-toggle-btn,.nav-theme-btn').click());await p.waitForTimeout(1500);a=await st();ok(a[0]==='light'&&a[4]===0&&a[3]===expectedLight,pg+' açığa dönüş düzeltmeleri temizledi '+JSON.stringify(a));
 await p.reload({waitUntil:'domcontentloaded'});await p.waitForTimeout(1500);a=await st();ok(a[1]==='light'&&errs.length===0,pg+' yenilemede tema korunur');await p.close()}
 await b.close();s.close();if(fail)process.exit(1);console.log('Tema duman testi geçti.')});
