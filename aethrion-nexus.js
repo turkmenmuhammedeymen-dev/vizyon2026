@@ -12,18 +12,19 @@
     var W = 0, H = 0, dpr = Math.min(w.devicePixelRatio || 1, 2), pts = [], mx = 0, my = 0, running = true;
     function size() { W = cv.width = Math.floor(w.innerWidth * dpr); H = cv.height = Math.floor(w.innerHeight * dpr); cv.style.width = w.innerWidth + 'px'; cv.style.height = w.innerHeight + 'px';
       var n = Math.min(110, Math.floor(w.innerWidth * w.innerHeight / 14000)); pts = [];
-      for (var i = 0; i < n; i++) pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25 * dpr, vy: (Math.random() - .5) * .25 * dpr, r: (Math.random() * 1.4 + .4) * dpr, z: Math.random() * .8 + .2, c: Math.random() < .25 ? '164,120,255' : '82,229,255' }); }
+      for (var i = 0; i < n; i++) pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25 * dpr, vy: (Math.random() - .5) * .25 * dpr, r: (Math.random() * 1.4 + .4) * dpr, z: Math.random() * .8 + .2, k: Math.random() < .25 }); }
     function frame() {
       if (!running) return;
-      var dark = d.documentElement.getAttribute('data-ae-theme') === 'dark';
+      var dark = true, col = getComputedStyle(d.documentElement).getPropertyValue('--nx-dot').trim().replace(/'/g,'') || '82,229,255', isLight = d.documentElement.getAttribute('data-ae-theme') === 'light';
       ctx.clearRect(0, 0, W, H);
-      if (dark) {
+      {
         var link = 150 * dpr, i, j, p, q, dx, dy, dist;
+        var c1 = dark ? '82,229,255' : '35,110,255', c2 = dark ? '164,120,255' : '140,80,255', ln = dark ? '111,139,255,' : '60,100,255,', la = dark ? .22 : .26;
         for (i = 0; i < pts.length; i++) { p = pts[i]; p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1;
           var ox = (mx - .5) * 30 * p.z * dpr, oy = (my - .5) * 30 * p.z * dpr; p._x = p.x + ox; p._y = p.y + oy;
-          ctx.beginPath(); ctx.fillStyle = 'rgba(' + p.c + ',' + (.35 + p.z * .5) + ')'; ctx.arc(p._x, p._y, p.r, 0, 6.283); ctx.fill(); }
+          ctx.beginPath(); ctx.fillStyle = 'rgba(' + (p.k ? c2 : c1) + ',' + (.35 + p.z * .5) + ')'; ctx.arc(p._x, p._y, p.r, 0, 6.283); ctx.fill(); }
         for (i = 0; i < pts.length; i++) for (j = i + 1; j < pts.length; j++) { p = pts[i]; q = pts[j]; dx = p._x - q._x; dy = p._y - q._y; dist = dx * dx + dy * dy;
-          if (dist < link * link) { ctx.strokeStyle = 'rgba(111,139,255,' + (.22 * (1 - Math.sqrt(dist) / link)) + ')'; ctx.lineWidth = dpr * .7; ctx.beginPath(); ctx.moveTo(p._x, p._y); ctx.lineTo(q._x, q._y); ctx.stroke(); } }
+          if (dist < link * link) { ctx.strokeStyle = 'rgba(' + ln + (la * (1 - Math.sqrt(dist) / link)) + ')'; ctx.lineWidth = dpr * .7; ctx.beginPath(); ctx.moveTo(p._x, p._y); ctx.lineTo(q._x, q._y); ctx.stroke(); } }
       }
       w.requestAnimationFrame(frame);
     }
