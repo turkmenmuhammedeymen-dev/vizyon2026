@@ -10,6 +10,8 @@ const ids = new Set();
 for (const pl of p.plans || []) {
   if (!pl.id || ids.has(pl.id)) errs.push('paket id eksik/yinelenen: ' + pl.id); ids.add(pl.id);
   if (!pl.limits || typeof pl.limits !== 'object') errs.push(pl.id + ': limits yok');
+  if (!Array.isArray(pl.highlights) || !pl.highlights.length) errs.push(pl.id + ': highlights (kullanıcıya gösterilen özellikler) yok');
+  if (!pl.price_label) errs.push(pl.id + ': price_label yok (fiyat belli değilse "Fiyat yakında")');
   if (pl.price !== null && pl.price !== undefined && pl.id !== 'free') errs.push(pl.id + ': fiyat koda yazılmaz; sağlayıcıda (Stripe/iyzico) tanımlanır, price=null olmalı');
 }
 const order = (p.plans || []).map(x => x.limits || {});

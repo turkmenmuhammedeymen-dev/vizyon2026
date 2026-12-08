@@ -6,7 +6,8 @@
     "Fiyatlar koda yazılmaz: Stripe fiyat kimlikleri STRIPE_PRICE_PRO / STRIPE_PRICE_TEAM ortam değişkenleridir (price: null).",
     "Sınırlar sunucuda uygulanır (limitsFor). Yönetici politikası (aethrionAdminPolicySet) bu değerleri geçersiz kılabilir.",
     "Yenileme başarısızsa 7 gün ek süre; iptal/unpaid/itiraz/iade durumunda plan düşer (aethrionStripeEvent, billingSync).",
-    "MinMinutes alanları \"ne kadar küçükse o kadar iyi\" (görev/izleme en kısa aralığı)."
+    "MinMinutes alanları \"ne kadar küçükse o kadar iyi\" (görev/izleme en kısa aralığı).",
+    "price_label ve highlights yalnızca GÖSTERİMDİR; gerçek fiyat ödeme sağlayıcısındadır. Fiyat belli olunca price_label güncellenir."
   ],
   "plans": [
     {
@@ -30,7 +31,17 @@
         "shares": 5,
         "follows": 2,
         "plans": 20
-      }
+      },
+      "price_label": "₺0 / ay",
+      "highlights": [
+        "Günlük 100 AI sorgusu",
+        "Çoklu AI modeline erişim",
+        "3D Studio (90+ şekil)",
+        "Ayda 3 proje oluşturma",
+        "1 iş ilanı verme hakkı",
+        "Topluluk desteği"
+      ],
+      "popular": false
     },
     {
       "id": "pro",
@@ -53,7 +64,18 @@
         "shares": 100,
         "follows": 15,
         "plans": 200
-      }
+      },
+      "price_label": "₺299 / ay",
+      "highlights": [
+        "Günlük 2000 AI sorgusu",
+        "Derin Düşünme, Ajan ve Yazılımcı modları",
+        "Sesli sohbet (60 dk/gün)",
+        "Video oluşturma (ayda 10)",
+        "20 AETHRION API anahtarı",
+        "Tüm eğitim modülleri",
+        "Öncelikli destek"
+      ],
+      "popular": true
     },
     {
       "id": "team",
@@ -76,7 +98,18 @@
         "shares": 300,
         "follows": 40,
         "plans": 500
-      }
+      },
+      "price_label": "₺899 / ay",
+      "highlights": [
+        "Sınırsız AI sorgusu",
+        "Sınırsız proje ve video",
+        "100 AETHRION API anahtarı",
+        "Takım masası ve ortak projeler",
+        "Community kurma ve üye ekleme",
+        "100 iş ilanı hakkı",
+        "Tüm takım özellikleri"
+      ],
+      "popular": false
     }
   ]
 }
