@@ -1,0 +1,82 @@
+{
+  "project": "aethrion",
+  "version": 1,
+  "notes": [
+    "Bu dosya back4app/aethrion-suite.js içindeki DEFAULT_LIMITS ile birebir eşleşmek ZORUNDADIR (tests/plans-consistency.test.js kontrol eder).",
+    "Fiyatlar koda yazılmaz: Stripe fiyat kimlikleri STRIPE_PRICE_PRO / STRIPE_PRICE_TEAM ortam değişkenleridir (price: null).",
+    "Sınırlar sunucuda uygulanır (limitsFor). Yönetici politikası (aethrionAdminPolicySet) bu değerleri geçersiz kılabilir.",
+    "Yenileme başarısızsa 7 gün ek süre; iptal/unpaid/itiraz/iade durumunda plan düşer (aethrionStripeEvent, billingSync).",
+    "MinMinutes alanları \"ne kadar küçükse o kadar iyi\" (görev/izleme en kısa aralığı)."
+  ],
+  "plans": [
+    {
+      "id": "free",
+      "tier": "member",
+      "label": "Üye (Ücretsiz)",
+      "price": 0,
+      "limits": {
+        "memory": 50,
+        "templates": 3,
+        "tasks": 2,
+        "watches": 2,
+        "miniapps": 3,
+        "meetings": 5,
+        "mcpServers": 0,
+        "mcpCalls": 0,
+        "aiCredits": 10,
+        "taskMinMinutes": 360,
+        "watchMinMinutes": 60,
+        "kbDocs": 3,
+        "shares": 5,
+        "follows": 2,
+        "plans": 20
+      }
+    },
+    {
+      "id": "pro",
+      "tier": "pro",
+      "label": "Pro",
+      "price": null,
+      "limits": {
+        "memory": 500,
+        "templates": 20,
+        "tasks": 20,
+        "watches": 10,
+        "miniapps": 30,
+        "meetings": 60,
+        "mcpServers": 5,
+        "mcpCalls": 300,
+        "aiCredits": 100,
+        "taskMinMinutes": 60,
+        "watchMinMinutes": 60,
+        "kbDocs": 40,
+        "shares": 100,
+        "follows": 15,
+        "plans": 200
+      }
+    },
+    {
+      "id": "team",
+      "tier": "team",
+      "label": "Takım",
+      "price": null,
+      "limits": {
+        "memory": 1000,
+        "templates": 50,
+        "tasks": 50,
+        "watches": 30,
+        "miniapps": 100,
+        "meetings": 200,
+        "mcpServers": 15,
+        "mcpCalls": 1000,
+        "aiCredits": 300,
+        "taskMinMinutes": 60,
+        "watchMinMinutes": 60,
+        "kbDocs": 120,
+        "shares": 300,
+        "follows": 40,
+        "plans": 500
+      }
+    }
+  ]
+}
