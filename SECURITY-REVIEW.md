@@ -1,33 +1,28 @@
 # AETHRION Security Review — Open Items
 
-**Review type:** static source inspection of the repository branch. This is not a penetration test, backend audit or confirmation of production configuration.
+**Review type:** static source inspection and local regression tests. This is not a penetration test or confirmation that the reviewed Cloud Code is deployed.
 
-## High-priority verification: first-install admin initialization
+## First-install admin initialization
 
-The client-side `index.html` contains a first-install path that calls the Cloud Code function `initAdminUsers` and passes a `useMasterKey` option from browser-side code. The browser must never receive or control a database master key. Client-supplied flags are not a security boundary; privileged work must be authorized and executed inside Cloud Code.
+The first-install path previously allowed initialization whenever the user table was empty. That bypass is removed: `initAdminUsers` now requires a server-master request or an authenticated founder, and browser code no longer invokes it. Login endpoints only trigger initialization for a missing configured account when the submitted password matches the corresponding server-side configured password.
 
-**Required before production merge:** inspect the deployed Cloud Code source for `initAdminUsers` and confirm that it:
-- can only run for an explicitly authorized administrator or a securely controlled one-time setup process;
-- cannot be triggered by an arbitrary signed-in or anonymous user to create/promote privileged accounts;
-- validates server-side state and cannot trust client-supplied role/owner fields;
-- uses privileged database access only inside the trusted server runtime;
-- is disabled or safely idempotent after initialization.
-
-The backend Cloud Code source was not present in this repository root during this review, so the function's actual authorization cannot be confirmed here. Do not infer that the call is exploitable without inspecting the server implementation, but treat it as a high-priority review item.
+`tests/admin-bootstrap.test.js` covers anonymous and non-founder denial, configured-credential gating, and repeat initialization behavior. Before production rollout, confirm the deployed Cloud Code matches this source and exercise the initialization flow against staging.
 
 ## API key management
 
-The browser calls `getUserApiKeyValue` to retrieve a stored user API key. Verify that the Cloud Code function checks the authenticated user's ownership of the requested key, never returns another user's secret, applies rate limits where appropriate, and logs no plaintext secret. Confirm revocation and rotation behavior too.
+`getUserApiKeyValue` requires an authenticated user and checks that the key record's `user_email` matches that user's email before decrypting or returning its value. This is a source-level ownership check; verify cross-account denial, logging, revocation and rotation behavior against the deployed Cloud Code. A stable user ID/pointer would be preferable to mutable email as the ownership key.
 
 ## Evidence and limitations
 
-- The static page references `Parse.Query(Parse.User).count({ useMasterKey: true })` and `Parse.Cloud.run('initAdminUsers', {}, { useMasterKey: true })` in a first-install flow. Passing an option from the browser does not grant the browser a master key; privileged authority must be enforced on the server.
-- This repository contains the web frontend but not the deployed Cloud Code source needed to validate the server-side guards.
-- Review the backend, Parse class-level permissions, Cloud Code function permissions, API-key storage, and Vercel/Back4App secret settings before claiming the eight layers are fully implemented.
+- `back4app/main.js` contains the Cloud Code functions reviewed above; browser-provided options are not treated as authorization.
+- This review does not establish that the current production deployment uses the repository's Cloud Code or configuration.
+- Review Parse class-level permissions, API-key storage, and Vercel/Back4App secret settings before claiming the eight layers are fully implemented.
 
 ## Resolution checklist
-- [ ] Inspect and test `initAdminUsers` in the deployed Cloud Code.
-- [ ] Inspect `getUserApiKeyValue` ownership checks and key storage.
+- [x] Add source-level authorization and configured-credential regression coverage for `initAdminUsers`.
+- [x] Confirm `getUserApiKeyValue` checks authenticated ownership in source.
+- [ ] Confirm deployed Cloud Code matches the reviewed source and initialization is safe in staging.
+- [ ] Test cross-account API-key denial, revocation and rotation against staging.
 - [ ] Confirm all privileged operations reject unauthorized users server-side.
 - [ ] Confirm no master key/provider secrets exist in the browser bundle or Git history.
-- [ ] Record the result and regression tests before closing this item.
+- [ ] Record deployment and staging evidence before closing this item.

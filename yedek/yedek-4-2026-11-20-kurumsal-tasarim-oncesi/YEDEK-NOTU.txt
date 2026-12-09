@@ -1,0 +1,5 @@
+AETHRION (vizyon2026) — YEDEK 4
+Tarih: 2026-11-20
+Bu klasör, kurumsal yeniden tasarım ÖNCESİNDEKİ deponun tüm dosyalarının birebir kopyasıdır.
+Siteye veya testlere dahil değildir (robots.txt'te kapalıdır, CI taramalarında atlanır).
+Geri dönmek için: bu klasördeki dosyaları bir üst dizine kopyalayın.

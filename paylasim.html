@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#0c2252">
+<title>Paylaşım | AETHRION</title>
+<style>
+:root{--ink:#0b1b3a;--mut:#62749a;--line:#dbe3f0;--brand:#1f4fc6;--navy:#0c2252;--bg:#f4f7fc}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+header b{font:700 18px Georgia,serif;letter-spacing:.08em}header a{color:#cfe0ff;text-decoration:none;font-size:14px}
+main{max-width:860px;margin:24px auto;padding:0 16px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px;box-shadow:0 8px 24px -18px rgba(12,34,82,.4)}
+h1{font:700 28px/1.2 Georgia,serif;color:var(--navy);margin:0 0 6px}h2{font:700 18px Georgia,serif;color:var(--navy);margin:16px 0 6px}
+.meta{color:var(--mut);font-size:13px;margin-bottom:12px}pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:0}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;background:#e6eefe;color:var(--brand);font:700 11px sans-serif}
+.todo{padding:6px 0;border-bottom:1px solid #e6ecf7}.done{text-decoration:line-through;opacity:.55}
+iframe{width:100%;height:70vh;border:1px solid var(--line);border-radius:12px;background:#fff}
+.slide{border:1px solid var(--line);border-radius:12px;padding:16px;margin:10px 0;background:#fff}.slide h2{margin-top:0}
+.err{color:#c4364a;font-weight:600}
+</style>
+<link rel="stylesheet" href="./aethrion-theme.css?v=20261119-r3">
+<link rel="stylesheet" href="./aethrion-premium.css?v=20261121-p13">
+<script src="./aethrion-theme.js?v=20261119-r3"></script>
+<link rel="stylesheet" href="./aethrion-experience-refresh.css?v=20261201-r1">
+</head>
+<body>
+<header><b>AETHRION</b><a href="./">aethrion.dev →</a></header>
+<main><div class="card" id="box"><p>Yükleniyor…</p></div></main>
+<script src="https://cdn.jsdelivr.net/npm/parse@6.0.0/dist/parse.min.js" integrity="sha384-OIFp++9hVDbJFLN7vtvgHRhntKNr7IDXUcbHVJjmxxy6ySYZiw/SeA3XOfORmxMN" crossorigin="anonymous"></script>
+<script>
+(function(){
+  var box=document.getElementById('box');
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function fail(m){box.innerHTML='<p class="err">'+esc(m)+'</p><p><a href="./">AETHRION ana sayfa</a></p>'}
+  var t=(new URLSearchParams(location.search).get('t')||'');
+  if(!/^[a-f0-9]{24}$/.test(t)){fail('Geçersiz paylaşım bağlantısı.');return}
+  if(!window.Parse){fail('Sayfa yüklenemedi; bağlantını kontrol et.');return}
+  Parse.initialize('Dr9SODgMburZ54QvC8RnIHc9dbjreozBbKLOpMjX','dCXRvnEcCcOFvpzVDAV9AAJnYvdrqaP1JFRkJzvv');
+  Parse.serverURL='https://parseapi.back4app.com/';
+  function render(r){
+    var p=r.payload||{},h='<h1>'+esc(r.title)+'</h1><div class="meta">'+esc(r.owner||'AETHRION kullanıcısı')+' paylaştı · <span class="chip">salt okunur</span></div>';
+    if(r.kind==='text'||r.kind==='kbdoc')h+='<pre>'+esc(p.text)+'</pre>';
+    else if(r.kind==='meeting'){var m=p.result||{};h+='<h2>Özet</h2><p>'+esc(m.summary||'')+'</p>';
+      if((m.decisions||[]).length)h+='<h2>Kararlar</h2><ul>'+m.decisions.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+      if((m.actions||[]).length)h+='<h2>Eylemler</h2><ul>'+m.actions.map(function(a){return '<li>'+esc(a.task)+(a.owner?' — <b>'+esc(a.owner)+'</b>':'')+(a.due?' <small>('+esc(a.due)+')</small>':'')+'</li>'}).join('')+'</ul>';
+      if((m.questions||[]).length)h+='<h2>Açık sorular</h2><ul>'+m.questions.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
+    else if(r.kind==='plan')h+=(p.items||[]).map(function(i){return '<div class="todo'+(i.done?' done':'')+'">'+(i.done?'✅ ':'⬜ ')+esc(i.task)+(i.due?' <small>· '+esc(i.due)+'</small>':'')+'</div>'}).join('');
+    else if(r.kind==='deck'){h+='<p>'+esc(p.subtitle||'')+'</p>'+(p.slides||[]).map(function(s,i){return '<div class="slide"><h2>'+(i+1)+'. '+esc(s.title)+'</h2><ul>'+(s.bullets||[]).map(function(b){return '<li>'+esc(b)+'</li>'}).join('')+'</ul>'+(s.notes?'<p class="meta">Not: '+esc(s.notes)+'</p>':'')+'</div>'}).join('')}
+    else if(r.kind==='miniapp'){h+='<iframe id="mf" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Mini uygulama"></iframe><p class="meta">Uygulama yalıtılmış bir çerçevede çalışır; kimlik bilgisi girme.</p>'}
+    else h+='<p>Desteklenmeyen içerik.</p>';
+    box.innerHTML=h;
+    if(r.kind==='miniapp'){var f=document.getElementById('mf');f.srcdoc=String(p.html||'')}
+    document.title=r.title+' | AETHRION';
+  }
+  Parse.Cloud.run('aethrionShareGet',{token:t}).then(render,function(e){fail(e&&e.message?e.message:'Bağlantı bulunamadı, süresi dolmuş veya kapatılmış.')});
+})();
+</script>
+<script defer src="./aethrion-lang.js?v=20261118-r1"></script>
+<link rel="stylesheet" href="./aethrion-nexus.css?v=20261202-nx2">
+<script src="./aethrion-nexus.js?v=20261202-nx2" defer></script>
+</body>
+</html>

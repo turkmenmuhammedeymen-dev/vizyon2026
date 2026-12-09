@@ -1,0 +1,25 @@
+AETHRION MASAÜSTÜ AJANI
+=======================
+Ne yapar? Sitedeki JARVIS'ten gönderdiğin komutları bilgisayarında, SENİN ONAYINLA çalıştırır.
+
+Kurulum
+  1) Python 3.8+ kur (python.org). Windows'ta "Add to PATH" kutusunu işaretle.
+  2) Windows: BASLAT.bat'a çift tıkla.   Mac/Linux: terminalde ./baslat.sh
+  3) Siteyle aynı e-posta ve şifreyle giriş yap.
+  4) Sitede JARVIS → 🖥️ Masaüstü → çıkan kodu ajana yaz.
+
+Komutlar (sitedeki Masaüstü panelinden)
+  eposta <alıcı> | <konu> | <metin>  (taslak açar, göndermez)
+  takvim <başlık> | <YYYY-AA-GG SS:DD> | <dakika>  (.ics açar)
+  ping, bilgi, ac <https adresi>, uygulama <hesap makinesi|not defteri|dosya gezgini>,
+  ekran, yaz <metin>, tus <ctrl+c>, tikla <x> <y>, dosyalar, kapat
+
+Güvenlik
+  * Her eylem için bu pencerede E/H onayı sorulur; 60 sn cevapsızsa reddedilir.
+  * Yalnızca http/https adresleri açılır; yalnızca izinli üç uygulama başlatılır.
+  * Ekran görüntüsü bilgisayarında ~/AETHRION/ekran-goruntuleri klasörüne kaydedilir, siteye gönderilmez.
+  * Şifren diske yazılmaz. Çıkmak için Ctrl+C. Fareyi sol-üst köşeye götürmek otomasyonu durdurur.
+  * --oto-guvenli: yalnızca "ac", "ekran", "dosyalar" için sormaz. Diğerleri her zaman sorar.
+
+Sınırlar
+  Ekranı görüp kendi başına karar veren (UI-TARS tarzı) otomasyon bu sürümde YOK; komutlar açıktır.

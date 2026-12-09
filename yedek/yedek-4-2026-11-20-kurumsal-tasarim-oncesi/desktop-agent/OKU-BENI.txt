@@ -1,0 +1,18 @@
+AETHRION Masaüstü Ajanı v2
+==========================
+1) Programı çalıştır (Windows: çift tık). Bir komut penceresi açılır.
+2) Bağlan: ekrandaki KOD'u sitede Masaüstü > "Kodu gir"e yaz, ya da telefondan "QR oku" ile QR'ı okut.
+   (Alternatif: seçenek 2 ile e-posta + şifre.)
+3) Giriş sonrası ajan "Uygulamayı açayım mı? (E/H)" diye sorar; E derse pencereli uygulama aynı programdan açılır (ayrı exe indirmek gerekmez). Komutlar uygulamadan verilir; site yalnızca canlı izleme sağlar.
+Not: Windows Akıllı Uygulama Denetimi imzasız programları engelleyebilir; kod imzası veya o ayarın kapatılması gerekir.
+   T = bu görevin kalan adımlarına toplu evet (komutlar hariç). 60 sn cevapsızlık = hayır.
+4) Tepside mavi "A" = hazır, yeşil "A" = çalışıyor. Sağ tık: duraklat / durdur / çıkış.
+5) Oturum kapanırsa ajan yeni kod + QR gösterir. Elle sıfırlama: --yeniden-bagla
+Geçmiş: ~/AETHRION/ajan-gecmisi.jsonl
+KOMUT PENCERESİNDE SOHBET: ajan hazır olunca doğrudan yazıp Enter'a basarak sohbet edebilir, «ses» yazıp konuşarak (susunca yanıtlar) sesli konuşabilirsin; «sessiz»/«sesli» yanıt sesini kapatır/açar. Mikrofon için BASLAT.bat sounddevice'ı kurar.
+Uygulamada «Sesli Ajan»: mikrofona basıp konuş (veya yaz), yanıt sesli okunur. Mikrofon için sounddevice bileşeni gerekir (exe içinde gelir).
+Ekran görme için sunucuda GEMINI_KEY, uygulamanın indirilmesi için sunucuda GITHUB_RELEASE_TOKEN (salt-okuma, özel depoya erişir) tanımlı olmalıdır. Program imzasızdır (SmartScreen: Ek bilgi > Yine de çalıştır).
+
+WINDOWS "UYGULAMA DENETİMİ ENGELLEDİ" (4551) ALIYORSAN:
+Imzasız .exe dosyalarını Windows engelleyebilir. Bu zip (BASLAT.bat) exe değil Python ile çalışır, engellenmez.
+Python 3 kur (python.org), zipi aç, BASLAT.bat'a çift tıkla; giriş sonrası «Uygulamayı açayım mı?» sorusuna E de.
