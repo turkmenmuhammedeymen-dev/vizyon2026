@@ -31,6 +31,8 @@ jobs:
         run: node tests/parent-server.test.js
       - name: Secure (2FA, sessions, polls) server test
         run: node tests/secure-server.test.js
+      - name: Admin bootstrap authorization regression test
+        run: node tests/admin-bootstrap.test.js
       - name: Install Playwright
         run: |
           npm install --no-save --no-audit --no-fund playwright

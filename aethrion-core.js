@@ -496,7 +496,7 @@
     return false;
   });
   install('openVoiceChatFullscreen', function () { go('/aethrion-assistant.html'); });
-  install('closeVoiceChatFullscreen', function () { var p = byId('voiceChatFullscreen') || byId('vzVoiceFullscreen'); if (p) p.style.display = 'none'; else go('/aethrion-assistant.html'); });
+  install('closeVoiceChatFullscreen', function () { var p = byId('aaVoiceFullscreen') || byId('voiceChatFullscreen') || byId('vzVoiceFullscreen'); if (p) p.style.display = 'none'; else go('/aethrion-assistant.html'); });
   install('buyPackage', function () { w.showNotification && w.showNotification('Paket seçimi için önce hesabınıza giriş yapın.', 'warning'); w.openModal('register'); });
   install('contactFounder', function () { go('mailto:aethrion.official@gmail.com?subject=AETHRION%20Kurucu%20ile%20Iletisim'); });
   install('mainSubscribe', function () {

@@ -6725,25 +6725,6 @@ try{ if(typeof window.syncLogsToBackend!=="function"||__OVER.indexOf("syncLogsTo
         console.warn('Log backend sync hatası:', e);
     }
 };}catch(e){console.warn("[legacy] syncLogsToBackend",e);}
-try{ if(typeof window.checkFirstTimeSetup!=="function"||__OVER.indexOf("checkFirstTimeSetup")>=0) window.checkFirstTimeSetup=async function () {
-    try {
-        if (!parseInitialized) return;
-        var userCount = await new Parse.Query(Parse.User).count({ useMasterKey: true });
-        if (userCount === 0) {
-            console.log('🆕 İlk kurulum algılandı, admin hesapları oluşturulacak...');
-            try {
-                await Parse.Cloud.run('initAdminUsers', {}, { useMasterKey: true });
-                if (typeof window.addLogSuccess === 'function') {
-                    window.addLogSuccess('İlk kurulum: Admin hesapları oluşturuldu');
-                }
-            } catch (e) {
-                console.warn('İlk kurulum hatası:', e.message);
-            }
-        }
-    } catch (e) {
-        console.warn('İlk kurulum kontrolü başarısız:', e.message);
-    }
-};}catch(e){console.warn("[legacy] checkFirstTimeSetup",e);}
 try{ if(typeof window.openAethrionAlWithJarvis!=="function"||__OVER.indexOf("openAethrionAlWithJarvis")>=0) window.openAethrionAlWithJarvis=function () {
     if (typeof window.openAethrionAlPanel === 'function') {
         window.openAethrionAlPanel();
@@ -8486,7 +8467,7 @@ try{ if(typeof window.startVoiceChatRecognition!=="function"||__OVER.indexOf("st
     recognition.interimResults = true;
     window.voiceChatRecognition = recognition;
 
-    var transcriptEl = document.getElementById('vzVoiceTranscript');
+    var transcriptEl = document.getElementById('aaVoiceTranscript') || document.getElementById('vzVoiceTranscript');
 
     recognition.onstart = function () {
         if (transcriptEl) transcriptEl.innerHTML = '<span class="vz-voice-user-text">🎤 Sen:</span> Konuşmaya başla...';
@@ -8504,7 +8485,7 @@ try{ if(typeof window.startVoiceChatRecognition!=="function"||__OVER.indexOf("st
             }
         }
         if (transcriptEl) {
-            transcriptEl.innerHTML = '<span class="vz-voice-user-text">🎤 Sen:</span> ' + (finalTranscript + interim);
+            transcriptEl.innerHTML = '<span class="vz-voice-user-text">🎤 Sen:</span> ' + window.escapeHtml(finalTranscript + interim);
         }
         if (finalTranscript.trim().length > 2) {
             var userMsg = finalTranscript.trim();
@@ -8533,7 +8514,7 @@ try{ if(typeof window.processVoiceChatMessage!=="function"||__OVER.indexOf("proc
         window.addLogInfo('Sesli sohbet mesajı: ' + userMsg.substring(0, 50));
     }
 
-    var transcriptEl = document.getElementById('vzVoiceTranscript');
+    var transcriptEl = document.getElementById('aaVoiceTranscript') || document.getElementById('vzVoiceTranscript');
     if (transcriptEl) {
         transcriptEl.innerHTML = '<span class="vz-voice-user-text">🎤 Sen:</span> ' +
             window.escapeHtml(userMsg) +

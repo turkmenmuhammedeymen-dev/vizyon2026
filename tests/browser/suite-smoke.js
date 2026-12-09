@@ -17,7 +17,15 @@ async function main() {
   await new Promise(function (ok) { server.listen(PORT, ok); });
   var browser = await chromium.launch(), ctx = await browser.newContext({ viewport: { width: 1300, height: 900 } }), fail = 0;
   var fake = fs.readFileSync(path.join(__dirname, 'fakeparse.js'), 'utf8');
-  await ctx.addInitScript("try{localStorage.setItem('__fake_login',JSON.stringify({role:'founder',isFounder:true,plan:'pro'}))}catch(e){}");
+  await ctx.addInitScript(function () {
+    try { localStorage.setItem('__fake_login', JSON.stringify({ role: 'founder', isFounder: true, plan: 'pro' })); } catch (e) {}
+    window.__speechRecognitionInstances = [];
+    window.SpeechRecognition = window.webkitSpeechRecognition = function () {
+      window.__speechRecognitionInstances.push(this);
+      this.start = function () { if (this.onstart) this.onstart(); };
+      this.stop = function () { if (this.onend) this.onend(); };
+    };
+  });
   await ctx.route('**/*', function (r) {
     var u = r.request().url();
     if (u.indexOf('parse@6') !== -1) return r.fulfill({ contentType: 'application/javascript', body: fake });
@@ -65,6 +73,55 @@ async function main() {
     var tt = await page.evaluate(function () { return document.querySelector('#aePanelStage .aep-body').innerText; });
     var okT = tt.length > 40 && !/Açılamadı/.test(tt); if (!okT) fail++; console.log((okT ? 'ok   ' : 'FAIL ') + 'Kullanıcı Yönetimi sekmesi: ' + tabs[ti]);
   }
+  await page.evaluate(function () { window.openVoiceChatFullscreen(); });
+  var voiceOverlay = await page.evaluate(function () {
+    var panel = document.getElementById('aaVoiceFullscreen');
+    return !!panel && panel.getAttribute('aria-hidden') === 'false';
+  });
+  if (!voiceOverlay) fail++;
+  console.log((voiceOverlay ? 'ok   ' : 'FAIL ') + 'voice chat uses the current fullscreen DOM');
+
+  await page.evaluate(function () {
+    window.startVoiceChatRecognition();
+    var recognition = window.__speechRecognitionInstances[window.__speechRecognitionInstances.length - 1];
+    recognition.onresult({
+      resultIndex: 0,
+      results: [{ 0: { transcript: '<img src=x onerror=alert(1)>' }, isFinal: true, length: 1 }]
+    });
+  });
+  await page.waitForTimeout(100);
+  var voiceSafe = await page.evaluate(function () {
+    var transcript = document.getElementById('aaVoiceTranscript');
+    return !!transcript && transcript.querySelector('img') === null && transcript.innerHTML.indexOf('&lt;img') !== -1;
+  });
+  if (!voiceSafe) fail++;
+  console.log((voiceSafe ? 'ok   ' : 'FAIL ') + 'voice transcript targets current DOM and escapes recognized HTML');
+
+  var jarvisState = await page.evaluate(function () {
+    var before = window.__speechRecognitionInstances.length;
+    window.jarvisActive = true;
+    window.jarvisWakeWordEnabled = true;
+    window.jarvisListening = false;
+    window.jarvisAwaitingCommand = false;
+    window.startJarvisWakeWordListening();
+    var wake = window.jarvisRecognition;
+    if (!wake) return { before: before, unavailable: true };
+    wake.onresult({
+      resultIndex: 0,
+      results: [{ 0: { transcript: 'Jarvis' }, isFinal: true, length: 1 }]
+    });
+    wake.onend();
+    return { before: before, wakeCount: window.__speechRecognitionInstances.length };
+  });
+  await page.waitForTimeout(400);
+  var jarvisHandoff = await page.evaluate(function (state) {
+    return !state.unavailable &&
+      state.wakeCount === state.before + 1 &&
+      window.__speechRecognitionInstances.length === state.before + 2 &&
+      window.jarvisListening === true;
+  }, jarvisState);
+  if (!jarvisHandoff) fail++;
+  console.log((jarvisHandoff ? 'ok   ' : 'FAIL ') + 'Jarvis wake word hands off without restarting wake recognition');
   if (errs.length) { fail++; console.log('Sayfa hataları:', errs.slice(0, 5)); }
   await browser.close(); server.close();
   if (fail) { console.error(fail + ' kontrol başarısız'); process.exit(1); }

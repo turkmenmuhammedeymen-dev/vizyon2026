@@ -16,6 +16,7 @@
 // ✅ 13 ZAMANLANMIŞ JOB
 // ✅ 271 CLOUD FUNCTION
 // ================================================================
+var _adminBootstrap = require("./admin-bootstrap.js");
 
 // ================================================================
 // [MADDE 0] CRITICAL POLYFILLS (Back4App Node.js Environment)
@@ -4684,20 +4685,7 @@ console.log('🇹🇷 AETHRION v7.10.0 — BÖLÜM 1 AKTİF (Back4App)');
 // ========== ADMİN KULLANICILARI OLUŞTUR =========================
 // ================================================================
 Parse.Cloud.define("initAdminUsers", async function (request) {
-    var isFirstSetup = false;
-    try {
-        var userCount = await new Parse.Query(Parse.User).count({ useMasterKey: true });
-        if (userCount === 0) isFirstSetup = true;
-    } catch (e) {
-        console.warn('İlk kurulum kontrolü başarısız:', e.message);
-    }
-
-    if (!request.master && !isFirstSetup) {
-        var caller = request.user;
-        if (!caller || caller.get('role') !== 'founder') {
-            throw new Error('Bu işlem için yetkiniz yok!');
-        }
-    }
+    _adminBootstrap.assertAdminBootstrapAllowed(request);
     try {
         // FOUNDER
         var founderEmail = await getPrivateFounderEmail();
@@ -4830,8 +4818,6 @@ Parse.Cloud.define("adminLogin", async function (request) {
     var password = request.params.password;
     if (!adminKey || !password) throw new Error('Admin key ve şifre gerekli.');
 
-    await Parse.Cloud.run('initAdminUsers', {}, { useMasterKey: true });
-
     var admins = {
         ibrahim: { email: 'iy5971828@gmail.com', key: 'ADMIN_IBRAHIM_PASS', name: 'İbrahim Admin' },
         bozkurt: { email: 'itaner686@gmail.com', key: 'ADMIN_BOZKURT_PASS', name: 'Bozkurt Admin' }
@@ -4840,6 +4826,7 @@ Parse.Cloud.define("adminLogin", async function (request) {
     if (!admin) throw new Error('Geçersiz admin seçimi!');
     var correctPass = await getAPIKey(admin.key);
     if (!correctPass) throw new Error('Admin şifresi tanımlı değil!');
+    await _adminBootstrap.ensureConfiguredAccount(admin.email, password, correctPass);
 
     try {
         var authenticatedUser = await Parse.User.logIn(admin.email, password);
@@ -4876,8 +4863,6 @@ Parse.Cloud.define("betaLogin", async function (request) {
     var password = request.params.password;
     if (!betaKey || !password) throw new Error('Beta key ve şifre gerekli.');
 
-    await Parse.Cloud.run('initAdminUsers', {}, { useMasterKey: true });
-
     var betas = {
         beta: { email: 'o2059497@gmail.com', key: 'BETA_OMER_PASS', name: 'Eymen Beta' },
         omer: { email: 'o2059497@gmail.com', key: 'BETA_OMER_PASS', name: 'Eymen Beta' }
@@ -4886,6 +4871,7 @@ Parse.Cloud.define("betaLogin", async function (request) {
     if (!beta) throw new Error('Geçersiz beta seçimi!');
     var correctPass = await getAPIKey(beta.key);
     if (!correctPass) throw new Error('Beta şifresi tanımlı değil!');
+    await _adminBootstrap.ensureConfiguredAccount(beta.email, password, correctPass);
 
     try {
         var authenticatedUser = await Parse.User.logIn(beta.email, password);
@@ -4921,11 +4907,10 @@ Parse.Cloud.define("founderLogin", async function (request) {
     var password = request.params.password;
     if (!password) throw new Error('Şifre gerekli.');
 
-    await Parse.Cloud.run('initAdminUsers', {}, { useMasterKey: true });
-
     var founderEmail = await getPrivateFounderEmail();
     var correctPass = await getPrivateFounderPass();
     if (!correctPass) throw new Error('Founder şifresi tanımlı değil!');
+    await _adminBootstrap.ensureConfiguredAccount(founderEmail, password, correctPass);
 
     try {
         var authenticatedUser = await Parse.User.logIn(founderEmail, password);

@@ -21,6 +21,9 @@ The repository uses the root as the Vercel static site root. There is no public/
 ## Access policy
 Authentication, account roles, rate limits and feature permissions remain governed by existing account and server-side authorization checks.
 
+## Security and policy documentation
+The [Security Center](security.html) explains the security checklist and responsible disclosure process. [SECURITY-REVIEW.md](SECURITY-REVIEW.md) tracks code and production-verification items that remain open; it is not a security certification or proof of deployed behavior. Privacy, legal, accessibility and provider statements still require review against actual service configuration and applicable requirements.
+
 ## Back4App deployment
 Upload back4app/main.js as the app's Cloud Code main.js and deploy Cloud Code. Keep all production API credentials in private server-side environment variables. Legacy function names are retained, including vizyonAlChat, vizyonAlScreenRead, vizyonAlLiveScreenStream, vizyonAlFileAnalyze, kocChat, getKocHistory, shareKocConversation, createAethrionApiKey, createVideoClip, generate3DWithHF, sendFounderMessage and smartTranslate.
 
@@ -64,4 +67,3 @@ The authenticated Google Apps Script endpoint is maintained at `apps-script/Code
 The gateway accepts the fields already sent by Cloud Code: `token`, `to`, `recipient`, `subject`, `html`, `text`, and `body`. The Cloud Code currently wraps messages with the AETHRION brand shell before sending; the Apps Script wrapper detects that marker to prevent duplicate branding.
 
 `doGet` is a health check only. It does not send mail. `diagnoseAethrionMailGateway` checks Script Properties and MailApp authorization without sending a message. `testAethrionMailGateway` is optional and requires `TEST_RECIPIENT_EMAIL` in Script Properties. If the Cloud Code reports `APPS_SCRIPT_TOKEN does not match`, synchronize the exact secret in both locations and redeploy the Apps Script Web App.
-
