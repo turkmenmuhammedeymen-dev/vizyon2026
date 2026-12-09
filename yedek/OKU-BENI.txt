@@ -8,3 +8,5 @@ Tamamını geri almak için: bu klasördeki dosyaları depo köküne kopyala (ve
 yedek-2-2026-11-13-tasarim-oncesi: Kurumsal tasarım yenilemesinden hemen önceki tam site (tüm izlenen dosyalar). Geri dönmek için bu klasördeki dosyaları ana dizine kopyalayın.
 
 yedek-3-2026-11-14-panel-oncesi: Panel/dashboard iç tasarım turundan hemen önceki tam site (marka katmanı ve alt sayfa açık teması dahil). Geri dönmek için bu klasördeki dosyaları ana dizine kopyalayın.
+
+yedek-4-2026-11-20-kurumsal-tasarim-oncesi : Kurumsal yeniden tasarım öncesi deponun tüm dosyalarının birebir kopyası (geri dönmek için içindekileri üst dizine kopyalayın).

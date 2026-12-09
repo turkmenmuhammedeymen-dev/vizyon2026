@@ -7,7 +7,7 @@ Status: implementation baseline and acceptance matrix. This document is not a cl
 The historical delivery baseline refers to **249 JARVIS acceptance criteria**. The current A–Q Markdown file contains **263 checkbox entries** (199 in A–M and 64 in N–Q). That 14-entry difference is a traceability discrepancy; it is not permission to remove or silently renumber requirements. Keep all 263 entries until each is mapped to the historical baseline or identified as additive. The current non-video implementation pass leaves video rendering/publishing criteria deferred and does not mark them complete.
 
 ## Non-negotiable delivery rules
-- Preserve existing AETHRION AI, all 28-model routing, login/register, account roles, quotas, A27 API, Coach, Academy, 3D Studio, video tools, teams, legal pages, and legacy global function names.
+- Preserve existing AETHRION AI, all 28-model routing, login/register, account roles, quotas, AETHRION API, Coach, Academy, 3D Studio, video tools, teams, legal pages, and legacy global function names.
 - Keep Tdev2027 and SENTRIX repositories untouched.
 - Never put provider credentials, refresh tokens, session secrets, or desktop-control secrets in browser code or Git history.
 - Do not copy source code from projects whose licenses do not permit the intended use. Reimplement compatible interfaces where needed.
@@ -217,7 +217,7 @@ The historical delivery baseline refers to **249 JARVIS acceptance criteria**. T
 - [ ] M04 Preserve vizyonAlScreenRead and vizyonAlLiveScreenStream.
 - [ ] M05 Preserve vizyonAlFileAnalyze and vizyonAlFileCreate.
 - [ ] M06 Preserve Coach chat/history/share.
-- [ ] M07 Preserve A27 API key creation, reveal, usage, and revocation.
+- [ ] M07 Preserve AETHRION API key creation, reveal, usage, and revocation.
 - [ ] M08 Preserve login, registration, social auth, verification, and recovery.
 - [ ] M09 Preserve quotas, plans, and role restrictions.
 - [ ] M10 Preserve Teams, Academy, 3D Studio, video studio/editor, marketplace, and community.

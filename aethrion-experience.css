@@ -86,7 +86,7 @@ nav .theme-toggle-btn{width:36px!important;height:36px!important;padding:0!impor
 #features{background:#f6f8fc!important}
 #categories{background:linear-gradient(180deg,#f8fafc 0%,#fff 100%)!important}
 #ai{background:#f1f6fb!important}
-#v27api{background:#fff!important}
+#aethrion-api{background:#fff!important}
 .section-header{max-width:800px!important;margin:0 auto 38px!important;text-align:center!important}
 .section-tag{color:#8b6d3d!important;font-size:10px!important;letter-spacing:.16em!important;font-weight:800!important;text-transform:uppercase!important}
 .section-title{margin:10px 0 0!important;color:#1b314b!important;font-size:clamp(30px,4.5vw,50px)!important;font-weight:800!important;line-height:1.14!important;text-shadow:none!important}
@@ -145,8 +145,8 @@ input[type=checkbox],input[type=radio]{accent-color:#285b95!important}
 .aethrion-sidebar-item{background:#fff!important;border:1px solid transparent!important;border-radius:10px!important}
 .aethrion-sidebar-item:hover{background:#f1f6fb!important;border-color:#d9e4f0!important}
 .aethrion-sidebar-backdrop{background:rgba(20,39,61,.3)!important;backdrop-filter:blur(4px)!important}
-#vizyonAlPanel,.koc-panel-overlay,.logs-panel-overlay,.video-studio-overlay,.a27-api-guide-overlay,.job-market-overlay,.job-detail-overlay,.video-editor-overlay,.team-page-overlay,.contest-page-overlay,.full-3d-builder{background:#f6f8fc!important;color:#243950!important}
-#vizyonAlPanel .vizyon-al-header,#vizyonAlPanel .vz-header,.koc-panel-header,.logs-panel-header,.video-studio-header,.a27-api-guide-header{background:#fff!important;color:#213750!important;border-bottom:1px solid #dce5ef!important}
+#vizyonAlPanel,.koc-panel-overlay,.logs-panel-overlay,.video-studio-overlay,.aethrion-api-guide-overlay,.job-market-overlay,.job-detail-overlay,.video-editor-overlay,.team-page-overlay,.contest-page-overlay,.full-3d-builder{background:#f6f8fc!important;color:#243950!important}
+#vizyonAlPanel .vizyon-al-header,#vizyonAlPanel .vz-header,.koc-panel-header,.logs-panel-header,.video-studio-header,.aethrion-api-guide-header{background:#fff!important;color:#213750!important;border-bottom:1px solid #dce5ef!important}
 #vizyonAlPanel .vizyon-al-header *,#vizyonAlPanel .vz-header *,.koc-panel-header *,.logs-panel-header *{color:#213750!important}
 #vizyonAlPanel .vizyon-al-chat,.vz-chat,.koc-chat,.ai-messages,.ai-chat-messages{background:#f6f8fc!important;color:#243950!important}
 .vz-msg,.koc-msg,.ai-msg,.ai-message,.comment-item,.project-item{box-shadow:none!important;border-color:#dce5ef!important}

@@ -21,6 +21,10 @@ iframe{width:100%;height:70vh;border:1px solid var(--line);border-radius:12px;ba
 .slide{border:1px solid var(--line);border-radius:12px;padding:16px;margin:10px 0;background:#fff}.slide h2{margin-top:0}
 .err{color:#c4364a;font-weight:600}
 </style>
+<link rel="stylesheet" href="./aethrion-theme.css?v=20261119-r3">
+<link rel="stylesheet" href="./aethrion-premium.css?v=20261121-p13">
+<script src="./aethrion-theme.js?v=20261119-r3"></script>
+<link rel="stylesheet" href="./aethrion-experience-refresh.css?v=20261201-r1">
 </head>
 <body>
 <header><b>AETHRION</b><a href="./">aethrion.dev →</a></header>
@@ -54,5 +58,8 @@ iframe{width:100%;height:70vh;border:1px solid var(--line);border-radius:12px;ba
   Parse.Cloud.run('aethrionShareGet',{token:t}).then(render,function(e){fail(e&&e.message?e.message:'Bağlantı bulunamadı, süresi dolmuş veya kapatılmış.')});
 })();
 </script>
+<script defer src="./aethrion-lang.js?v=20261118-r1"></script>
+<link rel="stylesheet" href="./aethrion-nexus.css?v=20261202-nx2">
+<script src="./aethrion-nexus.js?v=20261202-nx2" defer></script>
 </body>
 </html>

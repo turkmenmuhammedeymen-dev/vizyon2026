@@ -100,7 +100,7 @@ function goBack(){var selectors='[aria-modal="true"],[role="dialog"],.modal-over
 function home(){document.body.classList.remove('aews-nav-open','aews-feature-view');var stage=q('#aethrionWorkspaceStage');if(stage)stage.style.setProperty('display','none','important');if(typeof window.showWelcome==='function')window.showWelcome();setTimeout(customWelcome,35);setActive('Ana ekran')}
 function openFeature(label){
  var f=feature(label);document.body.classList.remove('aews-nav-open');setActive(label);
- if(label==='Oturumu kapat'){if(typeof window.logout==='function')return window.logout();if(window.Parse&&Parse.User)return Parse.User.logOut().then(function(){location.reload()});location.reload();return}
+ if(label==='Oturumu kapat'){if(typeof window.logout==='function')return window.logout();if(window.aethrionSoftLogout)return window.aethrionSoftLogout();if(window.Parse&&Parse.User)return Parse.User.logOut().then(function(){location.reload()});location.reload();return}
  var desc=(Array.isArray(window.FEATURE_LIST)?window.FEATURE_LIST:[]).filter(function(x){return x&&String(x.name||x.title||'')===label})[0];
  desc=desc&&String(desc.desc||desc.description||'')||'Bu özellik AETHRION çalışma alanı üzerinden kullanılabilir.';
  if(/^scrollTo/.test(f.action||'')){

@@ -1138,11 +1138,11 @@
     }
 
     /* ======================================================================
-     *  A27 API ANAHTARI
+     *  AETHRION API ANAHTARI
      * ==================================================================== */
     function buildApiKeys(label, m) {
       styles();
-      var body = open(label, m, 'A27 API anahtarlarını oluştur, listele ve iptal et');
+      var body = open(label, m, 'AETHRION API anahtarlarını oluştur, listele ve iptal et');
       if (!user()) { loginCard(body, 'API anahtarlarını yönetmek'); return true; }
       body.innerHTML = '<div class="aes-wrap"><div class="aep-card"><h3>🔑 Yeni anahtar</h3>' +
         '<label class="aes-field">Anahtar adı<input id="aesKName" maxlength="40"></label>' +
@@ -1151,7 +1151,7 @@
         '<div class="aep-card"><h3>Anahtarlarım</h3><div class="aep-list" id="aesKList"><p class="aep-muted">Yükleniyor…</p></div></div></div>';
       var box = $('#aesKList', body);
       function load() {
-        call('getMyV27ApiKeys').then(function (r) {
+        call('getMyAethrionApiKeys').then(function (r) {
           var ks = (r && r.keys) || (Array.isArray(r) ? r : []);
           box.innerHTML = ks.length ? ks.map(function (k) {
             return '<div class="aep-item"><span class="aep-item-name">' + esc(k.key_name) + ' <small class="aep-muted">' + esc(k.key_masked || k.key_prefix || '') + '</small> <span class="aes-pill ' + (k.is_active ? 'ok' : 'bad') + '">' + (k.is_active ? 'Aktif' : 'Pasif') + '</span> <span class="aes-pill">' + esc(k.durationLabel || k.duration || '') + '</span></span>' +
@@ -1161,7 +1161,7 @@
       }
       $('#aesKGo', body).addEventListener('click', function () {
         var n = $('#aesKName', body).value.trim(); if (!n) { err('Anahtar adı gerekli.'); return; }
-        busyBtn(this, call('createV27ApiKey', { keyName: n, duration: $('#aesKDur', body).value, scopes: ['chat'] })).then(function (r) {
+        busyBtn(this, call('createAethrionApiKey', { keyName: n, duration: $('#aesKDur', body).value, scopes: ['chat'] })).then(function (r) {
           var k = r && (r.plainKey || r.apiKey || r.key);
           $('#aesKNew', body).innerHTML = k ? '<p class="aep-muted">Anahtarını şimdi kopyala; bir daha tam olarak gösterilmeyebilir:</p><input class="aep-input" readonly value="' + esc(k) + '" onclick="this.select()">' : '<p class="aep-muted">' + esc((r && r.message) || 'Anahtar oluşturuldu.') + '</p>';
           note('API anahtarı oluşturuldu.'); load();
@@ -1170,7 +1170,7 @@
       box.addEventListener('click', function (ev) {
         var b = ev.target.closest('button[data-id]'); if (!b) return;
         if (!w.confirm('Bu anahtar iptal edilsin mi?')) return;
-        busyBtn(b, call('revokeV27ApiKey', { keyId: b.getAttribute('data-id') })).then(function () { note('Anahtar iptal edildi.'); load(); }, function (e) { err(msgOf(e)); });
+        busyBtn(b, call('revokeAethrionApiKey', { keyId: b.getAttribute('data-id') })).then(function () { note('Anahtar iptal edildi.'); load(); }, function (e) { err(msgOf(e)); });
       });
       load();
       return true;
@@ -1545,7 +1545,7 @@
     B['Aethrion 3D Studio'] = build3D;
     B['Aethrion Academy'] = buildAcademy;
     B['Aethrion Community'] = buildTeam;
-    B['A27 Puan Mağazası'] = buildStore;
+    B['AETHRION Puan Mağazası'] = buildStore;
     B['Logs Sistemi'] = buildLogs;
     B['Admin Logs Paneli'] = buildLogs;
     B['Hesap Bilgilerim'] = buildAccount;
@@ -1562,7 +1562,7 @@
     B['Davet Kodu'] = buildReferral;
     w.openProjectRequestsPanel = function () { return P.openFeature('Proje Talepleri') === true; };
     B['Kod Editörü'] = buildCode;
-    B['A27 API Anahtarı'] = buildApiKeys;
+    B['AETHRION API Anahtarı'] = buildApiKeys;
     B['Beta API Yönetimi'] = buildApiKeys;
     B['API Belgeleri'] = docPanel('./api.html');
     B['Dokümantasyon'] = docPanel('./dokumantasyon.html');

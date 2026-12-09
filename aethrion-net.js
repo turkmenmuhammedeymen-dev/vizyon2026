@@ -8,6 +8,7 @@
   function isStaff() { try { var u = w.Parse.User.current(); var r = String(u && (u.get('role') || '')).toLowerCase(); return r === 'founder' || r === 'admin' || r === 'kurucu'; } catch (e) { return false; } }
   // Oturum: 1 saat hiç hareket yoksa "oturum kapandı" denir; öncesinde asla.
   var IDLE_LIMIT = 3600000, KEY = 'aethrion_last_activity', lastSeen = 0, locked = false;
+  w.addEventListener('aethrion:logout', function () { locked = false; lastSeen = 0; });
   function stamp() { lastSeen = Date.now(); try { w.localStorage.setItem(KEY, String(lastSeen)); } catch (e) { } }
   function idleMs() { var t = lastSeen || Date.now(); try { t = Math.max(t, Number(w.localStorage.getItem(KEY)) || 0); } catch (e) { } return Date.now() - t; }
   function loggedIn() { try { return !!(w.Parse && w.Parse.User && w.Parse.User.current()); } catch (e) { return false; } }
@@ -18,7 +19,8 @@
     d.innerHTML = '<div style="max-width:380px;background:#111827;color:#fff;border:1px solid #334155;border-radius:16px;padding:26px;text-align:center"><h2 style="margin:0 0 10px;font-size:20px">Oturumunuz kapandı</h2><p style="margin:0 0 18px;color:#cbd5e1;line-height:1.5">1 saattir hiç işlem yapılmadı. Güvenliğin için çıkış yapıp tekrar girin.</p><button id="aeSessionBtn" style="background:#6366f1;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-size:15px;cursor:pointer">Çıkış yap ve tekrar gir</button></div>';
     document.body.appendChild(d);
     d.querySelector('#aeSessionBtn').onclick = function () {
-      var go = function () { try { w.localStorage.removeItem(KEY); w.localStorage.removeItem('aethrion_user'); } catch (e) { } w.location.reload(); };
+      var go = function () { try { w.localStorage.removeItem(KEY); w.localStorage.removeItem('aethrion_user'); } catch (e) { } if (d.parentNode) d.parentNode.removeChild(d); w.location.reload(); };
+      if (typeof w.aethrionSoftLogout === 'function') { try { localStorage.removeItem(KEY); } catch (e) { } if (d.parentNode) d.parentNode.removeChild(d); w.aethrionSoftLogout(); return; }
       try { w.Parse.User.logOut().then(go, go); } catch (e) { go(); }
     };
   }

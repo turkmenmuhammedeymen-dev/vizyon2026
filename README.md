@@ -5,7 +5,7 @@ AETHRION is a browser-based AI and productivity ecosystem deployed on Vercel fro
 ## Main areas
 - AETHRION AI conversational assistant and AETHRION JARVIS task-planning mode
 - Browser-supported voice input and speech output where available and permitted
-- AI model catalogue and A27 API documentation
+- AI model catalogue and AETHRION API documentation
 - 3D Studio, code editor, video tools and learning resources
 - Community, projects, team collaboration, account and security pages
 - Turkish-first interface with responsive desktop and mobile layouts
@@ -22,7 +22,7 @@ The repository uses the root as the Vercel static site root. There is no public/
 Authentication, account roles, rate limits and feature permissions remain governed by existing account and server-side authorization checks.
 
 ## Back4App deployment
-Upload back4app/main.js as the app's Cloud Code main.js and deploy Cloud Code. Keep all production API credentials in private server-side environment variables. Legacy function names are retained, including vizyonAlChat, vizyonAlScreenRead, vizyonAlLiveScreenStream, vizyonAlFileAnalyze, kocChat, getKocHistory, shareKocConversation, createV27ApiKey, createVideoClip, generate3DWithHF, sendFounderMessage and smartTranslate.
+Upload back4app/main.js as the app's Cloud Code main.js and deploy Cloud Code. Keep all production API credentials in private server-side environment variables. Legacy function names are retained, including vizyonAlChat, vizyonAlScreenRead, vizyonAlLiveScreenStream, vizyonAlFileAnalyze, kocChat, getKocHistory, shareKocConversation, createAethrionApiKey, createVideoClip, generate3DWithHF, sendFounderMessage and smartTranslate.
 
 ## Validation
 GitHub Actions runs JavaScript syntax checks on the Cloud Code and browser security guard. Passing syntax checks do not replace live tests of login, AI providers, file analysis, rate limits, and VPN/proxy detection.

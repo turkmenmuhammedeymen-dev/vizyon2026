@@ -66,6 +66,16 @@
   ],
   "redirects": [
     {
+      "source": "/vizyon-ai.html",
+      "destination": "/aethrion-ai.html",
+      "permanent": true
+    },
+    {
+      "source": "/vizyon-al.html",
+      "destination": "/aethrion-assistant.html",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "destination": "https://www.aethrion.dev/:path*",
       "statusCode": 308,

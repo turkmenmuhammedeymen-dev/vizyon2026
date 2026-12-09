@@ -3,6 +3,17 @@
  * Yalnızca güncel sitede tanımsız olanlar eklenir; mevcut çalışan kod ezilmez (OVERRIDE listesi hariç).
  */
 (function(){
+/* superAI yalnızca sunucu içinden çağrılabilir (tarayıcıdan reddedilir). Tarayıcıdaki eski paneller bunun yerine oturumlu vizyonAlChat'i kullanır. */
+window.__aeSiteAI = async function (o) {
+    var text = String((o && o.prompt) || o || '').trim().slice(0, 4000);
+    if (!text) return '';
+    var r = await Parse.Cloud.run('vizyonAlChat', { message: text, mode: 'normal' });
+    if (typeof r === 'string') return r;
+    if (r && r.success === false) throw new Error(r.error || 'AI isteği başarısız oldu.');
+    return (r && (r.reply || r.response || r.text || r.message)) || '';
+};
+})();
+(function(){
 /* currentUser güvenli erişimci: eski kod çıplak "currentUser" okur. Oturum sayfa yenilenince Parse'tan
    geri yüklendiğinde değişken tanımsız kalıp ReferenceError veriyordu (JARVIS Classic, limit kontrolleri). */
 try{
@@ -1074,7 +1085,7 @@ try{ if(typeof window.shareSite!=="function"||__OVER.indexOf("shareSite")>=0) wi
     if (navigator.share) {
         navigator.share({
             title: 'AETHRION — Intelligence Without Limits.',
-            text: 'AETHRION ile yapay zekanın gücünü keşfet! 28 model tek platformda.',
+            text: 'AETHRION ile yapay zekanın gücünü keşfet! çoklu model tek platformda.',
             url: 'https://vizyon2026.vercel.app'
         }).catch(function () {});
     } else {
@@ -1204,7 +1215,7 @@ try{ if(typeof window.selectNvidiaModel!=="function"||__OVER.indexOf("selectNvid
             statusEl.textContent = '✅ ' + modelId.split('/').pop();
             statusEl.style.color = 'var(--nvidia)';
         } else {
-            statusEl.textContent = '🟢 Otomatik (28 model)';
+            statusEl.textContent = '🟢 Otomatik (çoklu model)';
             statusEl.style.color = 'var(--nvidia)';
         }
     }
@@ -1286,7 +1297,7 @@ async function callAllAIModels(prompt, conversationId) {
             }
         }
 
-        // ===== ÖNCELİK 3: SİTE MODU (28 model) =====
+        // ===== ÖNCELİK 3: SİTE MODU (çoklu model) =====
         return await callSiteAI(fullPrompt);
     } catch (e) {
         console.error('AI hatası:', e);
@@ -1299,7 +1310,7 @@ async function callAllAIModels(prompt, conversationId) {
 if(typeof window.callAllAIModels!=="function"||__OVER.indexOf("callAllAIModels")>=0)window.callAllAIModels=callAllAIModels;
 async function callSiteAI(prompt) {
     try {
-        var result = await Parse.Cloud.run('superAI', { prompt: prompt });
+        var result = await window.__aeSiteAI({ prompt: prompt });
         return result;
     } catch (e) {
         console.error('Site AI hatası:', e);
@@ -2378,7 +2389,7 @@ try{ if(typeof window.showLimitModal!=="function"||__OVER.indexOf("showLimitModa
                 <button class="btn-primary" onclick="this.closest('.modal-overlay').remove(); document.getElementById('pricing').scrollIntoView({behavior:'smooth'});" style="flex:2; padding:13px;">🚀 Paketleri Gör</button>
             </div>
             <div style="margin-top:16px; font-size:11px; color:var(--text3); line-height:1.6;">
-                💡 Kurucu, Admin, Beta ve Moderatör hesapları için tüm limitler <strong style="color:var(--gold);">sınırsızdır</strong>. 28 model erişimi dahil. <em style="color:var(--accent2);">AETHRION — Intelligence Without Limits.</em>
+                💡 Kurucu, Admin, Beta ve Moderatör hesapları için tüm limitler <strong style="color:var(--gold);">sınırsızdır</strong>. çoklu model erişimi dahil. <em style="color:var(--accent2);">AETHRION — Intelligence Without Limits.</em>
             </div>
         </div>
     `;
@@ -2578,16 +2589,15 @@ try{ if(typeof window.downloadLogs!=="function"||__OVER.indexOf("downloadLogs")>
     showNotification('📥 Loglar indirildi', 'success');
 };}catch(e){console.warn("[legacy] downloadLogs",e);}
 try{ if(typeof window.FEATURE_LIST==="undefined") window.FEATURE_LIST=[
-    { group: 'CORE', icon: '⚡', name: 'Aethrion AI', desc: '28 model birleşik gücü', action: 'openFullAIPanel', color: 'accent' },
+    { group: 'CORE', icon: '⚡', name: 'Aethrion AI', desc: 'çoklu model birleşik gücü', action: 'openFullAIPanel', color: 'accent' },
     { group: 'CORE', icon: '✨', name: 'Aethrion Al', desc: '4 modlu AI panel', action: 'openAethrionAlPanel', color: 'purple' },
     { group: 'CORE', icon: '🧭', name: 'Aethrion Coach', desc: 'Samimi AI koç', action: 'openKocPanel', color: 'gold' },
-    { group: 'CORE', icon: '🟢', name: '28 Model Showcase', desc: '13 Ollama + 7 NIM + 8 API', action: 'openModelsShowcase', color: 'nvidia' },
+    { group: 'CORE', icon: '🟢', name: 'Çoklu Model Showcase', desc: '13 Ollama + 7 NIM + 8 API', action: 'openModelsShowcase', color: 'nvidia' },
     { group: 'CORE', icon: '🤖', name: 'AI Kişisel Asistan', desc: 'Günlük özet + hatırlatıcı', action: 'openPersonalAssistant', color: 'accent' },
     { group: 'CREATE', icon: '🧊', name: 'Aethrion 3D Studio', desc: '90+ şekil, .glb indir', action: 'open3DBuilder', color: 'ice' },
     { group: 'CREATE', icon: '🎬', name: 'Video Editör', desc: 'Timeline + trim + overlay', action: 'openVideoEditor', color: 'ember' },
     { group: 'CREATE', icon: '🎥', name: 'Video Stüdyosu', desc: 'Senaryo + Reels + Analiz', action: 'openVideoStudio', color: 'ember' },
     { group: 'CREATE', icon: '🎨', name: 'Görsel Üret', desc: 'FLUX + Stable Diffusion', action: 'scrollToImageGen', color: 'purple' },
-    { group: 'CREATE', icon: '🖼️', name: 'Pexels GIF Ara', desc: 'Giphy GIF picker', action: 'openGifPicker', color: 'pink' },
     { group: 'PLATFORM', icon: '💼', name: 'İş İlanları Mağazası', desc: 'İlan ver, iş kabul et', action: 'openJobMarket', color: 'gold' },
     { group: 'PLATFORM', icon: '🛒', name: 'A27 Puan Mağazası', desc: 'Kazan, harca, takas', action: 'openMarket', color: 'gold' },
     { group: 'PLATFORM', icon: '👥', name: 'Aethrion Community', desc: 'Takım + ortak proje', action: 'toggleTeamPage', color: 'platinum' },
@@ -2850,7 +2860,7 @@ var translations={
         'Mağazayı Aç': 'Mağazayı Aç',
         'İlan Ver': 'İlan Ver',
         'İşi Kabul Et': 'İşi Kabul Et',
-        '28 Model': '28 Model',
+        'Çoklu Model': 'Çoklu Model',
         'A27 API': 'A27 API',
         'Moderatör': 'Moderatör',
         'Aethrion Al': 'Aethrion Al',
@@ -2891,7 +2901,7 @@ var translations={
         'Mağazayı Aç': 'Open Market',
         'İlan Ver': 'Post Job',
         'İşi Kabul Et': 'Accept Job',
-        '28 Model': '28 Models',
+        'Çoklu Model': 'Çoklu Models',
         'A27 API': 'A27 API',
         'Moderatör': 'Moderator',
         'Aethrion Al': 'Aethrion Al',
@@ -4052,7 +4062,7 @@ try{ if(typeof window.createProjectWizard!=="function"||__OVER.indexOf("createPr
                             <button class="btn-primary" onclick="window.wizardOpen3DBuilder()" style="font-size:16px; padding:14px; background: linear-gradient(135deg, #d4af37, #7c5cff) !important;">🎨 Kendin 3D Oluştur</button>
                         </div>
                         <div style="margin-top:18px; padding:12px 16px; background:linear-gradient(135deg, rgba(118,185,0,0.08), rgba(212,175,55,0.04)); border:1px dashed rgba(118,185,0,0.35); border-radius:12px; font-size:11.5px; color:#b8e070; line-height:1.65;">
-                            🟢 <strong style="color:var(--nvidia);">28 Model:</strong> Proje oluştururken 28 AI modeli (13 Ollama + 7 NVIDIA NIM + 8 Bulut API) birleşik gücünü kullanır.
+                            🟢 <strong style="color:var(--nvidia);">Çoklu Model:</strong> Proje oluştururken çoklu AI modeli (13 Ollama + 7 NVIDIA NIM + 8 Bulut API) birleşik gücünü kullanır.
                         </div>
                     </div>
                     <div id="wizardStep2" style="display:none;">
@@ -4153,7 +4163,7 @@ try{ if(typeof window.wizardGenerateCode!=="function"||__OVER.indexOf("wizardGen
     if (!prompt) return showNotification('Lütfen bir komut yazın!', 'error');
     showNotification('⏳ Kod üretiliyor...', 'success');
     try {
-        var result = await Parse.Cloud.run('superAI', { prompt: 'Sadece kod ver, açıklama yapma: ' + prompt });
+        var result = await window.__aeSiteAI({ prompt: 'Sadece kod ver, açıklama yapma: ' + prompt });
         var resultDiv = document.getElementById('wizardCodeResult');
         resultDiv.style.display = 'block';
         resultDiv.innerHTML = '<pre style="white-space:pre-wrap; word-break:break-word; color:var(--accent2);">' + window.escapeHtml(result) + '</pre>';
@@ -4194,7 +4204,7 @@ try{ if(typeof window.wizardFinish!=="function"||__OVER.indexOf("wizardFinish")>
                 var promptCode = document.getElementById('wizardCodePrompt').value.trim();
                 if (!promptCode) return showNotification('AI\'ya ne yazdırmak istediğinizi yazın!', 'error');
                 try {
-                    var result = await Parse.Cloud.run('superAI', { prompt: 'Sadece kod ver, açıklama yapma: ' + promptCode });
+                    var result = await window.__aeSiteAI({ prompt: 'Sadece kod ver, açıklama yapma: ' + promptCode });
                     content = 'Kod (AI):\n' + result;
                 } catch (e) {
                     return showNotification('AI kod üretemedi: ' + e.message, 'error');
@@ -5700,8 +5710,8 @@ async function processJarvisCommand(text) {
     updateJarvisStatus('🧠 Düşünüyor...', 'var(--gold)');
 
     try {
-        // 28 modeli kullan
-        var result = await Parse.Cloud.run('superAI', { prompt: text });
+        // çoklu modeli kullan
+        var result = await window.__aeSiteAI({ prompt: text });
         var reply = result || 'Üzgünüm, cevap veremiyorum.';
 
         if (window.jarvisTranscriptEl) {
@@ -5908,7 +5918,7 @@ try{ if(typeof window.openPersonalAssistant!=="function"||__OVER.indexOf("openPe
                         <button class="btn-secondary" onclick="window.openAssistantSettings()" style="padding:14px;">⚙️ Asistan Ayarları</button>
                     </div>
                     <div style="margin-top:20px; padding:12px 16px; background:linear-gradient(135deg, rgba(118,185,0,0.08), rgba(212,175,55,0.04)); border:1px dashed rgba(118,185,0,0.35); border-radius:12px; font-size:11.5px; color:#b8e070; line-height:1.65; text-align:center;">
-                        🟢 <strong style="color:var(--nvidia);">28 Model:</strong> Asistanın 13 Ollama + 7 NVIDIA NIM + 8 Bulut API ile çalışır.
+                        🟢 <strong style="color:var(--nvidia);">Çoklu Model:</strong> Asistanın 13 Ollama + 7 NVIDIA NIM + 8 Bulut API ile çalışır.
                     </div>
                 </div>
             </div>
@@ -5973,7 +5983,7 @@ try{ if(typeof window.refreshAssistantSummary!=="function"||__OVER.indexOf("refr
     summaryBox.classList.add('loading');
     summaryBox.innerHTML = '⏳ Günlük özet hazırlanıyor...';
     try {
-        var result = await Parse.Cloud.run('superAI', {
+        var result = await window.__aeSiteAI({
             prompt: 'Bugün için kısa bir günlük özet hazırla: motivasyon cümlesi, hava durumu hatırlatması ve 3 öneri. Türkçe olsun.'
         });
         summaryBox.classList.remove('loading');
@@ -6348,10 +6358,10 @@ try{ if(typeof window.openModelsShowcaseFallback!=="function"||__OVER.indexOf("o
                     <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button>
                 </div>
                 <div style="background:linear-gradient(135deg,rgba(118,185,0,0.08),rgba(212,175,55,0.05)); border:1px solid rgba(118,185,0,0.35); border-radius:14px; padding:16px 20px; margin-bottom:20px; font-size:13px; line-height:1.75; color:var(--text2);">
-                    <strong style="color:var(--nvidia);">AETHRION AI,</strong> 13 yerli Ollama + 7 NVIDIA NIM + 8 Bulut API = <strong style="color:var(--gold);">28 farklı model</strong> kullanır. Her soruda modeller sırayla denenir.
+                    <strong style="color:var(--nvidia);">AETHRION AI,</strong> 13 yerli Ollama + 7 NVIDIA NIM + 8 Bulut API = <strong style="color:var(--gold);">çoklu model</strong> kullanır. Her soruda modeller sırayla denenir.
                 </div>
                 <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:12px;">
-                    ${window.getModelsListHTML ? window.getModelsListHTML() : '<div style="grid-column:1/-1; text-align:center; color:var(--text3); padding:20px;">28 model yükleniyor...</div>'}
+                    ${window.getModelsListHTML ? window.getModelsListHTML() : '<div style="grid-column:1/-1; text-align:center; color:var(--text3); padding:20px;">çoklu model yükleniyor...</div>'}
                 </div>
                 <div style="text-align:center; margin-top:20px;">
                     <button class="btn-secondary" onclick="this.closest('.modal-overlay').remove()">Kapat</button>
@@ -6866,7 +6876,7 @@ try{ if(typeof window.openInfoPage!=="function"||__OVER.indexOf("openInfoPage")>
         case 'aethrionAI':
             title = '🤖 AETHRION AI';
             content = `
-                <p><strong>AETHRION AI</strong>, <strong style="color:var(--nvidia);">28 farklı yapay zeka modelini</strong> tek bir platformda birleştiren devrim niteliğinde bir asistan sistemidir.</p>
+                <p><strong>AETHRION AI</strong>, <strong style="color:var(--nvidia);">çoklu yapay zeka modelini</strong> tek bir platformda birleştiren devrim niteliğinde bir asistan sistemidir.</p>
                 <p><strong style="color:var(--accent);">13 Yerli Ollama Modeli:</strong></p>
                 <ul>
                     <li>granite3.3:2b (IBM Granite)</li>
@@ -6925,7 +6935,7 @@ try{ if(typeof window.openInfoPage!=="function"||__OVER.indexOf("openInfoPage")>
                     <li>📱 Flutter, React Native</li>
                 </ul>
                 <p><strong>Nasıl çalışır?</strong> Sadece "Python'da hesap makinesi yaz" veya "React'te todo app yap" gibi komutlar ver. AI sana doğrudan kodu verir.</p>
-                <p><strong style="color:var(--nvidia);">28 model</strong> sırayla denenir, en iyi cevabı veren kullanılır.</p>
+                <p><strong style="color:var(--nvidia);">çoklu model</strong> sırayla denenir, en iyi cevabı veren kullanılır.</p>
                 <p style="text-align:center;color:var(--accent2);font-style:italic;margin-top:14px;">AETHRION — Intelligence Without Limits.</p>
             `;
             break;
@@ -6946,12 +6956,12 @@ try{ if(typeof window.openInfoPage!=="function"||__OVER.indexOf("openInfoPage")>
                     <li><code>callCohere</code> – Command R Plus</li>
                     <li><code>callNvidiaNIM</code> – NVIDIA NIM (7 model)</li>
                     <li><code>callLocalLlama</code> – 13 yerli Ollama modeli</li>
-                    <li><code>superAI</code> – Tüm 28 modeli dener, en iyisini getirir.</li>
+                    <li><code>superAI</code> – Tüm çoklu modeli dener, en iyisini getirir.</li>
                     <li><code>v27ApiChat</code> – A27 API anahtarı ile AI sorgusu</li>
                     <li><code>v27ApiRest</code> – REST endpoint (Postman/cURL için)</li>
                 </ul>
                 <p><strong>Örnek çağrı:</strong></p>
-                <pre style="background:#0a0a0a; padding:10px; border-radius:8px; border:1px solid #262632; color:#b8c0d0;">Parse.Cloud.run('superAI', { prompt: 'Merhaba' })
+                <pre style="background:#0a0a0a; padding:10px; border-radius:8px; border:1px solid #262632; color:#b8c0d0;">window.__aeSiteAI({ prompt: 'Merhaba' })
   .then(console.log)
   .catch(console.error);</pre>
                 <p style="text-align:center;color:var(--accent2);font-style:italic;margin-top:14px;">AETHRION — Intelligence Without Limits.</p>
@@ -7002,7 +7012,7 @@ try{ if(typeof window.openInfoPage!=="function"||__OVER.indexOf("openInfoPage")>
                 <p><strong>Yetkileri:</strong></p>
                 <ul>
                     <li>♾️ Sınırsız A27 API anahtarı</li>
-                    <li>♾️ Sınırsız AI sorgusu (<strong style="color:var(--nvidia);">28 model</strong>)</li>
+                    <li>♾️ Sınırsız AI sorgusu (<strong style="color:var(--nvidia);">çoklu model</strong>)</li>
                     <li>🎬 Video kesit alma ve paylaşma</li>
                     <li>📨 Proje taleplerini yönlendirme</li>
                     <li>💡 Tavsiye ve analiz sunma</li>
@@ -7050,7 +7060,7 @@ try{ if(typeof window.openInfoPage!=="function"||__OVER.indexOf("openInfoPage")>
                     <li>🌟 <strong>Pro:</strong> Ayda 10 video</li>
                     <li>👥 <strong>Takım+:</strong> Sınırsız</li>
                 </ul>
-                <p><strong style="color:var(--nvidia);">28 model</strong> ile video senaryosu ve analizi.</p>
+                <p><strong style="color:var(--nvidia);">çoklu model</strong> ile video senaryosu ve analizi.</p>
                 <p style="text-align:center;color:var(--accent2);font-style:italic;margin-top:14px;">AETHRION — Intelligence Without Limits.</p>
             `;
             break;
@@ -7058,7 +7068,7 @@ try{ if(typeof window.openInfoPage!=="function"||__OVER.indexOf("openInfoPage")>
         case 'a27api':
             title = '🔑 A27 API';
             content = `
-                <p><strong>A27 API Anahtarı</strong>, AETHRION AI'nın <strong style="color:var(--nvidia);">28 model birleşik gücünü</strong> kendi projelerine taşımanı sağlar.</p>
+                <p><strong>A27 API Anahtarı</strong>, AETHRION AI'nın <strong style="color:var(--nvidia);">çoklu model birleşik gücünü</strong> kendi projelerine taşımanı sağlar.</p>
                 <p><strong>Nasıl Alınır?</strong></p>
                 <ul>
                     <li>Dashboard → "AETHRION API Anahtarı (A27)"</li>
@@ -7797,7 +7807,7 @@ try{ if(typeof window.openAethrionSupport!=="function"||__OVER.indexOf("openAeth
                     </div>
                     <div style="font-size:12px;color:var(--text3);text-align:center;border-top:1px solid var(--border);padding-top:8px;line-height:1.7;">
                         ⚡ AETHRION Destek, her türlü sorunuzu cevaplar. Yardımcı olamazsam kurucuya iletirim.<br>
-                        🟢 <strong style="color:var(--nvidia);">28 model</strong> destekli akıllı yönlendirme.
+                        🟢 <strong style="color:var(--nvidia);">çoklu model</strong> destekli akıllı yönlendirme.
                     </div>
                 </div>
             `;
@@ -9396,7 +9406,7 @@ try{ if(typeof window.analyzeModeratorVideo!=="function"||__OVER.indexOf("analyz
             'Zaman aralığı: ' + start + 's - ' + end + 's\n' +
             'Not: ' + (note || '-') + '\n\n' +
             'Kısa bir analiz ve tavsiye ver. Türkçe olsun.';
-        var result = await Parse.Cloud.run('superAI', { prompt: prompt });
+        var result = await window.__aeSiteAI({ prompt: prompt });
         resultEl.innerHTML = '<strong style="color:var(--moderator);">📊 Analiz Sonucu:</strong><br>' +
             window.escapeHtml(result).replace(/\n/g, '<br>');
         showNotification('✅ Analiz tamamlandı!', 'success');

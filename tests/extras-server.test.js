@@ -136,7 +136,9 @@ const rej = async (pr, re, m) => { try { await pr; ok(false, m + ' (reddedilmedi
   ok((await call('aethrionSupportList', adm, { status: 'answered' })).items.length === 1, 'yanıtlanan taşındı');
   // ---- maliyet bekçisi
   await call('aethrionCostGuardSet', fnd, { limit: 1, autoPause: true });
-  const tk = await call('aethrionSuiteTick', null, { token: 'x'.repeat(30) }); ok(tk.costGuard && tk.digest, 'tick maliyet + özet kancaları');
+  // Özet yalnızca TR 07:00'den sonra gönderilir; testi saatten bağımsız yap.
+  const realNow = Date.now, digestBase = new Date(); digestBase.setUTCHours(7, 0, 0, 0); const offset = digestBase.getTime() - realNow(); Date.now = () => realNow() + offset;
+  const tk = await call('aethrionSuiteTick', null, { token: 'x'.repeat(30) }); Date.now = realNow; ok(tk.costGuard && tk.digest, 'tick maliyet + özet kancaları');
   await rej(call('aethrionQuickAsk', pro, { text: 'duraklatma sonrası istek', mode: 'ask' }), /duraklatıldı/, 'otomatik duraklatma kullanıcıyı durdurur');
   ok((await call('aethrionQuickAsk', adm, { text: 'yönetici hâlâ kullanabilir', mode: 'ask' })).text, 'yönetici duraklatmadan etkilenmez');
   await call('aethrionCostGuardSet', fnd, { limit: 100000, autoPause: false, resume: true }); ok((await call('aethrionQuickAsk', pro, { text: 'devam edildi sonrası', mode: 'ask' })).text, 'devam ettirince açılır');

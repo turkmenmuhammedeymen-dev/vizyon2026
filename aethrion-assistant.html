@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8"><link rel="canonical" href="https://www.aethrion.dev/aethrion-assistant.html">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#03050a">
     <title>✨ AETHRION AI — 21 Yapay Zeka Tek Panelde | AETHRION</title>
-    <meta name="description" content="AETHRION AI, 21 farklı yapay zeka modelini tek panelde birleştiren; 4 modda (Normal, Derin Düşünme, Ajan, Yazılımcı), ekran okuma, sesli sohbet, dosya analiz + sunum ve indirilebilir dosya özellikleriyle donatılmış devrim niteliğinde AI asistanıdır.">
+    <meta name="description" content="AETHRION AI, çoklu yapay zeka modelini tek panelde birleştiren; 4 modda (Normal, Derin Düşünme, Ajan, Yazılımcı), ekran okuma, sesli sohbet, dosya analiz + sunum ve indirilebilir dosya özellikleriyle donatılmış devrim niteliğinde AI asistanıdır.">
 
     <meta property="og:title" content="✨ AETHRION AI — 21 Yapay Zeka Tek Panelde">
     <meta property="og:description" content="4 mod: Normal, Derin Düşünme, Ajan, Yazılımcı. Ekran okuma, sesli sohbet, dosya analiz + sunum ve dahası.">
@@ -836,7 +836,7 @@
         }
 
         /* ============================================================ */
-        /* ÖZEL SİSTEMLER (A27 API / KOÇ / MODERATÖR)                    */
+        /* ÖZEL SİSTEMLER (AETHRION API / KOÇ / MODERATÖR)                    */
         /* ============================================================ */
         .special-cards {
             display: grid;
@@ -856,12 +856,12 @@
             -webkit-backdrop-filter: blur(10px);
         }
 
-        .special-card.v27api {
+        .special-card.aethrion-api {
             background: linear-gradient(135deg, rgba(255, 209, 26, 0.10), rgba(255, 140, 0, 0.05));
             border-color: var(--gold);
             box-shadow: 0 0 30px rgba(255, 209, 26, 0.15);
         }
-        .special-card.v27api:hover {
+        .special-card.aethrion-api:hover {
             border-color: #ffcc00;
             transform: translateY(-5px);
             box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5), 0 0 50px rgba(255, 209, 26, 0.4);
@@ -904,7 +904,7 @@
             letter-spacing: -0.2px;
         }
 
-        .special-card.v27api .sp-title { color: var(--gold); }
+        .special-card.aethrion-api .sp-title { color: var(--gold); }
         .special-card.koc .sp-title { color: var(--pink); }
         .special-card.moderator .sp-title { color: var(--accent); }
 
@@ -927,7 +927,7 @@
             font-weight: 700;
         }
 
-        .special-card.v27api .sp-limits strong { color: var(--gold); }
+        .special-card.aethrion-api .sp-limits strong { color: var(--gold); }
         .special-card.koc .sp-limits strong { color: var(--pink); }
         .special-card.moderator .sp-limits strong { color: var(--accent); }
 
@@ -1394,6 +1394,10 @@
 <link rel="stylesheet" href="./aethrion-pages-v9.css?v=20261113-pg3">
 <link rel="stylesheet" href="./aethrion-pages-light.css?v=20261114-lt1">
 <script defer src="./aethrion-pages-v9.js?v=20261111-pg2"></script>
+<link rel="stylesheet" href="./aethrion-theme.css?v=20261119-r3">
+<link rel="stylesheet" href="./aethrion-premium.css?v=20261121-p13">
+<script src="./aethrion-theme.js?v=20261119-r3"></script>
+<link rel="stylesheet" href="./aethrion-experience-refresh.css?v=20261201-r1">
 </head>
 <body class="ae9">
 
@@ -1440,11 +1444,6 @@
             <span class="nav-badge">✨ AETHRION AI</span>
         </div>
         <div class="nav-right">
-            <select class="nav-lang-select" id="langSelect" onchange="window.changeLanguage(this.value)">
-                <option value="tr">🇹🇷 Türkçe</option>
-                <option value="en">🇬🇧 English</option>
-                <option value="ar">🇸🇦 العربية</option>
-            </select>
             <a href="https://www.aethrion.dev/" class="nav-back-btn">
                 <i class="fas fa-arrow-left"></i> <span id="navBackText">Anasayfa</span>
             </a>
@@ -1474,7 +1473,7 @@
             </h1>
 
             <p class="hero-sub">
-                AETHRION AI, <strong style="color:var(--accent);">21 farklı yapay zeka modelini</strong> (13 yerli Ollama + 8 bulut API) tek bir panelde birleştirir.
+                AETHRION AI, <strong style="color:var(--accent);">çoklu yapay zeka modelini</strong> (13 yerli Ollama + 8 bulut API) tek bir panelde birleştirir.
                 4 farklı modda çalışır, <strong style="color:var(--purple);">ekranını okuyabilir</strong>, <strong style="color:var(--pink);">seninle sesli sohbet edebilir</strong>,
                 <strong style="color:var(--gold);">dosyalarını analiz edip sunum oluşturabilir</strong> ve oluşturduğu dosyaları sana <strong style="color:var(--accent2);">indirme linki</strong> olarak sunar.
             </p>
@@ -1583,7 +1582,7 @@
                 <div class="section-tag">// ÖZELLİKLER</div>
                 <h2 class="section-title">AETHRION AI'ın <span class="hl">Gücü</span></h2>
                 <p class="section-desc">
-                    21 AI modeli, 4 mod, 8 süper özellik. AETHRION AI, sadece bir sohbet aracı değil — tam bir AI asistanıdır.
+                    çoklu AI modeli, 4 mod, 8 süper özellik. AETHRION AI, sadece bir sohbet aracı değil — tam bir AI asistanıdır.
                 </p>
             </div>
 
@@ -1672,9 +1671,9 @@
             </div>
 
             <div class="special-cards">
-                <div class="special-card A27 API">
+                <div class="special-card aethrion-api">
                     <span class="sp-icon">🔑</span>
-                    <div class="sp-title">A27 API Anahtarı</div>
+                    <div class="sp-title">AETHRION API Anahtarı</div>
                     <div class="sp-desc">
                         AETHRION AI'ın gücünü kendi projelerine taşı. Web sitende, mobil uygulamanda, botunda kullan.
                     </div>
@@ -1688,7 +1687,7 @@
 
                 <div class="special-card koc">
                     <span class="sp-icon">🧭</span>
-                    <div class="sp-title">A27 Koç Asistanı</div>
+                    <div class="sp-title">AETHRION Coach</div>
                     <div class="sp-desc">
                         Samimi, yol gösteren, psikolojik destek veren AI koç. Sohbetler şifreli link ile paylaşılabilir.
                     </div>
@@ -1707,7 +1706,7 @@
                         Satın alınamaz, sadece kurucu atar. Butonu yok, yetkileri sınırsız.
                     </div>
                     <div class="sp-limits">
-                        <div>♾️ Sınırsız A27 API + AI sorgusu</div>
+                        <div>♾️ Sınırsız AETHRION API + AI sorgusu</div>
                         <div>🎬 Video kesit aracı</div>
                         <div>📨 Proje taleplerini yönlendirme</div>
                         <div>💡 Tavsiye ve analiz sunma</div>
@@ -1751,11 +1750,11 @@
                     <div class="preview-chat">
                         <div class="preview-msg user">
                             <div class="role">👤 Sen</div>
-                            Merhaba! Bana 21 modelle ilgili bir özet çıkarır mısın?
+                            Merhaba! Bana çoklu modelle ilgili bir özet çıkarır mısın?
                         </div>
                         <div class="preview-msg bot">
                             <div class="role">✨ AETHRION AI</div>
-                            Tabii! Ben 21 farklı yapay zeka modeliyle çalışıyorum:
+                            Tabii! Ben çoklu yapay zeka modeliyle çalışıyorum:
                             <strong>13 yerli Ollama</strong> + <strong>8 bulut API</strong>.
                             Her soru için modeller sırayla denenir ve en iyi cevap sana iletilir. 🚀
                         </div>
@@ -1815,7 +1814,7 @@
                 </div>
                 <div class="faq-item">
                     <div class="faq-q">Kendi projemde kullanabilir miyim?</div>
-                    <div class="faq-a">Evet! <strong>A27 API anahtarı</strong> ile AETHRION AI'ın gücünü kendi uygulamalarında kullanabilirsin. Dashboard → A27 API bölümünden anahtar oluştur.</div>
+                    <div class="faq-a">Evet! <strong>AETHRION API anahtarı</strong> ile AETHRION AI'ın gücünü kendi uygulamalarında kullanabilirsin. Dashboard → AETHRION API bölümünden anahtar oluştur.</div>
                 </div>
             </div>
         </section>
@@ -1853,7 +1852,7 @@
                 <span class="line2">21 AIs · ONE PANEL</span>
             </h1>
             <p class="hero-sub">
-                AETHRION AI combines <strong style="color:var(--accent);">21 different AI models</strong> (13 local Ollama + 8 cloud API) in one panel.
+                AETHRION AI combines <strong style="color:var(--accent);">multiple AI models</strong> (13 local Ollama + 8 cloud API) in one panel.
                 4 modes, <strong style="color:var(--purple);">screen reading</strong>, <strong style="color:var(--pink);">voice chat</strong>,
                 <strong style="color:var(--gold);">file analysis + presentation</strong> and <strong style="color:var(--accent2);">downloadable files</strong>.
             </p>
@@ -1947,9 +1946,9 @@
                 <h2 class="section-title">AETHRION AI <span class="hl">Ecosystem</span></h2>
             </div>
             <div class="special-cards">
-                <div class="special-card A27 API">
+                <div class="special-card aethrion-api">
                     <span class="sp-icon">🔑</span>
-                    <div class="sp-title">A27 API Key</div>
+                    <div class="sp-title">AETHRION API Key</div>
                     <div class="sp-desc">Use AETHRION AI's power in your own projects. Web, mobile, bot.</div>
                     <div class="sp-limits">
                         <div>👑 Founder/Admin/Beta/Moderator → <strong>♾️ Unlimited</strong></div>
@@ -1960,7 +1959,7 @@
                 </div>
                 <div class="special-card koc">
                     <span class="sp-icon">🧭</span>
-                    <div class="sp-title">A27 Coach</div>
+                    <div class="sp-title">AETHRION Coach</div>
                     <div class="sp-desc">Warm, guiding AI coach with psychological support. Password-protected sharing.</div>
                     <div class="sp-limits">
                         <div>👑 Founder/Admin/Beta/Moderator → <strong>♾️ Unlimited</strong></div>
@@ -1974,7 +1973,7 @@
                     <div class="sp-title">Moderator / Designer</div>
                     <div class="sp-desc">Cannot be purchased, assigned only by founder. Hidden rank with unlimited powers.</div>
                     <div class="sp-limits">
-                        <div>♾️ Unlimited A27 API + AI queries</div>
+                        <div>♾️ Unlimited AETHRION API + AI queries</div>
                         <div>🎬 Video clip tool</div>
                         <div>📨 Project request redirect</div>
                         <div>💡 Advice and analysis</div>
@@ -2009,8 +2008,8 @@
                         <div class="preview-mode-pill">💻 Dev</div>
                     </div>
                     <div class="preview-chat">
-                        <div class="preview-msg user"><div class="role">👤 You</div>Hi! Give me a summary of the 21 models.</div>
-                        <div class="preview-msg bot"><div class="role">✨ AETHRION AI</div>I work with 21 different AI models: <strong>13 local Ollama</strong> + <strong>8 cloud API</strong>. Models tried sequentially for each question. 🚀</div>
+                        <div class="preview-msg user"><div class="role">👤 You</div>Hi! Give me a summary of the çoklu models.</div>
+                        <div class="preview-msg bot"><div class="role">✨ AETHRION AI</div>I work with multiple AI models: <strong>13 local Ollama</strong> + <strong>8 cloud API</strong>. Models tried sequentially for each question. 🚀</div>
                     </div>
                     <div class="preview-input-area">
                         <div class="preview-btn">📎</div>
@@ -2070,7 +2069,7 @@
             <div class="hero-orb"><div class="hero-orb-icon">✨</div></div>
             <div class="hero-tag">
                 <span class="dot"></span>
-                فيجن 2027 · لوحة الذكاء الاصطناعي من الجيل الجديد
+                AETHRION · لوحة الذكاء الاصطناعي من الجيل الجديد
             </div>
             <h1 class="hero-title">
                 <span class="line1">فيجن آل</span>
@@ -2171,9 +2170,9 @@
                 <h2 class="section-title">نظام <span class="hl">فيجن آل البيئي</span></h2>
             </div>
             <div class="special-cards">
-                <div class="special-card A27 API">
+                <div class="special-card aethrion-api">
                     <span class="sp-icon">🔑</span>
-                    <div class="sp-title">مفتاح A27 API</div>
+                    <div class="sp-title">مفتاح AETHRION API</div>
                     <div class="sp-desc">استخدم قوة فيجن آل في مشاريعك. الويب والجوال والبوت.</div>
                     <div class="sp-limits">
                         <div>👑 المؤسس/المشرف/بيتا/المشرف → <strong>♾️ غير محدود</strong></div>
@@ -2184,7 +2183,7 @@
                 </div>
                 <div class="special-card koc">
                     <span class="sp-icon">🧭</span>
-                    <div class="sp-title">مدرب A27</div>
+                    <div class="sp-title">مدرب AETHRION</div>
                     <div class="sp-desc">مدرب ذكاء اصطناعي دافئ وموجّه مع دعم نفسي. مشاركة محمية بكلمة مرور.</div>
                     <div class="sp-limits">
                         <div>👑 المؤسس/المشرف/بيتا/المشرف → <strong>♾️ غير محدود</strong></div>
@@ -2198,7 +2197,7 @@
                     <div class="sp-title">مشرف / مصمم</div>
                     <div class="sp-desc">لا يمكن شراؤه، يعيّنه المؤسس فقط. رتبة مخفية بصلاحيات غير محدودة.</div>
                     <div class="sp-limits">
-                        <div>♾️ A27 API غير محدود + استعلامات AI</div>
+                        <div>♾️ AETHRION API غير محدود + استعلامات AI</div>
                         <div>🎬 أداة قطع الفيديو</div>
                         <div>📨 إعادة توجيه طلبات المشروع</div>
                         <div>💡 النصيحة والتحليل</div>
@@ -2266,12 +2265,12 @@
     <!-- ============ FOOTER ============ -->
     <footer class="bottom-footer">
         <div class="footer-copy">
-            © 2027 <span>AETHRION</span> · AETHRION AI AETHRION v1.0.0 · 21 Model Tek Panel
+            © 2026 <span>AETHRION</span> · AETHRION AI AETHRION v1.0.0 · Çoklu Model Tek Panel
         </div>
         <div class="footer-links">
             <a href="https://www.aethrion.dev/">🏠 Anasayfa</a>
             <a href="https://www.aethrion.dev/#pricing">💰 Paketler</a>
-            <a href="https://www.aethrion.dev/#A27 API">🔑 A27 API</a>
+            <a href="https://www.aethrion.dev/#AETHRION API">🔑 AETHRION API</a>
             <a href="https://www.aethrion.dev/bana-ogret.html">📖 Bana Öğret</a>
             <a href="https://www.aethrion.dev/topluluk.html">💬 Topluluk</a>
         </div>
@@ -2282,7 +2281,7 @@
 
     <script>
         // ================================================================
-        // VİZYON 2027 — VİZYON AL SAYFASI v3.0 (v7.10.0)
+        // AETHRION — VİZYON AL SAYFASI v3.0 (v7.10.0)
         // ✅ Back4App uyumlu (index.html + Cloud Code v7.10.0 ile senkron)
         // ✅ Aurora arka plan + parçacıklar
         // ✅ Efsane SVG logo + glassmorphism kartlar
@@ -2383,12 +2382,12 @@ function changeLanguage(lang) {
             changeLanguage(finalLang);
 
             // Console bilgilendirme
-            console.log('%c✨ VİZYON 2027 — AETHRION AI Sayfası v3.0 (v7.10.0)',
+            console.log('%c✨ AETHRION — AETHRION AI Sayfası v3.0 (v7.10.0)',
                 'color:#b845ff;font-weight:bold;font-size:14px;');
             console.log('%c✅ Back4App uyumlu — index.html + Cloud Code v7.10.0 ile senkron',
                 'color:#00ff9d;font-size:12px;');
             console.log('%c🎯 AETHRION AI Özellikleri:', 'color:#00e5ff;font-size:12px;font-weight:bold;');
-            console.log('%c   → 21 model (13 Ollama + 8 Cloud API)', 'color:#8aa8d4;font-size:11px;');
+            console.log('%c   → çoklu model (13 Ollama + 8 Cloud API)', 'color:#8aa8d4;font-size:11px;');
             console.log('%c   → 4 mod: Normal, Derin Düşünme, Ajan, Yazılımcı', 'color:#8aa8d4;font-size:11px;');
             console.log('%c   → Ekran Okuma + Sesli Sohbet + Dosya Analiz', 'color:#8aa8d4;font-size:11px;');
             console.log('%c   → Sunum + İndirilebilir Dosya', 'color:#8aa8d4;font-size:11px;');
@@ -2409,6 +2408,9 @@ function changeLanguage(lang) {
 <script defer src="./aethrion-identity.js?v=20261022-light"></script>
 <script defer src="./aethrion-security-guard.js?v=20261022-security1"></script>
 <script async src="https://cdn.jsdelivr.net/gh/turkmenmuhammedeymen-dev/SENTRIX@633a82c7a0c3546e8b263b6b49018c459e371745/tracker.js" data-site-id="4bdf262827cfa07b2e3d845f5b04e022" integrity="sha384-rDrslOY+jv5kJzXTvnCQPD7wMng0hll/AnIrOzNnfd+4TuSS0dK1UiHm9T3kX2kL" crossorigin="anonymous"></script>
+<script defer src="./aethrion-lang.js?v=20261118-r1"></script>
+<link rel="stylesheet" href="./aethrion-nexus.css?v=20261202-nx2">
+<script src="./aethrion-nexus.js?v=20261202-nx2" defer></script>
 </body>
 </html>
 

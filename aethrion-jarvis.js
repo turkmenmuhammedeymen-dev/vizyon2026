@@ -527,9 +527,9 @@ if(selectedFile){
  if(realtimePeer&&realtimeDataChannel&&realtimeDataChannel.readyState==='open'&&sendRealtimeText(text))return;
  var endpoint=mode==='agent'?'vizyonAlAgent':(source==='voice'?'vizyonAlVoiceChat':'vizyonAlChat');
  var params=endpoint==='vizyonAlAgent'?{message:text}:{message:text,mode:mode};
- var r=await P.Cloud.run(endpoint,params);answer=typeof r==='string'?r:r&&(r.reply||r.response||r.text||r.message);if(!answer&&r&&r.success===false)throw new Error(r.error||'AI isteği başarısız oldu.');answer=answer||'AI yanıt döndürmedi. Daha sonra tekrar dene.';
+ var r;try{r=await P.Cloud.run(endpoint,params);if(endpoint==='vizyonAlVoiceChat'&&r&&r.success===false)throw new Error(r.error||'voice');}catch(ve){if(endpoint!=='vizyonAlVoiceChat')throw ve;r=await P.Cloud.run('vizyonAlChat',params);}answer=typeof r==='string'?r:r&&(r.reply||r.response||r.text||r.message);if(!answer&&r&&r.success===false)throw new Error(r.error||'AI isteği başarısız oldu.');answer=answer||'AI yanıt döndürmedi. Daha sonra tekrar dene.';
 }
-message('assistant',String(answer));status('Yanıt hazır.','success');if(voicePreferences.autoSpeak)speak(String(answer));
+message('assistant',String(answer));status('Yanıt hazır.','success');if(voicePreferences.autoSpeak||source==='voice')speak(String(answer));
 }
 catch(e){message('assistant','İstek tamamlanamadı. Bağlantıyı veya AI hizmetini kontrol edip tekrar dene.');status(String(e&&e.message||e||'Bilinmeyen hata').slice(0,180),'error');}
 finally{busy=false;button.disabled=false;input.focus();}

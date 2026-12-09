@@ -26,7 +26,7 @@
     { group: 'CREATE', icon: '🧊', name: 'Aethrion 3D Studio', desc: '90+ şekil, .glb indir', action: 'open3DBuilder' },
     { group: 'CREATE', icon: '🎬', name: 'Video Editör', desc: 'Timeline + trim', action: 'openVideoEditor' },
     { group: 'PLATFORM', icon: '💼', name: 'İş İlanları Mağazası', desc: 'İlan ver, iş kabul et', action: 'openJobMarket' },
-    { group: 'PLATFORM', icon: '🛒', name: 'A27 Puan Mağazası', desc: 'Kazan, harca', action: 'openMarket' },
+    { group: 'PLATFORM', icon: '🛒', name: 'AETHRION Puan Mağazası', desc: 'Kazan, harca', action: 'openMarket' },
     { group: 'ADVANCED', icon: '📋', name: 'Logs Sistemi', desc: 'Kayıtlar', action: 'openLogsPanel' }
   ];
   function run(f) {
