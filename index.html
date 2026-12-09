@@ -632,7 +632,7 @@
     <h3>AETHRION Agents Kullanım Onayı</h3>
     <p>
         AETHRION Agents; ekranınızı okuyabilir, internet sitelerinde gezebilir,
-        kod üretebilir ve <strong style="color:var(--nvidia);">28 farklı yapay zekayı</strong> aynı anda kullanabilir.<br><br>
+        kod üretebilir ve <strong style="color:var(--nvidia);">29 farklı yapay zekayı</strong> aynı anda kullanabilir.<br><br>
         <span class="aa-warning">⚠️ Bu özellikleri kullanmak için onay vermeniz gerekir.</span>
     </p>
     <label class="aa-checkbox-label" id="aaResponsibilityLabel">
@@ -680,22 +680,41 @@
             <div class="aethrion-model-picker" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid rgba(232,197,85,.16);background:rgba(8,10,18,.88);">
                 <label for="aethrionModelSelect" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#e8c555;white-space:nowrap;">YANIT MODELİ</label>
                 <select id="aethrionModelSelect" aria-label="AETHRION yanıt modeli" style="min-width:220px;max-width:100%;flex:1;padding:9px 12px;border:1px solid rgba(232,197,85,.3);border-radius:10px;background:#111522;color:#f5f6fa;font:inherit;font-size:12px;">
-                    <option value="auto">Otomatik — AETHRION-LLM → Ollama → diğer sağlayıcılar</option>
-                    <option value="aethrion-llm">AETHRION-LLM — kendi modelimiz</option>
-                    <optgroup label="Ollama modelleri">
+                    <option value="auto">Otomatik — etkin sağlayıcı rotaları (28 harici rota; pilot hariç)</option>
+                    <option value="aethrion-llm">AETHRION-LLM — kendi modelimiz (pilot)</option>
+                    <optgroup label="Ollama modelleri (13)">
+                        <option value="ollama:granite3.3:2b">Granite 3.3 · 2B</option>
+                        <option value="ollama:qwen2.5vl:3b">Qwen 2.5 VL · 3B</option>
+                        <option value="ollama:phi4-mini-reasoning:latest">Phi 4 Mini Reasoning</option>
+                        <option value="ollama:gemma3:4b">Gemma 3 · 4B</option>
+                        <option value="ollama:qwen3:8b">Qwen 3 · 8B</option>
+                        <option value="ollama:qwen3:4b">Qwen 3 · 4B</option>
+                        <option value="ollama:qwen2.5-coder:1.5b">Qwen 2.5 Coder · 1.5B</option>
+                        <option value="ollama:mistral:7b">Mistral · 7B</option>
+                        <option value="ollama:phi3.5:latest">Phi 3.5</option>
+                        <option value="ollama:gemma2:2b">Gemma 2 · 2B</option>
+                        <option value="ollama:llama3.2:1b">Llama 3.2 · 1B</option>
                         <option value="ollama:deepseek-r1:1.5b">DeepSeek R1 · 1.5B</option>
                         <option value="ollama:qwen2.5:3b">Qwen 2.5 · 3B</option>
-                        <option value="ollama:llama3.2:1b">Llama 3.2 · 1B</option>
-                        <option value="ollama:gemma2:2b">Gemma 2 · 2B</option>
-                        <option value="ollama:phi3.5">Phi 3.5</option>
-                        <option value="ollama:mistral:7b">Mistral · 7B</option>
-                        <option value="ollama:qwen2.5-coder:1.5b">Qwen 2.5 Coder · 1.5B</option>
-                        <option value="ollama:qwen3:4b">Qwen 3 · 4B</option>
-                        <option value="ollama:qwen3:8b">Qwen 3 · 8B</option>
-                        <option value="ollama:gemma3:4b">Gemma 3 · 4B</option>
-                        <option value="ollama:phi4-mini-reasoning">Phi 4 Mini Reasoning</option>
-                        <option value="ollama:qwen2.5vl:3b">Qwen 2.5 VL · 3B</option>
-                        <option value="ollama:granite3.3:2b">Granite 3.3 · 2B</option>
+                    </optgroup>
+                    <optgroup label="NVIDIA NIM modelleri (7)">
+                        <option value="nvidia:meta/llama-3.3-70b-instruct">NVIDIA Llama 3.3 70B</option>
+                        <option value="nvidia:meta/llama-3.1-8b-instruct">NVIDIA Llama 3.1 8B</option>
+                        <option value="nvidia:qwen/qwen2.5-7b-instruct">NVIDIA Qwen 2.5 7B</option>
+                        <option value="nvidia:qwen/qwen2.5-coder-32b-instruct">NVIDIA Qwen Coder 32B</option>
+                        <option value="nvidia:deepseek-ai/deepseek-r1-distill-llama-8b">NVIDIA DeepSeek R1 Distill</option>
+                        <option value="nvidia:google/gemma-2-2b-instruct">NVIDIA Gemma 2 2B</option>
+                        <option value="nvidia:microsoft/phi-3.5-moe-instruct">NVIDIA Phi 3.5 MoE</option>
+                    </optgroup>
+                    <optgroup label="Bulut API sağlayıcıları (8)">
+                        <option value="cloud:groq">Groq</option>
+                        <option value="cloud:gemini">Google Gemini</option>
+                        <option value="cloud:deepseek">DeepSeek API</option>
+                        <option value="cloud:deepinfra">DeepInfra</option>
+                        <option value="cloud:openai">OpenAI</option>
+                        <option value="cloud:cerebras">Cerebras</option>
+                        <option value="cloud:openrouter">OpenRouter</option>
+                        <option value="cloud:cohere">Cohere</option>
                     </optgroup>
                 </select>
                 <span id="aethrionModelHint" style="font-size:10px;color:#9ba7bb;">Otomatik seçimde çalışan model yanıtın altında gösterilir.</span>
@@ -907,8 +926,8 @@
 
             <div class="feature-card nvidia-card">
                 <div class="feature-icon" style="border-color: var(--nvidia); color: var(--nvidia);">🟢</div>
-                <div class="feature-title">AETHRION Models <span class="feature-badge-new">28 MODEL</span></div>
-                <p class="feature-desc"><strong style="color:var(--accent);">13 Yerli Ollama</strong> (granite3.3, qwen2.5vl, phi4-mini, gemma3, qwen3:8b, qwen3:4b, qwen2.5-coder, mistral, phi3.5, gemma2, llama3.2, qwen2.5, deepseek-r1) + <strong style="color:var(--nvidia);">7 NVIDIA NIM</strong> + <strong style="color:var(--purple);">8 Bulut API</strong> — toplam çoklu model sırayla denenir.</p>
+                <div class="feature-title">AETHRION Models <span class="feature-badge-new">29 KATALOG GİRDİSİ</span></div>
+                <p class="feature-desc">13 Ollama + 7 NVIDIA NIM + 8 bulut sağlayıcı rotası + 1 AETHRION-LLM pilot modeli. Otomatik mod yalnızca yapılandırılmış etkin sağlayıcıları dener; pilot model kalite değerlendirmesine kadar otomatik yönlendirmede kullanılmaz.</p>
             </div>
 
             <div class="feature-card quantum-card">
@@ -1264,7 +1283,7 @@
         <div class="ai-showcase">
             <div class="ai-left">
                 <h3 class="ai-title">Kod yaz,<br><em>anlık öğren,</em><br>büyü.</h3>
-                <p class="ai-desc">Dünyanın en güçlü çoklu AI modelini tek platformda birleştirdik. <strong style="color:var(--accent);">13 yerli Ollama</strong> + <strong style="color:var(--nvidia);">7 NVIDIA NIM</strong> + <strong style="color:var(--purple);">8 bulut API</strong>, sırayla denenir, ilk cevap veren kazanır. Agents ile 4 farklı modda kullanabilirsin.</p>
+                <p class="ai-desc">29 katalog girdisi: <strong style="color:var(--accent);">13 Ollama</strong> + <strong style="color:var(--nvidia);">7 NVIDIA NIM</strong> + <strong style="color:var(--purple);">8 bulut sağlayıcı rotası</strong> + 1 AETHRION-LLM pilot modeli. Otomatik yönlendirme yalnızca yapılandırılmış etkin sağlayıcıları dener.</p>
                 <div class="model-row">
                     <span class="mbadge a" onclick="openFullAIPanel()">⚡ AETHRION AI</span>
                     <span class="mbadge a">granite3.3:2b</span>
@@ -2219,7 +2238,7 @@ def root():
         <div class="dashboard-grid">
             <div class="dashboard-card full-width nova-hover">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-                    <h3 data-i18n="AI Asistan" style="margin:0;">🤖 AETHRION AI ASISTAN <span class="feature-badge-new" style="font-size:9px; padding:3px 10px; vertical-align:middle;">28 MODEL</span></h3>
+                    <h3 data-i18n="AI Asistan" style="margin:0;">🤖 AETHRION AI ASISTAN <span class="feature-badge-new" style="font-size:9px; padding:3px 10px; vertical-align:middle;">29 MODEL</span></h3>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
                         <button class="btn-secondary btn-sm" onclick="window.newConversation()" data-i18n="Yeni Sohbet">➕ Yeni Sohbet</button>
                         <button class="btn-secondary btn-sm" onclick="window.toggleConversationHistory()" data-i18n="Geçmiş">📜 Geçmiş</button>
@@ -2233,7 +2252,7 @@ def root():
     <label style="font-size:12.5px;color:var(--nvidia);font-weight:700;display:flex;align-items:center;gap:6px;">
         🟢 NVIDIA NIM Model Seç:
     </label>
-    <select id="nvidiaModelSelector" class="glow-input" style="flex:1;min-width:220px;padding:10px 14px;font-size:13px;background:rgba(0,0,0,0.4);border:1.5px solid rgba(118,185,0,0.4);color:var(--text);border-radius:10px;cursor:pointer;" onchange="window.selectNvidiaModel && window.selectNvidiaModel(this.value)">
+    <select id="nvidiaModelSelector" class="glow-input" style="flex:1;min-width:220px;padding:10px 14px;font-size:13px;background:rgba(0,0,0,0.4);border:1.5px solid rgba(118,185,0,0.4);color:var(--text);border-radius:10px;cursor:pointer;" onchange="(function(v){var picker=document.getElementById('aethrionModelSelect');if(picker)picker.value=v?'nvidia:'+v:'auto';if(window.selectNvidiaModel)window.selectNvidiaModel(v);})(this.value)">
         <option value="">⚡ Otomatik (çoklu model sırayla)</option>
         <option value="meta/llama-3.3-70b-instruct">🟢 Llama-3.3-70B (Meta)</option>
         <option value="meta/llama-3.1-8b-instruct">🟢 Llama-3.1-8B (Meta)</option>
@@ -2817,16 +2836,16 @@ def root():
         </div>
 
         <!-- ============================================================ -->
-        <!-- 28 MODEL SHOWCASE (DASHBOARD)                                -->
+        <!-- 29 MODEL SHOWCASE (DASHBOARD)                                -->
         <!-- ============================================================ -->
         <div class="dashboard-grid">
             <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(118,185,0,0.1), rgba(232,197,85,0.08), rgba(139,107,255,0.06)); border: 2.5px solid var(--nvidia); box-shadow: 0 0 65px rgba(118,185,0,0.22);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-                    <h3 style="margin:0; color: var(--nvidia); border:none; padding:0; text-shadow: 0 0 24px rgba(118,185,0,0.7);">🟢 AETHRION MODELS — 28 YAPAY ZEKA</h3>
+                    <h3 style="margin:0; color: var(--nvidia); border:none; padding:0; text-shadow: 0 0 24px rgba(118,185,0,0.7);">🟢 AETHRION MODELS — 29 YAPAY ZEKA</h3>
                     <button class="btn-primary btn-sm" onclick="window.openModelsShowcase && window.openModelsShowcase()" style="font-size:12px; background: linear-gradient(135deg, #76b900, #e8c555, #8b6bff) !important; background-size: 200% 200% !important; color: #06060b !important;">🧠 Tümünü Gör</button>
                 </div>
                 <p style="font-size:13.5px; color:var(--text2); line-height:1.8; margin-bottom:16px;">
-                    AETHRION AI, <strong style="color:var(--accent);">13 yerli Ollama modeli</strong>, <strong style="color:var(--nvidia);">7 NVIDIA NIM modeli</strong> ve <strong style="color:var(--purple);">8 bulut API modeli</strong> olmak üzere toplam <strong style="color:var(--gold);">28 farklı yapay zeka</strong> kullanır. Her soruda modeller sırayla denenir, ilk başarılı cevabı veren model kullanılır.
+                    AETHRION AI kataloğu 13 Ollama modeli, 7 NVIDIA NIM modeli, 8 bulut sağlayıcı rotası ve kalite değerlendirmesindeki 1 AETHRION-LLM pilot girdisinden oluşur. Otomatik yönlendirme yalnızca yapılandırılmış etkin sağlayıcıları dener; kullanılabilirlik deployment ayarlarına bağlıdır.
                 </p>
                 <div class="model-showcase-summary">
                     <div class="model-summary-box ollama">
@@ -2840,6 +2859,10 @@ def root():
                     <div class="model-summary-box cloud">
                         <div class="summary-count">8</div>
                         <div class="summary-label">Bulut API</div>
+                    </div>
+                    <div class="model-summary-box cloud">
+                        <div class="summary-count">1</div>
+                        <div class="summary-label">AETHRION-LLM</div>
                     </div>
                 </div>
                 <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:18px;">
@@ -3090,13 +3113,13 @@ def root():
         </div>
 
         <!-- ============================================================ -->
-        <!-- 28 MODEL SHOWCASE (TAM EKRAN OVERLAY)                        -->
+        <!-- 29 MODEL SHOWCASE (TAM EKRAN OVERLAY)                        -->
         <!-- ============================================================ -->
         <div class="models-showcase-overlay" id="modelsShowcaseOverlay">
             <div class="models-showcase-header">
                 <div class="job-market-title">
                     <div class="job-market-icon" style="background: linear-gradient(135deg, #76b900, #e8c555, #8b6bff);">🟢</div>
-                    <span style="background: linear-gradient(90deg, #76b900, #e8c555, #8b6bff, #c5cde0, #76b900); background-size: 400% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: gradientMove 5.5s ease infinite;">AETHRION MODELS — 28 YAPAY ZEKA</span>
+                    <span style="background: linear-gradient(90deg, #76b900, #e8c555, #8b6bff, #c5cde0, #76b900); background-size: 400% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: gradientMove 5.5s ease infinite;">AETHRION MODELS — 29 YAPAY ZEKA</span>
                 </div>
                 <button class="job-market-close-btn" onclick="window.closeModelsShowcase && window.closeModelsShowcase()" title="Kapat">✕</button>
             </div>
@@ -3110,17 +3133,17 @@ def root():
                     <div class="models-showcase-grid-full">
                         <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">granite3.3:2b</div><div class="model-tile-provider">IBM Granite</div></div>
                         <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">qwen2.5vl:3b</div><div class="model-tile-provider">Vision Language</div></div>
-                        <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">phi4-mini-reasoning</div><div class="model-tile-provider">Microsoft</div></div>
+                        <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">phi4-mini-reasoning:latest</div><div class="model-tile-provider">Microsoft</div></div>
                         <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">gemma3:4b</div><div class="model-tile-provider">Google</div></div>
                         <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">qwen3:8b</div><div class="model-tile-provider">Qwen 3 (En Güçlü)</div></div>
                         <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">qwen3:4b</div><div class="model-tile-provider">Qwen 3 (Hızlı)</div></div>
-                        <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">qwen2.5-coder</div><div class="model-tile-provider">Kod Odaklı</div></div>
-                        <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">mistral:latest</div><div class="model-tile-provider">Mistral AI</div></div>
+                        <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">qwen2.5-coder:1.5b</div><div class="model-tile-provider">Kod Odaklı</div></div>
+                        <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">mistral:7b</div><div class="model-tile-provider">Mistral AI</div></div>
                         <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">phi3.5:latest</div><div class="model-tile-provider">Microsoft</div></div>
-                        <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">gemma2:latest</div><div class="model-tile-provider">Google</div></div>
-                        <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">llama3.2:latest</div><div class="model-tile-provider">Meta</div></div>
-                        <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">qwen2.5:latest</div><div class="model-tile-provider">Alibaba</div></div>
-                        <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">deepseek-r1:latest</div><div class="model-tile-provider">DeepSeek Reasoning</div></div>
+                        <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">gemma2:2b</div><div class="model-tile-provider">Google</div></div>
+                        <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">llama3.2:1b</div><div class="model-tile-provider">Meta</div></div>
+                        <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">qwen2.5:3b</div><div class="model-tile-provider">Alibaba</div></div>
+                        <div class="model-tile"><span class="model-tile-icon">🟦</span><div class="model-tile-name">deepseek-r1:1.5b</div><div class="model-tile-provider">DeepSeek Reasoning</div></div>
                     </div>
                 </div>
 
@@ -3154,6 +3177,15 @@ def root():
                         <div class="model-tile"><span class="model-tile-icon">☁️</span><div class="model-tile-name">Llama 3.3 70B</div><div class="model-tile-provider">Cerebras</div></div>
                         <div class="model-tile"><span class="model-tile-icon">☁️</span><div class="model-tile-name">100+ Model</div><div class="model-tile-provider">OpenRouter</div></div>
                         <div class="model-tile"><span class="model-tile-icon">☁️</span><div class="model-tile-name">Command R Plus</div><div class="model-tile-provider">Cohere</div></div>
+                    </div>
+                </div>
+                <div class="models-showcase-group">
+                    <div class="models-showcase-group-title">
+                        <span>🧠 1 AETHRION-LLM</span>
+                        <span class="group-badge cloud">ÖZEL MODEL</span>
+                    </div>
+                    <div class="models-showcase-grid-full">
+                        <div class="model-tile"><span class="model-tile-icon">🧠</span><div class="model-tile-name">AETHRION-LLM</div><div class="model-tile-provider">Kendi Transformer modelimiz · pilot / kalite değerlendirmesinde</div></div>
                     </div>
                 </div>
 
@@ -3351,7 +3383,7 @@ def root():
 
 <!-- ============================================================ -->
 <!-- JS-4/B v1.0.0 FULL — İŞ İLANLARI MAĞAZASI + KATEGORİ         -->
-<!--   PANELİ + 28 MODEL SHOWCASE + VİDEO EDİTÖR + MODERATÖR      -->
+<!--   PANELİ + 29 MODEL SHOWCASE + VİDEO EDİTÖR + MODERATÖR      -->
 <!--   + SAYFA YÜKLENİNCE + LOGS BACKEND SYNC + İLK KURULUM       -->
 <!--   + 3D STUDIO FIX + VIDEO STUDIO FIX + LOGS FALLBACK         -->
 <!--   + JARVIS SESLİ ASİSTAN (FULL)                              -->

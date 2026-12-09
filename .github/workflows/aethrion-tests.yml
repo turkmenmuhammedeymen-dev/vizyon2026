@@ -31,6 +31,8 @@ jobs:
         run: node tests/parent-server.test.js
       - name: Secure (2FA, sessions, polls) server test
         run: node tests/secure-server.test.js
+      - name: Gateway model routing and privacy test
+        run: node tests/gateway-routing.test.js
       - name: Install Playwright
         run: |
           npm install --no-save --no-audit --no-fund playwright

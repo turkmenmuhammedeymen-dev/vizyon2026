@@ -4,7 +4,7 @@
   if (w.__aethrionTheme) return; w.__aethrionTheme = true;
   var KEY = 'aethrion_theme', H = d.documentElement, cur = 'dark', lock = false;
   function norm(v) { return v === 'dark' ? 'dark' : 'light'; }
-  function saved() { try { var v = w.localStorage.getItem(KEY); if (v === 'dark' || v === 'light') return v; } catch (e) { } return 'dark'; }
+  function saved() { try { var v = w.localStorage.getItem(KEY); if (v === 'dark' || v === 'light') return v; } catch (e) { } return 'light'; }
   function paint(t) {
     lock = true; cur = t;
     H.setAttribute('data-ae-theme', t);
