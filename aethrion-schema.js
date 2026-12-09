@@ -1,6 +1,6 @@
 /**
  * AETHRION — JSON-LD structured data fallback
- * Version: 2026-10-23
+ * Version: 2026-11-10
  *
  * The homepage contains its primary, crawlable JSON-LD graph inline. This file
  * must not append a second Organization/WebSite graph when that inline graph
@@ -11,6 +11,32 @@
   'use strict';
 
   if (typeof document === 'undefined') return;
+
+  // Add a first-party, keyboard-accessible link to the narrated product tour.
+  // This is independent of JSON-LD fallback handling below.
+  function addVideoGuideLink() {
+    function insertLink() {
+      if (document.querySelector('a[href="/aethrion-video-rehberi.html"][data-aethrion-video-guide]')) return;
+      var nav = document.querySelector('.nav-links');
+      if (!nav) return;
+      var item = document.createElement('li');
+      var link = document.createElement('a');
+      link.href = '/aethrion-video-rehberi.html';
+      link.setAttribute('data-aethrion-video-guide', 'true');
+      link.setAttribute('aria-label', 'AETHRION sesli video rehberini izle');
+      link.textContent = '▶ Sesli Video Rehberi';
+      item.appendChild(link);
+      var guide = nav.querySelector('a[href*="bana-ogret.html"]');
+      if (guide && guide.parentNode) guide.parentNode.insertBefore(item, guide.nextSibling);
+      else nav.appendChild(item);
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', insertLink, { once: true });
+    } else {
+      insertLink();
+    }
+  }
+  addVideoGuideLink();
 
   function hasAethrionGraph() {
     var nodes = document.querySelectorAll('script[type="application/ld+json"]');
@@ -28,15 +54,17 @@
 
   if (document.querySelector('script[data-aethrion-jsonld="true"]') || hasAethrionGraph()) return;
 
-  var siteUrl = 'https://vizyon2026.vercel.app/';
+  var siteUrl = 'https://www.aethrion.dev/';
   var graph = {
     '@context': 'https://schema.org',
     '@graph': [
+      {"@type":"Organization","@id":"https://emsyllis.tech/#organization","name":"EMSYLLIS","alternateName":"EMSYLLIS Group","url":"https://emsyllis.tech/","logo":{"@type":"ImageObject","url":"https://emsyllis.tech/assets/brand-mark.svg"},"email":"emsyllis.contact@gmail.com","description":"Independent technology and innovation umbrella brand for a portfolio of software, artificial intelligence, digital trust and emerging-technology projects."},
       {
         '@type': 'Organization',
         '@id': siteUrl + '#organization',
         name: 'AETHRION',
         url: siteUrl,
+        parentOrganization: { '@id': 'https://emsyllis.tech/#organization' },
         description: 'A browser-based AI, developer and creative productivity ecosystem.',
         logo: { '@type': 'ImageObject', url: siteUrl + 'logo.svg' },
         sameAs: [
@@ -73,7 +101,7 @@
           'AETHRION JARVIS task-assistant mode and task planning',
           'Browser-supported voice input using speech recognition where available',
           'Speech output using browser text-to-speech where available',
-          'AI model catalogue and A27 API documentation',
+          'AI model catalogue and AETHRION API documentation',
           'AI modes including normal chat, deep-thinking, agent and coding modes where available',
           'Screen reading and screen-related assistant tools where enabled',
           'File analysis and presentation-related workflows where available',

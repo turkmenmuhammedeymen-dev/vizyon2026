@@ -1,0 +1,364 @@
+"""AETHRION Masaüstü Uygulaması — pencereli ajan. Komutlar BU uygulamadan verilir (siteden kontrol yok);
+site yalnızca canlı akışı izler. Her komut/ekran adımı için izin penceresi açılır."""
+import datetime, json, math, os, platform, queue, sys, threading, time
+import tkinter as tk
+from tkinter import ttk, scrolledtext
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import aethrion_agent as ag
+
+BG, PANEL, FG, ACC, MUTED = "#071426", "#0e2038", "#e8f1ff", "#2c64d8", "#8fa3c4"
+
+FEATURES = (
+    "• Görev ver: ajan ekranını görüp fare/klavyeyi kullanarak yapar (her adım izne bağlı)\n"
+    "• «cmd <komut>» ile terminal komutu çalıştır (her komut izne bağlı, tehlikeliler engelli)\n"
+    "• Adres açma, yazı yazma, kısayol tuşları, kaydırma, bekleme\n"
+    "• Parola/ödeme gibi hassas adımlar sana bırakılır\n"
+    "• Tepsideki «A» simgesi: mavi = hazır, yeşil = çalışıyor\n"
+    "• Siteye giriş yapınca Masaüstü sekmesinde ajanın yaptıklarını canlı izlersin (yalnızca izleme)\n"
+    "• Sesli Ajan: konuşarak veya yazarak sohbet edersin; yanıtlar sesli okunur\n"
+    "• Geçmiş: yapılan tüm görevler")
+
+
+def history_lines(limit=100):
+    try:
+        with open(ag.HISTORY_FILE, "r", encoding="utf-8") as f:
+            rows = [json.loads(x) for x in f.read().splitlines()[-limit:] if x.strip()]
+    except (OSError, ValueError):
+        return []
+    return ["%s · %s → %s (%s adım)" % (r.get("t", ""), r.get("goal", ""), r.get("outcome", ""), r.get("steps", 0)) for r in reversed(rows)]
+
+
+class GuiReporter(ag.Reporter):
+    def __init__(self, token, sink):
+        ag.Reporter.__init__(self, token); self.sink = sink
+
+    def add(self, typ, text, task=""):
+        ag.Reporter.add(self, typ, text, task); self.sink("[%s] %s" % (typ, text))
+
+
+class App(object):
+    def __init__(self):
+        self.root = tk.Tk(); self.root.title("AETHRION Masaüstü"); self.root.geometry("960x660"); self.root.configure(bg=BG)
+        try:
+            st = ttk.Style(); st.theme_use("clam")
+            st.configure("TFrame", background=BG); st.configure("TLabel", background=BG, foreground=FG)
+            st.configure("TButton", background=PANEL, foreground=FG, padding=6); st.map("TButton", background=[("active", ACC)])
+            st.configure("TEntry", fieldbackground=PANEL, foreground=FG)
+        except Exception:
+            pass
+        self.speaker = ag.Speaker(); self.chat = []; self.orb_state = "idle"; self.level = 0.0; self.listening = threading.Event(); self.conv = tk.BooleanVar(value=False); self.mute = tk.BooleanVar(value=False)
+        self.q = queue.Queue(); self.jobs = queue.Queue(); self.token = ""; self.rep = None; self.tray = None
+        ag.INSTALLATION_ID = ag.get_installation_id(); ag.ASK_HOOK = self.ask
+        self.top = ttk.Label(self.root, text="Başlıyor…", font=("Segoe UI", 11, "bold")); self.top.pack(anchor="w", padx=10, pady=8)
+        self.body = ttk.Frame(self.root); self.body.pack(fill="both", expand=True, padx=10, pady=4)
+        self.root.protocol("WM_DELETE_WINDOW", self.on_close)
+        self.root.after(150, self.pump)
+        threading.Thread(target=self.boot, daemon=True).start()
+
+    # ---- thread'ler arası güvenli aktarım
+    def ui(self, fn):
+        self.q.put(fn)
+
+    def pump(self):
+        try:
+            while True:
+                self.q.get_nowait()()
+        except queue.Empty:
+            pass
+        if ag.STATE["quit"]:
+            self.root.destroy(); return
+        self.root.after(150, self.pump)
+
+    def say(self, text):
+        def f():
+            if hasattr(self, "log"):
+                self.log.configure(state="normal"); self.log.insert("end", datetime.datetime.now().strftime("%H:%M:%S ") + text + "\n"); self.log.see("end"); self.log.configure(state="disabled")
+        self.ui(f)
+
+    # ---- izin penceresi (çalışan iş parçacığı bekler)
+    def ask(self, question, allow_all=False):
+        box = {"v": "h"}; ev = threading.Event()
+        def show():
+            dlg = tk.Toplevel(self.root); dlg.title("İzin gerekli"); dlg.attributes("-topmost", True); dlg.geometry("520x240")
+            ttk.Label(dlg, text="Ajan izin istiyor", font=("Segoe UI", 12, "bold")).pack(pady=8)
+            ttk.Label(dlg, text=question[:700], wraplength=480, justify="left").pack(padx=14, pady=4)
+            bar = ttk.Frame(dlg); bar.pack(pady=12)
+            def pick(v):
+                box["v"] = v; ev.set(); dlg.destroy()
+            ttk.Button(bar, text="Evet", command=lambda: pick("e")).pack(side="left", padx=6)
+            if allow_all:
+                ttk.Button(bar, text="Bu görevde hepsine evet", command=lambda: pick("t")).pack(side="left", padx=6)
+            ttk.Button(bar, text="Hayır", command=lambda: pick("h")).pack(side="left", padx=6)
+            dlg.protocol("WM_DELETE_WINDOW", lambda: pick("h")); dlg.lift(); dlg.focus_force()
+            self.root.deiconify()
+        self.ui(show)
+        ev.wait(ag.APPROVE_TIMEOUT)
+        if not ev.is_set():
+            self.say("(zaman aşımı → reddedildi)")
+        return box["v"]
+
+    # ---- açılış: kayıtlı oturum yoksa kod + QR
+    def boot(self):
+        cfg = ag.load_config()
+        if cfg:
+            self.token = cfg["token"]; self.ui(lambda: self.main_view(cfg.get("name", ""))); return
+        self.link_flow()
+
+    def link_flow(self):
+        while True:
+            try:
+                r = ag.call("aethrionDeskLinkStart", {"label": ("Masaüstü · " + platform.node())[:40], "platform": ag.plat()})
+            except RuntimeError as e:
+                self.ui(lambda m=str(e): self.top.configure(text="Bağlantı hatası: " + m)); time.sleep(5); continue
+            self.ui(lambda r=r: self.link_view(r))
+            end = time.time() + r.get("expiresIn", 600)
+            while time.time() < end and not ag.STATE["quit"]:
+                time.sleep(2)
+                try:
+                    p = ag.call("aethrionDeskLinkPoll", {"code": r["rawCode"], "secret": r["secret"]})
+                except RuntimeError:
+                    continue
+                if p.get("status") == "approved":
+                    self.token = p["token"]; ag.save_config({"token": self.token, "name": p.get("name", "")})
+                    self.ui(lambda n=p.get("name", ""): self.main_view(n)); return
+                if p.get("status") == "expired":
+                    break
+            if ag.STATE["quit"]:
+                return
+
+    def clear(self):
+        for c in self.body.winfo_children():
+            c.destroy()
+
+    def link_view(self, r):
+        self.clear(); self.top.configure(text="🔒 Oturum kapalı — hesabına bağla")
+        ttk.Label(self.body, text="BAĞLANTI KODU", font=("Segoe UI", 10)).pack()
+        ttk.Label(self.body, text=r["code"], font=("Consolas", 34, "bold")).pack(pady=6)
+        try:
+            import qrcode
+            from PIL import ImageTk
+            img = qrcode.make(r["url"]).convert("RGB").resize((230, 230)); self._qr = ImageTk.PhotoImage(img)
+            ttk.Label(self.body, image=self._qr).pack(pady=6)
+        except Exception:
+            ttk.Label(self.body, text=r["url"]).pack(pady=6)
+        ttk.Label(self.body, justify="center", text="Telefonunda aethrion.dev → Masaüstü → «QR oku» ile bu QR'ı okut\nveya «Kodu gir» alanına yukarıdaki kodu yaz. Kod 10 dakika geçerli.").pack()
+
+    # ---- ana görünüm: sol menü + sayfalar
+    def main_view(self, name):
+        self.clear(); self.top.configure(text="✅ Bağlı" + ((" · " + name) if name else "") + " — komutlar bu uygulamadan verilir")
+        side = tk.Frame(self.body, bg=PANEL, width=190); side.pack(side="left", fill="y"); side.pack_propagate(False)
+        tk.Label(side, text="AETHRION", bg=PANEL, fg="#75ddff", font=("Segoe UI", 15, "bold")).pack(pady=(16, 2))
+        tk.Label(side, text="Masaüstü Ajanı", bg=PANEL, fg=MUTED).pack(pady=(0, 14))
+        area = tk.Frame(self.body, bg=BG); area.pack(side="left", fill="both", expand=True, padx=(10, 0))
+        self.pages = {}; self.menu_btns = {}
+        def page(key, label, builder):
+            f = tk.Frame(area, bg=BG); self.pages[key] = f; builder(f)
+            b = tk.Button(side, text=label, anchor="w", bg=PANEL, fg=FG, activebackground=ACC, activeforeground="white", relief="flat", bd=0, padx=14, pady=10, font=("Segoe UI", 11), command=lambda: self.show(key))
+            b.pack(fill="x", pady=2); self.menu_btns[key] = b
+        page("voice", "🎙️  Sesli Ajan", self.build_voice); page("task", "🤖  Görev Ajanı", self.build_task)
+        page("hist", "🕘  Geçmiş", self.build_hist); page("feat", "✨  Özellikler", self.build_feat); page("acct", "👤  Hesap", self.build_acct)
+        self.show("voice")
+        self.rep = GuiReporter(self.token, self.say)
+        self.rep.add("state", "Uygulama çevrimiçi · " + platform.node() + " · " + ag.plat())
+        ag.STATE["text"] = "boşta"; self.tray = ag.start_tray()
+        threading.Thread(target=self.worker, daemon=True).start(); threading.Thread(target=self.beat, daemon=True).start()
+        self.say("Hazır. Bir görev veya komut yaz.")
+        self.chat_say("assistant", "Merhaba! Ben AETHRION sesli ajanın. Mikrofon düğmesine basıp konuşabilir ya da yazabilirsin.")
+        self.animate()
+
+    def show(self, key):
+        for k, f in self.pages.items():
+            f.pack_forget()
+        self.pages[key].pack(fill="both", expand=True)
+        for k, b in self.menu_btns.items():
+            b.configure(bg=ACC if k == key else PANEL)
+        if key == "hist":
+            self.load_hist()
+
+    def build_task(self, t):
+        self.log = scrolledtext.ScrolledText(t, height=18, state="disabled", font=("Consolas", 10), bg=PANEL, fg=FG, insertbackground=FG, relief="flat"); self.log.pack(fill="both", expand=True, padx=4, pady=4)
+        row = ttk.Frame(t); row.pack(fill="x", padx=4, pady=4)
+        self.entry = ttk.Entry(row); self.entry.pack(side="left", fill="x", expand=True); self.entry.bind("<Return>", lambda e: self.submit())
+        ttk.Button(row, text="Gönder", command=self.submit).pack(side="left", padx=4)
+        ttk.Button(row, text="Durdur", command=self.stop).pack(side="left")
+        ttk.Label(t, text="Görev yaz (ör. «Chrome'u aç, hava durumuna bak») ya da «cmd dir». Her adım için izin sorulur.").pack(anchor="w", padx=4)
+
+    def build_hist(self, t):
+        self.hist = scrolledtext.ScrolledText(t, state="disabled", bg=PANEL, fg=FG, relief="flat"); self.hist.pack(fill="both", expand=True, padx=4, pady=4)
+        ttk.Button(t, text="Yenile", command=self.load_hist).pack(pady=4)
+
+    def build_feat(self, t):
+        ttk.Label(t, text=FEATURES, justify="left", wraplength=640).pack(anchor="w", padx=14, pady=14)
+
+    def build_acct(self, t):
+        ttk.Label(t, text="Bu bilgisayar hesabına bağlı.").pack(pady=14)
+        ttk.Button(t, text="Oturumu kapat / yeniden bağla", command=self.relink).pack()
+
+    # ---- Sesli ajan sohbeti
+    def build_voice(self, t):
+        self.orb = tk.Canvas(t, width=240, height=190, bg=BG, highlightthickness=0); self.orb.pack(pady=(8, 0))
+        self.vstate = tk.Label(t, text="Hazır", bg=BG, fg="#75ddff", font=("Segoe UI", 12, "bold")); self.vstate.pack()
+        self.cv = scrolledtext.ScrolledText(t, height=11, state="disabled", wrap="word", font=("Segoe UI", 11), bg=PANEL, fg=FG, relief="flat", padx=10, pady=8)
+        self.cv.tag_configure("u", foreground="#9fd0ff", justify="right", spacing3=8); self.cv.tag_configure("a", foreground="#e8f1ff", spacing3=8); self.cv.tag_configure("sys", foreground=MUTED, spacing3=6)
+        self.cv.pack(fill="both", expand=True, padx=6, pady=6)
+        row = ttk.Frame(t); row.pack(fill="x", padx=6, pady=4)
+        self.mic = tk.Button(row, text="🎤 Konuş", bg=ACC, fg="white", activebackground="#3d86ff", relief="flat", padx=16, pady=8, font=("Segoe UI", 11, "bold"), command=self.toggle_mic); self.mic.pack(side="left")
+        self.vin = ttk.Entry(row); self.vin.pack(side="left", fill="x", expand=True, padx=8); self.vin.bind("<Return>", lambda e: self.chat_text())
+        ttk.Button(row, text="Gönder", command=self.chat_text).pack(side="left")
+        opt = ttk.Frame(t); opt.pack(fill="x", padx=6, pady=(0, 6))
+        tk.Checkbutton(opt, text="Sürekli sohbet (yanıttan sonra yeniden dinle)", variable=self.conv, bg=BG, fg=FG, selectcolor=PANEL, activebackground=BG, activeforeground=FG).pack(side="left")
+        tk.Checkbutton(opt, text="Sesi kapat", variable=self.mute, command=lambda: self.speaker.stop(), bg=BG, fg=FG, selectcolor=PANEL, activebackground=BG, activeforeground=FG).pack(side="left", padx=12)
+        ttk.Button(opt, text="Sohbeti temizle", command=self.chat_clear).pack(side="right")
+
+    def chat_say(self, who, text):
+        def f():
+            if not hasattr(self, "cv"):
+                return
+            self.cv.configure(state="normal")
+            self.cv.insert("end", ("Sen:  " if who == "user" else "AETHRION:  " if who == "assistant" else "") + text + "\n", {"user": "u", "assistant": "a"}.get(who, "sys")); self.cv.see("end"); self.cv.configure(state="disabled")
+        self.ui(f)
+
+    def chat_clear(self):
+        self.chat = []; self.speaker.stop()
+        self.cv.configure(state="normal"); self.cv.delete("1.0", "end"); self.cv.configure(state="disabled")
+
+    def set_state(self, st, label):
+        self.orb_state = st; self.ui(lambda: self.vstate.configure(text=label))
+
+    def animate(self):
+        if ag.STATE["quit"] or not hasattr(self, "orb") or not self.orb.winfo_exists():
+            return
+        t = time.time(); st = self.orb_state
+        base = {"idle": 42, "listen": 48, "think": 46, "speak": 50}.get(st, 42)
+        amp = {"idle": 3, "listen": 6 + min(26, self.level / 140), "think": 7, "speak": 12}.get(st, 3)
+        col = {"idle": "#2c64d8", "listen": "#17c48a", "think": "#e2be5b", "speak": "#75ddff"}.get(st, "#2c64d8")
+        self.orb.delete("all")
+        for i in range(4, 0, -1):
+            r = base + amp * math.sin(t * (2 + i * 0.6)) + i * 11
+            self.orb.create_oval(120 - r, 95 - r, 120 + r, 95 + r, outline=col, width=1)
+        r = base + amp * math.sin(t * 3); self.orb.create_oval(120 - r, 95 - r, 120 + r, 95 + r, fill=col, outline="")
+        self.orb.create_text(120, 95, text="A", fill="white", font=("Segoe UI", 30, "bold"))
+        self.root.after(60, self.animate)
+
+    def toggle_mic(self):
+        if self.listening.is_set():
+            self.listening.clear(); return
+        self.speaker.stop(); self.listening.set()
+        self.ui(lambda: self.mic.configure(text="⏹ Bitir", bg="#a8344a"))
+        threading.Thread(target=self.voice_turn, daemon=True).start()
+
+    def chat_text(self):
+        t = self.vin.get().strip()
+        if t:
+            self.vin.delete(0, "end"); self.speaker.stop(); threading.Thread(target=self.exchange, args=(t, ""), daemon=True).start()
+
+    def voice_turn(self):
+        try:
+            while self.listening.is_set() and not ag.STATE["quit"]:
+                self.set_state("listen", "Dinliyorum…")
+                stop = threading.Event()
+                def watch():
+                    while self.listening.is_set() and not stop.is_set():
+                        time.sleep(0.1)
+                    stop.set()
+                threading.Thread(target=watch, daemon=True).start()
+                wav = ag.record_voice(stop, level_cb=lambda v: setattr(self, "level", v)); stop.set(); self.level = 0
+                if not wav:
+                    self.set_state("idle", "Ses algılanmadı"); break
+                self.exchange("", wav)
+                if not self.conv.get():
+                    break
+        except RuntimeError as e:
+            self.chat_say("sys", str(e))
+        finally:
+            self.listening.clear(); self.set_state("idle", "Hazır"); self.ui(lambda: self.mic.configure(text="🎤 Konuş", bg=ACC))
+
+    def exchange(self, text, wav):
+        try:
+            self.set_state("think", "Düşünüyor…")
+            r = ag.call("aethrionDeskChat", {"token": self.token, "text": text, "audio": wav, "history": self.chat[-10:]})
+            heard, reply = (r.get("heard") or text or "").strip(), (r.get("reply") or "").strip()
+            if heard:
+                self.chat_say("user", heard); self.chat.append({"role": "user", "text": heard})
+            self.chat_say("assistant", reply); self.chat.append({"role": "assistant", "text": reply})
+            if not self.mute.get():
+                self.set_state("speak", "Konuşuyor…"); self.speaker.say(reply)
+        except RuntimeError as e:
+            if "OTURUM_KAPALI" in str(e):
+                self.session_lost()
+            else:
+                self.chat_say("sys", "⚠️ " + str(e)[:200]); self.listening.clear()
+        finally:
+            self.set_state("idle", "Hazır")
+
+    def load_hist(self):
+        self.hist.configure(state="normal"); self.hist.delete("1.0", "end"); self.hist.insert("end", "\n".join(history_lines()) or "Henüz görev yok."); self.hist.configure(state="disabled")
+
+    def submit(self):
+        t = self.entry.get().strip()
+        if t:
+            self.entry.delete(0, "end"); self.say("➜ " + t); self.jobs.put(t)
+
+    def stop(self):
+        ag.STATE["stop"] = True; self.say("Durdurma istendi.")
+
+    def relink(self):
+        ag.clear_config(); self.token = ""; self.clear(); ag.STATE["stop"] = True; self.listening.clear(); self.speaker.stop()
+        threading.Thread(target=self.link_flow, daemon=True).start()
+
+    def session_lost(self):
+        if not self.token:
+            return
+        ag.clear_config(); self.token = ""; self.say("🔒 Oturum kapalı."); self.ui(self.clear)
+        threading.Thread(target=self.link_flow, daemon=True).start()
+
+    def worker(self):
+        while not ag.STATE["quit"]:
+            try:
+                t = self.jobs.get(timeout=1)
+            except queue.Empty:
+                continue
+            try:
+                parts = t.split(None, 1); first = parts[0].lower() if parts else ""
+                if first in ("cmd", "komut"):
+                    reply = ag.run_shell_command(parts[1] if len(parts) > 1 else "", self.rep, "app")
+                elif first in ag.READ_ONLY:
+                    reply = ag.run_command(t)[0]
+                else:
+                    reply = ag.run_goal(t, self.token, self.rep, "app")
+                self.say("✔ " + str(reply)[:1500]); self.rep.add("ok", str(reply), "app")
+                self.ui(self.load_hist)
+            except RuntimeError as e:
+                if "OTURUM_KAPALI" in str(e):
+                    self.session_lost(); return
+                self.say("⚠️ " + str(e)[:300])
+            except Exception as e:
+                self.say("⚠️ Beklenmeyen hata: " + str(e)[:300])
+            try:
+                self.rep.flush()
+            except RuntimeError:
+                self.session_lost(); return
+
+    def beat(self):
+        while not ag.STATE["quit"] and self.token:
+            try:
+                ag.call("aethrionDeskPull", {"token": self.token, "state": ag.STATE["text"], "platform": ag.plat(), "listen": False})
+                self.rep.flush()
+            except RuntimeError as e:
+                if "OTURUM_KAPALI" in str(e):
+                    self.session_lost(); return
+            time.sleep(8)
+
+    def on_close(self):
+        if self.tray:
+            self.root.withdraw()
+        else:
+            ag.STATE["quit"] = True
+
+    def run(self):
+        self.root.mainloop()
+
+
+if __name__ == "__main__":
+    App().run()

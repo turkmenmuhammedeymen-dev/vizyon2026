@@ -1,0 +1,98 @@
+/* AETHRION koyu tema: tam siyah, okunaklı. Yalnızca html[data-ae-theme="dark"] altında etkindir; açık tema mevcut görünümdür. */
+html[data-ae-theme="dark"]{
+  color-scheme:dark;
+  --b-ink:#f3f5f9;--b-ink-2:#cdd3de;--b-mute:#9aa4b5;--b-line:#25282f;--b-line-2:#1a1c21;--b-paper:#0a0a0c;--b-canvas:#000;--b-wash:#0e0f12;--b-sky:#0f1624;--b-gold-soft:#241f10;--b-navy:#e8eeff;--b-navy-2:#cfdcff;--b-royal:#7aa5ff;--b-blue:#6c9bff;
+  --a6-ink:#eef1f6;--a6-muted:#9ba5b6;--a6-line:#25282f;--a6-blue:#79a6ff;--a6-bg:#000;
+}
+html[data-ae-theme="dark"],html[data-ae-theme="dark"] body{background:#000!important;color:#eef1f6}
+
+/* ---- Giriş öncesi ana sayfa (ID'li kuralları yenmek için :is(#aeX,body)) ---- */
+html[data-ae-theme="dark"] :is(#aeX,body) :is(#mainSite,.features,.category-section,.categories,.ai-section,.pricing,footer,.ae-legal-nav,.hero,.ae-tour,.ae-video-section,.comments-section,#mainCommentsSection,#mainReferralLeaderboard,nav){background-color:#000!important;background-image:none!important;color:#d5dbe6}
+html[data-ae-theme="dark"] :is(#aeX,body) nav{background:rgba(0,0,0,.92)!important;border-color:#25282f!important}
+html[data-ae-theme="dark"] :is(#aeX,body) :is(.feature-card,.category-card,.price-card,.model-mini-card,.tech-item,.ai-chat,.ai-chat-code,.ai-visual,.ai-content,.editor-window,.code-window,.api-code-block,.code-block,.ae-tour-card,.stat-card,.testimonial-card,.faq-item,.comment-card,.model-row,.model-showcase-grid,.ai-chat-msg,.ai-msg,.feature-icon){background:#0a0a0c!important;background-image:none!important;border-color:#25282f!important;box-shadow:none!important}
+html[data-ae-theme="dark"] :is(#aeX,body) pre,html[data-ae-theme="dark"] :is(#aeX,body) code{background:#0d0e12!important;color:#d5dbe6!important}
+html[data-ae-theme="dark"] :is(#aeX,body) :is(h1,h2,h3,h4,h5,h6,strong,b,.section-title,.feature-title,.hero-title,.logo-text,.price-name,.ai-title,.category-title,.model-mini-name,.line1,.line2,.feature-card,.category-card,.price-card){color:#f3f5f9!important;-webkit-text-fill-color:currentColor!important}
+html[data-ae-theme="dark"] :is(#aeX,body) :is(p,li,small,label,.feature-desc,.section-sub,.hero-sub,.ai-desc,.price-desc,.category-desc,.ae-tour-eyebrow,.model-mini-card span:not(.model-mini-icon)){color:#c3cad7!important}
+html[data-ae-theme="dark"] :is(#aeX,body) nav a,html[data-ae-theme="dark"] :is(#aeX,body) footer a,html[data-ae-theme="dark"] :is(#aeX,body) .ae-legal-nav a{color:#d5dbe6!important}
+html[data-ae-theme="dark"] :is(#aeX,body) :is(.hl,.feature-badge-new,.mbadge,.feature-icon){color:#8fb4ff!important;-webkit-text-fill-color:currentColor!important}
+html[data-ae-theme="dark"] :is(#aeX,body) .section-tag{color:#e0b64e!important}
+html[data-ae-theme="dark"] :is(#aeX,body) input,html[data-ae-theme="dark"] :is(#aeX,body) textarea,html[data-ae-theme="dark"] :is(#aeX,body) select{background:#0a0a0c!important;color:#eef1f6!important;border-color:#2c3038!important}
+html[data-ae-theme="dark"] :is(#aeX,body) :is(input,textarea)::placeholder{color:#7f8899!important}
+html[data-ae-theme="dark"] :is(#aeX,body) :is(.btn-primary,.btn-price,#aethrionInboxLauncher){color:#fff!important}
+html[data-ae-theme="dark"] :is(#aeX,body) #aethrionInboxLauncher{background:#16233f!important}
+html[data-ae-theme="dark"] :is(#aeX,body) :is(.ai-left,.ai-right,.ai-showcase,.model-showcase-grid,.ai-chat-msg,.hero-visual-intro){background:#0a0a0c!important;background-image:none!important;border-color:#25282f!important}
+html[data-ae-theme="dark"] :is(#aeX,body) :is(.ai-chat-msg,.ai-chat-msg *,.role,.code,.model-mini-icon,.ai-left *,.ai-right *,.hero-visual-intro *){color:#d5dbe6!important;-webkit-text-fill-color:currentColor!important}
+html[data-ae-theme="dark"] :is(#aeX,body) .ai-chat-msg .role{color:#8fb4ff!important}
+/* ---- Açık tema (mevcut görünüm) düzeltmeleri: model bölümü koyu zemin + koyu yazı okunmuyordu ---- */
+html:not([data-ae-theme="dark"]) :is(#aeX,body) :is(.ai-left,.ai-right,.model-showcase-grid){background:#f4f7fc!important;background-image:none!important;border:1px solid #dbe3f0!important}
+html:not([data-ae-theme="dark"]) :is(#aeX,body) .ai-showcase{background:#fff!important;background-image:none!important;border:1px solid #dbe3f0!important;box-shadow:0 14px 34px -22px rgba(11,27,58,.25)!important}
+html:not([data-ae-theme="dark"]) :is(#aeX,body) .ai-chat-msg{background:#eaf0fb!important;color:#1b2a3d!important}
+html:not([data-ae-theme="dark"]) :is(#aeX,body) .ai-chat-msg *{color:#1b2a3d!important}
+html:not([data-ae-theme="dark"]) :is(#aeX,body) .ai-chat-code{background:#f0f4f8!important;color:#1b2a3d!important}
+html:not([data-ae-theme="dark"]) :is(#aeX,body) .ai-chat-code *{color:#1b2a3d!important}
+html:not([data-ae-theme="dark"]) :is(#aeX,body) :is(.ai-left,.ai-right,.model-showcase-grid) :is(h3,h4,.ai-title,strong,.model-mini-name){color:#10223f!important;-webkit-text-fill-color:currentColor!important}
+html:not([data-ae-theme="dark"]) :is(#aeX,body) :is(.ai-left,.ai-right) :is(p,span,small,div){color:#33465f}
+html:not([data-ae-theme="dark"]) :is(#aeX,body) :is(.ai-left,.ai-right) .hl{color:#1f4fc6!important}
+html:not([data-ae-theme="dark"]) :is(#aeX,body) .model-mini-card{background:#fff!important;border:1px solid #dbe3f0!important}
+html[data-ae-theme] :is(#aeX,body) a[href*="whatsapp"]{color:#04321a!important}
+html[data-ae-theme="dark"] :is(#aeX,body) :is(.btn-secondary,.btn-outline){background:#14171d!important;color:#eef1f6!important;border-color:#2f3540!important}
+html:not([data-ae-theme="dark"]) :is(#aeX,body) .section-tag{color:#8a6a1d!important}
+html:not([data-ae-theme="dark"]) :is(#aeX,body) .ai-section strong[style*="76A52D"],html:not([data-ae-theme="dark"]) :is(#aeX,body) .ai-section strong:not(.hl){color:inherit}
+html:not([data-ae-theme="dark"]) :is(#aeX,body) .hero-visual-index{color:#566a86!important}
+html:not([data-ae-theme="dark"]) :is(#aeX,body) :is(.nvidia-line strong,strong[style*="--nvidia"]){color:#3f6b12!important}
+html:not([data-ae-theme="dark"]) :is(#aeX,body) strong[style*="--accent"]{color:#7a5a12!important}
+html:not([data-ae-theme="dark"]) :is(#aeX,body) strong[style*="--purple"]{color:#5b3fc4!important}
+/* Video çerçevesi her iki temada koyu zemin: yazılar açık renk. */
+html[data-ae-theme] :is(#aeX,body) .ae-video-meta :is(h3,p,span,strong,div){color:#eaf0ff!important;-webkit-text-fill-color:currentColor!important}
+html[data-ae-theme] :is(#aeX,body) .ae-video-meta .ae-tour-eyebrow{color:#e0b64e!important}
+html[data-ae-theme="dark"] :is(#aeX,body) :is(#aethrionInboxLauncher,.ae-user-chip,#aethrionAvatarBtn){background:#16233f!important;color:#fff!important}
+
+/* ---- Bilgi / yasal / araç sayfaları (ortak) ---- */
+html[data-ae-theme="dark"][data-theme="dark"] body:not(#_),html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) :is(main,.wrap,.container,.legal-layout,.legal-content,header,section,article,aside,.legal-sidebar,.legal-hero,.ae-doc-note,.info-box,.feature-mini,.card,.panel,.ae-card,.ae-panel,.ae-tool,.ae-tool-card,.box,table,thead,tbody,tr,td,th,details,summary,blockquote,.step,.item,.toc,.tab,.tabs,.modal-content){background-color:#000!important;background-image:none!important;border-color:#25282f!important;box-shadow:none!important}
+html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) :is(.legal-sidebar,.ae-doc-note,.info-box,.feature-mini,.card,.panel,.ae-card,.ae-panel,.ae-tool,.ae-tool-card,.box,details,blockquote,.step,.item,.legal-content>section,.modal-content,td,th){background-color:#0a0a0c!important}
+html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) .info-box.danger{background-color:#1a0a0e!important;border-color:#5c2430!important}
+html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) .info-box.warning,html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) .info-box.premium{background-color:#1a1507!important;border-color:#5a4a1a!important}
+html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) .info-box.success{background-color:#07160f!important;border-color:#1f5a3c!important}
+html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) :is(h1,h2,h3,h4,h5,h6,strong,b,th,summary,.nav-logo-text,.info-box-title,.section-title,.num){color:#f3f5f9!important;-webkit-text-fill-color:currentColor!important}
+html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) :is(p,li,td,span,em,small,label,div,dd,dt,.footer-copy,.feature-mini){color:#c3cad7!important}
+html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) a:not([href*="whatsapp"]):not([class*="btn"]){color:#8fb4ff!important}
+html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) footer a:not([href*="whatsapp"]),html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) nav a{color:#d5dbe6!important}
+html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) :is(button,.btn,.btn-primary):not(.theme-toggle-btn):not(.nav-theme-btn):not(#aeLangBtn){color:#fff}
+html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) code{color:#e6c97a!important}
+html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) :is(.info-box.warning,.info-box.premium) a{color:#f0d48a!important}
+html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) :is(.legal-hero h1,.legal-hero p){background:none!important;-webkit-text-fill-color:currentColor!important}
+html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) :is(.info-box-title,.section-icon,.legal-hero-badge,.legal-hero-badge *,.info-box *){color:#e6ebf5!important}
+html[data-ae-theme="dark"][data-theme="dark"] body:not(#_) :is(.legal-hero-badge,.section-icon){background-color:#0a0a0c!important}
+
+/* Giriş sonrası kabukta sol alttaki dil/tema düğmeleri kenar çubuğunun üstüne binmesin. */
+@media(min-width:1001px){body.ae-shell-on.logged-in-user #aeLangBtn{left:calc(var(--a6-sidebar,286px) + 12px)!important}body.ae-shell-on.logged-in-user #aeThemeBtn{left:calc(var(--a6-sidebar,286px) + 84px)!important}}
+
+/* ===== Her cihaza uyum (telefon / tablet): yatay taşmayı engelle ===== */
+html,body{max-width:100%;overflow-x:clip}
+img,video,canvas,svg,iframe{max-width:100%}
+@media (max-width:900px){
+  nav .container,nav>.container,nav.navbar,.container.nav{flex-wrap:wrap!important;max-width:100%;row-gap:8px}
+  .container.nav>nav.nav-links{flex:1 1 100%;order:3}
+  nav .button-group,nav .nav-actions{flex-wrap:wrap!important;max-width:100%!important;min-width:0;justify-content:flex-end;gap:6px!important}
+  nav .button-group>*,nav .nav-actions>*{max-width:100%}
+  nav nav.nav-links,nav.nav-links,.nav-links{flex-wrap:wrap!important;max-width:100%!important;min-width:0!important;justify-content:center;gap:0 4px!important}
+  nav.nav-links a,.nav-links a{white-space:normal}
+  .language-selector,.language-selector select{max-width:100%!important;min-width:0}
+  .legal-banner-line,.community-line{flex-wrap:wrap!important;max-width:100%;overflow-wrap:anywhere}
+  .tech-section{overflow:hidden!important;max-width:100vw}
+  table{max-width:100%}
+  pre,code{overflow-x:auto;max-width:100%}
+  .container,.wrap,main,section{min-width:0}
+}
+@media (max-width:480px){
+  input,select,textarea,button{max-width:100%;box-sizing:border-box}
+  #mainSubscribeEmail{min-width:0!important;width:100%!important;flex:1 1 100%!important}
+  div[style*="max-width:800px"][style*="margin:45px auto"]{padding:20px 16px!important;margin-left:12px!important;margin-right:12px!important}
+}
+
+/* Profil menüsü ana ekranda gösterilmez; Profilim, Hesap Bilgilerim, Avatar Değiştir, Ayarlar ve Çıkış «Özellikler» listesindedir. */
+#navbarAvatarWrapper,#navbarAvatarMenu,.navbar-avatar-wrapper,.navbar-avatar-menu{display:none!important}
+
+/* Giriş yapılmış ekranda da koyu/açık tema düğmesi */
+#aeThemeBtn.ae-login-only{display:none!important}
+body.logged-in-user #aeThemeBtn.ae-login-only,body.ae-shell-on #aeThemeBtn.ae-login-only{display:block!important}

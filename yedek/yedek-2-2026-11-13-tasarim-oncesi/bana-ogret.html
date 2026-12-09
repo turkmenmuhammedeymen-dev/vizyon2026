@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AETHRION Kapsamlı Rehber - 28 AI modeli, AETHRION AI, A27 API, A27 Koç, Sesli Sohbet, Dosya Analiz ve tüm özellikler için detaylı rehber.">
+<meta name="theme-color" content="#03050a">
+<title>Bana Öğret · Kapsamlı Rehber | AETHRION</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@400;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+
+<style>
+/* ============================================================ */
+/* AETHRION — BANA ÖĞRET (v7.10.0)                           */
+/* Aurora Tema · Back4App Uyumlu · 3 Dil                        */
+/* ============================================================ */
+:root{
+    --bg:#03050a; --bg2:#060a14; --bg3:#0a1020;
+    --surface:#0a1020; --surface2:#0e1630;
+    --border:#1a2a4a; --border2:#24365e;
+    --accent:#00e5ff; --accent2:#00ff9d; --accent3:#ff5e1a;
+    --accent4:#ff2d92; --gold:#ffd11a; --purple:#b845ff; --pink:#ff2d92;
+    --danger:#ff4757; --warning:#ffb700; --success:#00ff9d;
+    --text:#ffffff; --text2:#d4e5ff; --text3:#8aa8d4; --text4:#5a7aa8;
+    --font-display:'Syne',sans-serif;
+    --font-code:'Fira Code',monospace;
+    --font-body:'Inter',sans-serif;
+}
+[data-theme="light"]{
+    --bg:#f0f4fb; --bg2:#e6ecf7; --bg3:#dde5f4;
+    --surface:#ffffff; --surface2:#f7fafc;
+    --border:#cbd8ec; --border2:#b0c2dc;
+    --text:#0a1020; --text2:#1e2a44; --text3:#4a5d80; --text4:#6b7ea3;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+    background:var(--bg);color:var(--text);font-family:var(--font-body);
+    overflow-x:hidden;min-height:100vh;position:relative;
+    -webkit-font-smoothing:antialiased;line-height:1.7;
+}
+body::before{
+    content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(0,229,255,0.12) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 50% at 80% 10%, rgba(184,69,255,0.10) 0%, transparent 55%),
+        radial-gradient(ellipse 90% 60% at 50% 100%, rgba(255,45,146,0.08) 0%, transparent 60%);
+    animation:auroraShift 24s ease-in-out infinite alternate;
+}
+body::after{
+    content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+        linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+    background-size:60px 60px;
+    mask-image:radial-gradient(ellipse 90% 80% at 50% 40%, black 30%, transparent 85%);
+    -webkit-mask-image:radial-gradient(ellipse 90% 80% at 50% 40%, black 30%, transparent 85%);
+    opacity:0.6;
+}
+@keyframes auroraShift{
+    0%{opacity:0.75;transform:scale(1) rotate(0deg)}
+    50%{opacity:1;transform:scale(1.06) rotate(2deg)}
+    100%{opacity:0.85;transform:scale(1) rotate(0deg)}
+}
+
+/* ============ NAVBAR ============ */
+nav{
+    position:fixed;top:0;left:0;right:0;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 48px;height:84px;
+    background:rgba(3,5,10,0.75);
+    backdrop-filter:blur(28px) saturate(160%);
+    -webkit-backdrop-filter:blur(28px) saturate(160%);
+    border-bottom:1px solid rgba(0,229,255,0.15);
+    z-index:100;box-shadow:0 4px 30px rgba(0,0,0,0.4);
+}
+nav::after{
+    content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--accent) 20%,var(--purple) 50%,var(--pink) 80%,transparent);
+    opacity:0.6;animation:navGlow 4s ease-in-out infinite alternate;
+}
+@keyframes navGlow{0%{opacity:0.4}100%{opacity:0.9}}
+[data-theme="light"] nav{background:rgba(255,255,255,0.85);border-bottom-color:rgba(0,0,0,0.08)}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.nav-logo svg{filter:drop-shadow(0 0 12px rgba(0,229,255,0.6))}
+.nav-logo-text{
+    font-family:var(--font-display);font-size:24px;font-weight:800;
+    background:linear-gradient(45deg,#00e5ff,#00ff9d,#b845ff,#ff2d92,#ffd11a,#00e5ff);
+    background-size:400% 400%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:gradientMove 6s ease infinite;letter-spacing:1px;
+}
+@keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.nav-menu{display:flex;gap:32px;list-style:none}
+.nav-menu a{
+    color:var(--text2);text-decoration:none;font-size:13px;font-weight:500;
+    text-transform:uppercase;letter-spacing:1.2px;position:relative;padding:6px 0;
+    transition:color 0.15s ease;
+}
+.nav-menu a::after{
+    content:'';position:absolute;bottom:0;left:50%;right:50%;height:2px;
+    background:linear-gradient(90deg,var(--accent),var(--purple));
+    transition:left 0.3s,right 0.3s;border-radius:2px;
+}
+.nav-menu a:hover{color:var(--accent)}
+.nav-menu a:hover::after{left:0;right:0}
+.nav-actions{display:flex;gap:12px;align-items:center}
+.btn-nav{
+    padding:9px 22px;border-radius:40px;font-size:13px;font-weight:600;
+    cursor:pointer;transition:all 0.15s;border:none;text-decoration:none;
+    display:inline-flex;align-items:center;gap:6px;
+}
+.btn-nav-outline{background:transparent;border:1.5px solid var(--accent);color:var(--accent)}
+.btn-nav-outline:hover{background:rgba(0,229,255,0.12);box-shadow:0 0 20px rgba(0,229,255,0.4);transform:translateY(-1px)}
+.btn-nav-primary{
+    background:linear-gradient(135deg,#00e5ff,#b845ff,#ff2d92);
+    background-size:200% 200%;color:#fff;
+    box-shadow:0 0 25px rgba(0,229,255,0.4);
+    animation:btnGradientShift 4s ease infinite;
+}
+@keyframes btnGradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.btn-nav-primary:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 40px rgba(0,229,255,0.7)}
+.nav-theme-btn{
+    width:40px;height:40px;border-radius:50%;background:none;
+    border:1px solid var(--border);color:var(--text);font-size:16px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:all 0.15s;
+}
+.nav-theme-btn:hover{border-color:var(--accent);box-shadow:0 0 20px rgba(0,229,255,0.4);transform:rotate(20deg)}
+.nav-toggle{display:none;background:none;border:none;color:var(--text);font-size:24px;cursor:pointer;padding:8px}
+
+/* ============ HERO ============ */
+.guide-hero{padding:160px 24px 30px;position:relative;z-index:10;text-align:center}
+.guide-hero-badge{
+    display:inline-flex;align-items:center;gap:8px;padding:8px 18px;
+    border:1px solid rgba(0,229,255,0.35);border-radius:40px;
+    font-size:12px;color:var(--accent);font-weight:600;letter-spacing:0.5px;
+    background:rgba(0,229,255,0.05);margin-bottom:24px;backdrop-filter:blur(12px);
+}
+.guide-hero h1{
+    font-family:var(--font-display);font-size:clamp(36px,5vw,56px);
+    font-weight:800;line-height:1.05;margin-bottom:16px;letter-spacing:-0.5px;
+    background:linear-gradient(135deg,#fff 0%,var(--accent) 40%,var(--purple) 70%,var(--pink) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.guide-hero p{max-width:720px;margin:0 auto;color:var(--text2);font-size:15.5px;line-height:1.75}
+.guide-hero-meta{
+    display:flex;justify-content:center;gap:20px;flex-wrap:wrap;
+    margin-top:24px;font-size:12.5px;color:var(--text3);
+}
+
+/* ============ DİL SEÇİCİ ============ */
+.lang-bar{
+    display:flex;justify-content:center;gap:10px;flex-wrap:wrap;
+    padding:20px 24px;position:relative;z-index:10;
+}
+.lang-btn{
+    padding:9px 22px;border-radius:40px;
+    border:1.5px solid var(--border2);
+    background:transparent;color:var(--text3);
+    font-weight:600;cursor:pointer;transition:all 0.2s;
+    font-size:13px;font-family:var(--font-body);
+    display:inline-flex;align-items:center;gap:8px;
+}
+.lang-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,229,255,0.06)}
+.lang-btn.active{
+    border-color:var(--accent);background:linear-gradient(135deg,rgba(0,229,255,0.15),rgba(184,69,255,0.1));
+    color:var(--accent);box-shadow:0 0 20px rgba(0,229,255,0.3);
+}
+
+/* ============ İÇERİK ============ */
+.guide-container{
+    max-width:1100px;margin:20px auto 80px;padding:0 24px;
+    position:relative;z-index:10;
+}
+.guide-content{display:none}
+.guide-content.active{display:block;animation:fadeIn 0.4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.guide-card{
+    background:linear-gradient(135deg,rgba(10,16,32,0.92),rgba(6,10,20,0.95));
+    border:1px solid var(--border2);border-radius:22px;
+    padding:40px 38px;backdrop-filter:blur(8px);
+    box-shadow:0 4px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
+    position:relative;overflow:hidden;
+}
+[data-theme="light"] .guide-card{background:rgba(255,255,255,0.92)}
+.guide-card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--accent),var(--purple),var(--pink),transparent);
+    opacity:0.7;
+}
+
+.guide-content h2{
+    font-family:var(--font-display);font-size:22px;font-weight:700;
+    color:var(--text);margin:38px 0 16px;padding-bottom:12px;
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:12px;
+    scroll-margin-top:110px;letter-spacing:-0.2px;
+}
+.guide-content h2 .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:34px;height:34px;border-radius:10px;
+    background:linear-gradient(135deg,rgba(0,229,255,0.18),rgba(184,69,255,0.12));
+    border:1px solid rgba(0,229,255,0.35);
+    color:var(--accent);font-size:13px;font-weight:800;font-family:var(--font-code);
+    flex-shrink:0;
+}
+.guide-content h2:first-of-type{margin-top:0}
+.guide-content h3{
+    font-family:var(--font-display);font-size:16.5px;font-weight:700;
+    color:var(--accent);margin:22px 0 10px;letter-spacing:-0.1px;
+    display:flex;align-items:center;gap:8px;
+}
+.guide-content h4{
+    font-size:14.5px;font-weight:700;color:var(--text);margin:16px 0 8px;
+}
+.guide-content p{font-size:14.5px;color:var(--text2);line-height:1.85;margin-bottom:14px}
+.guide-content ul,.guide-content ol{margin:14px 0 18px 24px}
+.guide-content li{font-size:14px;color:var(--text2);line-height:1.85;margin-bottom:8px}
+.guide-content li::marker{color:var(--accent)}
+.guide-content strong{color:var(--text);font-weight:600}
+.guide-content em{color:var(--accent2);font-style:normal;font-weight:500}
+.guide-content a.inline{color:var(--accent);text-decoration:underline;text-decoration-color:rgba(0,229,255,0.4);text-underline-offset:3px}
+.guide-content a.inline:hover{text-decoration-color:var(--accent)}
+.guide-content code{
+    background:rgba(0,229,255,0.1);color:var(--accent2);
+    padding:2px 7px;border-radius:6px;
+    font-family:var(--font-code);font-size:12.5px;
+    border:1px solid rgba(0,229,255,0.2);
+}
+
+/* ============ KUTULAR ============ */
+.info-box{
+    padding:16px 20px;border-radius:14px;margin:20px 0;
+    border-left:4px solid var(--accent);
+    background:linear-gradient(135deg,rgba(0,229,255,0.06),rgba(184,69,255,0.03));
+    font-size:13.5px;color:var(--text2);line-height:1.75;
+}
+.info-box.warning{
+    border-left-color:var(--warning);
+    background:linear-gradient(135deg,rgba(255,183,0,0.08),rgba(255,94,26,0.04));
+    color:#ffd58a;
+}
+.info-box.danger{
+    border-left-color:var(--danger);
+    background:linear-gradient(135deg,rgba(255,71,87,0.08),rgba(255,45,146,0.04));
+    color:#ffb0b0;
+}
+.info-box.success{
+    border-left-color:var(--success);
+    background:linear-gradient(135deg,rgba(0,255,157,0.08),rgba(0,229,255,0.04));
+    color:#a8ffd4;
+}
+.info-box.premium{
+    border-left-color:var(--gold);
+    background:linear-gradient(135deg,rgba(255,209,26,0.08),rgba(255,140,0,0.04));
+    color:#ffd58a;
+}
+.info-box-title{
+    display:block;font-weight:700;margin-bottom:6px;
+    font-family:var(--font-display);letter-spacing:0.2px;font-size:14px;
+}
+
+/* ============ FEATURE GRID ============ */
+.feature-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:12px;margin:18px 0;
+}
+.feature-item{
+    padding:14px 16px;border-radius:12px;
+    background:linear-gradient(135deg,rgba(0,229,255,0.05),rgba(184,69,255,0.03));
+    border:1px solid var(--border2);
+    font-size:13px;color:var(--text2);line-height:1.55;
+    transition:all 0.2s ease;
+}
+.feature-item:hover{
+    border-color:var(--accent);
+    box-shadow:0 0 20px rgba(0,229,255,0.15);
+    transform:translateY(-2px);
+}
+.feature-item strong{
+    display:block;color:var(--accent);font-family:var(--font-display);
+    font-size:13.5px;margin-bottom:4px;
+}
+
+/* ============ TABLO ============ */
+.guide-table{
+    width:100%;border-collapse:collapse;margin:16px 0;
+    background:rgba(0,0,0,0.2);border-radius:12px;overflow:hidden;
+    font-size:13px;
+}
+.guide-table th{
+    text-align:left;padding:12px 16px;
+    background:linear-gradient(135deg,rgba(0,229,255,0.08),rgba(184,69,255,0.05));
+    color:var(--accent);font-family:var(--font-display);
+    font-size:12px;letter-spacing:1px;text-transform:uppercase;
+    border-bottom:1px solid var(--border2);
+}
+.guide-table td{
+    padding:11px 16px;color:var(--text2);
+    border-bottom:1px solid rgba(255,255,255,0.04);
+}
+.guide-table tr:last-child td{border-bottom:none}
+.guide-table tr:hover td{background:rgba(0,229,255,0.03)}
+.guide-table code{
+    background:rgba(0,229,255,0.1);color:var(--accent2);
+    padding:2px 7px;border-radius:6px;
+    font-family:var(--font-code);font-size:11.5px;
+    border:1px solid rgba(0,229,255,0.2);
+}
+
+/* ============ BADGE ============ */
+.badge{
+    display:inline-block;font-size:11px;font-weight:700;
+    letter-spacing:0.5px;padding:4px 12px;border-radius:20px;
+    background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.3);
+    color:var(--accent);margin-right:6px;margin-bottom:6px;
+}
+.badge.new{
+    background:linear-gradient(135deg,var(--accent),var(--purple),var(--pink));
+    background-size:200% 200%;color:#fff;
+    animation:btnGradientShift 3s ease infinite;
+    box-shadow:0 0 15px rgba(0,229,255,0.5);
+    border:none;
+}
+
+/* ============ GERİ BUTON ============ */
+.back-link{
+    display:inline-flex;align-items:center;gap:8px;
+    margin-top:36px;padding:12px 28px;border-radius:40px;
+    border:1.5px solid var(--accent);color:var(--accent);
+    text-decoration:none;font-weight:600;font-size:14px;
+    transition:all 0.2s ease;
+}
+.back-link:hover{
+    background:var(--accent);color:#03050a;
+    box-shadow:0 0 30px rgba(0,229,255,0.6);
+    transform:translateY(-2px);
+}
+
+/* ============ FOOTER ============ */
+footer{
+    border-top:1px solid rgba(0,229,255,0.15);
+    padding:50px 24px 30px;
+    background:linear-gradient(180deg,var(--bg2),var(--bg));
+    position:relative;z-index:10;
+}
+footer::before{
+    content:'';position:absolute;top:-1px;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,transparent 0%,var(--accent) 20%,var(--purple) 50%,var(--pink) 80%,transparent 100%);
+    opacity:0.7;
+}
+.footer-inner{
+    max-width:1200px;margin:0 auto;
+    display:flex;justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:20px;
+}
+.footer-copy{font-size:12.5px;color:var(--text3)}
+.footer-copy span{
+    background:linear-gradient(135deg,var(--accent),var(--purple));
+    -webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700;
+}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap}
+.footer-links a{color:var(--text3);font-size:12.5px;text-decoration:none;transition:color 0.15s}
+.footer-links a:hover{color:var(--accent)}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:900px){
+    nav{padding:0 20px;height:72px}
+    .nav-menu{gap:20px}
+    .nav-menu a{font-size:11px}
+    .nav-logo-text{font-size:18px}
+    .guide-hero{padding:130px 18px 24px}
+    .guide-card{padding:28px 24px}
+}
+@media (max-width:768px){
+    .nav-menu{
+        display:none;position:fixed;top:72px;left:0;right:0;
+        background:rgba(3,5,10,0.98);backdrop-filter:blur(20px);
+        flex-direction:column;padding:24px;gap:20px;
+        border-bottom:1px solid var(--border);
+    }
+    .nav-menu.open{display:flex}
+    .nav-menu a{font-size:14px;letter-spacing:0.5px}
+    .nav-toggle{display:block}
+    .btn-nav{padding:7px 14px;font-size:11.5px}
+    .btn-nav-outline{display:none}
+    .guide-hero h1{font-size:30px}
+    .guide-hero p{font-size:13.5px}
+    .guide-card{padding:22px 18px;border-radius:18px}
+    .guide-content h2{font-size:18px;margin-top:30px}
+    .guide-content h3{font-size:15px}
+    .guide-content p,.guide-content li{font-size:13.5px}
+    .feature-grid{grid-template-columns:1fr}
+    .guide-table{font-size:11.5px}
+    .guide-table th,.guide-table td{padding:8px 10px}
+}
+@media (max-width:480px){
+    nav{padding:0 12px;height:66px}
+    .nav-logo-text{font-size:15px}
+    .nav-logo svg{width:38px;height:38px}
+    .btn-nav{padding:6px 11px;font-size:10.5px}
+    .guide-hero{padding:110px 14px 20px}
+    .guide-hero h1{font-size:24px}
+    .guide-card{padding:18px 14px}
+    .guide-content h2{font-size:16px}
+    .guide-content h2 .num{width:26px;height:26px;font-size:11px}
+    .guide-content p,.guide-content li{font-size:12.5px}
+    .lang-btn{padding:7px 14px;font-size:11.5px}
+    .back-link{font-size:12.5px;padding:10px 20px}
+}
+/* RTL (Arapça için) */
+.guide-content[dir="rtl"]{text-align:right}
+.guide-content[dir="rtl"] ul,.guide-content[dir="rtl"] ol{margin:14px 24px 18px 0}
+</style>
+<style id="aethrion-visual-system-v3">:root{color-scheme:dark;--ae-line:rgba(133,169,224,.2);--ae-text:#f3f6ff;--ae-cyan:#6be7ff;--ae-violet:#b59aff;--ae-radius:22px}html{scroll-behavior:smooth;background:#070b16}body{background:radial-gradient(ellipse at 12% -10%,rgba(69,107,255,.2),transparent 38%),radial-gradient(ellipse at 90% 12%,rgba(33,220,238,.11),transparent 34%),linear-gradient(160deg,#070b16,#0b1020 55%,#090d19)!important;color:var(--ae-text)!important;-webkit-font-smoothing:antialiased}h1,h2,h3{letter-spacing:-.035em;text-wrap:balance}p,li{line-height:1.72}a,button{transition:all .2s ease}a:focus-visible,button:focus-visible{outline:2px solid var(--ae-cyan);outline-offset:3px}:where(.card,.panel,.glass-card,.feature-card,article,section .card){border-color:var(--ae-line)}::selection{background:rgba(107,231,255,.28);color:white}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}</style>
+<link rel="stylesheet" href="./aethrion-experience.css?v=20261022-light">
+<link rel="stylesheet" href="./aethrion-corporate-polish.css?v=20261024-3">
+<link rel="stylesheet" href="./aethrion-pages-v9.css?v=20261109-pg1">
+<script defer src="./aethrion-pages-v9.js?v=20261109-pg1"></script>
+</head>
+<body class="ae9">
+
+<!-- ============ NAVBAR ============ -->
+<nav>
+    <a href="./index.html" class="nav-logo">
+        <svg width="52" height="52" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00e5ff"/>
+                    <stop offset="50%" stop-color="#b845ff"/>
+                    <stop offset="100%" stop-color="#ff2d92"/>
+                </linearGradient>
+                <linearGradient id="lg2" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#00ff9d"/>
+                    <stop offset="100%" stop-color="#00e5ff"/>
+                </linearGradient>
+                <radialGradient id="lgg">
+                    <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.7"/>
+                    <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
+            <circle cx="30" cy="30" r="28" fill="url(#lgg)"/>
+            <circle cx="30" cy="30" r="25" fill="none" stroke="url(#lg1)" stroke-width="2.5"/>
+            <circle cx="30" cy="30" r="21" fill="none" stroke="url(#lg1)" stroke-width="0.8" stroke-dasharray="3 3"/>
+            <circle cx="30" cy="30" r="20" fill="rgba(10,16,32,0.78)"/>
+            <path d="M 33 15 A 15 15 0 1 0 33 45 A 12 12 0 1 1 33 15 Z" fill="url(#lg2)"/>
+            <polygon points="42,18 43.5,23 48.5,23 44.5,26 46,31 42,28 38,31 39.5,26 35.5,23 40.5,23" fill="#ffd11a"/>
+            <circle cx="12" cy="30" r="1.8" fill="#00e5ff"/>
+            <circle cx="48" cy="30" r="1.8" fill="#00e5ff"/>
+            <circle cx="30" cy="12" r="1.8" fill="#00ff9d"/>
+            <circle cx="30" cy="48" r="1.8" fill="#ff2d92"/>
+        </svg>
+        <span class="nav-logo-text">AETHRION</span>
+    </a>
+    <ul class="nav-menu" id="navMenu">
+        <li><a href="./index.html#features">Özellikler</a></li>
+        <li><a href="./index.html#ai">Yapay Zeka</a></li>
+        <li><a href="./api.html">A27 API</a></li>
+        <li><a href="./index.html#pricing">Fiyatlar</a></li>
+        <li><a href="./bana-ogret.html">📖 Bana Öğret</a></li>
+    </ul>
+    <div class="nav-actions">
+        <a href="./index.html#login" class="btn-nav btn-nav-outline">Giriş Yap</a>
+        <a href="./index.html#register" class="btn-nav btn-nav-primary">Ücretsiz Başla</a>
+        <button class="nav-theme-btn" onclick="toggleTheme()" title="Tema Değiştir">🌙</button>
+        <button class="nav-toggle" onclick="document.getElementById('navMenu').classList.toggle('open')">☰</button>
+    </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="guide-hero">
+    <div class="guide-hero-badge">
+        <span>📖</span> KAPSAMLI REHBER
+    </div>
+    <h1 id="heroTitle">AETHRION Rehberi</h1>
+    <p id="heroSub">AETHRION ekosistemini, AI çalışma alanlarını, A27 API'yi, dosya ve ses araçlarını, 3D Studio'yu ve topluluk özelliklerini adım adım keşfedin. Bu rehber, ürün ekranları ve entegrasyonlar için başlangıç noktasıdır; kullanılabilirlik hesabınıza ve canlı hizmet yapılandırmasına bağlıdır.</p>
+    <div class="guide-hero-meta">
+        <span>📅 Son Güncelleme: 21 Ekim 2026</span>
+        <span>⚡ Marka: AETHRION</span>
+        <span>🌍 TR / EN / AR</span>
+    </div>
+</section>
+
+<!-- ============ AETHRION RESMÎ TANITIM VİDEOSU ============ -->
+<section class="guide-container" id="video-rehberi" aria-label="AETHRION resmî tanıtım videosu" style="position:relative;z-index:10;margin-top:0;margin-bottom:24px;scroll-margin-top:100px">
+  <article class="guide-card" style="border:1px solid rgba(232,198,106,.42);background:linear-gradient(135deg,rgba(232,198,106,.08),rgba(112,231,255,.04));box-shadow:0 18px 55px rgba(0,0,0,.22)">
+    <span class="badge new">AETHRION · RESMÎ TANITIM</span>
+    <h2 style="margin-top:14px">🎬 AETHRION — Vizyon ve Ekosistem</h2>
+    <p>AETHRION'un vizyonunu ve ekosistemini anlatan tanıtım filmini doğrudan bu sayfadan izleyin.</p>
+    <div style="overflow:hidden;border:1px solid rgba(232,198,106,.28);border-radius:16px;background:#05070d;aspect-ratio:16/9;margin-top:18px">
+      <video controls playsinline preload="metadata" aria-label="AETHRION — Vizyon ve Ekosistem tanıtım videosu" style="display:block;width:100%;height:100%;object-fit:contain;background:#05070d">
+        <source src="https://resource2.heygen.ai/aws_pacific/avatar_tmp/4f032b455b6242598697ec916ed04dd0/v5527049f30474e9eba3d86a19347df49/caption_6f1513b923194357b9c3fd85a2258573.mp4" type="video/mp4">
+        Tarayıcınız HTML5 video oynatmayı desteklemiyor.
+      </video>
+    </div>
+    <p style="font-size:12px;color:var(--text3);margin-top:12px">Oynatma başlamazsa <a href="https://resource2.heygen.ai/aws_pacific/avatar_tmp/4f032b455b6242598697ec916ed04dd0/v5527049f30474e9eba3d86a19347df49/caption_6f1513b923194357b9c3fd85a2258573.mp4" target="_blank" rel="noopener noreferrer">videoyu ayrı sekmede açın ↗</a>.</p>
+  </article>
+</section>
+
+<!-- ============ DİL SEÇİCİ ============ -->
+<div class="lang-bar">
+    <button class="lang-btn active" data-lang="tr" onclick="switchLanguage('tr')">🇹🇷 Türkçe</button>
+    <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">🇬🇧 English</button>
+    <button class="lang-btn" data-lang="ar" onclick="switchLanguage('ar')">🇸🇦 العربية</button>
+</div>
+
+<!-- ============ İÇERİK ============ -->
+<div class="guide-container">
+
+    <!-- ============ TÜRKÇE ============ -->
+    <div id="lang-tr" class="guide-content active">
+        <article class="guide-card">
+
+            <p>Bu rehber, <strong>AETHRION</strong> çalışma alanlarını kullanmaya, temel ayarları bulmaya ve üretim/geliştirici araçlarını tanımaya yardımcı olur. Gerçek özellikler, limitler ve bağlantılar canlı uygulama ile backend yapılandırmasına göre değişebilir.</p>
+
+            <div class="info-box success">
+                <span class="info-box-title">🚀 VİZYONUMUZ</span>
+                Yapay zekayı herkes için erişilebilir, anlaşılır ve faydalı kılmak. Güvenilir, erişilebilir ve üretken yapay zekâ araçlarını tek ekosistemde bir araya getirmek.
+            </div>
+
+            <!-- 1 -->
+            <h2><span class="num">01</span> AETHRION Nedir?</h2>
+            <p>AETHRION, geliştiriciler, girişimciler, öğrenciler ve yapay zeka meraklıları için tasarlanmış <strong>çok yönlü bir dijital ekosistemdir</strong>. Tek hesap ile:</p>
+            <ul>
+                <li>✅ <strong>28 yapay zeka modeli</strong> (13 Ollama + 8 bulut API + 7 Nvidia NIM) tek sohbet üzerinden</li>
+                <li>✅ <strong>AETHRION AI</strong> — 4 mod (Normal/Derin Düşünme/Ajan/Yazılımcı) + ekran okuma + sesli + dosya analizi</li>
+                <li>✅ <strong>A27 API</strong> — Kendi uygulamalarınıza AI gücü taşıyın (süreli anahtar sistemi)</li>
+                <li>✅ <strong>A27 Koç Asistanı</strong> — Samimi, yol gösteren psikolojik destek AI</li>
+                <li>✅ <strong>Sesli Sohbet</strong> — ChatGPT tarzı tam ekran konuşma</li>
+                <li>✅ <strong>Dosya Analiz + Sunum</strong> — PDF, Word, Excel, görsel, video analizi + indirme</li>
+                <li>✅ <strong>Logs Sistemi</strong> — 5 seviyeli log takibi (Pro+ için)</li>
+                <li>✅ <strong>Video Stüdyosu</strong> — Senaryo, Reels, Video analiz</li>
+                <li>✅ <strong>3D Stüdyo</strong> — 90+ hazır şekil, sürükle-bırak</li>
+                <li>✅ <strong>Takım Çalışması</strong> — Ortak projeler, takım sohbeti</li>
+                <li>✅ <strong>Puan Mağazası</strong> — Rozet, renk, paket satın al</li>
+                <li>✅ <strong>Moderatör Rütbesi</strong> — Sadece kurucu tarafından atanır</li>
+                <li>✅ <strong>A27 Akademi</strong> — Kod, 3D, veri analizi, güvenlik dersleri</li>
+                <li>✅ <strong>Aylık Yarışma</strong> — Ödüllü proje yarışması</li>
+                <li>✅ <strong>Ebeveyn Kontrolü</strong> — Canlı takip, limit, özellik kapatma</li>
+                <li>✅ <strong>Facebook ile giriş</strong> + kurtarma maili sistemi</li>
+            </ul>
+
+            <!-- 2 -->
+            <h2><span class="num">02</span> Yapay Zeka Modelleri (28 Model)</h2>
+            <p>AETHRION, <strong>3 katmanlı bir yapı</strong> ile 28 farklı yapay zeka modelini birleştirir. Sistem sırayla dener, ilk başarılı yanıtı getirir.</p>
+
+            <h3>🏠 1. Katman: Yerli Ollama (13 Model)</h3>
+            <div class="feature-grid">
+                <div class="feature-item"><strong>granite3.3:2b</strong> IBM Granite</div>
+                <div class="feature-item"><strong>qwen2.5vl:3b</strong> Qwen Vision Language</div>
+                <div class="feature-item"><strong>phi4-mini-reasoning</strong> Microsoft Phi 4</div>
+                <div class="feature-item"><strong>gemma3:4b</strong> Google Gemma 3</div>
+                <div class="feature-item"><strong>qwen3:8b</strong> En güçlü Qwen 3</div>
+                <div class="feature-item"><strong>qwen3:4b</strong> Hızlı Qwen 3</div>
+                <div class="feature-item"><strong>qwen2.5-coder</strong> Kod odaklı</div>
+                <div class="feature-item"><strong>mistral</strong> Mistral AI</div>
+                <div class="feature-item"><strong>phi3.5</strong> Microsoft Phi 3.5</div>
+                <div class="feature-item"><strong>gemma2</strong> Google Gemma 2</div>
+                <div class="feature-item"><strong>llama3.2</strong> Meta Llama 3.2</div>
+                <div class="feature-item"><strong>qwen2.5</strong> Qwen 2.5</div>
+                <div class="feature-item"><strong>deepseek-r1</strong> Reasoning modeli</div>
+            </div>
+
+            <h3>🟢 2. Katman: Nvidia NIM (7 Model)</h3>
+            <ul>
+                <li><code>meta/llama-3.3-70b-instruct</code> — En güçlü açık model</li>
+                <li><code>meta/llama-3.1-8b-instruct</code> — Hafif ve hızlı</li>
+                <li><code>qwen/qwen2.5-7b-instruct</code> — Çok yönlü</li>
+                <li><code>qwen/qwen2.5-coder-32b</code> — Kod uzmanı</li>
+                <li><code>deepseek-r1-distill</code> — Reasoning</li>
+                <li><code>google/gemma-2-2b</code> — Küçük ama güçlü</li>
+                <li><code>microsoft/phi-3.5-moe</code> — MoE mimari</li>
+            </ul>
+
+            <h3>☁️ 3. Katman: Bulut API (8 Model)</h3>
+            <div class="feature-grid">
+                <div class="feature-item"><strong>⚡ Groq</strong> Llama 3.3 70B · En hızlı inferans</div>
+                <div class="feature-item"><strong>💎 Gemini</strong> 2.0 Flash · Google</div>
+                <div class="feature-item"><strong>🧠 DeepSeek</strong> Chat · Reasoning</div>
+                <div class="feature-item"><strong>🚀 DeepInfra</strong> Meta Llama 70B</div>
+                <div class="feature-item"><strong>🎯 OpenAI</strong> GPT-4o-mini</div>
+                <div class="feature-item"><strong>⚙️ Cerebras</strong> Llama 3.3 70B</div>
+                <div class="feature-item"><strong>🌐 OpenRouter</strong> 100+ model</div>
+                <div class="feature-item"><strong>📊 Cohere</strong> Command R Plus</div>
+            </div>
+
+            <div class="info-box">
+                <span class="info-box-title">⭐ superAI</span>
+                Tüm modelleri sırayla dener, ilk başarılı yanıtı getirir. Kullanıcı hangi modelin kullanıldığını bilmez, en iyi sonucu alır.
+            </div>
+
+            <!-- 3 -->
+            <h2><span class="num">03</span> AETHRION AI Paneli <span class="badge new">YENİ</span></h2>
+            <p>AETHRION AI, 28 yapay zekayı tek panelde birleştiren gelişmiş bir araçtır. <strong>4 farklı mod</strong>, ekran okuma, sesli sohbet, dosya analizi ve indirilebilir sunum özellikleri sunar.</p>
+
+            <h3>🎛️ 4 Mod</h3>
+            <div class="feature-grid">
+                <div class="feature-item"><strong>🌐 Normal Mod</strong> Standart sohbet, tüm modeller eşit</div>
+                <div class="feature-item"><strong>🧠 Derin Düşünme</strong> Uzun düşünür, internette gezer, ince mavi çizgi ile süreci gösterir</div>
+                <div class="feature-item"><strong>🕵️ Ajan Modu</strong> Site gezer, form doldurur, işlem yapar</div>
+                <div class="feature-item"><strong>💻 Yazılımcı Modu</strong> En iyi kod üretimi ve hata ayıklama</div>
+            </div>
+
+            <h3>📌 Ekstra Özellikler</h3>
+            <ul>
+                <li><strong>🖥️ Ekran Okuma:</strong> İzin verdiğinde ekranını görür (tek kare veya canlı mod, 3 saniye aralıkla)</li>
+                <li><strong>🔊 Sesli Sohbet:</strong> Tam ekran sesli konuşma, sürekli ses tanıma, geri tuşuyla kesin durdurma</li>
+                <li><strong>📎 Dosya Analiz:</strong> Fotoğraf, video, PDF, Word, Excel, kod dosyaları — hepsini okur</li>
+                <li><strong>📥 İndirilebilir Sunum:</strong> Analiz sonucu için txt/html/md/json formatında indirme linki</li>
+                <li><strong>🎤 Sesli Komut:</strong> Mikrofonla soru sor</li>
+                <li><strong>⚠️ Sorumluluk Onayı:</strong> İlk kullanımda zorunlu onay kutusu</li>
+            </ul>
+
+            <h3>📊 Plan Limitleri</h3>
+            <table class="guide-table">
+                <thead>
+                    <tr><th>Plan</th><th>Günlük AETHRION AI</th><th>Sesli Sohbet</th><th>Dosya Analiz</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>🆓 Ücretsiz</td><td><code>10</code></td><td><code>5 dk</code></td><td><code>3</code></td></tr>
+                    <tr><td>🌟 Pro</td><td><code>500</code></td><td><code>60 dk</code></td><td><code>50</code></td></tr>
+                    <tr><td>👥 Takım+</td><td><code>♾️</code></td><td><code>♾️</code></td><td><code>♾️</code></td></tr>
+                </tbody>
+            </table>
+
+            <!-- 4 -->
+            <h2><span class="num">04</span> A27 API Sistemi <span class="badge new">YENİ</span></h2>
+            <p>A27 API, AETHRION AI'nın 28 model birleşik gücünü kendi uygulamalarına taşımanı sağlar. Web sitesi, mobil uygulama, bot, Discord/Telegram entegrasyonu için ideal.</p>
+
+            <h3>📊 Anahtar Limitleri</h3>
+            <table class="guide-table">
+                <thead>
+                    <tr><th>Rol / Plan</th><th>Anahtar Hakkı</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>👑 Kurucu / ⚙️ Admin / 🔬 Beta / 🎨 Moderatör</td><td><code>♾️ Sınırsız</code></td></tr>
+                    <tr><td>👥 Takım Paketi</td><td><code>100</code></td></tr>
+                    <tr><td>🌟 Pro Paket</td><td><code>20</code></td></tr>
+                    <tr><td>🆓 Ücretsiz</td><td><code>2</code></td></tr>
+                </tbody>
+            </table>
+
+            <h3>⏱️ Geçerlilik Süreleri</h3>
+            <p>Süresiz · 1 Yıl · 5 Ay · 1 Ay · 1 Hafta seçeneklerinden birini seçebilirsin.</p>
+
+            <h3>🔐 Güvenlik</h3>
+            <ul>
+                <li>Anahtar değeri <strong>SHA-256</strong> ile hash'lenir</li>
+                <li>Kullanıcıya <strong>sadece 1 kez</strong> tam anahtar gösterilir</li>
+                <li>Sonrasında <code>A27-XXXX••••••••-XXXX</code> şeklinde maskelenmiş görünür</li>
+                <li>Dakikada 60 istek limiti vardır</li>
+                <li>Süre dolduğunda anahtar otomatik geçersiz olur</li>
+            </ul>
+
+            <div class="info-box premium">
+                <span class="info-box-title">📖 Detaylı Kullanım</span>
+                Dashboard → "A27 API Key Rehberi" butonuna tıklayarak cURL/JS/Python örneklerini ve detaylı rehberi görebilirsin.
+            </div>
+
+            <!-- 5 -->
+            <h2><span class="num">05</span> A27 Koç Asistanı</h2>
+            <p>A27 Koç, çok samimi, yol gösteren, psikolojik destek veren yapay zeka koçudur. Kullanıcılara özel, motive edici ve pratik çözümler sunar.</p>
+
+            <h3>📊 Haftalık Limitler</h3>
+            <table class="guide-table">
+                <thead>
+                    <tr><th>Plan</th><th>Haftalık İşlem</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>🆓 Ücretsiz</td><td><code>10</code></td></tr>
+                    <tr><td>🌟 Pro</td><td><code>50</code></td></tr>
+                    <tr><td>👥 Takım</td><td><code>1000</code></td></tr>
+                    <tr><td>♾️ Admin / Kurucu / Beta / Moderatör</td><td><code>♾️ Sınırsız</code></td></tr>
+                </tbody>
+            </table>
+            <p><em>Limitler her Pazartesi 00:00'da otomatik sıfırlanır.</em></p>
+
+            <h3>🔗 Şifreli Paylaşım</h3>
+            <ul>
+                <li>Koç sohbetini istediğin kişiyle paylaşabilirsin</li>
+                <li>Sorumluluk onayı + şifre belirleme zorunludur</li>
+                <li>Karşı taraf şifreyi girmeden sohbeti göremez</li>
+                <li>Sohbetleri <strong>silemessin</strong> (kurucu tarafından korunur)</li>
+            </ul>
+
+            <!-- 6 -->
+            <h2><span class="num">06</span> Sesli Sohbet & Dosya Analizi <span class="badge new">YENİ</span></h2>
+
+            <h3>🔊 Sesli Sohbet</h3>
+            <p>ChatGPT tarzı tam ekran sesli sohbet. Ortada AETHRION AI logosu, dalga animasyonu ve geri tuşuyla kesin durdurma.</p>
+            <ul>
+                <li><strong>Mikrofon simgesine dokun</strong> → konuşmaya başla</li>
+                <li>Ses tanıma sürekli çalışır (continuous mode)</li>
+                <li>AI sesli cevap verir (TTS)</li>
+                <li>Geri tuşu → ses kaydı <strong>kesin olarak kapanır</strong></li>
+                <li>Plan limitleri: Free 5 dk/gün · Pro 60 dk/gün · Team ♾️</li>
+            </ul>
+
+            <h3>📎 Dosya Analizi</h3>
+            <p>Desteklenen dosya türleri: <strong>PDF, Word, Excel, Görsel, Video, ZIP, Kod dosyaları</strong></p>
+            <ol>
+                <li>📎 butonuna tıkla → dosya seç (max 20MB)</li>
+                <li>Mesaj alanının üstünde <strong>önizleme kutusu</strong> çıkar</li>
+                <li>AI dosyayı okur, analiz eder, sunum oluşturur</li>
+                <li>📥 <strong>İndirilebilir link</strong> alırsın (txt/html/md/json)</li>
+            </ol>
+            <p>Plan limitleri: Free 3/gün · Pro 50/gün · Team ♾️</p>
+
+            <!-- 7 -->
+            <h2><span class="num">07</span> Video Stüdyosu <span class="badge new">YENİ</span></h2>
+            <p>AI ile video senaryosu, Reels fikirleri, video analizi ve kesit aracı.</p>
+            <div class="feature-grid">
+                <div class="feature-item"><strong>🎬 Video Senaryo</strong> Fikirden tam senaryoya</div>
+                <div class="feature-item"><strong>🎞️ Reels Fikirleri</strong> Instagram/TikTok için 5 fikir</div>
+                <div class="feature-item"><strong>📊 Video URL Analiz</strong> YouTube destekli analiz</div>
+                <div class="feature-item"><strong>🎥 Video Kesit</strong> Moderatör kesit aracı</div>
+            </div>
+            <p>Limitler: Free yok · Pro 10/ay · Team ♾️</p>
+
+            <!-- 8 -->
+            <h2><span class="num">08</span> Takım Çalışması</h2>
+            <ul>
+                <li><strong>Takım Oluşturma:</strong> 6 haneli özel kod üretilir (Takım paketi gerekli)</li>
+                <li><strong>Takım Sohbeti:</strong> Mesaj, dosya, GIF paylaşımı</li>
+                <li><strong>Üye Yönetimi:</strong> Kurucu yönetici atayabilir, üye ekleyip çıkarabilir, sahipliği devredebilir</li>
+                <li><strong>AI Komutları:</strong>
+                    <ul>
+                        <li><code>@AETHRION AI</code> — AETHRION AI'ya takım geçmişine göre sor</li>
+                        <li><code>@vizyondestek</code> — Site hakkında destek al</li>
+                        <li><code>@A27</code> — A27 API bilgisi</li>
+                        <li><code>@vizyonaltheoffline</code> — AI sohbetten çıkar</li>
+                    </ul>
+                </li>
+                <li><strong>Mesaj Düzenleme/Silme:</strong> Kendi mesajlarını düzenleyebilir, silebilirsin</li>
+                <li><strong>Vizyon Devriye:</strong> 7/24 otomatik moderasyon (küfür/argo/siyasi içerik filtresi)</li>
+            </ul>
+
+            <!-- 9 -->
+            <h2><span class="num">09</span> Puan Sistemi & Mağaza</h2>
+
+            <h3>💰 Puan Kazanma Yolları</h3>
+            <ul>
+                <li>📋 <strong>Günlük görevler</strong> — Her gün yenilenir (5 görev)</li>
+                <li>🔥 <strong>Günlük seri (streak)</strong> — 1. gün 10, 7. gün 75, 30. gün 2000 puan</li>
+                <li>🎁 <strong>Davet kodu</strong> — Her davet 1000 puan (maks. 2 kişi)</li>
+                <li>🐛 <strong>Hata bildirimi</strong> — 100 puan</li>
+                <li>📚 <strong>Ders tamamlama</strong> — Ders başına 10-25 puan</li>
+                <li>🗳️ <strong>Anket oylama</strong> — 20 puan</li>
+                <li>📱 <strong>Topluluk görevleri</strong> — Instagram/WhatsApp takip</li>
+                <li>💸 <strong>Proje/ürün satışı</strong> — %5 kullanıcı puanı</li>
+                <li>🌌 <strong>Uzay Modu</strong> — 02:00-05:00 arası <strong>x2 puan</strong></li>
+            </ul>
+
+            <h3>🏷️ Seviye Sistemi</h3>
+            <ul>
+                <li>🟢 <strong>Çaylak</strong> — 0-999 puan</li>
+                <li>🔰 <strong>Üye</strong> — 1000-4999 puan</li>
+                <li>⭐ <strong>Uzman</strong> — 5000-19999 puan</li>
+                <li>🏆 <strong>Efsane</strong> — 20000+ puan</li>
+            </ul>
+
+            <h3>🛒 Puan Mağazası</h3>
+            <p>Rozetler, özel renkler, paket hediyeleri, 3D/kod/görsel projeler ve daha fazlası. Kendi projeni %20 komisyon karşılığı satabilirsin.</p>
+
+            <!-- 10 -->
+            <h2><span class="num">10</span> Moderatör Rütbesi <span class="badge new">YENİ</span></h2>
+            <div class="info-box premium">
+                <span class="info-box-title">🎨 Gizli Rütbe</span>
+                Moderatör / Tasarımcı rütbesi <strong>satın alınamaz</strong> ve <strong>butonu yoktur</strong>. Sadece <strong>kurucu tarafından mail ile atanır</strong>. Ekranı normal üye gibi görünür, ama yetkileri sınırsızdır.
+            </div>
+
+            <h3>🎨 Yetkileri</h3>
+            <ul>
+                <li>♾️ Sınırsız A27 API anahtarı</li>
+                <li>♾️ Sınırsız AI sorgusu</li>
+                <li>🎬 Video kesit alma ve paylaşma</li>
+                <li>📨 Proje taleplerini yönlendirme</li>
+                <li>💡 Tavsiye ve analiz sunma</li>
+                <li>👥 Tüm takım özellikleri</li>
+            </ul>
+
+            <!-- 11 -->
+            <h2><span class="num">11</span> Plan Limitleri Karşılaştırma</h2>
+            <table class="guide-table">
+                <thead>
+                    <tr>
+                        <th>Özellik</th>
+                        <th>🆓 Free</th>
+                        <th>🌟 Pro</th>
+                        <th>👥 Team</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Günlük AI Sorgusu</td><td><code>100</code></td><td><code>2000</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>Aylık Proje</td><td><code>3</code></td><td><code>15</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>A27 API Anahtarı</td><td><code>2</code></td><td><code>20</code></td><td><code>100</code></td></tr>
+                    <tr><td>A27 Koç / hafta</td><td><code>10</code></td><td><code>50</code></td><td><code>1000</code></td></tr>
+                    <tr><td>AETHRION AI / gün</td><td><code>10</code></td><td><code>500</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>Sesli Sohbet / gün</td><td><code>5 dk</code></td><td><code>60 dk</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>Dosya Analiz / gün</td><td><code>3</code></td><td><code>50</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>Video / ay</td><td><code>❌</code></td><td><code>10</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>Logs Erişim</td><td><code>❌</code></td><td><code>✅</code></td><td><code>✅</code></td></tr>
+                    <tr><td>Takım Kurma</td><td><code>❌</code></td><td><code>❌</code></td><td><code>✅</code></td></tr>
+                    <tr><td>Ajan / Derin Düşünme / Yazılımcı</td><td><code>❌</code></td><td><code>✅</code></td><td><code>✅</code></td></tr>
+                    <tr><td>Ekran Okuma</td><td><code>❌</code></td><td><code>✅</code></td><td><code>✅</code></td></tr>
+                </tbody>
+            </table>
+            <p><em>♾️ Sınırsız: Kurucu, Admin, Beta, Moderatör rütbelerindeki kullanıcılar tüm özelliklere sınırsız erişir.</em></p>
+
+            <!-- 12 -->
+            <h2><span class="num">12</span> Kayıt & Giriş</h2>
+            <h3>📝 Nasıl Kayıt Olurum?</h3>
+            <ol>
+                <li>Ana sayfada "Ücretsiz Başla" butonuna tıkla</li>
+                <li>Ad soyad, e-posta, kullanıcı adı, şifre (8+ karakter) gir</li>
+                <li>Varsa davet kodu gir (1000 puan bonus)</li>
+                <li>E-posta doğrulama kodu gir</li>
+                <li>Dashboard açılır — hazırsın!</li>
+            </ol>
+
+            <h3>🔵 Facebook ile Giriş</h3>
+            <ul>
+                <li>"Facebook ile Giriş Yap" butonuna bas</li>
+                <li>İlk kez giriş yapıyorsan <strong>profil tamamlama</strong> zorunludur:
+                    <ul>
+                        <li>Ad Soyad</li>
+                        <li>Şifre (8+ karakter)</li>
+                        <li>Kurtarma maili</li>
+                    </ul>
+                </li>
+                <li>Bu bilgiler Facebook olmadan giriş yapmanı sağlar</li>
+                <li>Tüm bilgiler <code>AES-256-GCM</code> ile şifrelenir</li>
+            </ul>
+
+            <h3>📧 Kurtarma Maili ile Giriş</h3>
+            <p>Facebook hesabına erişemezsen, kayıt sırasında belirlediğin kurtarma maili + şifre ile giriş yapabilirsin.</p>
+
+            <div class="info-box warning">
+                <span class="info-box-title">⚠️ Güvenlik Uyarısı</span>
+                Şifreni <strong>mail şifrenle aynı yapma</strong>. Biz sadece e-posta ve profil fotoğrafına erişebiliriz, başka hiçbir verine erişimimiz yoktur.
+            </div>
+
+            <!-- 13 -->
+            <h2><span class="num">13</span> Yasal Haklar & Sorumluluklar</h2>
+
+            <div class="info-box danger">
+                <span class="info-box-title">🔒 Gizlilik Politikası (Özet)</span>
+                <ul>
+                    <li><strong>Toplanan:</strong> E-posta, kullanıcı adı, AI sorguları, takım mesajları, cihaz bilgileri</li>
+                    <li><strong>Toplanmayan:</strong> Konum, fotoğraf, rehber, SMS, arama kayıtları, biyometrik veriler, finansal bilgiler <strong>KESİNLİKLE TOPLANMAZ</strong></li>
+                    <li><strong>Kullanım:</strong> Yalnızca hizmet kalitesini artırmak için</li>
+                    <li><strong>Paylaşım:</strong> 3. taraflarla paylaşılmaz, satılmaz, kiralanmaz</li>
+                    <li><strong>Saklama:</strong> Hesap silinince tüm veriler kalıcı yok edilir</li>
+                </ul>
+                <p>Detay: <a href="./gizlilik.html" class="inline">Gizlilik Politikası</a></p>
+            </div>
+
+            <div class="info-box warning">
+                <span class="info-box-title">📜 Kullanıcı Sözleşmesi (Özet)</span>
+                <ul>
+                    <li><strong>Yaş:</strong> 13+, 18 yaş altı için ebeveyn onayı</li>
+                    <li><strong>Kurallar:</strong> Küfür/argo/siyasi içerik yasak (Vizyon Devriye 7/24 aktif)</li>
+                    <li><strong>Fikri Mülkiyet:</strong> Tüm kod/tasarım AETHRION'ye ait</li>
+                    <li><strong>AI Çıktıları:</strong> "Olduğu gibi" sunulur, doğruluk garantisi yok</li>
+                </ul>
+                <p>Detay: <a href="./kullanici-sozlesmesi.html" class="inline">Kullanıcı Sözleşmesi</a></p>
+            </div>
+
+            <!-- 14 -->
+            <h2><span class="num">14</span> Ebeveyn Kontrolleri</h2>
+            <ul>
+                <li><strong>Ebeveyn Hesabı:</strong> Ayrı e-posta + şifre ile aktifleştirilir</li>
+                <li><strong>Canlı Takip:</strong> Çocuğun aktivite durumu</li>
+                <li><strong>Harcama Limitleri:</strong> Günlük / haftalık / aylık TL limitleri</li>
+                <li><strong>Özellik Kontrolü:</strong> Sohbet, mağaza, oyun, akademi, proje, yarışma, DM tek tek kapatılabilir</li>
+                <li><strong>Oturum Geçmişi:</strong> Cihaz ve IP bilgisi</li>
+                <li><strong>Haftalık Rapor:</strong> E-posta ile gönderilir</li>
+                <li><strong>Hesap Askıya Alma:</strong> İstenilen saat kadar</li>
+            </ul>
+
+            <!-- 15 -->
+            <h2><span class="num">15</span> SSS — Sık Sorulan Sorular</h2>
+
+            <h3>❓ AETHRION ücretsiz mi?</h3>
+            <p>Evet. Ücretsiz plan günlük 100 AI sorgusu, 3 proje/ay, 2 A27 API anahtarı ve haftada 10 Koç işlemi sunar. Pro (₺299/ay) ve Takım (₺899/ay) ücretlidir.</p>
+
+            <h3>❓ Nasıl puan kazanırım?</h3>
+            <p>Günlük görevler, seri (streak), davet, hata bildirimi, ders, anket, sosyal görevler, proje/ürün satışı ve Uzay Modu ile.</p>
+
+            <h3>❓ A27 API anahtarı nasıl alınır?</h3>
+            <p>Dashboard → "AETHRION Yapay Zekasının API Anahtarı" → "Anahtarını Al" → Ad + süre seç → Kopyala. <strong>Anahtar 1 kez gösterilir!</strong></p>
+
+            <h3>❓ AETHRION AI nasıl açılır?</h3>
+            <p>Sağ üstteki 3 çizgi menüye tıkla (inline panel) veya <code>/vizyon-al.html</code> sayfasına git (tam sayfa).</p>
+
+            <h3>❓ Sesli sohbet nasıl kullanılır?</h3>
+            <p>Dashboard → "🔊 Sesli Sohbet" butonu. Tam ekran açılır, mikrofon simgesine bas, konuş.</p>
+
+            <h3>❓ Dosya analizi nasıl yapılır?</h3>
+            <p>AETHRION AI panelinde 📎 butonuna bas, dosya seç. Önizleme kutusu çıkar. AI okur, analiz eder, sunum oluşturur.</p>
+
+            <h3>❓ Moderatör nasıl olunur?</h3>
+            <p>Sadece kurucu mail ile atar. Kendi kendine atanamazsın. Butonu yok, gizli rütbedir.</p>
+
+            <h3>❓ Logs nasıl görülür?</h3>
+            <p>Dashboard → Ayarlar → "📋 Logs" butonu (sadece Pro+ planlar için).</p>
+
+            <h3>❓ Facebook olmadan nasıl giriş yaparım?</h3>
+            <p>Profil tamamlarken belirlediğin kurtarma maili + şifre ile giriş yapabilirsin.</p>
+
+            <h3>❓ Takım nasıl kurulur?</h3>
+            <p>Takım sayfasından "Takım Oluştur" butonu (Takım paketi gerekli).</p>
+
+            <h3>❓ @AETHRION AI ne işe yarar?</h3>
+            <p>Takım sohbetinde AI'ya takım geçmişine göre soru sormanı sağlar. Kullanıcı mesajı <strong>önce kaydedilir</strong>, sonra AI cevabı eklenir.</p>
+
+            <h3>❓ Uzay Modu nedir?</h3>
+            <p>02:00-05:00 arası tüm puan kazanımları <strong>x2</strong> hesaplanır. 🌌</p>
+
+            <h3>❓ Aylık yarışma ödülleri nedir?</h3>
+            <p>🥇 Takım Paketi · 🥈 Pro Paketi · 🥉 5000 A27 Puan</p>
+
+            <h3>❓ Verilerim güvende mi?</h3>
+            <p>Evet. Back4App üzerinde <code>AES-256-GCM</code> ile şifrelenir. 3. taraflarla paylaşılmaz.</p>
+
+            <h3>❓ Hesabımı nasıl silerim?</h3>
+            <p>Dashboard → "Hesabımı Sil" veya <a href="mailto:AETHRION.info@gmail.com" class="inline">AETHRION.info@gmail.com</a> adresine mail.</p>
+
+            <!-- 16 -->
+            <h2><span class="num">16</span> Destek & Topluluk</h2>
+            <ul>
+                <li>📧 <strong>E-posta:</strong> <a href="mailto:AETHRION.info@gmail.com" class="inline">AETHRION.info@gmail.com</a></li>
+                <li>📱 <strong>WhatsApp Kanalı:</strong> <a href="https://whatsapp.com/channel/0029VbCpnvuG8l5FQVQMLy1U" target="_blank" class="inline">Tıkla</a></li>
+                <li>📸 <strong>Instagram:</strong> <a href="https://www.instagram.com/aethrion.official/" target="_blank" class="inline">@AETHRION.info</a></li>
+                <li>💬 <strong>Vizyon Destek:</strong> Dashboard → 📢 Vizyon Destek</li>
+                <li>👑 <strong>Kurucu ile İletişim:</strong> Dashboard → "Kurucu ile İletişime Geç"</li>
+                <li>🔌 <strong>API Dokümantasyonu:</strong> <a href="./api.html" class="inline">/api.html</a></li>
+            </ul>
+
+            <!-- 17 -->
+            <h2><span class="num">17</span> Lisans & Telif</h2>
+            <p>AETHRION platformu, tüm kodları, tasarımları, metinleri, grafikleri ve logolarıyla <strong>AETHRION Ekibi</strong>'nin mülkiyetindedir. Uluslararası telif hakkı, marka ve fikri mülkiyet yasaları tarafından korunmaktadır.</p>
+
+            <div class="info-box danger">
+                <span class="info-box-title">⚠️ YASAL UYARI</span>
+                Tüm AI çıktıları (kod, metin, analiz, öneri) <strong>bilgilendirme amaçlıdır</strong>. Kritik kararlarınızda mutlaka uzman görüşü alın. AETHRION AI'ın ekran okuma ve ajan modu kullanımından doğabilecek tüm sorumluluk kullanıcıya aittir.
+            </div>
+
+            <div style="text-align:center; margin-top:30px;">
+                <a href="./index.html" class="back-link">⬅️ Ana Sayfaya Dön</a>
+            </div>
+
+        </article>
+    </div>
+
+    <!-- ============ ENGLISH ============ -->
+    <div id="lang-en" class="guide-content" dir="ltr">
+        <article class="guide-card">
+
+            <p>This guide was prepared for you to get to know the <strong>VISION 2027</strong> platform in all its details, discover new features, know your rights, and use it most efficiently. It contains all up-to-date information as of version <strong>AETHRION v1.0.0</strong>.</p>
+
+            <div class="info-box success">
+                <span class="info-box-title">🚀 OUR VISION</span>
+                To make artificial intelligence accessible, understandable, and beneficial for everyone. To become the leading AI ecosystem of Turkey and the world by 2027.
+            </div>
+
+            <h2><span class="num">01</span> What is VISION 2027?</h2>
+            <p>VISION 2027 is a <strong>versatile digital ecosystem</strong> designed for developers, entrepreneurs, students, and AI enthusiasts. With a single account you get:</p>
+            <ul>
+                <li>✅ <strong>28 AI models</strong> (13 Ollama + 8 cloud API + 7 Nvidia NIM) through a single chat</li>
+                <li>✅ <strong>AETHRION AI</strong> — 4 modes (Normal/Deep Thinking/Agent/Developer) + screen reading + voice + file analysis</li>
+                <li>✅ <strong>A27 API</strong> — Bring AI power to your own apps (time-limited keys)</li>
+                <li>✅ <strong>A27 Coach Assistant</strong> — Warm, guiding psychological support AI</li>
+                <li>✅ <strong>Voice Chat</strong> — ChatGPT-style full-screen conversation</li>
+                <li>✅ <strong>File Analysis + Presentation</strong> — PDF, Word, Excel, image, video analysis + download</li>
+                <li>✅ <strong>Logs System</strong> — 5-level log tracking (Pro+)</li>
+                <li>✅ <strong>Video Studio</strong> — Script, Reels, Video analysis</li>
+                <li>✅ <strong>3D Studio</strong> — 90+ shapes, drag & drop</li>
+                <li>✅ <strong>Team Collaboration</strong> — Shared projects, team chat</li>
+                <li>✅ <strong>Points Store</strong> — Badges, colors, packages</li>
+                <li>✅ <strong>Moderator Rank</strong> — Only assigned by founder</li>
+                <li>✅ <strong>A27 Academy</strong> — Code, 3D, data analysis, security</li>
+                <li>✅ <strong>Monthly Contest</strong> — Prize-winning project contest</li>
+                <li>✅ <strong>Parental Controls</strong> — Live tracking, limits, feature toggles</li>
+                <li>✅ <strong>Facebook login</strong> + recovery email system</li>
+            </ul>
+
+            <h2><span class="num">02</span> AI Models (28 Models)</h2>
+            <p>VISION 2027 combines 28 different AI models with a <strong>3-layer architecture</strong>. The system tries them sequentially and returns the first successful response.</p>
+
+            <h3>🏠 Layer 1: Local Ollama (13 Models)</h3>
+            <p><code>granite3.3:2b</code> · <code>qwen2.5vl:3b</code> · <code>phi4-mini-reasoning</code> · <code>gemma3:4b</code> · <code>qwen3:8b</code> · <code>qwen3:4b</code> · <code>qwen2.5-coder</code> · <code>mistral</code> · <code>phi3.5</code> · <code>gemma2</code> · <code>llama3.2</code> · <code>qwen2.5</code> · <code>deepseek-r1</code></p>
+
+            <h3>🟢 Layer 2: Nvidia NIM (7 Models)</h3>
+            <p><code>llama-3.3-70b</code> · <code>llama-3.1-8b</code> · <code>qwen2.5-7b</code> · <code>qwen2.5-coder-32b</code> · <code>deepseek-r1-distill</code> · <code>gemma-2-2b</code> · <code>phi-3.5-moe</code></p>
+
+            <h3>☁️ Layer 3: Cloud API (8 Models)</h3>
+            <p>Groq (Llama 3.3 70B) · Gemini 2.0 Flash · DeepSeek Chat · DeepInfra (Llama 70B) · OpenAI GPT-4o-mini · Cerebras (Llama 3.3 70B) · OpenRouter · Cohere Command R Plus</p>
+
+            <h2><span class="num">03</span> AETHRION AI Panel <span class="badge new">NEW</span></h2>
+            <p>AETHRION AI is an advanced tool that unites 28 AIs in one panel. It offers <strong>4 modes</strong>, screen reading, voice chat, file analysis, and downloadable presentations.</p>
+            <ul>
+                <li>🌐 <strong>Normal Mode</strong> — Standard chat</li>
+                <li>🧠 <strong>Deep Thinking</strong> — Long thinking, browses web, shows process</li>
+                <li>🕵️ <strong>Agent Mode</strong> — Browses sites, fills forms</li>
+                <li>💻 <strong>Developer Mode</strong> — Best code generation</li>
+            </ul>
+            <p><strong>Extras:</strong> Screen reading, full-screen voice chat, file analysis, downloadable presentation, voice command, responsibility confirmation.</p>
+
+            <h2><span class="num">04</span> A27 API System <span class="badge new">NEW</span></h2>
+            <p>A27 API brings the combined power of VISION AI's 28 models to your own applications.</p>
+            <table class="guide-table">
+                <thead>
+                    <tr><th>Role / Plan</th><th>Key Quota</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Founder / Admin / Beta / Moderator</td><td><code>♾️ Unlimited</code></td></tr>
+                    <tr><td>Team Package</td><td><code>100</code></td></tr>
+                    <tr><td>Pro Package</td><td><code>20</code></td></tr>
+                    <tr><td>Free Member</td><td><code>2</code></td></tr>
+                </tbody>
+            </table>
+            <p>Validity: Unlimited · 1 Year · 5 Months · 1 Month · 1 Week. Keys are SHA-256 hashed, shown only once, rate-limited to 60 req/min.</p>
+
+            <h2><span class="num">05</span> A27 Coach Assistant</h2>
+            <p>A27 Coach is a warm, guiding, psychologically supportive AI coach.</p>
+            <table class="guide-table">
+                <thead>
+                    <tr><th>Plan</th><th>Weekly Quota</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Free</td><td><code>10</code></td></tr>
+                    <tr><td>Pro</td><td><code>50</code></td></tr>
+                    <tr><td>Team</td><td><code>1000</code></td></tr>
+                    <tr><td>Admin / Founder / Beta / Moderator</td><td><code>♾️ Unlimited</code></td></tr>
+                </tbody>
+            </table>
+            <p>Limits reset every Monday at 00:00. Share conversations with password protection.</p>
+
+            <h2><span class="num">06</span> Voice Chat & File Analysis <span class="badge new">NEW</span></h2>
+            <ul>
+                <li><strong>🔊 Voice Chat:</strong> ChatGPT-style full-screen voice. Continuous speech recognition. Stops definitively with back button. Limits: Free 5 min/day, Pro 60 min/day, Team ∞.</li>
+                <li><strong>📎 File Analysis:</strong> PDF, Word, Excel, image, video, ZIP, code files. Max 20MB. Preview box + AI analysis + downloadable presentation. Limits: Free 3/day, Pro 50/day, Team ∞.</li>
+            </ul>
+
+            <h2><span class="num">07</span> Video Studio <span class="badge new">NEW</span></h2>
+            <p>4 features: Video Script, Reels Ideas, Video URL Analysis, Video Clip (moderator). Limits: Free none, Pro 10/month, Team ∞.</p>
+
+            <h2><span class="num">08</span> Team Collaboration</h2>
+            <ul>
+                <li>Create teams with 6-digit codes (Team package required)</li>
+                <li>Team chat with messages, files, GIFs</li>
+                <li>Member management (assign manager, transfer ownership)</li>
+                <li>AI commands: <code>@AETHRION AI</code> · <code>@vizyondestek</code> · <code>@A27</code> · <code>@vizyonaltheoffline</code></li>
+                <li>Vizyon Patrol 7/24 automatic moderation</li>
+            </ul>
+
+            <h2><span class="num">09</span> Points System & Store</h2>
+            <p>Earn points via daily tasks, streak (10→2000), invites (1000 each, max 2), bug reports (100), lessons (10-25), polls (20), social tasks, project/product sales (5%), and Space Mode (2x between 02:00-05:00).</p>
+            <p>Levels: Çaylak (0-999) · Üye (1000-4999) · Uzman (5000-19999) · Efsane (20000+).</p>
+
+            <h2><span class="num">10</span> Moderator Rank <span class="badge new">NEW</span></h2>
+            <p>Cannot be purchased. Assigned only by founder via email. Screen looks like a regular member, but unlimited powers: unlimited A27 API keys, unlimited AI queries, video clip tool, project forwarding, recommendations.</p>
+
+            <h2><span class="num">11</span> Plan Limits Comparison</h2>
+            <table class="guide-table">
+                <thead>
+                    <tr><th>Feature</th><th>Free</th><th>Pro</th><th>Team</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Daily AI Query</td><td><code>100</code></td><td><code>2000</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>Monthly Projects</td><td><code>3</code></td><td><code>15</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>A27 API Keys</td><td><code>2</code></td><td><code>20</code></td><td><code>100</code></td></tr>
+                    <tr><td>Coach/week</td><td><code>10</code></td><td><code>50</code></td><td><code>1000</code></td></tr>
+                    <tr><td>AETHRION AI/day</td><td><code>10</code></td><td><code>500</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>Voice Chat/day</td><td><code>5 min</code></td><td><code>60 min</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>File Analysis/day</td><td><code>3</code></td><td><code>50</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>Video/month</td><td><code>❌</code></td><td><code>10</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>Logs Access</td><td><code>❌</code></td><td><code>✅</code></td><td><code>✅</code></td></tr>
+                    <tr><td>Team Creation</td><td><code>❌</code></td><td><code>❌</code></td><td><code>✅</code></td></tr>
+                </tbody>
+            </table>
+
+            <h2><span class="num">12</span> Registration & Login</h2>
+            <ul>
+                <li>Click "Start Free", fill name/email/username/password (8+ chars), enter verification code</li>
+                <li>Facebook login requires completing profile: name, password, recovery email</li>
+                <li>Recovery email + password works for login without Facebook</li>
+            </ul>
+
+            <h2><span class="num">13</span> Legal Rights & Responsibilities</h2>
+            <p><strong>Privacy:</strong> We collect email, username, AI queries, team messages, device info. We <strong>never</strong> collect location, photos, contacts, SMS, call logs, biometric or financial data.</p>
+            <p><strong>Terms:</strong> 13+ age required. No profanity, harassment, or illegal content (Vizyon Patrol 7/24 active). All code/design belongs to VISION 2027.</p>
+
+            <h2><span class="num">14</span> Parental Controls</h2>
+            <p>Parent account, live tracking, spending limits, feature toggles (chat/store/game/academy/project/contest/DM), session history, weekly reports, account suspension.</p>
+
+            <h2><span class="num">15</span> FAQ</h2>
+            <ul>
+                <li><strong>Is it free?</strong> Yes, 100 queries/day free. Pro ₺299/mo, Team ₺899/mo.</li>
+                <li><strong>How to earn points?</strong> Daily tasks, streak, invites, bug reports, lessons, polls, social tasks, sales, Space Mode.</li>
+                <li><strong>How to get A27 API key?</strong> Dashboard → A27 API section → Create key → Save (shown once!).</li>
+                <li><strong>How to open AETHRION AI?</strong> Top-right 3-line menu or /vizyon-al.html</li>
+                <li><strong>How to use voice chat?</strong> Dashboard → "🔊 Voice Chat" button.</li>
+                <li><strong>How to analyze files?</strong> AETHRION AI → 📎 button → select file.</li>
+                <li><strong>How to become moderator?</strong> Only founder can assign via email. No button.</li>
+                <li><strong>How to view logs?</strong> Dashboard → Settings → Logs (Pro+ only).</li>
+                <li><strong>What is Space Mode?</strong> 2x points between 02:00-05:00. 🌌</li>
+                <li><strong>Are my data safe?</strong> Yes, AES-256-GCM encrypted on Back4App.</li>
+            </ul>
+
+            <h2><span class="num">16</span> Support & Community</h2>
+            <ul>
+                <li>📧 Email: <a href="mailto:AETHRION.info@gmail.com" class="inline">AETHRION.info@gmail.com</a></li>
+                <li>📱 WhatsApp: <a href="https://whatsapp.com/channel/0029VbCpnvuG8l5FQVQMLy1U" target="_blank" class="inline">Channel</a></li>
+                <li>📸 Instagram: <a href="https://www.instagram.com/aethrion.official/" target="_blank" class="inline">@AETHRION.info</a></li>
+                <li>💬 Vizyon Support: Dashboard → 📢</li>
+                <li>🔌 API Docs: <a href="./api.html" class="inline">/api.html</a></li>
+            </ul>
+
+            <h2><span class="num">17</span> License & Copyright</h2>
+            <p>All code, designs, texts, graphics, and logos are the property of the <strong>Vizyon Team</strong>. Protected by international copyright and intellectual property laws.</p>
+
+            <div class="info-box danger">
+                <span class="info-box-title">⚠️ LEGAL NOTICE</span>
+                All AI outputs are for informational purposes only. Users use them at their own risk. Screen reading and agent mode usage is the user's responsibility.
+            </div>
+
+            <div style="text-align:center; margin-top:30px;">
+                <a href="./index.html" class="back-link">⬅️ Back to Home</a>
+            </div>
+
+        </article>
+    </div>
+
+    <!-- ============ ARAPÇA ============ -->
+    <div id="lang-ar" class="guide-content" dir="rtl">
+        <article class="guide-card">
+
+            <p>تم إعداد هذا الدليل لتتعرف على منصة <strong>فيجن 2027</strong> بكل تفاصيلها، واكتشاف الميزات الجديدة، ومعرفة حقوقك، واستخدامها بأفضل شكل. يحتوي على جميع المعلومات المحدثة حتى الإصدار <strong>AETHRION v1.0.0</strong>.</p>
+
+            <div class="info-box success">
+                <span class="info-box-title">🚀 رؤيتنا</span>
+                جعل الذكاء الاصطناعي متاحًا ومفهومًا ومفيدًا للجميع. أن نصبح المنصة الرائدة للذكاء الاصطناعي في تركيا والعالم بحلول 2027.
+            </div>
+
+            <h2><span class="num">01</span> ما هي فيجن 2027؟</h2>
+            <p>فيجن 2027 هي <strong>نظام بيئي رقمي متعدد الاستخدامات</strong> مصمم للمطورين ورواد الأعمال والطلاب وعشاق الذكاء الاصطناعي. بحساب واحد تحصل على:</p>
+            <ul>
+                <li>✅ <strong>28 نموذج ذكاء اصطناعي</strong> (13 Ollama + 8 Cloud API + 7 Nvidia NIM)</li>
+                <li>✅ <strong>AETHRION AI</strong> — 4 أوضاع + قراءة الشاشة + صوت + تحليل الملفات</li>
+                <li>✅ <strong>A27 API</strong> — انقل قوة AI إلى تطبيقاتك</li>
+                <li>✅ <strong>مساعد A27 كوتش</strong> — دعم نفسي ودود</li>
+                <li>✅ <strong>محادثة صوتية</strong> — بشاشة كاملة</li>
+                <li>✅ <strong>تحليل الملفات + عرض تقديمي</strong></li>
+                <li>✅ <strong>سجل Logs</strong> — 5 مستويات</li>
+                <li>✅ <strong>استوديو الفيديو</strong> — سيناريو، Reels، تحليل</li>
+                <li>✅ <strong>استوديو 3D</strong> — أكثر من 90 شكل</li>
+                <li>✅ <strong>العمل الجماعي</strong></li>
+                <li>✅ <strong>متجر النقاط</strong></li>
+                <li>✅ <strong>رتبة المشرف</strong> — من المؤسس فقط</li>
+                <li>✅ <strong>أكاديمية A27</strong></li>
+                <li>✅ <strong>مسابقة شهرية</strong></li>
+                <li>✅ <strong>رقابة الوالدين</strong></li>
+                <li>✅ <strong>تسجيل Facebook</strong> + بريد الاسترداد</li>
+            </ul>
+
+            <h2><span class="num">02</span> نماذج الذكاء الاصطناعي (28)</h2>
+            <p>تجمع فيجن 2027 28 نموذجًا بمعمارية <strong>ثلاثية الطبقات</strong>.</p>
+
+            <h3>🏠 الطبقة 1: Ollama المحلية (13 نموذج)</h3>
+            <p><code>granite3.3</code> · <code>qwen2.5vl</code> · <code>phi4-mini</code> · <code>gemma3</code> · <code>qwen3:8b</code> · <code>qwen3:4b</code> · <code>qwen2.5-coder</code> · <code>mistral</code> · <code>phi3.5</code> · <code>gemma2</code> · <code>llama3.2</code> · <code>qwen2.5</code> · <code>deepseek-r1</code></p>
+
+            <h3>🟢 الطبقة 2: Nvidia NIM (7 نماذج)</h3>
+            <p><code>llama-3.3-70b</code> · <code>llama-3.1-8b</code> · <code>qwen2.5-7b</code> · <code>qwen2.5-coder-32b</code> · <code>deepseek-r1</code> · <code>gemma-2-2b</code> · <code>phi-3.5-moe</code></p>
+
+            <h3>☁️ الطبقة 3: Cloud API (8 نماذج)</h3>
+            <p>Groq · Gemini · DeepSeek · DeepInfra · OpenAI · Cerebras · OpenRouter · Cohere</p>
+
+            <h2><span class="num">03</span> لوحة AETHRION AI <span class="badge new">جديد</span></h2>
+            <ul>
+                <li>🌐 <strong>الوضع العادي</strong> — محادثة قياسية</li>
+                <li>🧠 <strong>التفكير العميق</strong> — يتصفح الإنترنت، يفكر طويلاً</li>
+                <li>🕵️ <strong>وضع الوكيل</strong> — يتصفح المواقع، يملأ النماذج</li>
+                <li>💻 <strong>وضع المبرمج</strong> — أفضل توليد للكود</li>
+            </ul>
+            <p><strong>ميزات إضافية:</strong> قراءة الشاشة، محادثة صوتية، تحليل الملفات، عرض تقديمي قابل للتنزيل.</p>
+
+            <h2><span class="num">04</span> نظام A27 API <span class="badge new">جديد</span></h2>
+            <table class="guide-table">
+                <thead><tr><th>الدور / الخطة</th><th>عدد المفاتيح</th></tr></thead>
+                <tbody>
+                    <tr><td>المؤسس / المدير / بيتا / المشرف</td><td><code>♾️ غير محدود</code></td></tr>
+                    <tr><td>حزمة الفريق</td><td><code>100</code></td></tr>
+                    <tr><td>حزمة Pro</td><td><code>20</code></td></tr>
+                    <tr><td>عضو مجاني</td><td><code>2</code></td></tr>
+                </tbody>
+            </table>
+            <p>المدة: غير محدود · سنة · 5 أشهر · شهر · أسبوع. المفاتيح مشفرة بـ SHA-256.</p>
+
+            <h2><span class="num">05</span> مساعد A27 كوتش</h2>
+            <table class="guide-table">
+                <thead><tr><th>الخطة</th><th>الحصة الأسبوعية</th></tr></thead>
+                <tbody>
+                    <tr><td>مجاني</td><td><code>10</code></td></tr>
+                    <tr><td>Pro</td><td><code>50</code></td></tr>
+                    <tr><td>فريق</td><td><code>1000</code></td></tr>
+                    <tr><td>مؤسس/مدير/بيتا/مشرف</td><td><code>♾️</code></td></tr>
+                </tbody>
+            </table>
+            <p>يتم إعادة تعيين الحدود كل يوم إثنين الساعة 00:00.</p>
+
+            <h2><span class="num">06</span> محادثة صوتية وتحليل الملفات <span class="badge new">جديد</span></h2>
+            <p><strong>المحادثة الصوتية:</strong> شاشة كاملة مثل ChatGPT، تتوقف نهائيًا بزر الرجوع.</p>
+            <p><strong>تحليل الملفات:</strong> PDF، Word، Excel، صورة، فيديو، ZIP، كود. حد أقصى 20 ميجا.</p>
+
+            <h2><span class="num">07</span> استوديو الفيديو <span class="badge new">جديد</span></h2>
+            <p>4 ميزات: سيناريو، أفكار Reels، تحليل فيديو URL، مقطع فيديو (مشرف).</p>
+
+            <h2><span class="num">08</span> العمل الجماعي</h2>
+            <ul>
+                <li>إنشاء فريق برمز مكون من 6 أرقام</li>
+                <li>محادثة الفريق مع الرسائل والملفات و GIF</li>
+                <li>أوامر AI: <code>@AETHRION AI</code> · <code>@vizyondestek</code> · <code>@A27</code></li>
+                <li>دورية فيجن 7/24 للإشراف التلقائي</li>
+            </ul>
+
+            <h2><span class="num">09</span> نظام النقاط والمتجر</h2>
+            <p>اكسب النقاط عبر المهام اليومية، السلسلة (10→2000)، الدعوات (1000 لكل واحدة)، الإبلاغ عن الأخطاء (100)، الدروس (10-25)، الاستبيانات (20)، المهام الاجتماعية، البيع (5%)، والوضع الفضائي (×2 بين 02:00-05:00).</p>
+            <p>المستويات: مبتدئ (0-999) · عضو (1000-4999) · خبير (5000-19999) · أسطورة (20000+).</p>
+
+            <h2><span class="num">10</span> رتبة المشرف <span class="badge new">جديد</span></h2>
+            <p>لا يمكن شراؤها. تُمنح من المؤسس فقط عبر البريد. الشاشة تبدو كعضو عادي، لكن الصلاحيات غير محدودة.</p>
+
+            <h2><span class="num">11</span> مقارنة حدود الخطط</h2>
+            <table class="guide-table">
+                <thead><tr><th>الميزة</th><th>مجاني</th><th>Pro</th><th>فريق</th></tr></thead>
+                <tbody>
+                    <tr><td>استعلامات AI اليومية</td><td><code>100</code></td><td><code>2000</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>مشاريع/شهر</td><td><code>3</code></td><td><code>15</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>مفاتيح A27 API</td><td><code>2</code></td><td><code>20</code></td><td><code>100</code></td></tr>
+                    <tr><td>كوتش/أسبوع</td><td><code>10</code></td><td><code>50</code></td><td><code>1000</code></td></tr>
+                    <tr><td>AETHRION AI/يوم</td><td><code>10</code></td><td><code>500</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>محادثة صوتية/يوم</td><td><code>5 دقيقة</code></td><td><code>60 دقيقة</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>تحليل ملفات/يوم</td><td><code>3</code></td><td><code>50</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>فيديو/شهر</td><td><code>❌</code></td><td><code>10</code></td><td><code>♾️</code></td></tr>
+                    <tr><td>سجل Logs</td><td><code>❌</code></td><td><code>✅</code></td><td><code>✅</code></td></tr>
+                    <tr><td>إنشاء فريق</td><td><code>❌</code></td><td><code>❌</code></td><td><code>✅</code></td></tr>
+                </tbody>
+            </table>
+
+            <h2><span class="num">12</span> التسجيل والدخول</h2>
+            <ul>
+                <li>انقر "ابدأ مجانًا"، املأ البيانات، أدخل رمز التحقق</li>
+                <li>دخول Facebook يتطلب إكمال الملف: الاسم، كلمة المرور، بريد الاسترداد</li>
+                <li>بريد الاسترداد + كلمة المرور للدخول بدون Facebook</li>
+            </ul>
+
+            <h2><span class="num">13</span> الحقوق القانونية</h2>
+            <p><strong>الخصوصية:</strong> نجمع البريد، اسم المستخدم، استعلامات AI، رسائل الفريق، معلومات الجهاز. <strong>لا نجمع أبدًا</strong> الموقع، الصور، جهات الاتصال، SMS، سجلات المكالمات، البيانات البيومترية أو المالية.</p>
+            <p><strong>الشروط:</strong> 13+ سنة. لا ألفاظ نابية، لا مضايقة، لا محتوى غير قانوني (دورية فيجن 7/24).</p>
+
+            <h2><span class="num">14</span> رقابة الوالدين</h2>
+            <p>حساب الوالدين، التتبع المباشر، حدود الإنفاق، تعطيل الميزات، سجل الجلسات، تقارير أسبوعية، تعليق الحساب.</p>
+
+            <h2><span class="num">15</span> الأسئلة الشائعة</h2>
+            <ul>
+                <li><strong>هل هي مجانية؟</strong> نعم، 100 استعلام/يوم مجانًا.</li>
+                <li><strong>كيف أكسب النقاط؟</strong> المهام، السلسلة، الدعوات، الإبلاغ، الدروس، الاستبيانات، المهام الاجتماعية، البيع، الوضع الفضائي.</li>
+                <li><strong>كيف أحصل على مفتاح A27 API؟</strong> لوحة التحكم → قسم A27 API → إنشاء مفتاح.</li>
+                <li><strong>كيف أفتح AETHRION AI؟</strong> القائمة في أعلى اليمين أو /vizyon-al.html</li>
+                <li><strong>كيف أستخدم المحادثة الصوتية؟</strong> لوحة التحكم → زر "🔊 محادثة صوتية".</li>
+                <li><strong>كيف أحلل الملفات؟</strong> AETHRION AI → زر 📎 → اختر ملف.</li>
+                <li><strong>كيف أصبح مشرفًا؟</strong> المؤسس فقط يعين عبر البريد.</li>
+                <li><strong>كيف أرى السجلات؟</strong> لوحة التحكم → الإعدادات → Logs (Pro+).</li>
+                <li><strong>ما هو الوضع الفضائي؟</strong> ×2 نقاط بين 02:00-05:00. 🌌</li>
+                <li><strong>هل بياناتي آمنة؟</strong> نعم، مشفرة AES-256-GCM على Back4App.</li>
+            </ul>
+
+            <h2><span class="num">16</span> الدعم والمجتمع</h2>
+            <ul>
+                <li>📧 <a href="mailto:AETHRION.info@gmail.com" class="inline">AETHRION.info@gmail.com</a></li>
+                <li>📱 WhatsApp: <a href="https://whatsapp.com/channel/0029VbCpnvuG8l5FQVQMLy1U" target="_blank" class="inline">انقر</a></li>
+                <li>📸 Instagram: <a href="https://www.instagram.com/aethrion.official/" target="_blank" class="inline">@AETHRION.info</a></li>
+                <li>💬 دعم فيجن: لوحة التحكم → 📢</li>
+                <li>🔌 وثائق API: <a href="./api.html" class="inline">/api.html</a></li>
+            </ul>
+
+            <h2><span class="num">17</span> الترخيص وحقوق النشر</h2>
+            <p>جميع الأكواد والتصاميم والنصوص والرسومات والشعارات ملك لـ<strong>فريق فيجن</strong>. محمية بقوانين حقوق النشر الدولية.</p>
+
+            <div class="info-box danger">
+                <span class="info-box-title">⚠️ إشعار قانوني</span>
+                جميع مخرجات الذكاء الاصطناعي لأغراض إعلامية فقط. الاستخدام على مسؤولية المستخدم.
+            </div>
+
+            <div style="text-align:center; margin-top:30px;">
+                <a href="./index.html" class="back-link">⬅️ العودة إلى الصفحة الرئيسية</a>
+            </div>
+
+        </article>
+    </div>
+
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+    <div class="footer-inner">
+        <div class="footer-copy">
+            © 2027 AETHRION · <span>AETHRION Ekibi</span> güvencesiyle.
+        </div>
+        <div class="footer-links">
+            <a href="./gizlilik.html">Gizlilik Politikası</a>
+            <a href="./kullanici-sozlesmesi.html">Kullanıcı Sözleşmesi</a>
+            <a href="./iletisim.html">İletişim</a>
+            <a href="./api.html">API</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+/* ============================================================ */
+/* TEMA                                                          */
+/* ============================================================ */
+function toggleTheme(){
+    var body=document.body;
+    var btn=document.querySelector('.nav-theme-btn');
+    if(body.getAttribute('data-theme')==='light'){
+        body.removeAttribute('data-theme');
+        if(btn) btn.innerHTML='🌙';
+        try{localStorage.setItem('vizyon_theme','dark');}catch(e){}
+    }else{
+        body.setAttribute('data-theme','light');
+        if(btn) btn.innerHTML='☀️';
+        try{localStorage.setItem('vizyon_theme','light');}catch(e){}
+    }
+}
+(function applyTheme(){
+    try{
+        var saved=localStorage.getItem('vizyon_theme');
+        var btn=document.querySelector('.nav-theme-btn');
+        if(saved==='light'){
+            document.body.setAttribute('data-theme','light');
+            if(btn) btn.innerHTML='☀️';
+        }
+    }catch(e){}
+})();
+
+/* ============================================================ */
+/* DİL DEĞİŞTİRME                                                */
+/* ============================================================ */
+function switchLanguage(lang){
+    document.querySelectorAll('.guide-content').forEach(function(el){
+        el.classList.remove('active');
+    });
+    var target=document.getElementById('lang-'+lang);
+    if(target) target.classList.add('active');
+
+    document.querySelectorAll('.lang-btn').forEach(function(btn){
+        btn.classList.remove('active');
+        if(btn.dataset.lang===lang) btn.classList.add('active');
+    });
+
+    // Hero başlık & alt yazı
+    var heroTitle=document.getElementById('heroTitle');
+    var heroSub=document.getElementById('heroSub');
+    if(lang==='tr'){
+        if(heroTitle) heroTitle.textContent='AETHRION Rehberi';
+        if(heroSub) heroSub.textContent='28 yapay zeka modeli, AETHRION AI, A27 API, A27 Koç, Sesli Sohbet, Dosya Analiz, Logs Sistemi ve daha fazlası. Platformun tüm detaylarını keşfet.';
+    }else if(lang==='en'){
+        if(heroTitle) heroTitle.textContent='VISION 2027 Guide';
+        if(heroSub) heroSub.textContent='28 AI models, AETHRION AI, A27 API, A27 Coach, Voice Chat, File Analysis, Logs System and more. Discover every detail.';
+    }else if(lang==='ar'){
+        if(heroTitle) heroTitle.textContent='دليل فيجن 2027';
+        if(heroSub) heroSub.textContent='28 نموذج ذكاء اصطناعي، AETHRION AI، A27 API، كوتش A27، محادثة صوتية، تحليل ملفات، سجل Logs والمزيد.';
+    }
+
+    // Sayfa yönü
+    if(lang==='ar'){
+        document.documentElement.setAttribute('dir','rtl');
+    }else{
+        document.documentElement.setAttribute('dir','ltr');
+    }
+    document.documentElement.lang=lang;
+
+    try{localStorage.setItem('preferred_lang',lang);}catch(e){}
+}
+
+(function initLang(){
+    var saved=null;
+    try{saved=localStorage.getItem('preferred_lang');}catch(e){}
+    // URL param
+    try{
+        var urlParams=new URLSearchParams(window.location.search);
+        var urlLang=urlParams.get('lang');
+        if(urlLang && ['tr','en','ar'].indexOf(urlLang)!==-1){
+            saved=urlLang;
+        }
+    }catch(e){}
+    if(saved && ['tr','en','ar'].indexOf(saved)!==-1){
+        switchLanguage(saved);
+    }else{
+        switchLanguage('tr');
+    }
+})();
+
+console.log('📖 AETHRION Bana Öğret v7.10.0 yüklendi');
+</script>
+<script defer src="./aethrion-identity.js?v=20261022-light"></script>
+<script defer src="./aethrion-security-guard.js?v=20261022-security1"></script>
+</body>
+</html>
+<script async src="https://cdn.jsdelivr.net/gh/turkmenmuhammedeymen-dev/SENTRIX@633a82c7a0c3546e8b263b6b49018c459e371745/tracker.js" data-site-id="4bdf262827cfa07b2e3d845f5b04e022" integrity="sha384-rDrslOY+jv5kJzXTvnCQPD7wMng0hll/AnIrOzNnfd+4TuSS0dK1UiHm9T3kX2kL" crossorigin="anonymous"></script>
