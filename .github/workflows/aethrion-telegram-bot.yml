@@ -1,0 +1,38 @@
+name: AETHRION Telegram Bot
+
+# Telegram'dan gelen komutları 5 dakikada bir işler (/durum /ac /kapat /durdur /limit /ara).
+# Gerekli Secrets: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, OPS_INGEST_TOKEN, B4A_APP_ID, B4A_JS_KEY (isteğe bağlı B4A_SERVER_URL).
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aethrion-telegram-bot
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    name: Komutları işle
+    runs-on: ubuntu-26.04
+    timeout-minutes: 3
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Poll Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          OPS_INGEST_TOKEN: ${{ secrets.OPS_INGEST_TOKEN }}
+          B4A_APP_ID: ${{ secrets.B4A_APP_ID }}
+          B4A_JS_KEY: ${{ secrets.B4A_JS_KEY }}
+          B4A_SERVER_URL: ${{ secrets.B4A_SERVER_URL }}
+        run: node scripts/ops-telegram-bot.js

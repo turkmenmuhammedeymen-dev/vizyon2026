@@ -1,0 +1,41 @@
+name: AETHRION Tests
+
+# Sunucu birim testi (sahte Parse) + tarayıcı duman testi (Playwright, sahte Parse).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Birim ve tarayıcı testleri
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Server unit test
+        run: node tests/suite-server.test.js
+      - name: Extras server test
+        run: node tests/extras-server.test.js
+      - name: Parent control server tests
+        run: node tests/parent-server.test.js
+      - name: Secure (2FA, sessions, polls) server test
+        run: node tests/secure-server.test.js
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Browser smoke test
+        run: node tests/browser/suite-smoke.js
+      - name: Theme smoke test
+        run: node tests/browser/theme-smoke.js

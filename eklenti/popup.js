@@ -1,0 +1,1 @@
+document.getElementById('g').onclick=function(){var t=document.getElementById('t').value.trim();if(t)chrome.tabs.create({url:'https://aethrion.dev/?mode=ask&ask='+encodeURIComponent(t.slice(0,6000))})};

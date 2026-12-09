@@ -10,3 +10,7 @@
 .ae-ops-drawer .ae-tool-card{min-width:0}
 .ae-tool-card img{max-width:100%;height:auto}
 @media(max-width:560px){.ae-ops-navigation{padding:9px}.ae-ops-navigation .ae-tool-grid{grid-template-columns:minmax(0,1fr)}.ae-ops-drawer{left:6px;width:calc(100vw - 12px);bottom:66px;max-height:78vh}.ae-ops-drawer-launcher{left:8px;font-size:12px}}
+
+/* Dar ekranda kod blokları taşmasın */
+.ae-tool-panel code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;max-width:100%}
+.ae-tool-panel pre{max-width:100%;overflow-x:auto}

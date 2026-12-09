@@ -1,0 +1,96 @@
+name: Build Microsoft Store MSIX
+
+on:
+  workflow_dispatch:
+    inputs:
+      identity_name:
+        description: "Partner Center Package/Identity Name (exact value)"
+        required: true
+        type: string
+      publisher:
+        description: "Partner Center Publisher value (exact value, usually CN=...)"
+        required: true
+        type: string
+      version:
+        description: "Four-part package version"
+        required: true
+        default: "1.0.0.0"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package-msix:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Store identity inputs
+        shell: pwsh
+        env:
+          IDENTITY_NAME: ${{ inputs.identity_name }}
+          PUBLISHER: ${{ inputs.publisher }}
+          PACKAGE_VERSION: ${{ inputs.version }}
+        run: |
+          if ($env:IDENTITY_NAME -notmatch '^[A-Za-z0-9.\-]{3,50}$') {
+            throw "Identity Name format is invalid. Copy it exactly from Partner Center."
+          }
+          if ([string]::IsNullOrWhiteSpace($env:PUBLISHER) -or $env:PUBLISHER.Length -gt 200) {
+            throw "Publisher is required and must be copied exactly from Partner Center."
+          }
+          if ($env:PACKAGE_VERSION -notmatch '^\d+\.\d+\.\d+\.\d+$') {
+            throw "Version must contain four numeric parts, e.g. 1.0.0.0."
+          }
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: python -m pip install --upgrade pip pyinstaller pyautogui pillow
+
+      - name: Build Windows desktop agent
+        shell: pwsh
+        run: |
+          pyinstaller --clean --noconfirm --onefile --console --name "AETHRION-Masaustu-Ajani-Windows" --hidden-import pyautogui --hidden-import PIL desktop-agent/aethrion_agent.py
+          if (!(Test-Path "dist/AETHRION-Masaustu-Ajani-Windows.exe")) {
+            throw "PyInstaller did not produce the Windows executable."
+          }
+
+      - name: Create MSIX package layout and assets
+        shell: pwsh
+        env:
+          IDENTITY_NAME: ${{ inputs.identity_name }}
+          PUBLISHER: ${{ inputs.publisher }}
+          PACKAGE_VERSION: ${{ inputs.version }}
+        run: |
+          python store/msix/create_assets.py
+          New-Item -ItemType Directory -Force -Path "package" | Out-Null
+          Copy-Item "dist/AETHRION-Masaustu-Ajani-Windows.exe" "package/"
+          $manifest = Get-Content "store/msix/Package.appxmanifest.template" -Raw
+          $publisher = [System.Security.SecurityElement]::Escape($env:PUBLISHER)
+          $manifest = $manifest.Replace("__IDENTITY_NAME__", $env:IDENTITY_NAME)
+          $manifest = $manifest.Replace("__PUBLISHER__", $publisher)
+          $manifest = $manifest.Replace("__VERSION__", $env:PACKAGE_VERSION)
+          Set-Content -Path "package/AppxManifest.xml" -Value $manifest -Encoding utf8
+
+      - name: Locate MakeAppx and build unsigned Store package
+        shell: pwsh
+        run: |
+          $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\MakeAppx.exe" |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $makeappx) { throw "MakeAppx.exe was not found on the Windows runner." }
+          & $makeappx.FullName pack /d "package" /p "dist/AETHRION-Desktop-Store.msix" /o
+          if ($LASTEXITCODE -ne 0) { throw "MakeAppx package creation failed." }
+          Get-Item "dist/AETHRION-Desktop-Store.msix" | Format-List Name,Length
+
+      - name: Upload Store submission package
+        uses: actions/upload-artifact@v4
+        with:
+          name: aethrion-store-msix
+          path: dist/AETHRION-Desktop-Store.msix
+          if-no-files-found: error
+          retention-days: 14

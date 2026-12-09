@@ -3,25 +3,25 @@
 var GROUP_LABELS = { CORE: 'YAPAY ZEKÂ', CREATE: 'ÜRETİM ARAÇLARI', PLATFORM: 'PLATFORM', ADVANCED: 'GELİŞTİRİCİ ARAÇLARI', ACCOUNT: 'HESAP', OTHER: 'DİĞER ÖZELLİKLER' };
 var FALLBACK_FEATURES = [
  {group:'CORE',icon:'✦',name:'AETHRION AI',desc:'Yapay zekâ çalışma alanı',action:'openFullAIPanel'},
- {group:'CORE',icon:'◈',name:'AETHRION Agents',desc:'Ajan, ekran okuma ve dosya araçları',action:'openAethrionAlPanel'},
+ {group:'CORE',icon:'◈',name:'AETHRION Agents',desc:'Ajan, ekran okuma ve dosya araçları',action:'openAethrionAgentsPanel'},
  {group:'CORE',icon:'◎',name:'AETHRION Coach',desc:'Kişisel AI asistanı',action:'openKocPanel'},
  {group:'CORE',icon:'◉',name:'Model Kataloğu',desc:'Tanımlı model seçeneklerini incele',action:'openModelsShowcase'},
- {group:'CREATE',icon:'◇',name:'3D Studio',desc:'Üç boyutlu tasarım araçları',action:'open3DBuilder',href:'/3d-studio.html'},
+ {group:'CREATE',icon:'◇',name:'3D Studio',desc:'Üç boyutlu tasarım araçları',action:'open3DBuilder',href:'./3d-studio.html#demo'},
  {group:'CREATE',icon:'▶',name:'Video Editör',desc:'Video düzenleme çalışma alanı',action:'openVideoEditor'},
  {group:'CREATE',icon:'▣',name:'Video Stüdyosu',desc:'Video fikirleri ve üretim araçları',action:'openVideoStudio'},
  {group:'PLATFORM',icon:'⌂',name:'Topluluk ve Takımlar',desc:'Takım ve ortak proje alanları',action:'toggleTeamPage',href:'/topluluk.html'},
  {group:'PLATFORM',icon:'▤',name:'Projelerim',desc:'Projelerine ve kayıtlarına eriş',action:'scrollToProjects'},
- {group:'ADVANCED',icon:'⌘',name:'A27 API Anahtarı',desc:'API erişim seçenekleri',action:'openA27ApiKeyGenerator',href:'/api.html#keys'},
- {group:'ADVANCED',icon:'↗',name:'A27 API Rehberi',desc:'API belgeleri ve örnekler',action:'openA27ApiGuide',href:'/api.html'},
+ {group:'ADVANCED',icon:'⌘',name:'AETHRION API Anahtarı',desc:'API erişim seçenekleri',action:'openAethrionApiKeyGenerator',href:'/api.html#keys'},
+ {group:'ADVANCED',icon:'↗',name:'AETHRION API Rehberi',desc:'API belgeleri ve örnekler',action:'openAethrionApiGuide',href:'/api.html'},
  {group:'ADVANCED',icon:'▥',name:'Dokümantasyon',desc:'Teknik belgeler ve kullanım rehberi',action:'openDocumentation',href:'/dokumantasyon.html'},
  {group:'ACCOUNT',icon:'⚙',name:'Ayarlar',desc:'Hesap ve uygulama tercihleri',action:'openSettingsModal'},
  {group:'ACCOUNT',icon:'◌',name:'Hesap bilgilerim',desc:'Profil, üyelik ve cihaz bilgileri',action:'openAccountInfo'}
 ];
 var ROUTES = {
  openAethrionAlPanel:'/aethrion-assistant.html', openVizyonAlPanel:'/aethrion-assistant.html',
- openFullAIPanel:'/aethrion-ai.html', openAethrionAI:'/aethrion-ai.html', openKocPanel:'/aethrion-assistant.html',
- open3DBuilder:'/3d-studio.html', openA27ApiGuide:'/api.html', openV27ApiGuide:'/api.html',
- openA27ApiKeyGenerator:'/api.html#keys', createA27ApiKey:'/api.html#keys',
+ openFullAIPanel:'', openAethrionAI:'', openKocPanel:'/aethrion-assistant.html',
+ open3DBuilder:'./3d-studio.html#demo', openAethrionApiGuide:'/api.html', openV27ApiGuide:'/api.html',
+ openAethrionApiKeyGenerator:'/api.html#keys', createAethrionApiKey:'/api.html#keys',
  openVideoEditor:'/index.html#features', openVideoStudio:'/index.html#features',
  openModelsShowcase:'/aethrion-ai.html#models', toggleTeamPage:'/topluluk.html',
  openContestPage:'/topluluk.html', scrollToAcademy:'/bana-ogret.html', openAcademy:'/bana-ogret.html',
@@ -180,7 +180,7 @@ function showWelcome() {
   '<div class="aew-grid">' +
    '<button type="button" class="aew-shortcut" data-ae-quick="menu"><span class="aew-shortcut-icon">⌘</span><span class="aew-shortcut-copy"><strong>Tüm özellikler</strong><small>Çalışma alanlarını görüntüleyin</small></span><span class="aew-shortcut-arrow">›</span></button>' +
    '<button type="button" class="aew-shortcut" data-ae-quick="ai"><span class="aew-shortcut-icon">✦</span><span class="aew-shortcut-copy"><strong>AETHRION AI</strong><small>Yapay zekâ araçlarını açın</small></span><span class="aew-shortcut-arrow">›</span></button>' +
-   '<button type="button" class="aew-shortcut" data-ae-quick="api"><span class="aew-shortcut-icon">⌘</span><span class="aew-shortcut-copy"><strong>A27 API</strong><small>Geliştirici araçları ve belgeler</small></span><span class="aew-shortcut-arrow">›</span></button>' +
+   '<button type="button" class="aew-shortcut" data-ae-quick="api"><span class="aew-shortcut-icon">⌘</span><span class="aew-shortcut-copy"><strong>AETHRION API</strong><small>Geliştirici araçları ve belgeler</small></span><span class="aew-shortcut-arrow">›</span></button>' +
   '</div><div class="aew-actions"><button class="aew-primary" type="button" data-ae-quick="menu">Özellikleri keşfet <span aria-hidden="true">↗</span></button><button class="aew-secondary" type="button" data-ae-quick="account">Hesap bilgilerim</button></div>';
  welcome.style.display = 'block';
  document.body.classList.add('logged-in-user');
@@ -236,11 +236,11 @@ function runAction(action, name, href) {
  if (action === 'goHome' || action === 'showWelcome' || action === 'renderWelcome') { showWelcome(); return; }
  if (action === 'doLogout') {
   if (typeof window.logout === 'function') { window.logout(); return; }
+  if (typeof window.aethrionSoftLogout === 'function') { window.aethrionSoftLogout(); return; }
   try { if (window.Parse && Parse.User) { Parse.User.logOut().then(function () { location.reload(); }).catch(function () { location.reload(); }); return; } } catch (e) {}
   location.reload(); return;
  }
  leaveWelcome();
- if (href && href !== 'javascript:void(0)') { location.href = href; return; }
  if (action === 'scrollToAcademy' || /academy|akademi|öğren/i.test(name)) {
   if (scrollToTarget(['#academy','#academySection','#academy-section','#aethrionAcademy','#courseList'])) return;
  }
@@ -256,8 +256,8 @@ function runAction(action, name, href) {
   openFullAIPanel:['openFullAIPanel','openAethrionAI'],
   openKocPanel:['openKocPanel','openAethrionCoach','openCoachPanel'],
   open3DBuilder:['open3DBuilder','open3DStudio','open3DStudioPanel'],
-  openA27ApiGuide:['openA27ApiGuide','openV27ApiGuide'],
-  openA27ApiKeyGenerator:['openA27ApiKeyGenerator','createA27ApiKey'],
+  openAethrionApiGuide:['openAethrionApiGuide','openV27ApiGuide','openA27ApiGuide'],
+  openAethrionApiKeyGenerator:['openAethrionApiKeyGenerator','createAethrionApiKey','openV27ApiKeyGenerator','openA27ApiKeyGenerator'],
   openVideoEditor:['openVideoEditor','openVideoEditorModal'],
   openVideoStudio:['openVideoStudio','openVideoStudioModal'],
   openModelsShowcase:['openModelsShowcase','showModelsShowcase'],
@@ -281,12 +281,14 @@ function runAction(action, name, href) {
    return;
   } catch (error) { console.error('[AETHRION] Özellik başlatılamadı:', error); }
  }
- fallbackAction(action, name);
+ fallbackAction(action, name, href);
 }
-function fallbackAction(action, name) {
- var route = ROUTES[action] || '';
+function fallbackAction(action, name, href) {
+ var route = ROUTES[action] || (href && href !== 'javascript:void(0)' ? String(href) : '');
+ if (/^https?:\/\/vizyon2026\.vercel\.app(?=\/|$)/i.test(route)) route = route.replace(/^https?:\/\/vizyon2026\.vercel\.app/i, '');
+ if (route && route.charAt(0) === '#') route = './index.html' + route;
  if (!route) {
-  if (/3d|üç boyut/i.test(name)) route = '/3d-studio.html';
+  if (/3d|üç boyut/i.test(name)) route = '/3d-studio.html#demo';
   else if (/api|anahtar/i.test(name)) route = '/api.html';
   else if (/coach|koç|asistan/i.test(name)) route = '/aethrion-assistant.html';
   else if (/ai|yapay zekâ|yapay zeka|model/i.test(name)) route = '/aethrion-ai.html';
@@ -477,17 +479,17 @@ function loadWorkspaceShell() {
  try {
   function ensureCss(id, href) {
    if (document.getElementById(id) || document.querySelector('link[href*="' + href + '"]')) return;
-   var link = document.createElement('link'); link.id = id; link.rel = 'stylesheet'; link.href = '/' + href; document.head.appendChild(link);
+   var link = document.createElement('link'); link.id = id; link.rel = 'stylesheet'; link.href = './' + href; document.head.appendChild(link);
   }
   ensureCss('aethrionWorkspaceV5Css','aethrion-workspace-v5.css');
   ensureCss('aethrionWorkspaceV6Css','aethrion-workspace-v6.css');
   function loadV6() {
    if (document.querySelector('script[src*="aethrion-workspace-v6.js"]')) return;
-   var v6 = document.createElement('script'); v6.id = 'aethrionWorkspaceV6Script'; v6.src = '/aethrion-workspace-v6.js'; v6.async = true; document.head.appendChild(v6);
+   var v6 = document.createElement('script'); v6.id = 'aethrionWorkspaceV6Script'; v6.src = './aethrion-workspace-v6.js?v=20261104-routefix3'; v6.async = true; document.head.appendChild(v6);
   }
   var core = document.querySelector('script[src*="aethrion-workspace-v5.js"]');
   if (!core) {
-   core = document.createElement('script'); core.id = 'aethrionWorkspaceV5Script'; core.src = '/aethrion-workspace-v5.js'; core.async = false;
+   core = document.createElement('script'); core.id = 'aethrionWorkspaceV5Script'; core.src = './aethrion-workspace-v5.js?v=20261104-routing2'; core.async = false;
    core.addEventListener('load', loadV6, {once:true}); document.head.appendChild(core);
   } else if (window.__aewsClicks) {
    loadV6();
