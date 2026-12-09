@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><link rel="canonical" href="https://www.aethrion.dev/aethrion-desktop.html">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AETHRION Masaüstü — İndirme ve Kurulum</title>
+<meta name="description" content="AETHRION Masaüstü Yardımcısı indirme, kurulum, eşleştirme ve güvenlik rehberi.">
+<link rel="icon" href="./aethrion-mark.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#07101f;--card:#0b1424;--line:#9bbce32b;--tx:#e8f1ff;--mut:#a9bad1;--ac:#75ddff;--warn:#f4cf78;--good:#9be5c1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#10294a 0,transparent 55%),var(--bg);color:var(--tx);font:500 15px/1.65 Inter,system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 64px}.cover{width:100%;height:auto;border-radius:20px;border:1px solid var(--line);display:block}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:24px 0 8px}h2{font-size:19px;margin:0 0 10px;color:var(--ac)}h3{font-size:16px;margin:0 0 6px}p{color:var(--mut);margin:7px 0}.lead{font-size:17px;max-width:780px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-top:18px}
+.card{background:linear-gradient(160deg,#101e32,var(--card));border:1px solid var(--line);border-radius:16px;padding:19px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:8px 8px 0 0;padding:12px 17px;border-radius:11px;background:linear-gradient(135deg,#285cc8,#3987f7);color:white;font-weight:800;text-decoration:none}
+.btn.secondary{background:#17263d;border:1px solid var(--line)}.btn:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.notice{border:1px solid #f4cf7866;background:#f4cf7810;border-radius:14px;padding:15px 17px;margin:18px 0}.notice strong{color:var(--warn)}
+.ok{border-color:#9be5c155;background:#9be5c10c}.ok strong{color:var(--good)}
+ol,ul{padding-left:22px;margin:8px 0;color:var(--mut)}li{margin:7px 0}code{background:#ffffff12;border-radius:6px;padding:2px 6px;color:#c7f4ff;overflow-wrap:anywhere}
+.small{font-size:13px}.muted{color:var(--mut)}a{color:#9af3ff}.footer{margin-top:22px;border-top:1px solid var(--line);padding-top:16px;color:var(--mut);font-size:13px}
+</style>
+<link rel="stylesheet" href="./aethrion-theme.css?v=20261119-r3">
+<link rel="stylesheet" href="./aethrion-premium.css?v=20261121-p13">
+<script src="./aethrion-theme.js?v=20261119-r3"></script>
+<link rel="stylesheet" href="./aethrion-experience-refresh.css?v=20261201-r1">
+</head>
+<body>
+<main>
+<img class="cover" src="./aethrion-desktop-cover.svg" alt="AETHRION Masaüstü Yardımcısı">
+<h1>AETHRION Masaüstü</h1>
+<p class="lead">AETHRION JARVIS ile bilgisayarındaki sınırlı ve açıkça tanımlanmış işlemleri eşleştiren yardımcı uygulama. Her uzaktan komut, bilgisayarında ayrıca onaylanır. Bu uygulama tek başına tam bir masaüstü yapay zekâsı veya sınırsız bilgisayar kontrolü değildir.</p>
+
+<section class="card" aria-labelledby="downloads">
+<h2 id="downloads">İndir</h2>
+<p>İşletim sistemine uygun paketi seç. İndirmeler GitHub Releases üzerinden sunulur.</p>
+<a class="btn" href="./">Giriş yap → Masaüstü panelinden indir</a>
+<p><a href="./downloads/aethrion-desktop-agent.zip" download>Windows .exe'yi engelliyorsa: Python paketi (zip)</a></p>
+
+</section>
+
+<div class="notice">
+<strong>Windows güvenlik notu — önemli</strong>
+<p>Mevcut Windows derlemesi henüz güvenilir bir yayıncı sertifikasıyla imzalanmamıştır. Bu nedenle Windows SmartScreen “bilinmeyen yayıncı” uyarısı gösterebilir veya dosyayı engelleyebilir. SmartScreen'i, Microsoft Defender'ı ya da başka güvenlik kontrollerini kapatma ve uyarıyı zorla geçme. İmzalı Windows sürümü yayımlandığında bu sayfa güncellenecektir.</p>
+<p>“Bu uygulama bilgisayarınızda çalışamıyor” gibi farklı bir hata görüyorsan bu yalnızca imza uyarısı olmayabilir; hata ekranını ve Windows sürümünü destek ekibine ilet.</p>
+</div>
+
+<div class="grid">
+<section class="card">
+<h2>Windows kurulumu</h2>
+<ol>
+<li>Windows paketi yayımlandığında yukarıdaki <code>.exe</code> bağlantısından indir.</li>
+<li>Dosyanın adını ve kaynağını kontrol et. Yalnızca resmî AETHRION GitHub Releases kaynağını kullan.</li>
+<li>Yayıncı doğrulanamıyor veya güvenlik yazılımı dosyayı engelliyorsa çalıştırmayı zorlama; imzalı sürümü bekle.</li>
+<li>Güvenilir imzalı sürüm yayımlandığında dosyayı aç. Bu paket için ayrıca Python kurman gerekmez.</li>
+<li>AETHRION hesabınla giriş yap ve JARVIS içindeki <b>Masaüstü</b> eşleştirme adımını tamamla.</li>
+</ol>
+</section>
+<section class="card">
+<h2>İlk eşleştirme</h2>
+<ol>
+<li>AETHRION web uygulamasında hesabına giriş yap.</li>
+<li>JARVIS alanını aç ve <b>Masaüstü</b> seçeneğine gir.</li>
+<li>Web uygulamasında üretilen tek kullanımlık eşleştirme kodunu masaüstü uygulamasına yaz.</li>
+<li>Eşleşme tamamlanınca JARVIS'ten gönderilen komutları incele.</li>
+<li>Her işlem için uygulamanın terminal penceresindeki onay isteminde izin ver veya reddet.</li>
+</ol>
+</section>
+<section class="card">
+<h2>Şu an desteklenen komutlar</h2>
+<ul>
+<li><code>ping</code>, <code>bilgi</code>: bağlantı ve sistem bilgisi.</li>
+<li><code>ac https://...</code>: web adresini varsayılan tarayıcıda açar.</li>
+<li><code>uygulama hesap makinesi</code>, <code>not defteri</code>, <code>dosya gezgini</code>: izinli uygulamaları açar.</li>
+<li><code>ekran</code>: ekran görüntüsünü yalnızca bilgisayarındaki AETHRION klasörüne kaydeder.</li>
+<li><code>eposta</code>: e-posta uygulamasında taslak açar; gönderim yapmaz.</li>
+<li><code>takvim</code>: takvim etkinliği dosyası hazırlar.</li>
+<li><code>yaz</code>, <code>tus</code>, <code>tikla</code>: yerel klavye/fare etkileşimi; dikkatle ve yalnızca kendi onayınla kullan.</li>
+</ul>
+</section>
+<section class="card">
+<h2>Güvenlik ve gizlilik</h2>
+<ul>
+<li>Her komut varsayılan olarak yerel onay gerektirir; 60 saniye içinde yanıt verilmezse reddedilir.</li>
+<li>Hesap parolan uygulama tarafından diske kaydedilmez.</li>
+<li>Ekran görüntüleri otomatik olarak web sitesine yüklenmez.</li>
+<li><a href="./gizlilik.html">Gizlilik Politikası</a>: masaüstü ajanının hesap, eşleştirme ve yerel ekran görüntüsü veri akışı.</li>
+<li>Uygulama yalnızca listelenen sınırlı komutları kabul eder; rastgele terminal komutu çalıştırma özelliği sunmaz.</li>
+<li>Bağlantıyı sonlandırmak için uygulamayı kapat. Fare/klavye otomasyonunda her zaman ekrandaki sonucu kontrol et.</li>
+</ul>
+</section>
+<section class="card">
+<h2>Sorun giderme</h2>
+<ul>
+<li><b>Giriş başarısız:</b> internet bağlantısını ve AETHRION hesabını kontrol et.</li>
+<li><b>Eşleştirme kodu geçersiz:</b> web uygulamasında yeni kod üretip süresi dolmadan kullan.</li>
+<li><b>Python bulunamadı:</b> kaynak ZIP yönteminde Python'u kur ve PATH ayarını kontrol et.</li>
+<li><b>pyautogui hatası:</b> fare/klavye/ekran özellikleri için kaynak ZIP başlatıcısının bağımlılık kurulumunu tamamla.</li>
+<li><b>Windows güvenlik engeli:</b> korumaları kapatma veya uyarıyı aşma; imzalı sürümü bekle ve hata ekranını sakla.</li>
+</ul>
+</section>
+</div>
+<div class="notice ok">
+<strong>Uygulamanın sınırları</strong>
+<p>Bu sürüm, JARVIS ile bilgisayar arasında onaylı komut aktarımı yapan bir yardımcıdır. Ekranı sürekli izleyip bağımsız karar veren bir ajan, sosyal medya/e-posta hesaplarında kendi kendine işlem yapan sistem veya tam masaüstü kontrolü olarak sunulmaz. Yeni yetenekler ayrı güvenlik incelemesi ve açık kullanıcı izniyle eklenir.</p>
+</div>
+<div class="footer">AETHRION · Intelligence Without Limits. · Sorun bildirirken hata ekranını, Windows sürümünü ve uygulama sürümünü ekle; parola veya oturum belirteci paylaşma.</div>
+</main>
+<script defer src="./aethrion-lang.js?v=20261118-r1"></script>
+<link rel="stylesheet" href="./aethrion-nexus.css?v=20261202-nx2">
+<script src="./aethrion-nexus.js?v=20261202-nx2" defer></script>
+</body>
+</html>

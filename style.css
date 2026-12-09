@@ -21137,3 +21137,76 @@ html, body { max-width:100%; overflow-x:clip; }
     padding-top: max(12px,env(safe-area-inset-top,0px)) !important; }
     #authModal > .modal { max-height: calc(100dvh - 24px) !important; border-radius: 18px !important; } }
   @media (prefers-reduced-motion:reduce) { #aethrionAuthBusyOverlay .aethrion-auth-spinner { animation: none !important; } }
+
+
+/* EMSYLLIS visual refinement — higher contrast, legible tech icons, seamless ticker */
+.tech-section {
+    padding: 42px 36px;
+    border-top-color: rgba(232, 197, 85, 0.32);
+    border-bottom-color: rgba(139, 107, 255, 0.28);
+    background: linear-gradient(90deg, rgba(232, 197, 85, 0.075), rgba(139, 107, 255, 0.065), rgba(110, 224, 255, 0.055));
+}
+.tech-scroll {
+    width: max-content;
+    min-width: max-content;
+    align-items: center;
+    gap: 20px;
+    animation: scrollLeft 42s linear infinite;
+    will-change: transform;
+}
+.tech-item {
+    min-height: 58px;
+    padding: 14px 23px;
+    gap: 13px;
+    color: #e4e5ef;
+    border: 1px solid rgba(197, 205, 224, 0.34);
+    background: linear-gradient(135deg, rgba(18, 19, 31, 0.96), rgba(12, 13, 23, 0.94));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.055), 0 7px 22px rgba(0,0,0,0.22);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-shadow: 0 1px 8px rgba(0,0,0,0.55);
+}
+.tech-item > i {
+    position: relative;
+    z-index: 1;
+    width: 25px;
+    min-width: 25px;
+    height: 25px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #f5d878;
+    font-size: 21px;
+    filter: drop-shadow(0 0 7px rgba(232,197,85,0.45));
+}
+.tech-item:hover {
+    color: #ffffff;
+    border-color: #f5d878;
+    box-shadow: 0 10px 30px rgba(232,197,85,0.2), 0 0 28px rgba(139,107,255,0.16);
+}
+.tech-item:hover > i {
+    color: #ffffff;
+}
+.tech-item:nth-child(4n + 2) > i { color: #8fe8ff; filter: drop-shadow(0 0 7px rgba(110,224,255,0.45)); }
+.tech-item:nth-child(4n + 3) > i { color: #c7b5ff; filter: drop-shadow(0 0 7px rgba(139,107,255,0.45)); }
+.tech-item:nth-child(4n + 4) > i { color: #d5e0ef; filter: drop-shadow(0 0 7px rgba(197,205,224,0.4)); }
+.tech-item::before { z-index: 0; }
+.tech-item { isolation: isolate; }
+@media (max-width: 700px) {
+    .tech-section { padding: 28px 14px; }
+    .tech-scroll { gap: 12px; animation-duration: 34s; }
+    .tech-item { min-height: 50px; padding: 11px 16px; font-size: 11px; letter-spacing: 0.55px; }
+    .tech-item > i { width: 22px; min-width: 22px; height: 22px; font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tech-scroll { animation: none !important; transform: none !important; }
+}
+
+/* Keep the repeated marquee cycle visually identical across both halves. */
+.tech-item:nth-child(4n + 2) > i,
+.tech-item:nth-child(4n + 3) > i,
+.tech-item:nth-child(4n + 4) > i {
+    color: #f5d878;
+    filter: drop-shadow(0 0 7px rgba(232,197,85,0.45));
+}

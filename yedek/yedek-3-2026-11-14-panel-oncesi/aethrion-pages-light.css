@@ -1,0 +1,457 @@
+/* AETHRION · Alt sayfalar aydınlık kurumsal tema (v9 koyu sistemin açık karşılığı; otomatik üretilmiş, aşağıdaki marka eklemeleriyle). Pages-v9 sonrası yüklenir. */
+/* AETHRION · Kurumsal sayfa sistemi v9 (Kasım 2026)
+   Ürün/bilgi/politika sayfaları için tek koyu-lacivert tasarım. Yalnızca <body class="ae9"> olan sayfalarda çalışır;
+   ana uygulamaya (index.html) dokunmaz. Eski açık tema değişkenlerini aynı adlarla koyu karşılıklarıyla yeniden tanımlar. */
+html:root{
+ --bg:#f5f7fc!important;--bg2:#eef3fd!important;--bg3:#ffffff!important;
+ --surface:#ffffff!important;--surface2:#f8faff!important;--surface3:#eef3fd!important;--surface4:#b8c8e4!important;
+ --border:#b7c7e1!important;--border2:#a3b9d5!important;--border3:#83a2c9!important;
+ --accent:#0047b2!important;--accent-hover:#003786!important;--accent-glow:rgba(0,71,178,.22)!important;
+ --accent2:#00688a!important;--accent2-glow:rgba(0,104,138,.16)!important;
+ --accent3:#0e0073!important;--accent3-glow:rgba(14,0,115,.16)!important;
+ --accent4:#29c09d!important;--accent4-glow:rgba(41,192,157,.16)!important;
+ --gold:#a4801d!important;--gold-soft:#70570f!important;--gold-glow:rgba(164,128,29,.18)!important;
+ --purple:#0e0073!important;--platinum:#304056!important;--ice:#00688a!important;--ember:#943000!important;--ruby:#850010!important;
+ --nvidia:#6ea52e!important;--text:#000917!important;--text2:#15243c!important;--text3:#354760!important;--text4:#526480!important;--text5:#70839e!important;
+ --danger:#850010!important;--success:#29c08a!important;--warning:#aa730f!important;--info:#004893!important;
+ --ae-ink:#f5f7fc;--ae-panel:#ffffff;--ae-border:rgba(28,61,100,.18);--ae-border-cool:rgba(28,61,100,.14);--ae-gold:#a4801d;--ae-gold-light:#70570f;--ae-text:#000917;--ae-muted:#354760;--ae-blue:#0047b2;--ae-radius:16px;--ae-shadow:0 18px 48px rgba(251,251,251,.35);
+ color-scheme:light;
+}
+html:has(body.ae9){background:#f5f7fc!important;scroll-behavior:smooth}
+html body.ae9{font-family:'Inter','Segoe UI',system-ui,sans-serif!important;color:#15243c!important;background:#f5f7fc!important;
+ background-image:radial-gradient(ellipse 70% 40% at 8% -8%,rgba(0,73,194,.16),transparent 70%),radial-gradient(ellipse 50% 34% at 96% 0%,rgba(0,104,138,.09),transparent 74%),linear-gradient(180deg,#ffffff 0%,#f5f7fc 60%)!important;
+ background-attachment:fixed!important;line-height:1.7}
+html body.ae9:not(#_):before{background-image:linear-gradient(rgba(28,61,100,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(28,61,100,.035) 1px,transparent 1px)!important}
+html body.ae9:not(#_) ::selection{background:rgba(0,71,178,.38);color:#0a0a0a}
+html body.ae9:not(#_) ::-webkit-scrollbar-track{background:#e1e9f6}html body.ae9:not(#_) ::-webkit-scrollbar-thumb{background:#a3b9d5;border:2px solid #e1e9f6}html body.ae9:not(#_) ::-webkit-scrollbar-thumb:hover{background:#7999c5}
+html body.ae9:not(#_) :focus-visible{outline:3px solid rgba(0,104,138,.55)!important;outline-offset:3px!important}
+
+/* Metin: koyu zemin üzerinde her zaman okunur */
+html body.ae9:not(#_) :is(h1,h2,h3,h4,h5,h6){color:#000714!important;font-family:'Inter','Segoe UI',system-ui,sans-serif!important;letter-spacing:-.025em!important}
+html body.ae9:not(#_) :is(p,li,dd,dt,td,th,label,small,figcaption,blockquote,summary,span,div,strong,b,em,i){color:inherit}
+html body.ae9:not(#_) :is(p,li,dd,td,th){color:#22324b!important}
+html body.ae9:not(#_) :is(strong,b){color:#000815!important}
+html body.ae9:not(#_) a{color:#003786!important;text-decoration-color:rgba(0,55,134,.4)}
+html body.ae9:not(#_) a:hover{color:#002556!important}
+html body.ae9:not(#_) hr{border-color:#b7c7e1!important}
+html body.ae9:not(#_) code,html body.ae9:not(#_) kbd,html body.ae9:not(#_) samp{color:#002b40!important;background:#0a0a0a12!important;border-radius:6px;padding:1px 6px}
+html body.ae9:not(#_) pre,html body.ae9:not(#_) .code-block,html body.ae9:not(#_) .code-window,html body.ae9:not(#_) .api-code-block,html body.ae9:not(#_) .sample-code,html body.ae9:not(#_) .editor-window{background:#e9eef9!important;color:#041229!important;border:1px solid #b7c7e1!important;border-radius:14px!important;box-shadow:none!important}
+html body.ae9:not(#_) pre code,html body.ae9:not(#_) pre *{background:transparent!important;padding:0}
+/* sözdizimi renkleri (api/dokümantasyon örnekleri) */
+html body.ae9:not(#_) .keyword{color:#2c0064!important}html body.ae9:not(#_) .string{color:#1c7033!important}html body.ae9:not(#_) .comment{color:#617594!important}html body.ae9:not(#_) .function{color:#003786!important}
+
+/* Üst menü */
+html body.ae9:not(#_) nav,html body.ae9:not(#_) .navbar,html body.ae9:not(#_) .top-nav{background:rgba(229,235,248,.82)!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;border-bottom:1px solid #b7c7e1!important;box-shadow:0 10px 30px -22px #fbfbfb!important}
+html body.ae9:not(#_) nav .logo-text,html body.ae9:not(#_) .logo-text{color:#000714!important}
+html body.ae9:not(#_) nav .logo>div:last-child>div:last-child{color:#526480!important}
+html body.ae9:not(#_) .nav-links a{color:#304056!important}
+html body.ae9:not(#_) .nav-links a:hover,html body.ae9:not(#_) .nav-links a.active{background:#eef3fd!important;color:#0a0a0a!important}
+html body.ae9:not(#_) nav .nav-cta,html body.ae9:not(#_) nav .koc-assistant-btn,html body.ae9:not(#_) nav .nav-cta#navbarLoginBtn,html body.ae9:not(#_) nav select#languageSelect{background:#ffffff!important;color:#041023!important;border:1px solid #a3b9d5!important}
+html body.ae9:not(#_) nav .nav-cta:hover{background:#eef3fd!important;border-color:#0047b2!important}
+html body.ae9:not(#_) nav #navbarRegisterBtn,html body.ae9:not(#_) nav .button-group>.btn-primary{background:linear-gradient(135deg,#275fd3,#0049c2)!important;border-color:transparent!important;color:#ffffff!important}
+html body.ae9:not(#_) .theme-toggle-btn{display:none!important}
+
+/* Bölümler ve yüzeyler */
+html body.ae9:not(#_) :is(.hero,.page-hero,.legal-hero,.hero-section){background:transparent!important;border-color:#b7c7e1!important;box-shadow:none!important}
+html body.ae9:not(#_) .hero-title,html body.ae9:not(#_) .page-title{color:#000714!important;background:none!important}
+html body.ae9:not(#_) .hero-title .line1,html body.ae9:not(#_) .hero-title .hl,html body.ae9:not(#_) .section-title .hl{background:linear-gradient(100deg,#003786,#00688a)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important}
+html body.ae9:not(#_) :is(.hero-sub,.section-subtitle,.section-header p){color:#354760!important}
+html body.ae9:not(#_) :is(.hero-badge,.section-tag,.eyebrow,.badge,.pill){color:#00688a!important;background:#ffffff!important;border:1px solid #a3b9d5!important}
+html body.ae9:not(#_) .section-title{color:#000714!important}
+html body.ae9:not(#_) :is(.stat-item,.stat-card){background:#ffffff!important;border:1px solid #b7c7e1!important;border-radius:14px!important;box-shadow:none!important}
+html body.ae9:not(#_) .stat-num,html body.ae9:not(#_) .number{color:#00688a!important}
+html body.ae9:not(#_) .stat-label{color:#354760!important}
+
+html body.ae9:not(#_) :is(.card,.feature-card,.endpoint-card,.doc-feature,.info-box,.info-highlight,.blog-post,.blog-featured,.job-card,.team-card,.value-item,.culture-item,.contact-item,.achievement-item,.testimonial,.process-item,.mini-faq-item,.price-card,.faq-item,.policy-card,.legal-card,.doc-step,.channel-card,.ecosystem-card,.tool-card,.category-card,.model-mini-card,.sidebar,.toc,.toc-box,.sidebar-card,.content-card,.section-card,.model-pill){background:#ffffff!important;color:#22324b!important;border:1px solid #b7c7e1!important;border-radius:16px!important;box-shadow:0 14px 34px -24px #fbfbfb!important}
+html body.ae9:not(#_) :is(.endpoint-card,.feature-card,.doc-feature,.job-card,.team-card,.blog-post,.price-card,.category-card,.tool-card):hover{border-color:#0049c2!important;transform:translateY(-3px)!important;box-shadow:0 18px 40px -22px rgba(0,73,194,.45)!important}
+html body.ae9:not(#_) :is(.blog-featured,.price-card.featured){background:linear-gradient(150deg,#c1d1ee,#ffffff)!important;border-color:#799dd4!important}
+html body.ae9:not(#_) :is(.blog-featured,.blog-post,.job-card,.team-card,.endpoint-card,.doc-feature,.info-box,.info-highlight) :is(h1,h2,h3,h4,.blog-title,.job-title,.team-name,.name,.info-box-title){color:#000714!important;-webkit-text-fill-color:currentColor!important}
+html body.ae9:not(#_) :is(.blog-featured,.blog-post,.job-card,.team-card,.endpoint-card,.doc-feature,.info-box,.info-highlight) :is(p,.desc,.job-desc,.team-bio,.meta,.job-meta,.blog-excerpt,.blog-meta,span:not([class*=badge]):not([class*=tag])){color:#2b3c56!important}
+/* bilgi kutuları: renk ailesi korunur, zemin koyu olur */
+html body.ae9:not(#_) .info-box,html body.ae9:not(#_) .info-highlight{border-left:3px solid #0047b2!important}
+html body.ae9:not(#_) :is(.info-box.success,.info-highlight.success){background:#d7f2ea!important;border-color:#98dcc6!important;border-left-color:#29c08a!important}
+html body.ae9:not(#_) :is(.info-box.success,.info-highlight.success) *{color:#0c4730!important}
+html body.ae9:not(#_) :is(.info-box.premium,.info-box.warning,.info-box.warn){background:#eee8d6!important;border-color:#dbcb98!important;border-left-color:#a4801d!important}
+html body.ae9:not(#_) :is(.info-box.premium,.info-box.warning,.info-box.warn) *{color:#584509!important}
+html body.ae9:not(#_) :is(.info-box.danger,.info-box.error){background:#ecd5db!important;border-color:#d798a3!important;border-left-color:#850010!important}
+html body.ae9:not(#_) :is(.info-box.danger,.info-box.error) *{color:#3b0008!important}
+html body.ae9:not(#_) .info-highlight:not(.success){background:#c7d6ee!important}
+html body.ae9:not(#_) .info-highlight:not(.success) strong{color:#000815!important}
+/* simge kutuları */
+html body.ae9:not(#_) :is(.icon,.section-icon,.feature-icon,.category-icon,.q-icon,.ci-icon,.job-icon){background:#eef3fd!important;border:1px solid #a3b9d5!important;color:#00688a!important;border-radius:12px!important}
+/* etiketler */
+html body.ae9:not(#_) :is(.tag,.job-tag,.category-tag,.model-pill,.badge-new,.job-badge-new,.role,.label){border-radius:999px}
+html body.ae9:not(#_) :is(.tag,.job-tag,.category-tag){background:#eef3fd!important;color:#001b46!important;border:1px solid #a3b9d5!important}
+html body.ae9:not(#_) :is(.badge-new,.job-badge-new,.badge.new){background:linear-gradient(135deg,#275fd3,#0049c2)!important;color:#ffffff!important;border:0!important}
+html body.ae9:not(#_) .tag.moderator,html body.ae9:not(#_) .category-tag.pink{background:#eed6e5!important;color:#65002e!important;border-color:#d798b7!important}
+
+/* Tablolar */
+html body.ae9:not(#_) table{border-collapse:collapse;width:100%;background:transparent!important}
+html body.ae9:not(#_) :is(th,td){border-color:#b7c7e1!important;background:transparent!important}
+html body.ae9:not(#_) th{color:#041023!important;background:#f8faff!important}
+html body.ae9:not(#_) tr:nth-child(even) td{background:#eef3fd!important}
+
+/* Formlar */
+html body.ae9:not(#_) :is(input:not([type=checkbox]):not([type=radio]),textarea,select){background:#ffffff!important;color:#000917!important;border:1px solid #a3b9d5!important;border-radius:12px!important}
+html body.ae9:not(#_) :is(input,textarea)::placeholder{color:#617490!important}
+html body.ae9:not(#_) :is(input,textarea,select):focus{border-color:#0047b2!important;box-shadow:0 0 0 3px rgba(0,71,178,.2)!important}
+
+/* Düğmeler */
+html body.ae9:not(#_) :is(.btn-primary,.btn.primary,.channel-btn,.job-apply,.read-more,button[type=submit],.cta-btn){background:linear-gradient(135deg,#275fd3,#0049c2)!important;color:#ffffff!important;border:0!important;border-radius:12px!important;box-shadow:0 10px 24px -12px rgba(0,73,194,.7)!important}
+html body.ae9:not(#_) :is(.btn-primary,.btn.primary,.channel-btn,.job-apply,.read-more,button[type=submit]) *{color:#ffffff!important}
+html body.ae9:not(#_) :is(.btn-primary,.btn.primary,.job-apply,.channel-btn,.read-more):hover{filter:brightness(1.1);transform:translateY(-2px)}
+html body.ae9:not(#_) :is(.btn-secondary,.btn.secondary,.filter-btn,.category-btn,.tab-btn){background:#ffffff!important;color:#041023!important;border:1px solid #a3b9d5!important;border-radius:12px!important}
+html body.ae9:not(#_) :is(.filter-btn,.category-btn,.tab-btn).active,html body.ae9:not(#_) :is(.filter-btn,.category-btn,.tab-btn).on{background:#99b4e9!important;border-color:#0047b2!important;color:#0a0a0a!important}
+html body.ae9:not(#_) :is(.social-btn,.contact-btn){color:#0a0a0a!important}
+html body.ae9:not(#_) :is(.social-btn,.contact-btn) *{color:#0a0a0a!important}
+
+/* Politika/legal sayfaları: okunabilir uzun metin */
+html body.ae9:not(#_) :is(main,.container,.legal-content,.policy,.doc-content,article) :is(h2,h3){margin-top:1.6em}
+html body.ae9:not(#_) .legal-links a,html body.ae9:not(#_) .legal-grid a,html body.ae9:not(#_) .policy-link,html body.ae9:not(#_) main a.card,html body.ae9:not(#_) .grid a,html body.ae9:not(#_) .links a{background:#ffffff!important;color:#041530!important;border:1px solid #b7c7e1!important;border-radius:14px!important;text-decoration:none!important}
+html body.ae9:not(#_) .legal-links a:hover,html body.ae9:not(#_) .legal-grid a:hover,html body.ae9:not(#_) .grid a:hover,html body.ae9:not(#_) .links a:hover{border-color:#0049c2!important;background:#eef3fd!important;color:#0a0a0a!important}
+html body.ae9:not(#_) :is(.notice,.legal-note,.draft-note,.warning-box){background:#eee8d6!important;border:1px solid #dbcb98!important;color:#584509!important;border-radius:14px!important}
+html body.ae9:not(#_) :is(.notice,.legal-note,.draft-note,.warning-box) *{color:#584509!important}
+
+/* Altbilgi */
+html body.ae9:not(#_) :is(footer,.site-footer,.footer){background:#e9eef9!important;color:#3f5370!important;border-top:1px solid #b7c7e1!important}
+html body.ae9:not(#_) footer :is(h4,h5){color:#041023!important}
+html body.ae9:not(#_) footer :is(p,span,li){color:#3f5370!important}
+html body.ae9:not(#_) footer a{color:#304056!important}
+html body.ae9:not(#_) footer a:hover{color:#0a0a0a!important}
+html body.ae9:not(#_) .ae-legal-nav{background:#f8faff!important;border:1px solid #b7c7e1!important}
+html body.ae9:not(#_) .ae-legal-nav strong{color:#041023!important}html body.ae9:not(#_) .ae-legal-nav small{color:#3f5370!important}
+html body.ae9:not(#_) .ae-legal-links a{color:#304056!important}
+html body.ae9:not(#_) .legal-banner{background:#eef3fd!important;border-bottom:1px solid #b7c7e1!important}
+html body.ae9:not(#_) .legal-banner-line{color:#3f5370!important}html body.ae9:not(#_) .legal-banner-line:first-child{color:#003786!important}
+
+/* Ortak ek bileşenler (aethrion-pages-v9.js) */
+.ae9-progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#0049c2,#00688a);z-index:2147483000;transition:width .12s linear}
+.ae9-top{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:14px;border:1px solid #a3b9d5;background:#ffffff;color:#041023;font:800 18px Inter,system-ui,sans-serif;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s;z-index:2147482000;box-shadow:0 12px 28px -14px #fbfbfb}
+.ae9-top.on{opacity:1;pointer-events:auto;transform:none}.ae9-top:hover{border-color:#0047b2;background:#eef3fd}
+.ae9-crumbs{max-width:1180px;margin:18px auto 0;padding:0 clamp(16px,4vw,32px);font:600 12px Inter,system-ui,sans-serif;color:#526480;display:flex;gap:8px;flex-wrap:wrap}
+.ae9-crumbs a{color:#354760!important;text-decoration:none}.ae9-crumbs a:hover{color:#0a0a0a!important}.ae9-crumbs span{opacity:.5}
+.ae9-bar{background:#eef3fd;border-bottom:1px solid #b7c7e1;padding:8px clamp(16px,4vw,32px);font:600 12px Inter,system-ui,sans-serif;color:#3f5370;display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:center}
+.ae9-bar a{color:#304056!important;text-decoration:none}.ae9-bar a:hover{color:#0a0a0a!important}
+@media (prefers-reduced-motion:reduce){html body.ae9:not(#_) *,.ae9-progress,.ae9-top{transition:none!important;animation:none!important}}
+@media print{html body.ae9{background:#0a0a0a!important;color:#fbfbfb!important}html body.ae9:not(#_) *{color:#fbfbfb!important;background:transparent!important;box-shadow:none!important}.ae9-progress,.ae9-top,.ae9-bar,.ae9-crumbs,html body.ae9:not(#_) nav{display:none!important}}
+
+/* — v9.1: tarama sonucunda eksik kalan yüzeyler — */
+html body.ae9:not(#_) :is(header,section[id],section.panel,article.panel,article,aside,.panel,.ae-doc-note,.guide-card,.feature-item,.lang-bar,.api-sidebar,.legal-sidebar,.api-stat,.ae-tool-panel){background-color:#ffffff!important;background-image:none!important;color:#22324b!important;border-color:#b7c7e1!important}
+html body.ae9:not(#_) header{background-color:rgba(229,235,248,.9)!important;border-bottom:1px solid #b7c7e1!important}
+html body.ae9:not(#_) section:not([id]):not(.panel):not(.ae-tool-panel):not([class*=hero]){background:transparent!important}
+html body.ae9:not(#_) :is(section,article,aside,header,.panel) :is(section,article){background-color:transparent!important;border:0!important;box-shadow:none!important}
+html body.ae9:not(#_) [class*="hero"]:not([class*="badge"]):not([class*="title"]):not([class*="sub"]):not([class*="actions"]):not([class*="stat"]){background:transparent!important;border:0!important;box-shadow:none!important}
+html body.ae9:not(#_) :is(.api-hero,.legal-hero,.guide-hero,.page-hero) :is(h1,h2){color:#000714!important;-webkit-text-fill-color:#000714!important;background:none!important}
+html body.ae9:not(#_) :is(.api-hero-badge,.legal-hero-badge,.guide-hero-badge){background:#ffffff!important;color:#00688a!important;border:1px solid #a3b9d5!important}
+html body.ae9:not(#_) :is(.nav-logo-text,.logo-text,nav .logo-text,.brand){background:none!important;-webkit-text-fill-color:#000714!important;color:#000714!important}
+html body.ae9:not(#_) :is(.btn-nav,.btn-nav-outline,.lang-btn,a.btn-nav-outline){background:#ffffff!important;color:#041023!important;border:1px solid #a3b9d5!important;box-shadow:none!important}
+html body.ae9:not(#_) :is(.btn-nav.btn-nav-primary,.btn-nav-fill,.btn-nav.primary,.btn-nav:not(.btn-nav-outline):last-child){background:linear-gradient(135deg,#275fd3,#0049c2)!important;color:#ffffff!important;border-color:transparent!important}
+html body.ae9:not(#_) .lang-btn.active{background:#99b4e9!important;border-color:#0047b2!important;color:#0a0a0a!important}
+html body.ae9:not(#_) :is(#themeToggle,.theme-toggle,.theme-btn,[class*=theme-toggle],[onclick*=toggleTheme]){display:none!important}
+html body.ae9:not(#_) :is(.api-sidebar,.legal-sidebar,.toc) a{background:transparent!important;border:0!important;color:#354760!important}
+html body.ae9:not(#_) :is(.api-sidebar,.legal-sidebar,.toc) a:hover,html body.ae9:not(#_) :is(.api-sidebar,.legal-sidebar,.toc) a.active{background:#eef3fd!important;color:#0a0a0a!important}
+html body.ae9:not(#_) :is(.api-sidebar,.legal-sidebar) h3,html body.ae9:not(#_) :is(.api-sidebar,.legal-sidebar) h4{color:#000714!important;-webkit-text-fill-color:#000714!important;border-color:#b7c7e1!important}
+html body.ae9:not(#_) .blog-featured :is(.featured-badge,.blog-badge,[class*=badge]){background:linear-gradient(135deg,#a4801d,#70570f)!important;color:#fdf4dd!important;-webkit-text-fill-color:#fdf4dd!important}
+html body.ae9:not(#_) :is(.ae-doc-note){border-left:3px solid #a4801d!important;color:#4f410f!important}
+html body.ae9:not(#_) .ae-doc-note *{color:#4f410f!important}
+html body.ae9:not(#_) :is(.api-stat,.stat-item,.stat-card) :is([class*=num],[class*=value],b,strong,div:first-child){color:#00688a!important;-webkit-text-fill-color:#00688a!important}
+html body.ae9:not(#_) :is(.api-stat,.stat-item,.stat-card) :is([class*=label],small,span:last-child){color:#354760!important}
+/* v9.2 */
+html body.ae9:not(#_) :is(.team-name,.name,.response-title,.value-title,.culture-title,.achievement-title,.process-title){color:#000714!important;-webkit-text-fill-color:#000714!important}
+html body.ae9:not(#_) :is(.team-role,.role,.value-desc,.culture-desc,.achievement-desc,.process-desc){color:#354760!important;-webkit-text-fill-color:#354760!important}
+html body.ae9:not(#_) :is(.team-bio,.subscribe-info,[class*=subscribe] p,[class*=subscribe] div){color:#2b3c56!important;-webkit-text-fill-color:#2b3c56!important}
+html body.ae9:not(#_) :is(.response-value,.team-badge,.role-badge){color:#00688a!important;-webkit-text-fill-color:#00688a!important}
+html body.ae9:not(#_) :is(.value-item,.culture-item,.achievement-item,.process-item,.team-card,[class*=response-]) :is(h3,h4,h5,strong){color:#000714!important;-webkit-text-fill-color:#000714!important}
+html body.ae9:not(#_) :is(.team-avatar,.avatar){-webkit-text-fill-color:initial!important}
+html body.ae9:not(#_) .blog-featured-badge{background:linear-gradient(135deg,#a4801d,#70570f)!important;color:#fdf4dd!important;-webkit-text-fill-color:#fdf4dd!important}
+html body.ae9:not(#_) :is(.blog-featured,.blog-post) :is(.blog-meta,.blog-meta *,.post-meta,.post-meta *){color:#3f5370!important;-webkit-text-fill-color:#3f5370!important}
+html body.ae9:not(#_) :is(footer,.legal-links,.ae-legal-links,main>nav,article+nav) a{color:#304056!important}
+html body.ae9:not(#_) main>nav,html body.ae9:not(#_) article~nav{position:static!important;min-height:0!important;background:transparent!important;border:0!important;border-top:1px solid #b7c7e1!important;box-shadow:none!important;backdrop-filter:none!important;justify-content:flex-start!important}
+html body.ae9:not(#_) :is(.legal-hero-meta,.hero-meta,.page-meta)>*{background:#ffffff!important;color:#354760!important;border:1px solid #a3b9d5!important;-webkit-text-fill-color:#354760!important}
+html body.ae9:not(#_) :is(.legal-hero-meta,.hero-meta,.page-meta) span{color:#354760!important}
+html body.ae9:not(#_) :is(.team-card,.founder) :is(.title,.position,.job){color:#354760!important;-webkit-text-fill-color:#354760!important}
+html body.ae9:not(#_) :is(.team-role,.team-bio,.team-card .title,.team-card p,.team-card div:not(.team-avatar):not(.team-social)){opacity:1!important}
+html body.ae9:not(#_) .team-card :is(.team-role,.team-bio,.title,p){color:#2b3c56!important;-webkit-text-fill-color:#2b3c56!important}
+@media (max-width:768px){
+ html body.ae9:not(#_) .nav-menu:not(.open):not(.active):not(.show){display:none!important}
+ html body.ae9:not(#_) .nav-menu:is(.open,.active,.show){display:flex!important;flex-direction:column!important;position:fixed!important;top:72px!important;left:0!important;right:0!important;background:rgba(229,235,248,.98)!important;padding:20px!important;gap:6px!important;border-bottom:1px solid #b7c7e1!important;z-index:10060!important}
+ html body.ae9:not(#_) .ae9-bar{gap:10px 14px;font-size:11px}
+}
+html body.ae9:not(#_) :is(.hamburger,.menu-btn,.menu-toggle,.nav-toggle,[class*=burger],[aria-label*=enü]){background:#ffffff!important;border:1px solid #a3b9d5!important;color:#041023!important;border-radius:10px!important}
+html body.ae9:not(#_) :is(.hamburger,.menu-btn,.menu-toggle,.nav-toggle,[class*=burger]) :is(span,i){background-color:#041023!important;color:#041023!important}
+
+/* Form denetimleri: eski sayfalarda (Teams, Geliştirici, Durum, Proje Denetimi) varsayılan görünümü kaldırır. */
+select,input[type=file]::file-selector-button{font:600 13px Inter,system-ui,sans-serif}
+select{background:#ffffff;color:#000917;border:1px solid #a3b9d5;border-radius:10px;padding:8px 10px;margin-left:6px;max-width:100%}
+select:focus,input:focus,textarea:focus{outline:2px solid #0047b2;outline-offset:1px}
+input[type=file]{color:#354760;font-size:13px}
+input[type=file]::file-selector-button{background:#c8d6ed;color:#000917;border:1px solid #a3b9d5;border-radius:10px;padding:8px 12px;margin-right:10px;cursor:pointer}
+input[type=file]::file-selector-button:hover{border-color:#0047b2}
+
+/* Kurumsal ortak ayarlar (ana sitedeki aethrion-corporate-final.css ile uyumlu) */
+:focus-visible{outline:2px solid #2261d3;outline-offset:2px}
+::selection{background:#001130;color:#c4d3ee}
+html{-webkit-text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Kurumsal palet: neon tonlar yerine sakin mavi/slate vurgular (sayfaların kendi değişkenlerini geçersiz kılar) */
+:root{--accent:#0041a4;--accent-hover:#003380;--accent2:#3ccb97;--accent3:#c27c17;--accent4:#294375;--gold:#a57d1f;--gold-soft:#876716;
+--purple:#001184;--purple-hover:#000e68;--pink:#1f3770;--danger:#9e0f1b;--success:#3ccb97;--warning:#c27c17;--info:#0041a4;
+--shadow-glow:0 0 24px rgba(0,65,164,.28);--ae-cyan:#003380;--ae-violet:#000e68}
+*{text-shadow:none!important}
+
+/* ===== marka eklemeleri ===== */
+html body.ae9:not(#_) :is(h1,h2,h3){font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif!important;color:#0c2252!important;letter-spacing:-.015em!important}
+html body.ae9:not(#_) a{color:#1f4fc6!important}
+html body.ae9:not(#_) :is(.section-tag,.hero-badge,.eyebrow){color:#8a6a1c!important}
+html body.ae9:not(#_) :is(.card,.feature-card,.endpoint-card,.doc-feature,.blog-post,.job-card,.team-card,.price-card,.category-card,.tool-card){box-shadow:0 1px 2px rgba(11,27,58,.05),0 14px 34px -22px rgba(11,27,58,.25)!important}
+html body.ae9:not(#_) .btn-primary,html body.ae9:not(#_) nav #navbarRegisterBtn{background:linear-gradient(180deg,#2f67e8,#1f4fc6)!important;color:#fff!important;border:0!important}
+html body.ae9:not(#_) nav .logo-text{font-family:"Iowan Old Style",Palatino,Georgia,serif!important;letter-spacing:.14em!important}
+
+/* ===== yüzey hiyerarşisi: sayfa soluk, kartlar beyaz ===== */
+html:root{--bg:#f5f7fc!important;--bg2:#eef3fd!important;--bg3:#e6eefe!important;--surface:#ffffff!important;--surface2:#f8faff!important;--surface3:#eef3fd!important;--surface4:#e6eefe!important;--border:#dbe3f0!important;--border2:#c8d4e8!important;--border3:#aebfdc!important;--accent:#1f4fc6!important;--accent-hover:#163e9f!important;--accent2:#0e6f9a!important;--text:#0b1b3a!important;--text2:#2d4068!important;--text3:#4a5f86!important;--text4:#62749a!important}
+html:has(body.ae9){background:#f5f7fc!important}
+html body.ae9{background:#f5f7fc!important;background-image:radial-gradient(ellipse 70% 40% at 8% -8%,rgba(47,103,232,.10),transparent 70%),radial-gradient(ellipse 50% 34% at 96% 0%,rgba(182,138,43,.08),transparent 70%)!important;color:#2d4068!important}
+html body.ae9:not(#_) :is(.card,.feature-card,.endpoint-card,.doc-feature,.info-box,.info-highlight,.blog-post,.job-card,.team-card,.value-item,.culture-item,.contact-item,.achievement-item,.testimonial,.process-item,.mini-faq-item,.price-card,.category-card,.tool-card,.stat-item,.stat-card,.legal-sidebar,.legal-content>section,.hero-badge,.section-tag,.badge,.pill){background:#ffffff!important;border-color:#dbe3f0!important}
+html body.ae9:not(#_) :is(p,li,dd,td,th){color:#2d4068!important}
+html body.ae9:not(#_) :is(strong,b){color:#0b1b3a!important}
+html body.ae9:not(#_) :is(h1,h2,h3,h4,h5,h6){color:#0c2252!important}
+html body.ae9:not(#_) :is(.hero-sub,.section-subtitle,.section-header p,.stat-label){color:#4a5f86!important}
+html body.ae9:not(#_) .stat-num,html body.ae9:not(#_) .number{color:#1f4fc6!important;font-family:"Iowan Old Style",Palatino,Georgia,serif!important}
+html body.ae9:not(#_) nav,html body.ae9:not(#_) .navbar,html body.ae9:not(#_) .top-nav{background:rgba(255,255,255,.88)!important;border-bottom:1px solid #dbe3f0!important}
+html body.ae9:not(#_) nav .logo-text,html body.ae9:not(#_) .logo-text{color:#0c2252!important}
+html body.ae9:not(#_) .nav-links a{color:#2d4068!important}
+html body.ae9:not(#_) .nav-links a:hover,html body.ae9:not(#_) .nav-links a.active{background:#e6eefe!important;color:#1f4fc6!important}
+html body.ae9:not(#_) nav .nav-cta,html body.ae9:not(#_) nav .koc-assistant-btn,html body.ae9:not(#_) nav select#languageSelect{background:#fff!important;color:#0c2252!important;border:1px solid #dbe3f0!important}
+html body.ae9:not(#_) :is(.btn-primary,.btn.primary,.cta-primary,a.btn-primary,button.btn-primary,nav #navbarRegisterBtn),html body.ae9:not(#_) :is(.btn-primary,nav #navbarRegisterBtn) *{color:#fff!important}
+html body.ae9:not(#_) :is(.btn-secondary,.btn-outline,.btn.secondary,a.btn-secondary){background:#fff!important;color:#1f4fc6!important;border:1px solid #c8d4e8!important}
+html body.ae9:not(#_) :is(.btn-secondary,.btn-outline) *{color:inherit!important}
+html body.ae9:not(#_) :is(input,select,textarea){background:#fff!important;color:#0b1b3a!important;border:1px solid #c8d4e8!important}
+html body.ae9:not(#_) :is(.info-box.success,.info-highlight.success){background:#e7f7f0!important}
+html body.ae9:not(#_) :is(.info-box.premium,.info-box.warning,.info-box.warn){background:#fbf3dc!important}
+
+/* ===== tur 2 ===== */
+html body.ae9:not(#_) nav .nav-cta#navbarLoginBtn,html body.ae9:not(#_) nav .button-group>.nav-cta:not(.btn-primary){background:#fff!important;color:#0c2252!important;border:1px solid #c8d4e8!important}
+html body.ae9:not(#_) nav #navbarRegisterBtn,html body.ae9:not(#_) nav .button-group>.btn-primary,html body.ae9:not(#_) nav .button-group>.btn-primary *,html body.ae9:not(#_) nav #navbarRegisterBtn *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body.ae9:not(#_) :is(.filter-btn,.blog-filter,.tab,.tab-btn,.chip,.lang-btn,.category-btn,.filter,.cat-btn,button[class*="filter"],button[class*="tab"],button[class*="lang"]){background:#fff!important;color:#2d4068!important;border:1px solid #c8d4e8!important}
+html body.ae9:not(#_) :is(.filter-btn,.blog-filter,.tab,.tab-btn,.chip,.lang-btn,.category-btn,.filter,.cat-btn,button[class*="filter"],button[class*="tab"],button[class*="lang"]):is(.active,.on,.selected,[aria-pressed="true"],[aria-selected="true"]){background:#e6eefe!important;color:#1f4fc6!important;border-color:#1f4fc6!important}
+html body.ae9:not(#_) :is(.blog-featured,.price-card.featured){background:linear-gradient(150deg,#f4f8ff,#ffffff)!important;border-color:#bccdf2!important}
+html body.ae9:not(#_) :is(.blog-featured,.blog-post,.job-card,.team-card,.endpoint-card,.doc-feature,.info-box,.info-highlight) :is(h1,h2,h3,h4,.blog-title,.job-title,.team-name,.name,.info-box-title){color:#0c2252!important}
+html body.ae9:not(#_) :is(.blog-featured,.blog-post,.job-card,.team-card,.endpoint-card,.doc-feature,.info-box,.info-highlight) :is(p,.desc,.job-desc,.team-bio,.meta,.job-meta,.blog-excerpt,.blog-meta){color:#4a5f86!important}
+html body.ae9:not(#_) .info-highlight:not(.success),html body.ae9:not(#_) .info-box:not(.success):not(.premium):not(.warning):not(.warn):not(.danger):not(.error){background:#eef3fd!important}
+html body.ae9:not(#_) .info-highlight:not(.success) strong{color:#0c2252!important}
+html body.ae9:not(#_) :is(.hero-badge,.section-tag,.eyebrow,.badge,.pill){color:#1f4fc6!important}
+/* 3D Stüdyo / kendi menüsü olan sayfalar */
+html body.ae9:not(#_) :is(.hero-actions,.cta-row,.hero-buttons) :is(a,button):not(.btn-primary){background:#fff!important;color:#1f4fc6!important;border:1px solid #c8d4e8!important}
+html body.ae9:not(#_) :is(.hero-actions,.cta-row,.hero-buttons) :is(a,button):not(.btn-primary) *{color:inherit!important}
+html body.ae9:not(#_) nav:has(.nav-links)>*{min-width:0}
+
+/* ===== sayfa içi koyu kartlar → açık yüzey (otomatik toplandı) ===== */
+html body.ae9:not(#_) .about-card,
+html body.ae9:not(#_) .api-content > section,
+html body.ae9:not(#_) .api-sidebar,
+html body.ae9:not(#_) .api-table,
+html body.ae9:not(#_) .badge-new,
+html body.ae9:not(#_) .blog-featured,
+html body.ae9:not(#_) .blog-post,
+html body.ae9:not(#_) .card,
+html body.ae9:not(#_) .career-card,
+html body.ae9:not(#_) .channel-card,
+html body.ae9:not(#_) .channel-card.whatsapp .channel-btn,
+html body.ae9:not(#_) .channel-value,
+html body.ae9:not(#_) .contact-btn.whatsapp,
+html body.ae9:not(#_) .contact-card-box,
+html body.ae9:not(#_) .container,
+html body.ae9:not(#_) .controlbox,
+html body.ae9:not(#_) .doc-content > section,
+html body.ae9:not(#_) .doc-sidebar,
+html body.ae9:not(#_) .doc-table,
+html body.ae9:not(#_) .feature-card,
+html body.ae9:not(#_) .footer-copy span,
+html body.ae9:not(#_) .gradient,
+html body.ae9:not(#_) .guide-card,
+html body.ae9:not(#_) .guide-table,
+html body.ae9:not(#_) .hero-title .highlight,
+html body.ae9:not(#_) .hero-title .line2,
+html body.ae9:not(#_) .job-card,
+html body.ae9:not(#_) .legal-card,
+html body.ae9:not(#_) .legal-content > section,
+html body.ae9:not(#_) .legal-footer strong,
+html body.ae9:not(#_) .legal-sidebar,
+html body.ae9:not(#_) .live-comment .c-role,
+html body.ae9:not(#_) .live-feed,
+html body.ae9:not(#_) .logo-text,
+html body.ae9:not(#_) .mode-card,
+html body.ae9:not(#_) .mode-icon,
+html body.ae9:not(#_) .page-footer strong,
+html body.ae9:not(#_) .preview-btn,
+html body.ae9:not(#_) .preview-inner,
+html body.ae9:not(#_) .preview-modes,
+html body.ae9:not(#_) .preview-title-bar .vz-icon-sm,
+html body.ae9:not(#_) .preview-wrap,
+html body.ae9:not(#_) .pricing-card,
+html body.ae9:not(#_) .pricing-card.featured,
+html body.ae9:not(#_) .screen,
+html body.ae9:not(#_) .social-btn.website,
+html body.ae9:not(#_) .social-btn.whatsapp,
+html body.ae9:not(#_) .stat-box,
+html body.ae9:not(#_) .stat-item .number,
+html body.ae9:not(#_) .stat-number,
+html body.ae9:not(#_) .stats-bar,
+html body.ae9:not(#_) .story-text,
+html body.ae9:not(#_) .team-avatar,
+html body.ae9:not(#_) .team-card,
+html body.ae9:not(#_) .team-member,
+html body.ae9:not(#_) .testimonial,
+html body.ae9:not(#_) .topbar,
+html body.ae9:not(#_) .value-item,
+html body.ae9:not(#_) .vz-mode{background:#ffffff!important;border-color:#dbe3f0!important;box-shadow:0 1px 2px rgba(11,27,58,.05),0 14px 34px -22px rgba(11,27,58,.22)!important;color:#2d4068!important}
+html body.ae9:not(#_) .about-card :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .api-content > section :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .api-sidebar :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .api-table :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .badge-new :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .blog-featured :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .blog-post :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .card :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .career-card :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .channel-card :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .channel-card.whatsapp .channel-btn :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .channel-value :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .contact-btn.whatsapp :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .contact-card-box :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .container :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .controlbox :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .doc-content > section :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .doc-sidebar :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .doc-table :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .feature-card :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .footer-copy span :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .gradient :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .guide-card :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .guide-table :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .hero-title .highlight :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .hero-title .line2 :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .job-card :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .legal-card :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .legal-content > section :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .legal-footer strong :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .legal-sidebar :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .live-comment .c-role :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .live-feed :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .logo-text :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .mode-card :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .mode-icon :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .page-footer strong :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .preview-btn :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .preview-inner :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .preview-modes :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .preview-title-bar .vz-icon-sm :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .preview-wrap :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .pricing-card :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .pricing-card.featured :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .screen :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .social-btn.website :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .social-btn.whatsapp :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .stat-box :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .stat-item .number :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .stat-number :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .stats-bar :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .story-text :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .team-avatar :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .team-card :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .team-member :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .testimonial :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .topbar :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .value-item :is(p,li,span,div,small,td),
+html body.ae9:not(#_) .vz-mode :is(p,li,span,div,small,td){color:#2d4068!important}
+html body.ae9:not(#_) .about-card :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .api-content > section :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .api-sidebar :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .api-table :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .badge-new :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .blog-featured :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .blog-post :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .card :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .career-card :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .channel-card :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .channel-card.whatsapp .channel-btn :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .channel-value :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .contact-btn.whatsapp :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .contact-card-box :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .container :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .controlbox :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .doc-content > section :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .doc-sidebar :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .doc-table :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .feature-card :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .footer-copy span :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .gradient :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .guide-card :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .guide-table :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .hero-title .highlight :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .hero-title .line2 :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .job-card :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .legal-card :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .legal-content > section :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .legal-footer strong :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .legal-sidebar :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .live-comment .c-role :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .live-feed :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .logo-text :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .mode-card :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .mode-icon :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .page-footer strong :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .preview-btn :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .preview-inner :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .preview-modes :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .preview-title-bar .vz-icon-sm :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .preview-wrap :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .pricing-card :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .pricing-card.featured :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .screen :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .social-btn.website :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .social-btn.whatsapp :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .stat-box :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .stat-item .number :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .stat-number :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .stats-bar :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .story-text :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .team-avatar :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .team-card :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .team-member :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .testimonial :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .topbar :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .value-item :is(h1,h2,h3,h4,h5,strong,b),
+html body.ae9:not(#_) .vz-mode :is(h1,h2,h3,h4,h5,strong,b){color:#0c2252!important}
+
+/* ===== tur 3: sayfaya özel kalanlar ===== */
+html body.ae9:not(#_) .hero-title .line2{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html body.ae9:not(#_) a.btn:not(.primary):not(.btn-primary){background:#fff!important;color:#1f4fc6!important;border:1px solid #c8d4e8!important;-webkit-text-fill-color:#1f4fc6!important}
+html body.ae9:not(#_) a.btn:not(.primary):not(.btn-primary) *{color:#1f4fc6!important}
+html body.ae9:not(#_) :is(.nav-start-btn,.nav-start-btn *){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body.ae9:not(#_) .nav-back-btn{background:#fff!important;color:#1f4fc6!important;border-color:#c8d4e8!important}
+html body.ae9:not(#_) header.topbar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;height:auto!important;gap:6px 20px!important;padding:10px clamp(14px,3vw,40px)!important}
+html body.ae9:not(#_) header.topbar .nav-links{flex:1 1 auto;flex-wrap:wrap!important;justify-content:center;gap:4px 14px!important}
+html body.ae9:not(#_) header.topbar .ae-legal-nav,html body.ae9:not(#_) header.topbar [class*="legal-nav"]{position:static!important;width:100%!important;order:9}
+html body.ae9:not(#_) :is(.hero-title .highlight,.gradient,.logo-text,.stat-item .number,.stat-number,.footer-copy span,.legal-footer strong,.page-footer strong,.story-text,.team-avatar,.mode-icon,.live-comment .c-role,.hero-title .line1,.hero-title .line2,.hero-content,.hero-inner){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+html body.ae9:not(#_) .hero-title .highlight{color:#1f4fc6!important}
+
+/* ===== araç sayfaları: durum, denetim, geliştirici, ekipler ===== */
+.ae-tool-page{background:radial-gradient(900px 400px at 85% -10%,rgba(47,103,232,.12),transparent 60%),radial-gradient(700px 360px at 0 0,rgba(182,138,43,.10),transparent 60%),#f5f7fc!important;color:#2d4068!important}
+.ae-tool-page .ae-tool-brand{color:#0c2252!important;font-family:"Iowan Old Style",Palatino,Georgia,serif}
+.ae-tool-page .ae-tool-brand span{color:#b68a2b!important}
+.ae-tool-page .ae-tool-top{border-bottom-color:#dbe3f0!important}
+.ae-tool-page .ae-tool-eyebrow{color:#b68a2b!important}
+.ae-tool-page .ae-tool-hero h1{font-family:"Iowan Old Style",Palatino,Georgia,serif;color:#0c2252!important;font-weight:700}
+.ae-tool-page :is(.ae-tool-hero p,.ae-tool-card p,.ae-tool-status,.ae-tool-muted,.ae-tool-table th,.ae-tool-foot){color:#4a5f86!important}
+.ae-tool-page :is(.ae-tool-panel,.ae-tool-card){background:#fff!important;border:1px solid #dbe3f0!important;color:#2d4068!important;box-shadow:0 1px 2px rgba(11,27,58,.05),0 14px 34px -22px rgba(11,27,58,.22)}
+.ae-tool-page :is(.ae-tool-panel h2,.ae-tool-card h3){color:#0c2252!important}
+.ae-tool-page .ae-tool-form :is(input,select){background:#fff!important;color:#0b1b3a!important;border:1px solid #c8d4e8!important}
+.ae-tool-page .ae-tool-button{background:linear-gradient(180deg,#2f67e8,#1f4fc6)!important;color:#fff!important}
+.ae-tool-page :is(.ae-tool-card a,.ae-tool-foot a){color:#1f4fc6!important}
+.ae-tool-page .ae-tool-badge{background:#eef3fd!important;border-color:#dbe3f0!important;color:#2d4068!important}
+.ae-tool-page .ae-tool-table :is(th,td){border-bottom-color:#e6ecf7!important}
+.ae-tool-page .ae-tool-card .ae-tool-icon{background:#e6eefe!important;border-color:#dbe3f0!important}
+.ae-tool-page .ae-tool-status[data-kind=error]{color:#c4364a!important}.ae-tool-page .ae-tool-status[data-kind=success]{color:#0e9a68!important}

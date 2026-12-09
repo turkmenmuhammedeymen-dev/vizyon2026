@@ -1,0 +1,12 @@
+YEDEK — 2026-11-08 (büyük yenileme öncesi, main = be0b07e sonrası, PR #70 dahil)
+Bu klasör, yenileme başlamadan önceki tüm dosyaların birebir kopyasıdır. Siteye yüklenmez (.vercelignore).
+Bir dosyayı geri almak için: yedek/2026-11-08-oncesi/<dosya> dosyasını depo köküne kopyala.
+Tamamını geri almak için: bu klasördeki dosyaları depo köküne kopyala (veya git geçmişinde PR #70 sonrası commit'e dön).
+
+İKİNCİ YEDEK — yedek/2026-11-08-yenileme-oncesi/ : tasarım yenilemesi başlamadan hemen önceki (PR #71 dahil) tüm dosyalar.
+
+yedek-2-2026-11-13-tasarim-oncesi: Kurumsal tasarım yenilemesinden hemen önceki tam site (tüm izlenen dosyalar). Geri dönmek için bu klasördeki dosyaları ana dizine kopyalayın.
+
+yedek-3-2026-11-14-panel-oncesi: Panel/dashboard iç tasarım turundan hemen önceki tam site (marka katmanı ve alt sayfa açık teması dahil). Geri dönmek için bu klasördeki dosyaları ana dizine kopyalayın.
+
+yedek-4-2026-11-20-kurumsal-tasarim-oncesi : Kurumsal yeniden tasarım öncesi deponun tüm dosyalarının birebir kopyası (geri dönmek için içindekileri üst dizine kopyalayın).

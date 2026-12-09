@@ -2,33 +2,36 @@
 <html lang="tr">
 <head>
 <!-- Security check runs asynchronously; keep the app visible during outages. -->
-    <meta charset="UTF-8">
-    <meta name="theme-color" content="#0b1020">
+    <meta charset="UTF-8"><meta name="description" content="AETHRION: yapay zekâ asistanı, üretim araçları, geliştirici platformu ve takım çalışma alanı tek yerde."><link rel="canonical" href="https://www.aethrion.dev/">
+    <meta name="theme-color" content="#f5f7fc">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <link rel="alternate icon" href="./favicon.svg">
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AETHRION · An EMSYLLIS project">
     <meta property="og:title" content="AETHRION — Intelligence Without Limits">
     <meta property="og:description" content="AETHRION AI ecosystem: AI tools, developer platform, teams, creation tools and more. Availability depends on enabled integrations.">
-    <meta property="og:url" content="https://vizyon2026.vercel.app/">
-    <meta property="og:image" content="https://vizyon2026.vercel.app/logo.svg">
+    <meta property="og:url" content="https://www.aethrion.dev/">
+    <meta property="og:image" content="https://www.aethrion.dev/logo.svg">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="AETHRION — Intelligence Without Limits">
     <meta name="twitter:description" content="AI, creation and developer tools in one ecosystem.">
-    <meta name="twitter:image" content="https://vizyon2026.vercel.app/logo.svg">
+    <meta name="twitter:image" content="https://www.aethrion.dev/logo.svg">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AETHRION — Intelligence Without Limits</title>
 
        <!-- ============================================================ -->
 <!-- JSON-LD STRUCTURED DATA (v1.0.0)                              -->
 <!-- [AETHRION v1.0.0 — INTELLIGENCE WITHOUT LIMITS]              -->
-<!-- + 29 model (13 Ollama + 7 NVIDIA NIM + 8 Bulut API)          -->
-<!-- + İş İlanları Mağazası (A27 Puan maaş, ILN-2026-00001)       -->
+<!-- + çoklu model (13 Ollama + 7 NVIDIA NIM + 8 Bulut API)          -->
+<!-- + İş İlanları Mağazası (AETHRION Puan maaş, ILN-2026-00001)       -->
 <!-- + 9 Kategori + 80+ özellik                                   -->
 <!-- + Aethrion Al (4 mod) + Aethrion Coach + Aethrion Academy    -->
-<!-- + A27 API Anahtarı + Moderatör/Tasarımcı Rütbesi             -->
+<!-- + AETHRION API Anahtarı + Moderatör/Tasarımcı Rütbesi             -->
 <!-- + Video Editör + Video Stüdyosu + 3D Studio + Logs           -->
 <!-- + Slogan: "Intelligence Without Limits."                     -->
-<!-- + Logo: https://vizyon2026.vercel.app/logo.svg (DİNAMİK)     -->
+<!-- + Logo: https://www.aethrion.dev/logo.svg (DİNAMİK)     -->
 <!-- ============================================================ -->
 <script type="application/ld+json">
 {
@@ -36,17 +39,30 @@
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://vizyon2026.vercel.app/#organization",
+      "@id": "https://emsyllis.tech/#organization",
+      "name": "EMSYLLIS",
+      "alternateName": "EMSYLLIS Group",
+      "url": "https://emsyllis.tech/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://emsyllis.tech/assets/brand-mark.svg"
+      },
+      "email": "emsyllis.contact@gmail.com",
+      "description": "Independent technology and innovation umbrella brand for a portfolio of software, artificial intelligence, digital trust and emerging-technology projects."
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://www.aethrion.dev/#organization",
       "name": "AETHRION",
       "alternateName": [
         "AETHRION AI",
-        "A27"
+        "AETHRION"
       ],
-      "url": "https://vizyon2026.vercel.app/",
+      "url": "https://www.aethrion.dev/",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://vizyon2026.vercel.app/logo.svg",
-        "contentUrl": "https://vizyon2026.vercel.app/logo.svg",
+        "url": "https://www.aethrion.dev/logo.svg",
+        "contentUrl": "https://www.aethrion.dev/logo.svg",
         "caption": "AETHRION — Intelligence Without Limits."
       },
       "description": "AETHRION is a web-based AI and productivity ecosystem with enabled AI-provider integrations, creative tools, developer utilities, collaboration features and learning resources. Availability depends on current deployment and third-party services.",
@@ -71,12 +87,15 @@
         "es-ES",
         "ru-RU",
         "fr-FR"
-      ]
+      ],
+      "parentOrganization": {
+        "@id": "https://emsyllis.tech/#organization"
+      }
     },
     {
       "@type": "WebSite",
-      "@id": "https://vizyon2026.vercel.app/#website",
-      "url": "https://vizyon2026.vercel.app/",
+      "@id": "https://www.aethrion.dev/#website",
+      "url": "https://www.aethrion.dev/",
       "name": "AETHRION",
       "alternateName": "AETHRION AI",
       "inLanguage": [
@@ -84,42 +103,42 @@
         "en-US"
       ],
       "publisher": {
-        "@id": "https://vizyon2026.vercel.app/#organization"
+        "@id": "https://www.aethrion.dev/#organization"
       }
     },
     {
       "@type": "WebPage",
-      "@id": "https://vizyon2026.vercel.app/#webpage",
-      "url": "https://vizyon2026.vercel.app/",
+      "@id": "https://www.aethrion.dev/#webpage",
+      "url": "https://www.aethrion.dev/",
       "name": "AETHRION — Intelligence Without Limits",
       "description": "AETHRION brings enabled AI assistance, voice and file workflows, 3D and video creation tools, developer utilities, team collaboration and productivity features into a browser-based ecosystem.",
       "isPartOf": {
-        "@id": "https://vizyon2026.vercel.app/#website"
+        "@id": "https://www.aethrion.dev/#website"
       },
       "about": {
-        "@id": "https://vizyon2026.vercel.app/#app"
+        "@id": "https://www.aethrion.dev/#app"
       },
       "mainEntity": {
-        "@id": "https://vizyon2026.vercel.app/#app"
+        "@id": "https://www.aethrion.dev/#app"
       },
       "inLanguage": "tr-TR",
-      "dateModified": "2026-10-23"
+      "dateModified": "2026-11-16"
     },
     {
       "@type": "SoftwareApplication",
-      "@id": "https://vizyon2026.vercel.app/#app",
+      "@id": "https://www.aethrion.dev/#app",
       "name": "AETHRION AI",
       "alternateName": [
         "AETHRION",
-        "A27"
+        "AETHRION"
       ],
-      "url": "https://vizyon2026.vercel.app/",
+      "url": "https://www.aethrion.dev/",
       "applicationCategory": "BusinessApplication",
       "applicationSubCategory": "AI assistant, developer and productivity platform",
       "operatingSystem": "Modern web browser",
       "description": "A browser-based AI and productivity ecosystem. Integrations and feature availability depend on deployed configuration and third-party service status.",
       "publisher": {
-        "@id": "https://vizyon2026.vercel.app/#organization"
+        "@id": "https://www.aethrion.dev/#organization"
       },
       "featureList": [
         "AI assistant with configurable provider integrations and multiple interaction modes, where enabled",
@@ -127,14 +146,21 @@
         "File analysis and presentation workflows, where enabled",
         "3D Studio and creative design tools",
         "Video Studio and video editing workflows, where enabled",
-        "A27 developer platform and API key management",
+        "AETHRION developer platform and API key management",
         "Team collaboration with role and audit-related tools, where enabled",
         "Privacy-aware diagnostics and log redaction",
         "AETHRION Academy and learning resources",
         "Job listings and productivity workflows",
-        "Account registration, sign-in and account verification"
+        "Account registration, sign-in and account verification",
+        "Announcements with unread badges on the home screen",
+        "Multiple concurrent polls, voting and past poll results",
+        "Two-factor authentication (TOTP) with one-time backup codes",
+        "Active session and device list with remote sign-out",
+        "Role-based home screen shortcuts for members, admins and founders",
+        "Desktop agent with windowed voice assistant (Python package available)",
+        "Whole-site language switcher with 100+ languages and right-to-left support (Arabic, Hebrew, Persian, Urdu)"
       ],
-      "dateModified": "2026-10-23"
+      "dateModified": "2026-11-10"
     }
   ]
 }
@@ -143,11 +169,11 @@
 
 <!-- ========== HARİCİ KÜTÜPHANELER ========== -->
 <!-- Three.js ve eklentileri (importmap KALDIRILDI, klasik script kullanıldı) -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/parse@6.0.0/dist/parse.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" integrity="sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js" integrity="sha384-rGtaymDtw9nk80MOKrYMkPbGnrELAWx6L/Lxn7kG4sc4+09Aa1xll+AwI+/ZKGSz" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/parse@6.0.0/dist/parse.min.js" integrity="sha384-OIFp++9hVDbJFLN7vtvgHRhntKNr7IDXUcbHVJjmxxy6ySYZiw/SeA3XOfORmxMN" crossorigin="anonymous"></script>
 
 
 <!-- ========== GOOGLE IDENTITY SERVICES SDK (v7.10.1 YENİ) ========== -->
@@ -164,7 +190,7 @@
 <!-- ========== FACEBOOK SDK SONU ========== -->
 
 <!-- Font Awesome -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
 <!-- Google Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Syne:wght@400;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
 
@@ -193,13 +219,13 @@
 <!-- CSS-2: FEATURES, AI SHOWCASE, TECH STACK, PRICING, FOOTER   -->
 <!-- [AETHRION v1.0.0 — GLOBAL LUXURY EDITION]                    -->
 <!-- 🆕 KÖKTEN YENİDEN TASARIM                                   -->
-<!-- + EDITOR PREVIEW → Aethrion ai_core_v1.py + 29 model         -->
+<!-- + EDITOR PREVIEW → Aethrion ai_core_v1.py + çoklu model         -->
 <!-- + FEATURES grid → Luxury gold/platinum hover glow            -->
-<!-- + FEATURES → Aethrion Al / A27 API / Models / Coach / 3D    -->
+<!-- + FEATURES → Aethrion Al / AETHRION API / Models / Coach / 3D    -->
 <!-- + FEATURES → Aethrion Academy / Community / Projects         -->
-<!-- + FEATURES → A27 API key + Aethrion Coach + Moderator        -->
-<!-- + AI SHOWCASE → 29 model (13 Ollama + 7 NIM + 8 Bulut API)   -->
-<!-- + 29 MODEL SHOWCASE grid (full)                              -->
+<!-- + FEATURES → AETHRION API key + Aethrion Coach + Moderator        -->
+<!-- + AI SHOWCASE → çoklu model (13 Ollama + 7 NIM + 8 Bulut API)   -->
+<!-- + 28 MODEL SHOWCASE grid (full)                              -->
 <!-- + TECH STACK → Neon luxury orbit hover                       -->
 <!-- + PRICING → Featured kart luxury gold                        -->
 <!-- + Moderator info card + NVIDIA NIM info card                 -->
@@ -215,10 +241,10 @@
 <!-- + Dashboard kartları → Luxury cam + gold glow                -->
 <!-- + Modallar → AETHRION gradient border + Z-index Fix          -->
 <!-- + AI Widget → Quantum gold aurora efekti                     -->
-<!-- + 29 model göstergesi dashboard'da                           -->
+<!-- + çoklu model göstergesi dashboard'da                           -->
 <!-- + NVIDIA NIM rozetleri                                       -->
 <!-- + aethrion-al-trigger-dash (Eski vizyon-al-trigger-dash)     -->
-<!-- + A27 Rebranding (Eski A27)                                  -->
+<!-- + AETHRION Rebranding (Eski AETHRION)                                  -->
 <!-- + 🆕 JARVIS TAM EKRAN MODAL (Sesli Al evrimi)                -->
 <!-- + 🆕 JARVIS ENERJİ KÜRESİ (HAL 9000 tarzı)                   -->
 <!-- + 🆕 JARVIS RADAR DALGALARI                                  -->
@@ -228,16 +254,16 @@
 
 
 <!-- ============================================================ -->
-<!-- CSS-3/B: TAKIM SAYFASI + LOGS + A27 API + AETHRION KOÇ      -->
+<!-- CSS-3/B: TAKIM SAYFASI + LOGS + AETHRION API + AETHRION KOÇ      -->
 <!--          + VİDEO STÜDYO + MODERATÖR + AETHRION AL EK        -->
 <!-- [AETHRION v1.0.0 — GLOBAL LUXURY EDITION]                    -->
 <!-- 🆕 KÖKTEN YENİDEN TASARIM                                   -->
 <!-- + Takım sayfası → Luxury cam + gold aurora                   -->
 <!-- + Logs paneli → Quantum gold neon                            -->
-<!-- + A27 API → Altın luxury tema                                -->
+<!-- + AETHRION API → Altın luxury tema                                -->
 <!-- + Aethrion Koç paneli → Samimi gold tema                     -->
 <!-- + Video Studio → Modern luxury editor                        -->
-<!-- + A27 API Guide → Altın luxury rehber                        -->
+<!-- + AETHRION API Guide → Altın luxury rehber                        -->
 <!-- + Voice chat fullscreen → Gold aurora                        -->
 <!-- + Yorumlar → Luxury kartlar                                  -->
 <!-- + Aethrion Al panel ek CSS (vz- → aa-)                       -->
@@ -247,7 +273,7 @@
 
 <!-- ============================================================ -->
 <!-- CSS-3/C: İŞ İLANLARI + 9 KATEGORİ + VİDEO EDITOR +          -->
-<!--          A27 KEY REVEAL + 29 MODEL SHOWCASE                 -->
+<!--          AETHRION KEY REVEAL + 28 MODEL SHOWCASE                 -->
 <!-- [AETHRION v1.0.0 — GLOBAL LUXURY EDITION]                    -->
 <!-- 🆕 KÖKTEN YENİDEN TASARIM                                   -->
 <!-- + İş İlanları Mağazası (tam sistem) - Gold luxury            -->
@@ -255,9 +281,9 @@
 <!-- + İlan numarası badge + kabul et butonu                     -->
 <!-- + 9 kategori kartları + section                              -->
 <!-- + Video Editor (timeline + trim + overlay)                   -->
-<!-- + A27 Quick Create Modal (AETHRION AI → Aethrion Al)          -->
-<!-- + A27 Key reveal (tek seferlik)                              -->
-<!-- + 29 model showcase + NVIDIA NIM kartları                    -->
+<!-- + AETHRION Quick Create Modal (AETHRION AI → Aethrion Al)          -->
+<!-- + AETHRION Key reveal (tek seferlik)                              -->
+<!-- + çoklu model showcase + NVIDIA NIM kartları                    -->
 <!-- + Nova effect (bazı kartlarda)                               -->
 <!-- + Responsive genişletildi                                    -->
 <!-- ============================================================ -->
@@ -276,19 +302,19 @@
 <!-- + Ebeveyn panel → gold neon                                 -->
 <!-- + Konfeti/Level up → AETHRION luxury                        -->
 <!-- + Uzay modu → derin kuantum                                 -->
-<!-- + A27 API Modal luxury stilleri                             -->
+<!-- + AETHRION API Modal luxury stilleri                             -->
 <!-- + Statik yorum listesi (dashboard)                          -->
 <!-- + Yorum aksiyon butonları                                   -->
 <!-- + Moderatör ek stilleri                                     -->
 <!-- + Aethrion Al ek CSS                                        -->
 <!-- + Logs Panel stilleri                                       -->
 <!-- + Video Studio stilleri                                     -->
-<!-- + A27 API Rehber stilleri                                   -->
+<!-- + AETHRION API Rehber stilleri                                   -->
 <!-- + Sesli Sohbet Dashboard stilleri                           -->
 <!-- + İş İlanları ek stilleri                                   -->
 <!-- + 9 Kategori ek stilleri                                    -->
 <!-- + AI Kişisel Asistan kartı                                  -->
-<!-- + 29 Model showcase extra                                   -->
+<!-- + Çoklu Model showcase extra                                   -->
 <!-- + Tüm responsive kurallar genişletildi                      -->
 <!-- ============================================================ -->
 
@@ -315,10 +341,51 @@
 
     <script defer src="./aethrion-schema.js?v=20261028-restore1"></script>
 <link rel="stylesheet" href="./aethrion-corporate-polish.css?v=20261029-runtimefix1">
-<link rel="stylesheet" href="./aethrion-jarvis.css?v=20261104-jarvis-boot1">
+<link rel="stylesheet" href="./aethrion-jarvis.css?v=20261108-memory1">
+<style>
+/* AETHRION official video guide */
+.ae-video-shell{padding:16px;border:1px solid rgba(232,197,85,.27);border-radius:26px;background:linear-gradient(135deg,rgba(20,20,31,.98),rgba(7,8,17,.98));box-shadow:0 28px 90px rgba(0,0,0,.42),0 0 70px rgba(139,107,255,.10)}
+.ae-video-frame{overflow:hidden;border-radius:17px;border:1px solid rgba(255,255,255,.13);background:#05070d;aspect-ratio:16/9}
+.ae-video-frame video{display:block;width:100%;height:100%;object-fit:contain;background:#05070d}
+.ae-video-meta{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 6px 4px;color:#f3f2f8}
+.ae-video-meta h3{font:700 clamp(18px,2vw,24px) var(--font-display,Syne,sans-serif);margin:7px 0 3px}
+.ae-video-meta p{margin:0;color:var(--text3,#a4a4b8);font-size:13px}
+.ae-video-open{flex-shrink:0;padding:11px 15px;border:1px solid rgba(232,197,85,.4);border-radius:12px;color:#f3d77f;text-decoration:none;font-size:12px;font-weight:700}
+.ae-video-open:hover{background:rgba(232,197,85,.1)}
+@media(max-width:650px){.ae-video-shell{padding:9px;border-radius:18px}.ae-video-meta{align-items:flex-start;flex-direction:column;padding:14px 5px 5px}.ae-video-open{width:100%;text-align:center}}
 
+/* Cinematic AETHRION splash video */
+#splashScreen.ae-video-splash{position:fixed!important;inset:0!important;z-index:999999!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:0!important;background:#03040a!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+#splashScreen.ae-video-splash .ae-splash-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#03040a}
+#splashScreen.ae-video-splash .ae-splash-video-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,4,10,.12),transparent 48%,rgba(3,4,10,.36));pointer-events:none}
+#splashScreen.ae-video-splash .ae-splash-brand{position:absolute;top:clamp(20px,5vh,54px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;color:#f7f4e9;text-align:center;text-shadow:0 2px 24px #000;pointer-events:none}
+#splashScreen.ae-video-splash .ae-splash-brand span{font:800 clamp(19px,3vw,30px) Syne,Inter,sans-serif;letter-spacing:.22em}
+#splashScreen.ae-video-splash .ae-splash-brand small{font:600 9px Inter,sans-serif;letter-spacing:.24em;color:#e8c555}
+#splashScreen.ae-video-splash .ae-splash-start{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:15px 24px;border:1px solid rgba(232,197,85,.7);border-radius:999px;background:rgba(7,9,17,.88);color:#f8e6a5;font:700 14px Inter,sans-serif;box-shadow:0 12px 50px #0008;cursor:pointer}
+#splashScreen.ae-video-splash .ae-splash-loading{position:absolute;left:50%;bottom:clamp(24px,7vh,64px);width:min(460px,calc(100% - 44px));padding:16px 18px;border:1px solid rgba(232,197,85,.28);border-radius:16px;background:rgba(5,7,14,.84);backdrop-filter:blur(16px);color:#f4f1e8;box-shadow:0 14px 55px #0008}
+#splashScreen.ae-video-splash .ae-splash-loading-head,#splashScreen.ae-video-splash .ae-splash-loading-foot{display:flex;justify-content:space-between;gap:12px;font:700 10px Inter,sans-serif;letter-spacing:.13em}
+#splashScreen.ae-video-splash .ae-splash-loading-head{margin-bottom:10px;color:#e8c555}
+#splashScreen.ae-video-splash .ae-splash-loading-head span:last-child{font-variant-numeric:tabular-nums}
+#splashScreen.ae-video-splash .ae-splash-loading-track{height:5px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.14)}
+#splashScreen.ae-video-splash .ae-splash-loading-track div{width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9b7cff,#e8c555,#fff0b0);box-shadow:0 0 18px #e8c555;transition:width .04s linear}
+#splashScreen.ae-video-splash .ae-splash-loading-foot{margin-top:9px;color:#aeb4c4;font-size:9px}
+#splashScreen.ae-video-splash .ae-splash-audio-note{position:absolute;left:50%;top:calc(50% + 74px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:11px 16px;border:1px solid rgba(232,197,85,.4);border-radius:999px;background:rgba(5,7,14,.88);text-align:center;color:#f4e7b4;font:600 12px Inter,sans-serif;box-shadow:0 8px 30px #0008;pointer-events:none}
+@media(max-width:600px){#splashScreen.ae-video-splash .ae-splash-video{object-fit:contain}#splashScreen.ae-video-splash .ae-splash-brand{top:20px}#splashScreen.ae-video-splash .ae-splash-loading{bottom:22px}}
+</style>
+    <script src="/aethrion-schema.js" defer></script>
+<link rel="stylesheet" href="./aethrion-corporate-suite.css?v=20261123-cs1">
 
-    
+<link rel="stylesheet" href="./aethrion-panels-v8.css?v=20261109-p1">
+<link rel="stylesheet" href="./emsyllis-hub.css">
+<link rel="stylesheet" href="./aethrion-corporate-final.css?v=20261113-cf2">
+<link rel="stylesheet" href="./aethrion-brand.css?v=20261114-br2">
+<link rel="stylesheet" href="./aethrion-panels-light.css?v=20261116-pl6">
+<link rel="stylesheet" href="./aethrion-theme.css?v=20261119-r3">
+<link rel="stylesheet" href="./aethrion-premium.css?v=20261121-p13">
+<link rel="stylesheet" href="./aethrion-experience-refresh.css?v=20261201-r2">
+<link rel="stylesheet" href="./aethrion-future-v3.css?v=20261201-v3">
+<link rel="stylesheet" href="./aethrion-omni-identity-v2.css?v=20261201-v2">
+<link rel="stylesheet" href="./aethrion-nexus.css?v=20261202-nx2">
 </head>
 <body>
 
@@ -340,11 +407,11 @@
 <!-- ============================================================ -->
 <!-- HTML-1: LEGAL + SIDEBAR + NAVBAR + SPLASH + HERO + ECOSYSTEM -->
 <!--         + EDITOR + FEATURES + 9 KATEGORİ + AI SHOWCASE        -->
-<!--         + A27 API + ANKET + DUYURU + TECH + PRICING          -->
+<!--         + AETHRION API + ANKET + DUYURU + TECH + PRICING          -->
 <!--         + YORUMLAR + KURUCU + BLOG + REFERRAL + FOOTER       -->
 <!-- [AETHRION v1.0.0 — INTELLIGENCE WITHOUT LIMITS]              -->
 <!-- + Marka: AETHRION → AETHRION                              -->
-<!-- + Ürün: A27 → A27 (teknoloji nesli)                          -->
+<!-- + Ürün: AETHRION → AETHRION (teknoloji nesli)                          -->
 <!-- + Slogan: "Intelligence Without Limits."                     -->
 <!-- + 10 Ürün Ekosistemi kartı                                   -->
 <!-- + Yeni minimalist AETHRION monogram logo (A + orb)           -->
@@ -360,9 +427,9 @@
 <!-- ===== 🆕 [EMİR GÜNCELLEMESİ] HEAD NOTU =================== -->
 <!-- ⚠️ ÖNEMLİ: Head bölümündeki JSON-LD'de "logo.svg" → "logo.svg" -->
 <!-- olarak değiştirin. Şu satırlar etkilenir:                    -->
-<!--   • "@id": "https://vizyon2026.vercel.app/#logo"             -->
-<!--   • "url": "https://vizyon2026.vercel.app/logo.svg"          -->
-<!--   • "contentUrl": "https://vizyon2026.vercel.app/logo.svg"   -->
+<!--   • "@id": "https://www.aethrion.dev/#logo"             -->
+<!--   • "url": "https://www.aethrion.dev/logo.svg"          -->
+<!--   • "contentUrl": "https://www.aethrion.dev/logo.svg"   -->
 <!--   • "encodingFormat": "image/png"                            -->
 <!--   • "caption" ve "ImageObject" içindeki tüm logo.svg         -->
 <!-- ============================================================ -->
@@ -484,9 +551,10 @@
             <li><a onclick="document.getElementById('ecosystem').scrollIntoView({behavior:'smooth'})">Ekosistem</a></li>
             <li><a onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})">Kategoriler</a></li>
             <li><a onclick="document.getElementById('ai').scrollIntoView({behavior:'smooth'})">Modeller</a></li>
-            <li><a onclick="document.getElementById('A27 API').scrollIntoView({behavior:'smooth'})">AETHRION API</a></li>
+            <li><a onclick="document.getElementById('aethrion-api').scrollIntoView({behavior:'smooth'})">AETHRION API</a></li>
             <li><a onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Fiyatlar</a></li>
-            <li><a href="./bana-ogret.html">📖 Bana Öğret</a></li>
+            <li><a href="./bana-ogret.html#video-rehberi">📖 Bana Öğret</a></li>
+            <li><a href="./apps.html">Uygulama Merkezi</a></li>
         </ul>
         <div class="button-group">
             <button class="koc-assistant-btn" onclick="openKocPanel()" title="AETHRION Coach">
@@ -532,15 +600,6 @@
 
             <span id="queryLimitBadge" class="query-limit-badge" style="display:none;">🔋 25 sorgu kaldı</span>
 
-            <div class="language-selector" style="display:inline-block; margin-left:10px;">
-                <select id="languageSelect" onchange="window.changeLanguage(this.value)" style="background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:20px; padding:5px 10px;">
-                    <option value="tr">🇹🇷 Türkçe</option>
-                    <option value="en">🇬🇧 English</option>
-                    <option value="es">🇪🇸 Español</option>
-                    <option value="ru">🇷🇺 Русский</option>
-                    <option value="fr">🇫🇷 Français</option>
-                </select>
-            </div>
             <button class="theme-toggle-btn" onclick="toggleTheme()" title="Tema Değiştir">🌙</button>
             <span style="font-size:24px; line-height:1; margin-left:4px;">🇹🇷</span>
         </div>
@@ -600,10 +659,10 @@
             <div class="vizyon-al-chat" id="vzChat">
                 <div class="vz-msg bot">
                     <div class="vz-role">✨ AETHRION AGENTS</div>
-                    Merhaba! Ben AETHRION Agents. <strong style="color:var(--nvidia);">29 farklı yapay zeka modeliyle</strong> (13 Ollama + 7 NVIDIA NIM + 8 Bulut API) çalışıyorum. Ekranını okuyabilir,
+                    Merhaba! Ben AETHRION Agents. <strong style="color:var(--nvidia);">çoklu yapay zeka modeliyle</strong> (13 Ollama + 7 NVIDIA NIM + 8 Bulut API) çalışıyorum. Ekranını okuyabilir,
                     internette gezebilir, kod üretebilir ve site hakkında her şeyi söyleyebilirim.<br><br>
                     Mod seçimini üstteki butonlardan yapabilirsin. Sorunu yaz ya da 🎤 butonuyla sesli sor!<br><br>
-                    💡 Bana <strong>"A27 API anahtarı oluştur"</strong> dersen, senin için özel bir API anahtarı oluşturabilirim.
+                    💡 Bana <strong>"AETHRION API anahtarı oluştur"</strong> dersen, senin için özel bir API anahtarı oluşturabilirim.
                 </div>
             </div>
 
@@ -621,7 +680,7 @@
             <div class="aethrion-model-picker" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid rgba(232,197,85,.16);background:rgba(8,10,18,.88);">
                 <label for="aethrionModelSelect" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#e8c555;white-space:nowrap;">YANIT MODELİ</label>
                 <select id="aethrionModelSelect" aria-label="AETHRION yanıt modeli" style="min-width:220px;max-width:100%;flex:1;padding:9px 12px;border:1px solid rgba(232,197,85,.3);border-radius:10px;background:#111522;color:#f5f6fa;font:inherit;font-size:12px;">
-                    <option value="auto">Otomatik — Ollama → NVIDIA NIM → Bulut API (28 harici model)</option>
+                    <option value="auto">Otomatik — etkin sağlayıcı rotaları (28 harici rota; pilot hariç)</option>
                     <option value="aethrion-llm">AETHRION-LLM — kendi modelimiz (pilot)</option>
                     <optgroup label="Ollama modelleri (13)">
                         <option value="ollama:granite3.3:2b">Granite 3.3 · 2B</option>
@@ -698,51 +757,22 @@
     <!-- + Shimmer (conic-gradient parlayan)                          -->
     <!-- + %100 olunca otomatik ana ekrana geçiş                      -->
     <!-- ============================================================ -->
-    <div class="splash-screen" id="splashScreen">
-        <div class="splash-particles" id="splashParticles"></div>
-
-        <div class="splash-logo" style="position: relative;">
-            <span class="splash-logo-shimmer"></span>
-            <span class="splash-logo-outer-ring"></span>
-            <span class="splash-logo-inner-ring"></span>
-            <img
-                src="./aethrion-mark.svg"
-                alt="AETHRION symbol"
-                draggable="false"
-                onerror="this.onerror=null;this.src='./logo.svg'"
-            >
+    <div class="splash-screen ae-video-splash" id="splashScreen" data-video-splash="true" aria-label="AETHRION açılış videosu">
+        <video id="splashIntroVideo" class="ae-splash-video" autoplay playsinline preload="auto" aria-label="AETHRION sinematik açılış videosu">
+            <source src="https://resource2.heygen.ai/videos/4f032b455b6242598697ec916ed04dd0/4f032b455b6242598697ec916ed04dd0/01a1b6ae-0f87-761d-88df-db8bf7e8d0c9.mp4" type="video/mp4">
+        </video>
+        <div class="ae-splash-video-shade" aria-hidden="true"></div>
+        <div class="ae-splash-brand" aria-hidden="true">
+            <span>AETHRION</span>
+            <small>INTELLIGENCE WITHOUT LIMITS.</small>
         </div>
-
-        <div class="splash-title">AETHRION</div>
-
-        <div class="splash-sub">
-            <em>Intelligence Without Limits.</em>
+        
+        <div class="ae-splash-loading" id="splashLoading" hidden>
+            <div class="ae-splash-loading-head"><span>AETHRION CORE</span><span id="splashPercent">0%</span></div>
+            <div class="ae-splash-loading-track"><div id="splashProgressBar"></div></div>
+            <div class="ae-splash-loading-foot">ÇALIŞMA ALANI HAZIRLANIYOR</div>
         </div>
-
-        <div class="splash-status" id="splashStatus">
-            <span class="splash-status-dot"></span>
-            AETHRION ARAYÜZÜ HAZIRLANIYOR
-        </div>
-
-        <div class="splash-progress-wrap">
-            <div class="splash-progress-head">
-                <span>AETHRION CORE v1</span>
-                <span id="splashStage">BAŞLATILIYOR</span>
-            </div>
-            <div class="splash-progress">
-                <div class="splash-progress-bar" id="splashProgressBar"></div>
-            </div>
-            <div class="splash-progress-info">
-                <span>YÜKLENİYOR</span>
-                <span class="splash-percent" id="splashPercent">0%</span>
-            </div>
-        </div>
-
-        <div class="splash-ready" id="splashReady">
-            AETHRION EKOSİSTEMİ HAZIRLANIYOR
-        </div>
-
-        <div class="splash-version">v1.0.0</div>
+        <p class="ae-splash-audio-note" id="splashAudioNote" hidden>Sesli oynatma tarayıcı tarafından engellendiyse ekrana dokunun.</p>
     </div>
 
     <!-- ===== HERO ===== -->
@@ -755,19 +785,19 @@
                     <span class="line2">Intelligence Without Limits.</span>
                     <span class="line3">THINK CLEARLY. BUILD CONFIDENTLY. CREATE MORE.</span>
                 </h1>
-                <p class="hero-sub">Yapay zekâ araçlarını, üretim alanlarını ve geliştirici kaynaklarını tek bir deneyimde keşfedin. Model seçenekleri, AETHRION Coach, A27 API ve 3D Studio ile fikirlerinizi düzenli bir çalışma akışına dönüştürün.</p>
+                <p class="hero-sub">Yapay zekâ araçlarını, üretim alanlarını ve geliştirici kaynaklarını tek bir deneyimde keşfedin. Model seçenekleri, AETHRION Coach, AETHRION API ve 3D Studio ile fikirlerinizi düzenli bir çalışma akışına dönüştürün.</p>
                 <div class="hero-actions">
                     <button class="btn-primary" type="button" onclick="openFullAIPanel()">✦ AETHRION AI'ı Aç</button>
                     <button class="btn-secondary download-hero-btn" type="button" onclick="showDownloadOptions()" aria-label="AETHRION uygulamasını indir">↓ Uygulamayı İndir</button>
                     <button class="btn-secondary" type="button" onclick="openKocPanel()">AETHRION Coach</button>
                     <a class="btn-secondary" href="./aethrion-assistant.html">Agents Alanı ↗</a>
                     <a class="btn-secondary" href="./3d-studio.html">3D Studio</a>
-                    <a class="btn-secondary" href="./api.html">A27 API Belgeleri</a>
-                    <a class="btn-secondary" href="./bana-ogret.html">Bana Öğret</a>
+                    <a class="btn-secondary" href="./api.html">AETHRION API Belgeleri</a>
+                    <a class="btn-secondary" href="./bana-ogret.html#video-rehberi">Bana Öğret</a>
                 </div>
                 <div class="stats-bar" aria-label="Ekosistem bileşenleri">
-                    <div class="stat-item"><span class="stat-num">29</span><div class="stat-label">Tanımlı model seçeneği</div></div>
-                    <div class="stat-item"><span class="stat-num">A27</span><div class="stat-label">Geliştirici API katmanı</div></div>
+                    <div class="stat-item"><span class="stat-num">11</span><div class="stat-label">AETHRION’un kendi modeli · çok yakında</div></div>
+                    <div class="stat-item"><span class="stat-num">AETHRION</span><div class="stat-label">Geliştirici API katmanı</div></div>
                     <div class="stat-item"><span class="stat-num">3D</span><div class="stat-label">Yaratıcı üretim araçları</div></div>
                 </div>
                 <div class="hero-secondary"><span>Başlangıç için:</span><a href="#ecosystem">Ekosistemi keşfet</a><span>·</span><a href="#features">Özelliklere göz at</a><span>·</span><a href="./kullanici-sozlesmesi.html">Kullanım koşulları</a></div>
@@ -780,7 +810,7 @@
                 </div>
                 <div class="hero-visual-grid">
                     <div class="hero-visual-card"><div class="hero-visual-card-top"><span class="hero-visual-icon">✦</span><span class="hero-visual-index">01 / AI</span></div><strong>AETHRION AI</strong><small>Sohbet, analiz ve çoklu model iş akışları</small></div>
-                    <div class="hero-visual-card"><div class="hero-visual-card-top"><span class="hero-visual-icon">⌘</span><span class="hero-visual-index">02 / API</span></div><strong>A27 API</strong><small>Geliştirici belgeleri ve erişim araçları</small></div>
+                    <div class="hero-visual-card"><div class="hero-visual-card-top"><span class="hero-visual-icon">⌘</span><span class="hero-visual-index">02 / API</span></div><strong>AETHRION API</strong><small>Geliştirici belgeleri ve erişim araçları</small></div>
                     <div class="hero-visual-card"><div class="hero-visual-card-top"><span class="hero-visual-icon">◇</span><span class="hero-visual-index">03 / CREATE</span></div><strong>3D Studio</strong><small>Üç boyutlu tasarım ve yaratıcı üretim</small></div>
                     <div class="hero-visual-card"><div class="hero-visual-card-top"><span class="hero-visual-icon">◎</span><span class="hero-visual-index">04 / GUIDE</span></div><strong>AETHRION Coach</strong><small>Planlama ve kişisel çalışma desteği</small></div>
                 </div>
@@ -802,22 +832,22 @@
             <a class="feature-card" href="./aethrion-ai.html" style="text-decoration:none; color:inherit; display:block; border-left:3px solid var(--accent);">
                 <div class="feature-icon" style="border-color:var(--accent); color:var(--accent);">🧠</div>
                 <div class="feature-title">AETHRION AI</div>
-                <p class="feature-desc">29 model tek çatı altında. Kod, analiz, sohbet, web arama, dosya işleme. <strong style="color:var(--accent);">Intelligence Without Limits.</strong></p>
+                <p class="feature-desc">Çoklu model tek çatı altında. Kod, analiz, sohbet, web arama, dosya işleme. <strong style="color:var(--accent);">Intelligence Without Limits.</strong></p>
             </a>
             <a class="feature-card" href="javascript:void(0)" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})" style="text-decoration:none; color:inherit; display:block; border-left:3px solid var(--accent2);">
                 <div class="feature-icon" style="border-color:var(--accent2); color:var(--accent2);">📚</div>
                 <div class="feature-title">AETHRION Academy</div>
-                <p class="feature-desc">Kod, 3D modelleme, veri analizi, güvenlik ve A27 API dersleri. Quiz ile puan kazan.</p>
+                <p class="feature-desc">Kod, 3D modelleme, veri analizi, güvenlik ve AETHRION API dersleri. Quiz ile puan kazan.</p>
             </a>
-            <a class="feature-card" href="javascript:void(0)" onclick="document.getElementById('A27 API').scrollIntoView({behavior:'smooth'})" style="text-decoration:none; color:inherit; display:block; border-left:3px solid var(--gold);">
+            <a class="feature-card" href="javascript:void(0)" onclick="document.getElementById('aethrion-api').scrollIntoView({behavior:'smooth'})" style="text-decoration:none; color:inherit; display:block; border-left:3px solid var(--gold);">
                 <div class="feature-icon" style="border-color:var(--gold); color:var(--gold);">🔑</div>
                 <div class="feature-title">AETHRION API</div>
-                <p class="feature-desc">Kendi uygulamalarında 29 modelin gücünü kullan. A27 anahtar limitleri: 2 / 20 / 100 / sınırsız.</p>
+                <p class="feature-desc">Kendi uygulamalarında çoklu modelin gücünü kullan. AETHRION anahtar limitleri: 2 / 20 / 100 / sınırsız.</p>
             </a>
             <a class="feature-card" href="javascript:void(0)" onclick="openKocPanel()" style="text-decoration:none; color:inherit; display:block; border-left:3px solid var(--quantum);">
                 <div class="feature-icon" style="border-color:var(--quantum); color:var(--quantum);">🧭</div>
                 <div class="feature-title">AETHRION Coach</div>
-                <p class="feature-desc">Samimi, yol gösteren, psikolojik destek veren AI koç. 29 model birleşik gücüyle.</p>
+                <p class="feature-desc">Samimi, yol gösteren, psikolojik destek veren AI koç. Çoklu model birleşik gücüyle.</p>
             </a>
             <a class="feature-card" href="./3d-studio.html" style="text-decoration:none; color:inherit; display:block; border-left:3px solid var(--ice);">
                 <div class="feature-icon" style="border-color:var(--ice); color:var(--ice);">🧊</div>
@@ -837,12 +867,12 @@
             <a class="feature-card" href="javascript:void(0)" onclick="document.getElementById('ai').scrollIntoView({behavior:'smooth'})" style="text-decoration:none; color:inherit; display:block; border-left:3px solid var(--nvidia);">
                 <div class="feature-icon" style="border-color:var(--nvidia); color:var(--nvidia);">🟢</div>
                 <div class="feature-title">AETHRION Models</div>
-                <p class="feature-desc">13 Ollama + 7 NVIDIA NIM + 8 Bulut API + 1 AETHRION-LLM = <strong style="color:var(--nvidia);">29 model</strong> kataloğu.</p>
+                <p class="feature-desc">13 Yerli Ollama + 7 NVIDIA NIM + 8 Bulut API = <strong style="color:var(--nvidia);">çoklu model</strong> tek çatı altında.</p>
             </a>
             <a class="feature-card" href="javascript:void(0)" onclick="window.toggleTeamPage && window.toggleTeamPage()" style="text-decoration:none; color:inherit; display:block; border-left:3px solid var(--moderator);">
                 <div class="feature-icon" style="border-color:var(--moderator); color:var(--moderator);">👥</div>
                 <div class="feature-title">AETHRION Community</div>
-                <p class="feature-desc">Takım kur, üye ekle, ortak projeler, takım sohbeti, @AETHRION AI ve @vizyondestek komutları.</p>
+                <p class="feature-desc">Takım kur, üye ekle, ortak projeler, takım sohbeti, @AETHRION AI ve @aethrionsupport komutları.</p>
             </a>
             <a class="feature-card" href="javascript:void(0)" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})" style="text-decoration:none; color:inherit; display:block; border-left:3px solid var(--ember);">
                 <div class="feature-icon" style="border-color:var(--ember); color:var(--ember);">📁</div>
@@ -862,7 +892,7 @@
                 <span class="editor-filename">aethrion/ai_core_v1.py</span>
             </div>
             <div class="editor-body">
-                <div class="code-line"><span class="ln">1</span><span class="code"><span class="cm"># AETHRION AI v1.0.0 — 29 Model Süper Yapay Zeka</span></span></div>
+                <div class="code-line"><span class="ln">1</span><span class="code"><span class="cm"># AETHRION AI v1.0.0 — Çoklu Model Süper Yapay Zeka</span></span></div>
                 <div class="code-line"><span class="ln">2</span><span class="code"><span class="kw">from</span> aethrion_ai <span class="kw">import</span> <span class="fn">SuperAI</span>, <span class="fn">NvidiaNIM</span>, <span class="fn">Agents</span></span></div>
                 <div class="code-line"><span class="ln">3</span><span class="code"></span></div>
                 <div class="code-line"><span class="ln">4</span><span class="code">ai = <span class="fn">SuperAI</span>(<span class="str">"v1.0.0"</span>)</span></div>
@@ -870,10 +900,10 @@
                 <div class="code-line"><span class="ln">6</span><span class="code">ai.<span class="fn">nvidia_nim_ekle</span>(<span class="str">"llama-3.3-70b"</span>, <span class="str">"qwen2.5-coder"</span>, <span class="str">"deepseek-r1-distill"</span>, <span class="str">"gemma-2"</span>)  <span class="cm"># 7 model</span></span></div>
                 <div class="code-line"><span class="ln">7</span><span class="code">ai.<span class="fn">bulut_api_ekle</span>(<span class="str">"Groq"</span>, <span class="str">"Gemini"</span>, <span class="str">"DeepSeek"</span>, <span class="str">"GPT-4o-mini"</span>, <span class="str">"Cerebras"</span>, <span class="str">"OpenRouter"</span>, <span class="str">"Cohere"</span>, <span class="str">"DeepInfra"</span>)  <span class="cm"># 8 model</span></span></div>
                 <div class="code-line"><span class="ln">8</span><span class="code">cevap = ai.<span class="fn">kod_yaz</span>(<span class="str">"Python'da hesap makinesi"</span>)</span></div>
-                <div class="code-line"><span class="ln">9</span><span class="code">api_key = ai.<span class="fn">a27_api_olustur</span>(<span class="str">"Web Sitem"</span>, <span class="str">"1y"</span>)</span></div>
+                <div class="code-line"><span class="ln">9</span><span class="code">api_key = ai.<span class="fn">aethrion_api_olustur</span>(<span class="str">"Web Sitem"</span>, <span class="str">"1y"</span>)</span></div>
                 <div class="code-line"><span class="ln">10</span><span class="code">agents = ai.<span class="fn">agents_baslat</span>(<span class="str">"agent"</span>)  <span class="cm"># 4 mod: normal, deep, agent, developer</span></span></div>
-                <div class="code-line"><span class="ln">11</span><span class="code">is_ilani = ai.<span class="fn">is_ilani_ver</span>(<span class="str">"Web Sitesi Tasarımı"</span>, <span class="num">5000</span>)  <span class="cm"># A27 Puan</span></span></div>
-                <div class="code-line"><span class="ln">12</span><span class="code"><span class="fn">print</span>(cevap, api_key, agents)  <span class="cm"># Tam çalışan kod, A27 API, Agents ve İş İlanı!</span></span></div>
+                <div class="code-line"><span class="ln">11</span><span class="code">is_ilani = ai.<span class="fn">is_ilani_ver</span>(<span class="str">"Web Sitesi Tasarımı"</span>, <span class="num">5000</span>)  <span class="cm"># AETHRION Puan</span></span></div>
+                <div class="code-line"><span class="ln">12</span><span class="code"><span class="fn">print</span>(cevap, api_key, agents)  <span class="cm"># Tam çalışan kod, AETHRION API, Agents ve İş İlanı!</span></span></div>
             </div>
         </div>
     </div>
@@ -891,13 +921,13 @@
             <a class="feature-card vizyon-al-card" href="./aethrion-assistant.html" style="text-decoration: none; color: inherit; display: block; cursor: pointer;">
                 <div class="feature-icon" style="border-color: var(--purple); color: var(--purple);">✨</div>
                 <div class="feature-title">AETHRION Agents</div>
-                <p class="feature-desc">Sağ üstteki 3 çizgi menüye tıkla ya da "Agents" sayfasına git. 29 model tek panelde. <strong style="color:var(--accent2);">4 mod:</strong> 🧠 Derin Düşünme (internette gezer), 🕵️ Ajan (her siteye girer), 💻 Yazılımcı (en iyi kod), 🌐 Normal. Ekran okuma + sesli sohbet + dosya analiz + indirme özellikli sunum. <strong style="color:var(--gold);">A27 API key oluşturma</strong> özelliği de var.</p>
+                <p class="feature-desc">Sağ üstteki 3 çizgi menüye tıkla ya da "Agents" sayfasına git. Çoklu model tek panelde. <strong style="color:var(--accent2);">4 mod:</strong> 🧠 Derin Düşünme (internette gezer), 🕵️ Ajan (her siteye girer), 💻 Yazılımcı (en iyi kod), 🌐 Normal. Ekran okuma + sesli sohbet + dosya analiz + indirme özellikli sunum. <strong style="color:var(--gold);">AETHRION API key oluşturma</strong> özelliği de var.</p>
             </a>
 
             <div class="feature-card nvidia-card">
                 <div class="feature-icon" style="border-color: var(--nvidia); color: var(--nvidia);">🟢</div>
-                <div class="feature-title">AETHRION Models <span class="feature-badge-new">29 MODEL</span></div>
-                <p class="feature-desc"><strong style="color:var(--accent);">13 Yerli Ollama</strong> (granite3.3, qwen2.5vl, phi4-mini, gemma3, qwen3:8b, qwen3:4b, qwen2.5-coder, mistral, phi3.5, gemma2, llama3.2, qwen2.5, deepseek-r1) + <strong style="color:var(--nvidia);">7 NVIDIA NIM</strong> + <strong style="color:var(--purple);">8 Bulut API</strong> — toplam 29 model sırayla denenir.</p>
+                <div class="feature-title">AETHRION Models <span class="feature-badge-new">29 KATALOG GİRDİSİ</span></div>
+                <p class="feature-desc">13 Ollama + 7 NVIDIA NIM + 8 bulut sağlayıcı rotası + 1 AETHRION-LLM pilot modeli. Otomatik mod yalnızca yapılandırılmış etkin sağlayıcıları dener; pilot model kalite değerlendirmesine kadar otomatik yönlendirmede kullanılmaz.</p>
             </div>
 
             <div class="feature-card quantum-card">
@@ -908,7 +938,7 @@
 
             <div class="feature-card" style="border-left:3px solid var(--accent2);">
                 <div class="feature-icon" style="border-color: var(--accent2); color: var(--accent2);">📚</div>
-                <div class="feature-title">AETHRION Academy <span class="feature-badge-new">YENİ</span></div>
+                <div class="feature-title">AETHRION Academy</div>
                 <p class="feature-desc">AI Dil Öğrenme (İngilizce, Almanca, Arapça, Rusça), <strong>AI Sınav Hazırlığı (öğrenme/öğrenme/TYT/AYT)</strong>, AI Ödev Yardımcısı, AI Sesli Kitap, AI Hikaye Yazarı, AI Şiir/Şarkı Sözü.</p>
             </div>
 
@@ -939,7 +969,7 @@
             <div class="feature-card" style="border-left:3px solid var(--accent);">
                 <div class="feature-icon" style="border-color: var(--accent); color: var(--accent);">🌍</div>
                 <div class="feature-title">Sosyal Sorumluluk</div>
-                <p class="feature-desc">AI Çevre Asistanı (karbon ayak izi), AI Bağış Platformu (A27 puanlarıyla), AI Gönüllülük, AI Kodlama Kampanyası, AI Blog Sistemi.</p>
+                <p class="feature-desc">AI Çevre Asistanı (karbon ayak izi), AI Bağış Platformu (AETHRION Puanlarıyla), AI Gönüllülük, AI Kodlama Kampanyası, AI Blog Sistemi.</p>
             </div>
 
             <div class="feature-card" style="border-left:3px solid var(--quantum);">
@@ -956,17 +986,17 @@
 
             <div class="feature-card" style="border-left:3px solid var(--gold);">
                 <div class="feature-icon" style="border-color: var(--gold); color: var(--gold);">💼</div>
-                <div class="feature-title">İş İlanları Mağazası <span class="feature-badge-new">YENİ</span></div>
-                <p class="feature-desc">Kendi iş ilanını ver, ilan türü + açıklama + <strong style="color:var(--gold);">A27 Puan maaş</strong> + nasıl verilecek belirle. Her ilana <strong>otomatik ilan numarası</strong>. Tıkla → tam ekran detay → <strong style="color:var(--accent2);">"İşi Kabul Et"</strong> → ilan verene bildirim.</p>
+                <div class="feature-title">İş İlanları Mağazası</div>
+                <p class="feature-desc">Kendi iş ilanını ver, ilan türü + açıklama + <strong style="color:var(--gold);">AETHRION Puan maaş</strong> + nasıl verilecek belirle. Her ilana <strong>otomatik ilan numarası</strong>. Tıkla → tam ekran detay → <strong style="color:var(--accent2);">"İşi Kabul Et"</strong> → ilan verene bildirim.</p>
             </div>
 
             <div class="feature-card" style="border-left:3px solid var(--gold);">
                 <div class="feature-icon" style="border-color: var(--gold); color: var(--gold);">🔑</div>
-                <div class="feature-title">AETHRION API (A27)</div>
-                <p class="feature-desc">Kendi uygulamalarınız için A27 API anahtarı oluşturun. Süresiz veya 1 hafta / 1 ay / 5 ay / 1 yıl. Kurucu/Admin/Beta/Moderatör sınırsız, Takım 100, Pro 20, <strong style="color:var(--accent2);">Ücretsiz 2</strong>. <strong style="color:var(--gold);">Agents'a "A27 API anahtarı oluştur"</strong> diyerek de oluşturabilirsin.</p>
+                <div class="feature-title">AETHRION API</div>
+                <p class="feature-desc">Kendi uygulamalarınız için AETHRION API anahtarı oluşturun. Süresiz veya 1 hafta / 1 ay / 5 ay / 1 yıl. Kurucu/Admin/Beta/Moderatör sınırsız, Takım 100, Pro 20, <strong style="color:var(--accent2);">Ücretsiz 2</strong>. <strong style="color:var(--gold);">Agents'a "AETHRION API anahtarı oluştur"</strong> diyerek de oluşturabilirsin.</p>
             </div>
 
-            <div class="feature-card"><div class="feature-icon">🧭</div><div class="feature-title">AETHRION Coach</div><p class="feature-desc">Sana özel, çok samimi, yol gösteren AI koç. 29 model tek çatı. Psikolojik destek, yol haritası, rehberlik. Haftalık Free: 10 · Pro: 50 · Team: 1000 · Admin/Beta/Founder/Moderatör: Sınırsız. Şifreli paylaşım.</p></div>
+            <div class="feature-card"><div class="feature-icon">🧭</div><div class="feature-title">AETHRION Coach</div><p class="feature-desc">Sana özel, çok samimi, yol gösteren AI koç. Çoklu model tek çatı. Psikolojik destek, yol haritası, rehberlik. Haftalık Free: 10 · Pro: 50 · Team: 1000 · Admin/Beta/Founder/Moderatör: Sınırsız. Şifreli paylaşım.</p></div>
 
             <div class="feature-card" style="border-left:3px solid var(--pink);">
                 <div class="feature-icon" style="border-color: var(--pink); color: var(--pink);">🔊</div>
@@ -994,8 +1024,8 @@
 
             <div class="feature-card" style="border-left:3px solid var(--gold);">
                 <div class="feature-icon" style="border-color: var(--gold); color: var(--gold);">📖</div>
-                <div class="feature-title">A27 API Rehber</div>
-                <p class="feature-desc">Ekranın en altındaki "A27 API Key Rehberi" butonu. Nasıl alınır, nasıl kullanılır, örnek kodlar, limitler, tüm dillerde kullanım. Adım adım anlatım.</p>
+                <div class="feature-title">AETHRION API Rehber</div>
+                <p class="feature-desc">Ekranın en altındaki "AETHRION API Key Rehberi" butonu. Nasıl alınır, nasıl kullanılır, örnek kodlar, limitler, tüm dillerde kullanım. Adım adım anlatım.</p>
             </div>
 
             <div class="feature-card moderator-card">
@@ -1004,33 +1034,73 @@
                 <p class="feature-desc">Sadece kurucu tarafından mail ile atanır. Ekranı normal üye gibi, yetkileri sınırsız (Beta gibi). Proje taleplerini yönlendirir, küçük video kesitler alır, analiz eder, tavsiyede bulunur. Butonu yok, gizli rütbedir.</p>
             </div>
 
-            <div class="feature-card"><div class="feature-icon">⚡</div><div class="feature-title">Anlık Kod Üretimi</div><p class="feature-desc">Python, React, HTML, SQL, Docker, Java, C#, C++, Flutter, React Native her dilde çalışan kod. 29 model sırayla dener, en iyi cevabı verir.</p></div>
+            <div class="feature-card"><div class="feature-icon">⚡</div><div class="feature-title">Anlık Kod Üretimi</div><p class="feature-desc">Python, React, HTML, SQL, Docker, Java, C#, C++, Flutter, React Native her dilde çalışan kod. Çoklu model sırayla dener, en iyi cevabı verir.</p></div>
 
             <div class="feature-card"><div class="feature-icon">🌐</div><div class="feature-title">Canlı Web Arama</div><p class="feature-desc">SerpApi + Google Custom Search fallback ile dolar kuru, haberler, anlık bilgiler.</p></div>
 
             <div class="feature-card"><div class="feature-icon">🧊</div><div class="feature-title">AETHRION 3D Studio</div><p class="feature-desc">Küp, küre, kalp, elmas, robot, roket, ağaç, çiçek, kelebek, kule, uçak, gemi ve 90+ hazır 3D şekil kütüphanesi. Sürükle-bırak, 360° döndür, .glb indir.</p></div>
 
-            <div class="feature-card"><div class="feature-icon">👥</div><div class="feature-title">AETHRION Community</div><p class="feature-desc">Takım kur, üye ekle, ortak projeler, takım sohbeti, @AETHRION AI ve @vizyondestek komutları, mesaj silme/düzenleme.</p></div>
+            <div class="feature-card"><div class="feature-icon">👥</div><div class="feature-title">AETHRION Community</div><p class="feature-desc">Takım kur, üye ekle, ortak projeler, takım sohbeti, @AETHRION AI ve @aethrionsupport komutları, mesaj silme/düzenleme.</p></div>
 
-            <div class="feature-card"><div class="feature-icon">🏆</div><div class="feature-title">Aylık Yarışma</div><p class="feature-desc">Her ay projeni gönder, kurucu puanlasın. Ödüller: 1. Takım Paketi, 2. Pro Paketi, 3. 5000 A27 Puan.</p></div>
+            <div class="feature-card"><div class="feature-icon">🏆</div><div class="feature-title">Aylık Yarışma</div><p class="feature-desc">Her ay projeni gönder, kurucu puanlasın. Ödüller: 1. Takım Paketi, 2. Pro Paketi, 3. 5000 AETHRION Puan.</p></div>
 
             <div class="feature-card"><div class="feature-icon">📚</div><div class="feature-title">AETHRION Academy + Kütüphane</div><p class="feature-desc">Kod yazma, 3D modelleme (90+ şekil kütüphanesi), veri analizi, güvenlik ve ebeveyn kontrolleri dersleri. Quiz ile puan kazan.</p></div>
 
             <div class="feature-card"><div class="feature-icon">💰</div><div class="feature-title">Puan Mağazası + Cüzdan</div><p class="feature-desc">Kazandığın puanlarla rozet, renk, paket ve proje satın al. Kendi projeni sat (%20 komisyon). İş ilanları mağazasında harcayabilirsin.</p></div>
 
-            <div class="feature-card"><div class="feature-icon">🔐</div><div class="feature-title">AES-256-GCM Güvenlik</div><p class="feature-desc">Tüm API anahtarları (A27 + kullanıcı API'leri) AES-256-GCM ile şifreli olarak sunucuda saklanır. PBKDF2-SHA512 şifre hash'leme (100.000 iterasyon).</p></div>
+            <div class="feature-card"><div class="feature-icon">🔐</div><div class="feature-title">AES-256-GCM Güvenlik</div><p class="feature-desc">Tüm API anahtarları (AETHRION + kullanıcı API'leri) AES-256-GCM ile şifreli olarak sunucuda saklanır. PBKDF2-SHA512 şifre hash'leme (100.000 iterasyon).</p></div>
 
             <div class="feature-card"><div class="feature-icon">📧</div><div class="feature-title">Google + Facebook Giriş</div><p class="feature-desc">Google veya Facebook ile giriş yap, profil tamamla ekranında ad + şifre + kurtarma maili belirle. Artık sosyal medya olmadan da mail/şifre ile giriş yapabilirsin.</p></div>
 
             <div class="feature-card"><div class="feature-icon">🛡️</div><div class="feature-title">Ebeveyn Kontrolü</div><p class="feature-desc">Hesap askıya alma, günlük/haftalık/aylık limitler, özellik kontrolleri, canlı takip, oturum geçmişi, haftalık rapor.</p></div>
+            <div class="feature-card"><div class="feature-icon">📢</div><div class="feature-title">Duyurular ve Anketler</div><p class="feature-desc">Kurucu ve yöneticilerin duyurularını ana ekranda gör, okunmamış rozetiyle kaçırma. Aynı anda birden fazla aktif anket, oy ver, biten anketlerin sonuçlarını incele.</p></div>
+            <div class="feature-card"><div class="feature-icon">🔐</div><div class="feature-title">İki Adımlı Doğrulama ve Oturum Yönetimi</div><p class="feature-desc">Authenticator uygulamasıyla ikinci doğrulama kodu, tek kullanımlık yedek kodlar. Giriş yaptığın cihazları gör, tanımadığın oturumu uzaktan sonlandır.</p></div>
+            <div class="feature-card"><div class="feature-icon">⚡</div><div class="feature-title">Rütbeye Özel Kısayollar</div><p class="feature-desc">Kurucu, yönetici ve üye için ana ekranda sana göre dizilen hızlı erişim düğmeleri; en çok kullandığın özellikler öne çıkar.</p></div>
+            <div class="feature-card"><div class="feature-icon">🌐</div><div class="feature-title">100+ Dil Desteği</div><p class="feature-desc">Sitenin tamamı, dinamik içerik dahil, seçtiğin dile çevrilir. Arapça, İbranice, Farsça ve Urduca için sağdan sola yazım otomatik. Dil seçicisi her sayfanın sol altında.</p></div>
 
             <div class="feature-card"><div class="feature-icon">🔥</div><div class="feature-title">Günlük Seri (Streak)</div><p class="feature-desc">Her gün ödül al, seriyi devam ettir. 30. günde 2000 puana kadar katlanan ödüller. E-posta hatırlatması.</p></div>
 
             <div class="feature-card"><div class="feature-icon">🚀</div><div class="feature-title">Uzay Modu (x2 Puan)</div><p class="feature-desc">Gece 02:00-05:00 arasında kazandığın tüm puanlar x2 hesaplanır. Sistem otomatik algılar.</p></div>
 
-            <div class="feature-card"><div class="feature-icon">🎬</div><div class="feature-title">GIF + DM Sistemi</div><p class="feature-desc">Giphy ile GIF ara, sosyal mesajlaş (DM), dosya/resim/video gönder.</p></div>
+            <div class="feature-card"><div class="feature-icon">💬</div><div class="feature-title">Takım Sohbeti ve DM</div><p class="feature-desc">Takım panelinde mesajlaş, dosya/resim/video ve GIF gönder, birebir DM yaz.</p></div>
 
             <div class="feature-card"><div class="feature-icon">⚔️</div><div class="feature-title">Savaş Modu + Çoklu AI</div><p class="feature-desc">AI vs AI savaş modu, 4 model tek ekranda. Video analiz, Reels fikirleri, AI uygulama yaptırıcı.</p></div>
+
+            <!-- Tüm özellikler: önceki özellikler (rozetsiz) + yeni eklenenler (YENİ) -->
+            <div class="feature-card"><div class="feature-icon">🧠</div><div class="feature-title">JARVIS Sesli Asistan</div><p class="feature-desc">"Aktif et" de, kapat diyene kadar dinlesin. Tam ekran sesli mod, hızlı komutlar ve telefonla kumanda.</p></div>
+            <div class="feature-card"><div class="feature-icon">🔌</div><div class="feature-title">JARVIS Eklentileri</div><p class="feature-desc">Gmail, Google Takvim, Drive, GitHub, Slack ve Notion'ı bağla; doğal dille mail oku, etkinlik ekle, dosya bul.</p></div>
+            <div class="feature-card"><div class="feature-icon">🕹️</div><div class="feature-title">JARVIS Classic</div><p class="feature-desc">Klasik JARVIS arayüzü: tek tıkla eski sistem ve araçlara dön, hiçbir şey kaybolmadan.</p></div>
+            <div class="feature-card"><div class="feature-icon">📱</div><div class="feature-title">Telefon QR Eşleştirme</div><p class="feature-desc">Telefonunu QR ile eşleştir, JARVIS'i uzaktan kumanda et.</p></div>
+            <div class="feature-card"><div class="feature-icon">🖥️</div><div class="feature-title">Masaüstü Ajanı</div><p class="feature-desc">Bilgisayarını yerel onayınla uzaktan yönet; her adım senin onayına bağlı.</p></div>
+            <div class="feature-card"><div class="feature-icon">🤝</div><div class="feature-title">AI Workforce</div><p class="feature-desc">74 uzman ajanla çok adımlı görev analizi ve rapor.</p></div>
+            <div class="feature-card"><div class="feature-icon">🖼️</div><div class="feature-title">Görsel Üretimi</div><p class="feature-desc">Metinden görsel oluştur, projene kaydet.</p></div>
+            <div class="feature-card"><div class="feature-icon">⌨️</div><div class="feature-title">Kod Editörü</div><p class="feature-desc">Tarayıcıda kod yaz, çalıştır ve AI ile düzelt.</p></div>
+            <div class="feature-card"><div class="feature-icon">🎟️</div><div class="feature-title">Davet Kodu + Liderlik Tablosu</div><p class="feature-desc">Arkadaşlarını davet et, puan kazan, liderlik tablosunda yüksel.</p></div>
+            <div class="feature-card"><div class="feature-icon">🗳️</div><div class="feature-title">Anketler ve Proje Talepleri</div><p class="feature-desc">Topluluğa oy ver, kendi proje isteğini aç.</p></div>
+            <div class="feature-card"><div class="feature-icon">🧩</div><div class="feature-title">Zeka Testi ve Quiz</div><p class="feature-desc">Quiz çöz, puan ve seviye kazan.</p></div>
+            <div class="feature-card"><div class="feature-icon">👥</div><div class="feature-title">Takım ve Ortak Çalışma</div><p class="feature-desc">Takım kur, rol ver, ortak sohbet ve denetim kayıtlarını kullan.</p></div>
+            <div class="feature-card"><div class="feature-icon">📚</div><div class="feature-title">Model Kataloğu</div><p class="feature-desc">Model kataloğunun tamamı tek yerde, ne işe yaradıkları ile.</p></div>
+            <div class="feature-card"><div class="feature-icon">🧠</div><div class="feature-title">Hafıza ve Kişiselleştirme <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Notların tüm sohbetlerde hatırlanır. Sohbette "hatırla: …" yaz, yeter. Dilediğin an sil veya kapat.</p></div>
+            <div class="feature-card"><div class="feature-icon">🔒</div><div class="feature-title">Gizlilik Modu <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Sohbetlerin yalnızca yerel Ollama modeline gider; web araması ve bulut kullanılmaz.</p></div>
+            <div class="feature-card"><div class="feature-icon">📚</div><div class="feature-title">Bilgi Bankası ve Belge Sohbeti <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">PDF, Word, Excel belgelerini yükle; kaynak göstererek cevaplasın.</p></div>
+            <div class="feature-card"><div class="feature-icon">🔗</div><div class="feature-title">Paylaşım Bağlantıları <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Not, plan, sunum ve mini uygulamaları bağlantıyla paylaş; istediğinde kapat.</p></div>
+            <div class="feature-card"><div class="feature-icon">👥</div><div class="feature-title">Ortak Çalışma Alanı <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Takım arkadaşlarınla ortak not defteri.</p></div>
+            <div class="feature-card"><div class="feature-icon">🗣️</div><div class="feature-title">Sesli Not ve Planlar <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Konuş; yapılacaklar listesi ve takvim dosyası otomatik çıksın.</p></div>
+            <div class="feature-card"><div class="feature-icon">🎓</div><div class="feature-title">Dil Koçu ve Çalışma Takibi <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Günlük hedef, seri ve yapay zekâ destekli mini sınavlar.</p></div>
+            <div class="feature-card"><div class="feature-icon">🔔</div><div class="feature-title">Takip Kuralları <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Haber, fiyat veya sayfa değişince bildirim al.</p></div>
+            <div class="feature-card"><div class="feature-icon">✉️</div><div class="feature-title">E-posta Asistanı <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Özet ve cevap taslağı; asla kendi başına göndermez.</p></div>
+            <div class="feature-card"><div class="feature-icon">📽️</div><div class="feature-title">Sunum Üretici <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Konudan slayt: HTML, PowerPoint, Word, PDF.</p></div>
+            <div class="feature-card"><div class="feature-icon">🧩</div><div class="feature-title">Tarayıcı Eklentisi <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Seçtiğin metni sağ tıkla AETHRION’a sor veya özetle.</p></div>
+            <div class="feature-card"><div class="feature-icon">🎁</div><div class="feature-title">Davet ve Bonus Kredi <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Arkadaşını davet et, ikiniz de bonus kredi kazanın.</p></div>
+            <div class="feature-card"><div class="feature-icon">🎯</div><div class="feature-title">Akıllı Model Yönlendirme <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Kolay sorular hızlı modele, zor ve kod soruları güçlü modele gider.</p></div>
+            <div class="feature-card"><div class="feature-icon">🧩</div><div class="feature-title">Ajan Şablonları <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">16 hazır uzman kişilik (analist, yazılımcı, hukuk okuyucusu…) ve kendi şablonların. Tek tıkla etkinleştir.</p></div>
+            <div class="feature-card"><div class="feature-icon">⏰</div><div class="feature-title">Görevler ve Site İzleme <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Zamanlanmış AI görevleri ve "siteyi izle, bozulursa haber ver". Sonuç bildirim olarak gelir.</p></div>
+            <div class="feature-card"><div class="feature-icon">🔔</div><div class="feature-title">Bildirim ve Onay Merkezi <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Seni bekleyen kararlar, bildirimler ve ortak denetim günlüğü tek yerde.</p></div>
+            <div class="feature-card"><div class="feature-icon">⚡</div><div class="feature-title">Mini Uygulama Üretici <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Bir cümle yaz, AI küçük bir web uygulaması üretsin; güvenli kutuda çalışsın, kaydet veya indir.</p></div>
+            <div class="feature-card"><div class="feature-icon">🎙️</div><div class="feature-title">Toplantı Notları <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Konuşmayı yaz ya da dinlet; özet, karar ve eylem listesi çıkar.</p></div>
+            <div class="feature-card"><div class="feature-icon">🔌</div><div class="feature-title">MCP Sunucuları <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Kendi MCP sunucunu bağla, araçlarını onayınla çalıştır. (Pro, Takım, Beta)</p></div>
+            <div class="feature-card"><div class="feature-icon">💳</div><div class="feature-title">Plan ve Ödeme <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">Paketini ve günlük kullanımını gör, Pro veya Takım'a güvenle yükselt.</p></div>
+            <div class="feature-card"><div class="feature-icon">📲</div><div class="feature-title">Uygulama Olarak Yükle <span class="feature-badge-new">YENİ</span></div><p class="feature-desc">AETHRION'u telefona veya bilgisayara uygulama gibi kur; çevrimdışı açılış sayfası dahil.</p></div>
 
         </div>
     </section>
@@ -1182,18 +1252,38 @@
 
 </div>
 
-    <!-- ============================================================ -->
-    <!-- ===== AI SHOWCASE (29 MODEL DETAYLI) ====================== -->
+    <!-- AETHRION OFFICIAL VIDEO GUIDE — replaces the legacy animated tour -->
+    <section class="ae-welcome-tour" id="aethrion-video-guide" aria-labelledby="aethrionVideoTitle">
+      <div class="ae-tour-heading">
+        <span class="ae-tour-eyebrow">AETHRION · OFFICIAL INTRODUCTION</span>
+        <h2 id="aethrionVideoTitle">AETHRION'u <span>izleyerek keşfedin.</span></h2>
+        <p>Ekosistemin vizyonunu ve temel yaklaşımını, AETHRION için hazırlanan resmî tanıtım videosuyla keşfedin.</p>
+      </div>
+      <div class="ae-video-shell">
+        <div class="ae-video-frame">
+          <video controls playsinline preload="metadata" aria-label="AETHRION — Vizyon ve Ekosistem tanıtım videosu">
+            <source src="https://resource2.heygen.ai/aws_pacific/avatar_tmp/4f032b455b6242598697ec916ed04dd0/v5527049f30474e9eba3d86a19347df49/caption_6f1513b923194357b9c3fd85a2258573.mp4" type="video/mp4">
+            Tarayıcınız HTML5 video oynatmayı desteklemiyor.
+          </video>
+        </div>
+        <div class="ae-video-meta">
+          <div><span class="ae-tour-eyebrow">AETHRION · VİZYON VE EKOSİSTEM</span><h3>Intelligence Without Limits.</h3><p>Tanıtımı oynatmak için video kontrollerini kullanın.</p></div>
+          <a class="ae-video-open" href="https://resource2.heygen.ai/aws_pacific/avatar_tmp/4f032b455b6242598697ec916ed04dd0/v5527049f30474e9eba3d86a19347df49/caption_6f1513b923194357b9c3fd85a2258573.mp4" target="_blank" rel="noopener noreferrer">Videoyu ayrı sekmede aç ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== AI SHOWCASE (28 MODEL DETAYLI) ====================== -->
     <!-- ============================================================ -->
     <section class="ai-section" id="ai">
         <div class="section-header">
             <div class="section-tag">// aethrion models</div>
-            <h2 class="section-title">29 AI Modeli<br><span class="hl">Tek Yerde</span></h2>
+            <h2 class="section-title">Çoklu AI Modeli<br><span class="hl">Tek Yerde</span></h2>
         </div>
         <div class="ai-showcase">
             <div class="ai-left">
                 <h3 class="ai-title">Kod yaz,<br><em>anlık öğren,</em><br>büyü.</h3>
-                <p class="ai-desc">Dünyanın en güçlü 29 AI modelini tek platformda birleştirdik. <strong style="color:var(--accent);">13 Ollama</strong> + <strong style="color:var(--nvidia);">7 NVIDIA NIM</strong> + <strong style="color:var(--purple);">8 bulut API</strong> + 1 AETHRION-LLM pilot modeli. Agents ile 4 farklı modda kullanabilirsin.</p>
+                <p class="ai-desc">29 katalog girdisi: <strong style="color:var(--accent);">13 Ollama</strong> + <strong style="color:var(--nvidia);">7 NVIDIA NIM</strong> + <strong style="color:var(--purple);">8 bulut sağlayıcı rotası</strong> + 1 AETHRION-LLM pilot modeli. Otomatik yönlendirme yalnızca yapılandırılmış etkin sağlayıcıları dener.</p>
                 <div class="model-row">
                     <span class="mbadge a" onclick="openFullAIPanel()">⚡ AETHRION AI</span>
                     <span class="mbadge a">granite3.3:2b</span>
@@ -1224,22 +1314,22 @@
                     <span class="mbadge a">Cerebras</span>
                     <span class="mbadge b">OpenRouter</span>
                     <span class="mbadge c">Cohere</span>
-                    <span class="mbadge A27" onclick="document.getElementById('A27 API').scrollIntoView({behavior:'smooth'})" title="A27 API Anahtarı ile kendi projelerinde kullan">🔑 A27_API_KEY</span>
+                    <span class="mbadge AETHRION" onclick="document.getElementById('aethrion-api').scrollIntoView({behavior:'smooth'})" title="AETHRION API Anahtarı ile kendi projelerinde kullan">🔑 AETHRION_API_KEY</span>
                 </div>
                 <button class="btn-primary" onclick="openFullAIPanel()">⚡ AETHRION AI ile Kod Yaz →</button>
                 <button class="btn-secondary" onclick="openKocPanel()" style="margin-left:8px;">🧭 AETHRION Coach</button>
                 <a class="btn-secondary" href="./aethrion-assistant.html" style="margin-left:8px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">✨ Agents</a>
             </div>
             <div class="ai-right">
-                <div class="ai-chat-msg user"><div class="role">// kullanıcı</div>Python ile REST API nasıl yazarım ve A27 API anahtarı nasıl oluştururum?</div>
-                <div class="ai-chat-msg bot"><div class="role">⚡ AETHRION AI (29 model sırayla denendi)</div>FastAPI ile şöyle yapılır:<div class="ai-chat-code">from fastapi import FastAPI
+                <div class="ai-chat-msg user"><div class="role">// kullanıcı</div>Python ile REST API nasıl yazarım ve AETHRION API anahtarı nasıl oluştururum?</div>
+                <div class="ai-chat-msg bot"><div class="role">⚡ AETHRION AI (çoklu model sırayla denendi)</div>FastAPI ile şöyle yapılır:<div class="ai-chat-code">from fastapi import FastAPI
 app = FastAPI()
 
 @app.get("/")
 def root():
     return {"message": "AETHRION"}
 
-# uvicorn main:app --reload</div><br>A27 API anahtarı için: Dashboard → "AETHRION API Anahtarı" → "Anahtarını Al" → Ad + süre seç → Kopyala.</div>
+# uvicorn main:app --reload</div><br>AETHRION API anahtarı için: Dashboard → "AETHRION API Anahtarı" → "Anahtarını Al" → Ad + süre seç → Kopyala.</div>
             </div>
         </div>
 
@@ -1276,14 +1366,14 @@ def root():
     </section>
 
     <!-- ============================================================ -->
-    <!-- ===== AETHRION API TANITIM BÖLÜMÜ (A27) =================== -->
+    <!-- ===== AETHRION API TANITIM BÖLÜMÜ (AETHRION) =================== -->
     <!-- ============================================================ -->
-    <section class="features" id="A27 API" style="padding-top:0;">
-        <div class="section-header"><div class="section-tag">// aethrion api (a27)</div><h2 class="section-title">Kendi <span class="hl">A27 API'ni Al</span></h2></div>
+    <section class="features" id="aethrion-api" style="padding-top:0;">
+        <div class="section-header"><div class="section-tag">// aethrion api</div><h2 class="section-title">Kendi <span class="hl">AETHRION API'ni Al</span></h2></div>
         <div style="max-width:960px; margin:0 auto; background:linear-gradient(135deg, rgba(212,175,55,0.1), rgba(124,92,255,0.08), rgba(184,192,208,0.06)); border:2px solid var(--accent); border-radius:26px; padding:36px; box-shadow: 0 0 60px rgba(212,175,55,0.18), 0 0 120px rgba(124,92,255,0.1);">
-            <h3 style="color:var(--accent); text-align:center; font-size:26px; margin-bottom:20px; text-shadow: 0 0 25px rgba(212,175,55,0.55);">🔑 AETHRION API Anahtarı (A27)</h3>
+            <h3 style="color:var(--accent); text-align:center; font-size:26px; margin-bottom:20px; text-shadow: 0 0 25px rgba(212,175,55,0.55);">🔑 AETHRION API Anahtarı (AETHRION)</h3>
             <p style="color:var(--text2); text-align:center; font-size:15px; line-height:1.8; margin-bottom:28px;">
-                AETHRION AI'nın (<strong style="color:var(--nvidia);">29 model birleşik</strong>) gücünü kendi projelerine taşı! Kendi web sitende, mobil uygulamanda, botunda veya Discord/Telegram entegrasyonunda kullan.
+                AETHRION AI'nın (<strong style="color:var(--nvidia);">çoklu model birleşik</strong>) gücünü kendi projelerine taşı! Kendi web sitende, mobil uygulamanda, botunda veya Discord/Telegram entegrasyonunda kullan.
             </p>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:18px; margin-bottom:28px;">
                 <div style="background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(124,92,255,0.06)); border:1px solid var(--border2); border-radius:18px; padding:20px; text-align:center;">
@@ -1314,13 +1404,13 @@ def root():
             </div>
             <div style="background: rgba(0,0,0,0.35); border:1px dashed var(--accent); border-radius:14px; padding:18px 22px; margin-bottom:24px; font-size:13px; color:var(--text2); line-height:1.8;">
                 <strong style="color:var(--accent);">⏱️ Geçerlilik Süreleri:</strong> ♾️ Süresiz · 1 Yıl · 5 Ay · 1 Ay · 1 Hafta<br>
-                <strong style="color:var(--accent);">📛 Kullanım:</strong> API isteklerinde <code style="background:rgba(212,175,55,0.15); padding:3px 8px; border-radius:6px; color:var(--accent2); font-family:var(--font-code);">X-A27-Api-Key</code> başlığı olarak veya <code style="background:rgba(212,175,55,0.15); padding:3px 8px; border-radius:6px; color:var(--accent2); font-family:var(--font-code);">apiKey</code> parametresi olarak gönder.<br>
+                <strong style="color:var(--accent);">📛 Kullanım:</strong> API isteklerinde <code style="background:rgba(212,175,55,0.15); padding:3px 8px; border-radius:6px; color:var(--accent2); font-family:var(--font-code);">X-AETHRION-Api-Key</code> başlığı olarak veya <code style="background:rgba(212,175,55,0.15); padding:3px 8px; border-radius:6px; color:var(--accent2); font-family:var(--font-code);">apiKey</code> parametresi olarak gönder.<br>
                 <strong style="color:var(--accent);">🔒 Güvenlik:</strong> Anahtarlar AES-256-GCM ile şifrelenerek saklanır. Tam değer sadece oluşturulma anında gösterilir.<br>
-                <strong style="color:var(--accent);">📖 Rehber:</strong> Detaylı kullanım için dashboard'da "A27 API Key Rehberi" butonuna bak.<br>
-                <strong style="color:var(--gold);">💡 Kısayol:</strong> Agents'a <strong>"A27 API anahtarı oluştur"</strong> diyerek de anahtar alabilirsin.
+                <strong style="color:var(--accent);">📖 Rehber:</strong> Detaylı kullanım için dashboard'da "AETHRION API Key Rehberi" butonuna bak.<br>
+                <strong style="color:var(--gold);">💡 Kısayol:</strong> Agents'a <strong>"AETHRION API anahtarı oluştur"</strong> diyerek de anahtar alabilirsin.
             </div>
             <div style="text-align:center;">
-                <button class="btn-primary" onclick="openModal('register')" style="font-size:17px; padding:16px 36px;">🔑 Hemen A27 API Al</button>
+                <button class="btn-primary" onclick="openModal('register')" style="font-size:17px; padding:16px 36px;">🔑 Hemen AETHRION API Al</button>
             </div>
         </div>
     </section>
@@ -1362,6 +1452,24 @@ def root():
             <div class="tech-item"><i class="fas fa-network-wired"></i>Cloudflare</div>
             <div class="tech-item"><i class="fas fa-robot"></i>AETHRION Coach</div>
             <div class="tech-item"><i class="fas fa-sparkles"></i>Agents</div>
+            <div class="tech-item" aria-hidden="true"><i class="fas fa-code"></i>Python</div>
+            <div class="tech-item" aria-hidden="true"><i class="fab fa-react"></i>React</div>
+            <div class="tech-item" aria-hidden="true"><i class="fab fa-node-js"></i>Next.js</div>
+            <div class="tech-item" aria-hidden="true"><i class="fas fa-bolt"></i>FastAPI</div>
+            <div class="tech-item" aria-hidden="true"><i class="fab fa-docker"></i>Docker</div>
+            <div class="tech-item" aria-hidden="true"><i class="fas fa-database"></i>PostgreSQL</div>
+            <div class="tech-item" aria-hidden="true"><i class="fas fa-brain"></i>TensorFlow</div>
+            <div class="tech-item" aria-hidden="true"><i class="fas fa-fire"></i>PyTorch</div>
+            <div class="tech-item" aria-hidden="true"><i class="fas fa-chart-line"></i>GraphQL</div>
+            <div class="tech-item" aria-hidden="true"><i class="fas fa-memory"></i>Redis</div>
+            <div class="tech-item" aria-hidden="true"><i class="fas fa-server"></i>Ollama</div>
+            <div class="tech-item" aria-hidden="true"><i class="fas fa-microchip"></i>NVIDIA NIM</div>
+            <div class="tech-item" aria-hidden="true"><i class="fas fa-shield-alt"></i>AES-256</div>
+            <div class="tech-item" aria-hidden="true"><i class="fas fa-cloud"></i>Back4App</div>
+            <div class="tech-item" aria-hidden="true"><i class="fas fa-cube"></i>Three.js</div>
+            <div class="tech-item" aria-hidden="true"><i class="fas fa-network-wired"></i>Cloudflare</div>
+            <div class="tech-item" aria-hidden="true"><i class="fas fa-robot"></i>AETHRION Coach</div>
+            <div class="tech-item" aria-hidden="true"><i class="fas fa-sparkles"></i>Agents</div>
         </div>
     </div>
 
@@ -1378,14 +1486,14 @@ def root():
                 <div class="price-amount">₺0<span>/ay</span></div>
                 <ul class="price-features">
                     <li>Günlük 100 AI sorgusu</li>
-                    <li class="model28-line"><strong>29 AI modeline erişim</strong></li>
+                    <li class="model28-line"><strong>çoklu AI modeline erişim</strong></li>
                     <li class="nvidia-line"><strong>7 NVIDIA NIM modeli</strong></li>
                     <li class="vizyon-al-line">✨ <strong>Agents</strong> (10/gün)</li>
                     <li>🔊 Sesli sohbet (5 dk/gün)</li>
                     <li>📎 Dosya analiz (3/gün)</li>
                     <li>Ayda 3 proje oluşturma</li>
                     <li>Kendi API anahtarını ekleme</li>
-                    <li class="A27-line"><strong>2 adet A27 API anahtarı</strong></li>
+                    <li class="AETHRION-line"><strong>2 adet AETHRION API anahtarı</strong></li>
                     <li class="koc-line">Haftada <strong>10 Coach işlemi</strong></li>
                     <li>3D Studio (90+ şekil) erişimi</li>
                     <li>Academy dersleri</li>
@@ -1405,7 +1513,7 @@ def root():
                 <div class="price-amount">₺299<span>/ay</span></div>
                 <ul class="price-features">
                     <li>Günlük 2000 AI sorgusu</li>
-                    <li class="model28-line"><strong>29 AI modeline öncelikli erişim</strong></li>
+                    <li class="model28-line"><strong>çoklu AI modeline öncelikli erişim</strong></li>
                     <li class="nvidia-line"><strong>7 NVIDIA NIM (tam erişim)</strong></li>
                     <li class="vizyon-al-line">✨ <strong>Agents</strong> (500/gün)</li>
                     <li>🧠 Derin Düşünme + 🕵️ Ajan + 💻 Yazılımcı</li>
@@ -1415,7 +1523,7 @@ def root():
                     <li>🎬 Video oluşturma (ayda 10)</li>
                     <li>Ayda 15 proje oluşturma</li>
                     <li>Kendi API anahtarını ekleme</li>
-                    <li class="A27-line"><strong>20 adet A27 API anahtarı</strong></li>
+                    <li class="AETHRION-line"><strong>20 adet AETHRION API anahtarı</strong></li>
                     <li class="koc-line">Haftada <strong>50 Coach işlemi</strong></li>
                     <li>⏱️ Süresiz / 1y / 5m / 1m / 1w geçerlilik</li>
                     <li>3D Studio + .glb indirme</li>
@@ -1439,7 +1547,7 @@ def root():
                 <div class="price-amount">₺899<span>/ay</span></div>
                 <ul class="price-features">
                     <li>Sınırsız AI sorgusu</li>
-                    <li class="model28-line"><strong>29 AI modeline sınırsız erişim</strong></li>
+                    <li class="model28-line"><strong>çoklu AI modeline sınırsız erişim</strong></li>
                     <li class="nvidia-line"><strong>7 NVIDIA NIM (sınırsız)</strong></li>
                     <li class="vizyon-al-line">✨ <strong>Agents</strong> (sınırsız)</li>
                     <li>🧠 4 Mod + Ekran Okuma + Sesli Sohbet</li>
@@ -1448,12 +1556,12 @@ def root():
                     <li>🎬 Video oluşturma (sınırsız)</li>
                     <li>Sınırsız proje</li>
                     <li>Kendi API anahtarını ekleme</li>
-                    <li class="A27-line"><strong>100 adet A27 API anahtarı</strong></li>
+                    <li class="AETHRION-line"><strong>100 adet AETHRION API anahtarı</strong></li>
                     <li class="koc-line">Haftada <strong>1000 Coach işlemi</strong></li>
                     <li>⏱️ Süresiz / 1y / 5m / 1m / 1w geçerlilik</li>
                     <li>Community kurma / üye ekleme</li>
                     <li>Takım masası ve sohbet</li>
-                    <li>Ortak projeler + @AETHRION AI / @vizyondestek</li>
+                    <li>Ortak projeler + @AETHRION AI / @aethrionsupport</li>
                     <li>AETHRION AI API erişimi</li>
                     <li>Aylık yarışma + tüm ödüller</li>
                     <li>💼 <strong>100 iş ilanı</strong> verme hakkı</li>
@@ -1488,7 +1596,7 @@ def root():
         <div class="nvidia-info-card">
             <h3>🟢 NVIDIA NIM Model Gücü</h3>
             <p style="color:var(--text2); font-size:13.5px; line-height:1.8; text-align:center; margin-bottom:18px;">
-                AETHRION, <strong style="color:var(--nvidia);">NVIDIA NIM (NVIDIA Inference Microservices)</strong> altyapısını kullanarak 7 ek yüksek performanslı model daha sunar. Bu sayede toplam <strong>29 modele</strong> ulaşır.
+                AETHRION, <strong style="color:var(--nvidia);">NVIDIA NIM (NVIDIA Inference Microservices)</strong> altyapısını kullanarak 7 ek yüksek performanslı model daha sunar. Bu sayede toplam <strong>çoklu modele</strong> ulaşır.
             </p>
             <div class="moderator-info-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
                 <div style="border-left-color: var(--nvidia);"><strong style="color:var(--nvidia);">⚡ Llama 3.3 70B</strong><br>En güçlü Meta modeli, NIM üzerinden hızlı.</div>
@@ -1560,7 +1668,7 @@ def root():
             <div class="footer-brand">
                 <div class="logo-text" style="font-size:23px;">AETHRION</div>
                 <div style="font-size:10px; letter-spacing:2.5px; color:var(--accent2); text-transform:uppercase; margin-top:4px; opacity:0.85;">Intelligence Without Limits.</div>
-                <p style="margin-top:12px; line-height:1.7;">29 yapay zeka modeli (13 Ollama + 7 NVIDIA NIM + 8 bulut API), A27 API anahtarı, AETHRION Coach, Agents, 3D Studio, iş ilanları mağazası ve topluluk. Dünyanın en güçlü yapay zeka ekosistemi.</p>
+                <p style="margin-top:12px; line-height:1.7;">çoklu yapay zeka modeli (13 Ollama + 7 NVIDIA NIM + 8 bulut API), AETHRION API anahtarı, AETHRION Coach, Agents, 3D Studio, iş ilanları mağazası ve topluluk. Dünyanın en güçlü yapay zeka ekosistemi.</p>
             </div>
             <div class="footer-col">
                 <h4>Platform</h4>
@@ -1594,8 +1702,8 @@ def root():
                     <li><a href="./dokumantasyon.html">Dokümantasyon</a></li>
                     <li><a href="./topluluk.html">Topluluk</a></li>
                     <li><a href="./blog.html">Blog</a></li>
-                    <li><a href="./bana-ogret.html">Bana Öğret</a></li>
-                    <li><a href="javascript:void(0)" onclick="window.openV27ApiGuide && window.openV27ApiGuide()">📖 A27 API Rehberi</a></li>
+                    <li><a href="./bana-ogret.html#video-rehberi">Bana Öğret</a></li>
+                    <li><a href="javascript:void(0)" onclick="window.openAethrionApiGuide && window.openAethrionApiGuide()">📖 AETHRION API Rehberi</a></li>
                 </ul>
             </div>
             <div class="footer-col">
@@ -1612,6 +1720,9 @@ def root():
                 <ul>
                     <li><a href="./gizlilik.html" target="_blank">Gizlilik Politikası</a></li>
                     <li><a href="./kullanici-sozlesmesi.html" target="_blank">Kullanıcı Sözleşmesi</a></li>
+                    <li><a href="./legal.html">Şeffaflık Merkezi</a></li>
+                    <li><a href="./kvkk-aydinlatma.html">KVKK Aydınlatma Metni</a></li>
+                    <li><a href="./cerez-politikasi.html">Çerez Politikası</a></li>
                 </ul>
             </div>
             <div class="footer-col">
@@ -1622,9 +1733,12 @@ def root():
             </div>
         </div>
         <div class="footer-bottom">
-            <div class="footer-copy">© 2027 AETHRION. <span>AETHRION Ekibi</span> güvencesiyle. 29 AI Modeli · v1.0.0 · <em style="color:var(--accent2); font-style:italic;">Intelligence Without Limits.</em></div>
+            <div class="footer-copy">© 2026 AETHRION. <span>AETHRION Ekibi</span> güvencesiyle. Çoklu AI Modeli · v1.0.0 · <em style="color:var(--accent2); font-style:italic;">Intelligence Without Limits.</em></div>
+            <div class="EMSYLLIS-signature" style="text-align:center;margin-top:14px;padding:14px 10px;border-top:1px solid rgba(255,255,255,.12);font-size:11px;letter-spacing:1.2px;color:var(--text3);"><strong style="display:block;margin-bottom:7px;color:var(--accent2);font-size:12px;letter-spacing:2px;">ŞİRKET · EMSYLLIS</strong>An EMSYLLIS project · <strong style="color:var(--accent2);">Built by EMSYLLIS</strong><br><a href="https://emsyllis.tech/" target="_blank" rel="noopener" style="color:var(--accent2);">Şirket web sitesi: emsyllis.tech ↗</a> · <a href="mailto:emsyllis.contact@gmail.com" style="color:var(--accent2);">Şirket e-postası: emsyllis.contact@gmail.com</a></div>
             <div class="footer-badges" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                 <a class="support-link" href="mailto:aethrion.official@gmail.com">📧 DESTEK & İLETİŞİM</a>
+                <a class="support-link" href="https://emsyllis.tech/" target="_blank" rel="noopener">🏢 EMSYLLIS Group</a>
+                <a class="support-link" href="mailto:emsyllis.contact@gmail.com">✉ EMSYLLIS İLETİŞİM</a>
                 <a href="https://whatsapp.com/channel/0029VbCpnvuG8l5FQVQMLy1U" target="_blank" style="display:inline-flex; align-items:center; gap:8px; padding:11px 26px; background:#25D366; border:1px solid #25D366; border-radius:40px; color:#fff; cursor:pointer; text-decoration:none; font-size:13px; font-weight:600; box-shadow: 0 0 25px rgba(37,211,102,0.4);"><i class="fab fa-whatsapp" style="font-size:18px;"></i> WhatsApp Kanalımız</a>
                 <a href="https://www.instagram.com/aethrion.official/" target="_blank" style="display:inline-flex; align-items:center; gap:8px; padding:11px 26px; background:linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); border:1px solid #dc2743; border-radius:40px; color:#fff; cursor:pointer; text-decoration:none; font-size:13px; font-weight:600; box-shadow: 0 0 25px rgba(220,39,67,0.4);"><i class="fab fa-instagram" style="font-size:18px;"></i> Instagram Hesabımız</a>
                 <button class="btn-secondary btn-sm" onclick="window.contactFounder()" style="font-size:12px; padding:7px 18px;">👑 Kurucu ile İletişime Geç</button>
@@ -1632,7 +1746,7 @@ def root():
             </div>
         </div>
         <div style="text-align:center; margin-top:18px; font-size:12px; color:var(--text3);">
-            Sürüm: <span id="versionDisplay">V1.0.0</span> · 29 AI Modeli (13 Ollama + 7 NVIDIA NIM + 8 Bulut) · A27 API + AETHRION Coach + Agents + İş İlanları Aktif
+            Sürüm: <span id="versionDisplay">V1.0.0</span> · Çoklu AI Modeli (13 Ollama + 7 NVIDIA NIM + 8 Bulut) · AETHRION API + AETHRION Coach + Agents + İş İlanları Aktif
         </div>
     </footer>
 
@@ -1641,7 +1755,7 @@ def root():
 <!-- [AETHRION v1.0.0 — INTELLIGENCE WITHOUT LIMITS]              -->
 <!-- 🆕 JARVIS FULLSCREEN MODAL (Sesli Al evrimi)                 -->
 <!-- 🆕 NVIDIA model check uyarısı için data-attr eklendi         -->
-<!-- + Marka: AETHRION, A27 → A27                                 -->
+<!-- + Marka: AETHRION, AETHRION → AETHRION                                 -->
 <!-- + Tüm ID/class'lar korundu                                   -->
 <!-- ============================================================ -->
 
@@ -1686,7 +1800,7 @@ def root():
             <div id="formLogin" style="display:none;">
                 <input id="lEmail" type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="E-posta" class="form-input">
                 <div style="display:flex;align-items:center;gap:8px;">
-                    <input id="lPass" type="password" placeholder="Şifre" class="form-input" style="flex:1;" onkeypress="if(event.key==='Enter') window.handleLogin()">
+                    <input id="lPass" type="password" placeholder="Şifre" class="form-input" style="flex:1;">
                     <button type="button" class="password-toggle-btn" onclick="window.togglePassword('lPass', this)"><i class="fas fa-eye"></i></button>
                 </div>
                 <label style="display:flex;align-items:flex-start;gap:10px;margin:12px 0;cursor:pointer;">
@@ -1700,6 +1814,9 @@ def root():
                 <button class="btn-primary" type="button" onclick="window.__aethrionSafeAuthAction('login', this)" style="width:100%;">Giriş Yap</button>
                 <div style="text-align:center;margin-top:14px;">
                     <a href="javascript:void(0)" onclick="window.openResetPasswordModal()" style="color:var(--accent);font-size:13px;">Şifremi unuttum</a>
+                </div>
+                <div style="text-align:center;margin-top:12px;">
+                    <a id="aethrionLoginSupportLink" href="javascript:void(0)" onclick="window.closeModal('authModal');window.openVizyonSupport()" style="color:var(--accent2);font-size:13px;font-weight:700;">📢 AETHRION DESTEK</a>
                 </div>
                 <div style="text-align:center;margin-top:10px;">
                     <a href="javascript:void(0)" onclick="window.closeModal('authModal');window.openRecoveryLoginModal()" style="color:var(--accent2);font-size:12px;">📧 Kurtarma maili ile giriş yap</a>
@@ -1771,7 +1888,7 @@ def root():
                 <span class="aath-item-icon" style="border-color: var(--purple); color: var(--purple);">✨</span>
                 <span class="aath-item-text">
                     <span class="aath-item-name">Aethrion Al</span>
-                    <span class="aath-item-desc">4 modlu AI panel (29 model)</span>
+                    <span class="aath-item-desc">4 modlu AI panel (çoklu model)</span>
                 </span>
                 <span class="aath-item-arrow">›</span>
             </button>
@@ -1780,7 +1897,7 @@ def root():
                 <span class="aath-item-icon" style="border-color: var(--accent); color: var(--accent);">🧠</span>
                 <span class="aath-item-text">
                     <span class="aath-item-name">Aethrion AI</span>
-                    <span class="aath-item-desc">29 model birleşik gücü</span>
+                    <span class="aath-item-desc">çoklu model birleşik gücü</span>
                 </span>
                 <span class="aath-item-arrow">›</span>
             </button>
@@ -1885,19 +2002,19 @@ def root():
             <!-- GELİŞMİŞ -->
             <div class="aethrion-sidebar-group-title">🔑 Gelişmiş</div>
 
-            <button class="aethrion-sidebar-item" onclick="window.closeAethrionSidebar && window.closeAethrionSidebar(); window.openV27ApiKeyGenerator && window.openV27ApiKeyGenerator()">
+            <button class="aethrion-sidebar-item" onclick="window.closeAethrionSidebar && window.closeAethrionSidebar(); window.openAethrionApiKeyGenerator && window.openAethrionApiKeyGenerator()">
                 <span class="aath-item-icon" style="border-color: var(--gold); color: var(--gold);">🔑</span>
                 <span class="aath-item-text">
-                    <span class="aath-item-name">A27 API Anahtarı</span>
+                    <span class="aath-item-name">AETHRION API Anahtarı</span>
                     <span class="aath-item-desc">2 / 20 / 100 / sınırsız</span>
                 </span>
                 <span class="aath-item-arrow">›</span>
             </button>
 
-            <button class="aethrion-sidebar-item" onclick="window.closeAethrionSidebar && window.closeAethrionSidebar(); window.openV27ApiGuide && window.openV27ApiGuide()">
+            <button class="aethrion-sidebar-item" onclick="window.closeAethrionSidebar && window.closeAethrionSidebar(); window.openAethrionApiGuide && window.openAethrionApiGuide()">
                 <span class="aath-item-icon" style="border-color: var(--gold); color: var(--gold);">📖</span>
                 <span class="aath-item-text">
-                    <span class="aath-item-name">A27 API Rehberi</span>
+                    <span class="aath-item-name">AETHRION API Rehberi</span>
                     <span class="aath-item-desc">cURL / JS / Python örnekler</span>
                 </span>
                 <span class="aath-item-arrow">›</span>
@@ -1955,8 +2072,9 @@ def root():
         </div>
 
         <div class="aethrion-sidebar-footer">
-            <span>© 2027 AETHRION · v1.0.0</span>
-            <span style="color:var(--accent2);font-style:italic;">29 Model</span>
+            <span>© 2026 AETHRION · v1.0.0</span>
+            <span style="font-size:10px;letter-spacing:.5px;color:var(--text3);">An EMSYLLIS project</span>
+            <span style="color:var(--accent2);font-style:italic;">Çoklu Model</span>
         </div>
     </aside>
     
@@ -2021,7 +2139,7 @@ def root():
             <span id="dashboardUserName" style="font-size:18px;font-weight:600;"></span>
             <span id="userRoleBadge" class="badge"></span>
 
-            <span class="badge" style="background: linear-gradient(135deg, rgba(118,185,0,0.18), rgba(232,197,85,0.12)); border: 1.5px solid var(--nvidia); color: var(--nvidia); font-weight:700; box-shadow: 0 0 15px rgba(118,185,0,0.4);" title="29 AI Modeli: 13 Ollama + 7 NVIDIA NIM + 8 Bulut + 1 AETHRION-LLM">🟢 29 Model</span>
+            <span class="badge" style="background: linear-gradient(135deg, rgba(118,185,0,0.18), rgba(232,197,85,0.12)); border: 1.5px solid var(--nvidia); color: var(--nvidia); font-weight:700; box-shadow: 0 0 15px rgba(118,185,0,0.4);" title="Çoklu AI Modeli: 13 Ollama + 7 NVIDIA NIM + 8 Bulut">🟢 Çoklu Model</span>
 
             <span class="points-badge" id="dashboardPointsBadge">
                 <i class="fas fa-coins"></i>
@@ -2090,7 +2208,7 @@ def root():
             <h3 style="color:var(--moderator); border:none; padding:0; margin-bottom:18px; text-shadow: 0 0 24px rgba(232,197,85,0.6);">🎨 MODERATÖR / TASARIMCI PANELİ</h3>
             <p style="font-size:13.5px; color:var(--text2); line-height:1.85; margin-bottom:22px;">
                 Sen bir <strong style="color:var(--moderator);">Moderatör / Tasarımcı</strong>'sın. Yetkilerin sınırsız (Beta ve Admin ile aynı seviyede).
-                Ekranın normal üye gibi görünür, ama aşağıdaki özel araçlara erişebilirsin. <strong style="color:var(--nvidia);">29 AI modeline</strong> sınırsız erişimin var.
+                Ekranın normal üye gibi görünür, ama aşağıdaki özel araçlara erişebilirsin. <strong style="color:var(--nvidia);">çoklu AI modeline</strong> sınırsız erişimin var.
             </p>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:20px;">
                 <div style="background:linear-gradient(135deg, rgba(232,197,85,0.12), rgba(245,216,120,0.06)); padding:18px; border-radius:16px; border-left:3.5px solid var(--moderator); transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 35px rgba(232,197,85,0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
@@ -2101,11 +2219,11 @@ def root():
                 <div style="background:linear-gradient(135deg, rgba(232,197,85,0.12), rgba(245,216,120,0.06)); padding:18px; border-radius:16px; border-left:3.5px solid var(--moderator); transition: all 0.3s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 35px rgba(232,197,85,0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
                     <div style="font-weight:700; color:var(--moderator); font-size:13.5px; margin-bottom:7px;">📨 Proje Talepleri</div>
                     <div style="font-size:12px; color:var(--text3); margin-bottom:13px;">Proje talepleri önce sana gelir. Kabul et veya devret.</div>
-                    <button class="btn-secondary btn-sm" onclick="window.scrollToProjectRequests()" style="font-size:11.5px; padding:7px 15px;">Talepleri Gör</button>
+                    <button class="btn-secondary btn-sm" onclick="window.openProjectRequestsPanel && window.openProjectRequestsPanel()" style="font-size:11.5px; padding:7px 15px;">Talepleri Gör</button>
                 </div>
                 <div style="background:linear-gradient(135deg, rgba(232,197,85,0.12), rgba(245,216,120,0.06)); padding:18px; border-radius:16px; border-left:3.5px solid var(--moderator);">
                     <div style="font-weight:700; color:var(--moderator); font-size:13.5px; margin-bottom:7px;">♾️ Sınırsız Yetki</div>
-                    <div style="font-size:12px; color:var(--text3);">Tüm API anahtarları, 29 model, tüm özellikler sınırsız açık.</div>
+                    <div style="font-size:12px; color:var(--text3);">Tüm API anahtarları, çoklu model, tüm özellikler sınırsız açık.</div>
                 </div>
                 <div style="background:linear-gradient(135deg, rgba(232,197,85,0.12), rgba(245,216,120,0.06)); padding:18px; border-radius:16px; border-left:3.5px solid var(--moderator);">
                     <div style="font-weight:700; color:var(--moderator); font-size:13.5px; margin-bottom:7px;">💡 Tavsiye & Analiz</div>
@@ -2115,7 +2233,7 @@ def root():
         </div>
 
         <!-- ============================================================ -->
-        <!-- AI ASISTAN (AETHRION — 29 model)                            -->
+        <!-- AI ASISTAN (AETHRION — çoklu model)                            -->
         <!-- ============================================================ -->
         <div class="dashboard-grid">
             <div class="dashboard-card full-width nova-hover">
@@ -2134,8 +2252,8 @@ def root():
     <label style="font-size:12.5px;color:var(--nvidia);font-weight:700;display:flex;align-items:center;gap:6px;">
         🟢 NVIDIA NIM Model Seç:
     </label>
-    <select id="nvidiaModelSelector" class="glow-input" style="flex:1;min-width:220px;padding:10px 14px;font-size:13px;background:rgba(0,0,0,0.4);border:1.5px solid rgba(118,185,0,0.4);color:var(--text);border-radius:10px;cursor:pointer;" onchange="(function(v){var p=document.getElementById('aethrionModelSelect');if(p)p.value=v?'nvidia:'+v:'auto';})(this.value)">
-        <option value="">⚡ Otomatik (28 harici model)</option>
+    <select id="nvidiaModelSelector" class="glow-input" style="flex:1;min-width:220px;padding:10px 14px;font-size:13px;background:rgba(0,0,0,0.4);border:1.5px solid rgba(118,185,0,0.4);color:var(--text);border-radius:10px;cursor:pointer;" onchange="(function(v){var picker=document.getElementById('aethrionModelSelect');if(picker)picker.value=v?'nvidia:'+v:'auto';if(window.selectNvidiaModel)window.selectNvidiaModel(v);})(this.value)">
+        <option value="">⚡ Otomatik (çoklu model sırayla)</option>
         <option value="meta/llama-3.3-70b-instruct">🟢 Llama-3.3-70B (Meta)</option>
         <option value="meta/llama-3.1-8b-instruct">🟢 Llama-3.1-8B (Meta)</option>
         <option value="qwen/qwen2.5-7b-instruct">🟢 Qwen2.5-7B (Alibaba)</option>
@@ -2149,18 +2267,18 @@ def root():
 
                 <div id="apiModeToggleWrapper" style="display:block; margin-bottom:14px; text-align:center;">
                     <div class="api-mode-toggle-large" id="apiModeToggle">
-                        <button id="btnSiteAI" class="active" onclick="window.switchToSiteAI()">🌐 29 Model Tek Çatı — AETHRION AI</button>
+                        <button id="btnSiteAI" class="active" onclick="window.switchToSiteAI()">🌐 Çoklu Model Tek Çatı — AETHRION AI</button>
                         <button id="btnCustomAI" onclick="window.openApiKeySelectionModal()">🔑 Kendi API Anahtarımı Kullan</button>
                     </div>
                     <div id="apiModeStatus" style="margin-top:8px; font-size:11.5px; color:var(--text3);">
-                        Aktif mod: <span style="color:var(--accent2); font-weight:700;">🌐 AETHRION AI (29 Model Tek Çatı)</span>
+                        Aktif mod: <span style="color:var(--accent2); font-weight:700;">🌐 AETHRION AI (Çoklu Model Tek Çatı)</span>
                     </div>
                 </div>
 
                 <div id="dashboardAiMessages" class="ai-chat-messages">
                     <div class="ai-message bot" data-i18n="Merhaba! Size nasıl yardımcı olabilirim?">
-                        <div class="role">🧠 AETHRION AI (29 Model)</div>
-                        Merhaba! Size nasıl yardımcı olabilirim? 13 Ollama + 7 NVIDIA NIM + 8 bulut API + 1 AETHRION-LLM pilot modeli olmak üzere 29 model kataloğu hizmetinizde. Günlük sorgu hakkınızı rozetten takip edebilirsiniz.
+                        <div class="role">🧠 AETHRION AI (Çoklu Model)</div>
+                        Merhaba! Size nasıl yardımcı olabilirim? 13 yerli Ollama + 7 NVIDIA NIM + 8 bulut API olmak üzere <strong style="color:var(--nvidia);">28 farklı yapay zeka</strong> hizmetinizde. Günlük sorgu hakkınızı rozetten takip edebilirsiniz.
                     </div>
                 </div>
                 <div class="ai-input-area">
@@ -2189,7 +2307,7 @@ def root():
                 <div class="assistant-card-header">
                     <div class="assistant-avatar">🤖</div>
                     <div class="assistant-info">
-                        <h4>AI Kişisel Asistan <span class="feature-badge-new" style="font-size:9px; padding:3px 10px; vertical-align:middle;">YENİ</span></h4>
+                        <h4>AI Kişisel Asistan</h4>
                         <p>Günlük özet · Akıllı hatırlatıcı · Kişisel AI avatar · Sesli asistan</p>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-left:auto;">
@@ -2221,7 +2339,7 @@ def root():
                     </div>
                 </div>
                 <p style="font-size:12.5px; color:var(--text3); margin-bottom:14px; line-height:1.7;">
-                    AETHRION Coach ile yaptığınız tüm sohbetler aşağıda listelenir. Her sohbet konusuna göre otomatik adlandırılır. <strong style="color:var(--accent2);">Sohbetleri silemezsiniz</strong> (kurucu tarafından korunur). 29 model ile samimi, yol gösterici cevaplar alırsınız.
+                    AETHRION Coach ile yaptığınız tüm sohbetler aşağıda listelenir. Her sohbet konusuna göre otomatik adlandırılır. <strong style="color:var(--accent2);">Sohbetleri silemezsiniz</strong> (kurucu tarafından korunur). Çoklu model ile samimi, yol gösterici cevaplar alırsınız.
                 </p>
                 <div id="kocDashboardHistoryList" class="koc-history-list" style="max-height:300px;">
                     <div class="koc-history-empty">📭 Henüz AETHRION Coach sohbeti yok. "Coach Asistanını Aç" butonuna basarak başla.</div>
@@ -2243,7 +2361,7 @@ def root():
                 </div>
                 <p style="font-size:12.5px; color:var(--text2); margin-bottom:16px; line-height:1.8;">
                     Sağ üstteki <strong style="color:var(--accent);">3 çizgi menüye</strong> tıklayarak veya yukarıdaki butonla açabilirsin.
-                    Tam sayfa modu için /vizyon-al.html linkine git. <strong style="color:var(--nvidia);">29 model</strong> tek panelde, 4 farklı modda. <strong style="color:var(--gold);">A27 API anahtarı oluşturma</strong> özelliği de var.
+                    Tam sayfa modu için /vizyon-al.html linkine git. <strong style="color:var(--nvidia);">çoklu model</strong> tek panelde, 4 farklı modda. <strong style="color:var(--gold);">AETHRION API anahtarı oluşturma</strong> özelliği de var.
                 </p>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px;">
                     <div style="background:linear-gradient(135deg, rgba(110,224,255,0.14), rgba(110,224,255,0.06)); padding:16px; border-radius:14px; border-left:3.5px solid var(--ice); transition: all 0.28s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(110,224,255,0.25)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
@@ -2277,15 +2395,15 @@ def root():
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">İzin verirsen ekranını görür, tek kare veya canlı mod olarak analiz eder.</div>
                     </div>
                     <div style="background:linear-gradient(135deg, rgba(245,216,120,0.14), rgba(139,107,255,0.06)); padding:16px; border-radius:14px; border-left:3.5px solid var(--accent3);">
-                        <div style="font-weight:700; color:var(--accent3); font-size:13px; margin-bottom:6px;">🔑 A27 API Key Oluştur</div>
-                        <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">Agents'a "A27 API anahtarı oluştur" de, senin için özel anahtar üretsin.</div>
+                        <div style="font-weight:700; color:var(--accent3); font-size:13px; margin-bottom:6px;">🔑 AETHRION API Key Oluştur</div>
+                        <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">Agents'a "AETHRION API anahtarı oluştur" de, senin için özel anahtar üretsin.</div>
                     </div>
                 </div>
                 <div style="margin-top:18px; padding:16px 20px; background:linear-gradient(135deg, rgba(232,197,85,0.1), rgba(139,107,255,0.06)); border:1px dashed rgba(232,197,85,0.4); border-radius:14px; font-size:12px; color:#c5cde0; line-height:1.75;">
                     💡 <strong style="color:var(--accent);">Ekran Okuma:</strong> Agents, izin verirsen ekranını okuyabilir.
                     <strong style="color:var(--accent2);">Sesli Komut:</strong> 🎤 butonuyla sesli soru sorabilirsin.
                     <strong style="color:var(--gold);">Site Bilgisi:</strong> Sitemiz hakkında her şeyi söyleyebilir.
-                    <strong style="color:var(--nvidia);">29 Model:</strong> 13 Ollama + 7 NVIDIA NIM + 8 Bulut API.
+                    <strong style="color:var(--nvidia);">Çoklu Model:</strong> 13 Ollama + 7 NVIDIA NIM + 8 Bulut API.
                 </div>
             </div>
         </div>
@@ -2298,7 +2416,6 @@ def root():
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
                     <h3 style="margin:0; color:var(--ice); border:none; padding:0; text-shadow: 0 0 28px rgba(110,224,255,0.7); display:flex; align-items:center; gap:10px;">
                         🤖 JARVIS MODU
-                        <span class="feature-badge-new" style="font-size:9px; padding:3px 10px;">YENİ</span>
                     </h3>
                     <button class="btn-primary" onclick="window.startJarvisMode && window.startJarvisMode()" style="font-size:14px; padding:12px 28px; background:linear-gradient(135deg,#6ee0ff,#e8c555,#8b6bff,#f5d878) !important; background-size: 250% 250% !important; box-shadow: 0 0 40px rgba(110,224,255,0.8) !important;">
                         🚀 Jarvis'i Başlat
@@ -2307,7 +2424,7 @@ def root():
                 <p style="font-size:13px; color:var(--text2); line-height:1.85; margin-bottom:16px;">
                     AETHRION'un en gelişmiş sesli asistanı. <strong style="color:var(--ice);">HAL 9000 tarzı enerji küresi</strong> ve
                     <strong style="color:var(--accent);">radar dalgaları</strong> eşliğinde, sürekli dinleyerek seninle konuşur.
-                    <strong style="color:var(--gold);">"Hey Jarvis"</strong> wake word ile aktive olur. 29 model birleşik gücüyle çalışır.
+                    <strong style="color:var(--gold);">"Hey Jarvis"</strong> wake word ile aktive olur. Çoklu model birleşik gücüyle çalışır.
                 </p>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
                     <div style="background:linear-gradient(135deg, rgba(110,224,255,0.18), rgba(110,224,255,0.08)); padding:16px; border-radius:14px; border-left:3.5px solid var(--ice);">
@@ -2338,7 +2455,7 @@ def root():
                 <h3 style="color: var(--ruby); border: none; padding: 0; margin-bottom: 14px; text-shadow: 0 0 24px rgba(255,77,94,0.6);">🔊 AGENTS İLE SESLİ SOHBET</h3>
                 <p style="font-size:13.5px; color:var(--text2); margin-bottom:18px; line-height:1.8;">
                     ChatGPT gibi tam ekran sesli sohbet. Agents seninle konuşur, sen de Agents ile konuşursun. Ortada AETHRION logosu, dalga animasyonu ve geri tuşu ile kesin durdurma.
-                    <strong style="color:var(--nvidia);">29 model</strong> ile sesli konuşma.
+                    <strong style="color:var(--nvidia);">çoklu model</strong> ile sesli konuşma.
                 </p>
                 <div class="voice-chat-card">
                     <div class="voice-card-icon">🔊</div>
@@ -2397,7 +2514,7 @@ def root():
         <div class="dashboard-grid">
             <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(255,77,94,0.12), rgba(139,107,255,0.08)); border: 2.5px solid var(--accent3); box-shadow: 0 0 60px rgba(255,77,94,0.22);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-                    <h3 style="margin:0; color: var(--accent3); border:none; padding:0; text-shadow: 0 0 24px rgba(255,77,94,0.6);">🎬 VİDEO STÜDYOSU <span class="feature-badge-new" style="font-size:9px; padding:3px 10px; vertical-align:middle;">YENİ</span></h3>
+                    <h3 style="margin:0; color: var(--accent3); border:none; padding:0; text-shadow: 0 0 24px rgba(255,77,94,0.6);">🎬 VİDEO STÜDYOSU</h3>
                     <button class="btn-primary btn-sm" onclick="window.openVideoStudio()" style="font-size:12px; background: linear-gradient(135deg, #ff4d5e, #8b6bff, #e8c555) !important; background-size: 200% 200% !important;">🎬 Stüdyoyu Aç</button>
                 </div>
                 <p style="font-size:13.5px; color:var(--text2); line-height:1.8; margin-bottom:16px;">
@@ -2557,7 +2674,7 @@ def root():
             <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(232,197,85,0.08), rgba(139,107,255,0.06)); border: 2.5px solid var(--quantum); box-shadow: 0 0 55px rgba(139,107,255,0.18);">
                 <h3 style="color: var(--quantum); border:none; padding:0; margin-bottom:16px; text-shadow: 0 0 24px rgba(139,107,255,0.6);">🎯 9 KATEGORİ · 80+ ÖZELLİK</h3>
                 <p style="font-size:13.5px; color:var(--text2); line-height:1.8; margin-bottom:20px;">
-                    AETHRION'un 9 farklı kategorisi. Her kategori kendi içinde ayrı bir ekosistem. <strong style="color:var(--nvidia);">29 model</strong> desteğiyle her alanda AI gücünü kullan. Kategoriye tıklayarak ilgili aracı açabilirsin.
+                    AETHRION'un 9 farklı kategorisi. Her kategori kendi içinde ayrı bir ekosistem. <strong style="color:var(--nvidia);">çoklu model</strong> desteğiyle her alanda AI gücünü kullan. Kategoriye tıklayarak ilgili aracı açabilirsin.
                 </p>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:16px;">
 
@@ -2675,14 +2792,14 @@ def root():
         <div class="dashboard-grid">
             <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(232,197,85,0.12), rgba(245,216,120,0.08), rgba(197,205,224,0.05)); border: 2.5px solid var(--gold); box-shadow: 0 0 65px rgba(232,197,85,0.25);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-                    <h3 style="margin:0; color: var(--gold); border:none; padding:0; text-shadow: 0 0 24px rgba(232,197,85,0.7);">💼 A27 İŞ İLANLARI MAĞAZASI <span class="feature-badge-new" style="font-size:9px; padding:3px 10px; vertical-align:middle;">YENİ</span></h3>
+                    <h3 style="margin:0; color: var(--gold); border:none; padding:0; text-shadow: 0 0 24px rgba(232,197,85,0.7);">💼 AETHRION İŞ İLANLARI MAĞAZASI</h3>
                     <div style="display:flex; gap:10px; flex-wrap:wrap;">
                         <button class="btn-primary btn-sm" onclick="window.openJobMarket && window.openJobMarket()" style="font-size:12px; background: linear-gradient(135deg, #e8c555, #f5d878, #c5cde0) !important; background-size: 200% 200% !important; color: #06060b !important; font-weight: 800;">💼 Mağazayı Aç</button>
                         <button class="btn-secondary btn-sm" onclick="window.openJobCreateForm && window.openJobCreateForm()" style="font-size:12px;">➕ İlan Ver</button>
                     </div>
                 </div>
                 <p style="font-size:13.5px; color:var(--text2); line-height:1.8; margin-bottom:18px;">
-                    Kendi iş ilanını ver, ilan türü + açıklama + <strong style="color:var(--gold);">A27 Puan maaş</strong> + nasıl verilecek belirle. Her ilana <strong>otomatik ilan numarası</strong> atanır. İlan kartında veren mail + adı + açıklama + tür + resim görünür. Tıkla → tam ekran detay → <strong style="color:var(--accent2);">"İşi Kabul Et"</strong> → ilan verene bildirim gönderilir.
+                    Kendi iş ilanını ver, ilan türü + açıklama + <strong style="color:var(--gold);">AETHRION Puan maaş</strong> + nasıl verilecek belirle. Her ilana <strong>otomatik ilan numarası</strong> atanır. İlan kartında veren mail + adı + açıklama + tür + resim görünür. Tıkla → tam ekran detay → <strong style="color:var(--accent2);">"İşi Kabul Et"</strong> → ilan verene bildirim gönderilir.
                 </p>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
                     <div style="padding:16px; border-radius:14px; background: linear-gradient(135deg, rgba(197,205,224,0.12), rgba(197,205,224,0.05)); border-left:3.5px solid var(--accent2);">
@@ -2703,7 +2820,7 @@ def root():
                     </div>
                 </div>
                 <div style="margin-top:18px; padding:14px 18px; background: linear-gradient(135deg, rgba(197,205,224,0.1), rgba(232,197,85,0.06)); border: 1px dashed rgba(197,205,224,0.4); border-radius:14px; font-size:12px; color:#dbdbe8; line-height:1.7;">
-                    ✅ <strong style="color:var(--accent2);">Maaş = A27 Puan.</strong> İlan kabul edilince puan emanete alınır, iş tamamlanınca serbest bırakılır. İlan iptal edilirse puan iade edilir. Komisyon oranı %5.
+                    ✅ <strong style="color:var(--accent2);">Maaş = AETHRION Puan.</strong> İlan kabul edilince puan emanete alınır, iş tamamlanınca serbest bırakılır. İlan iptal edilirse puan iade edilir. Komisyon oranı %5.
                 </div>
                 <div id="jobMarketLimitBadgeWrap" style="margin-top:16px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
                     <span class="job-market-limit-badge" id="jobMarketLimitBadge">💼 1 / 1 (aktif ilan)</span>
@@ -2728,7 +2845,7 @@ def root():
                     <button class="btn-primary btn-sm" onclick="window.openModelsShowcase && window.openModelsShowcase()" style="font-size:12px; background: linear-gradient(135deg, #76b900, #e8c555, #8b6bff) !important; background-size: 200% 200% !important; color: #06060b !important;">🧠 Tümünü Gör</button>
                 </div>
                 <p style="font-size:13.5px; color:var(--text2); line-height:1.8; margin-bottom:16px;">
-                    AETHRION AI, <strong style="color:var(--accent);">13 Ollama, 7 NVIDIA NIM, 8 bulut API ve 1 AETHRION-LLM pilot modeli olmak üzere toplam 29 model kataloğuna sahiptir. Her soruda modeller sırayla denenir, ilk başarılı cevabı veren model kullanılır.
+                    AETHRION AI kataloğu 13 Ollama modeli, 7 NVIDIA NIM modeli, 8 bulut sağlayıcı rotası ve kalite değerlendirmesindeki 1 AETHRION-LLM pilot girdisinden oluşur. Otomatik yönlendirme yalnızca yapılandırılmış etkin sağlayıcıları dener; kullanılabilirlik deployment ayarlarına bağlıdır.
                 </p>
                 <div class="model-showcase-summary">
                     <div class="model-summary-box ollama">
@@ -2802,7 +2919,7 @@ def root():
             <div class="job-market-header">
                 <div class="job-market-title">
                     <div class="job-market-icon">💼</div>
-                    <span>A27 İŞ İLANLARI MAĞAZASI</span>
+                    <span>AETHRION İŞ İLANLARI MAĞAZASI</span>
                 </div>
                 <div class="job-market-actions">
                     <span class="job-market-limit-badge" id="jobMarketHeaderLimitBadge">💼 Yükleniyor...</span>
@@ -2879,9 +2996,9 @@ def root():
                 </div>
 
                 <div class="job-form-group">
-                    <label class="job-form-label">Verilecek Maaş / Ödül (A27 Puan) <span class="required">*</span></label>
+                    <label class="job-form-label">Verilecek Maaş / Ödül (AETHRION Puan) <span class="required">*</span></label>
                     <input type="number" class="job-form-input" id="jobCreateSalary" min="1" max="100000" placeholder="Örn: 5000">
-                    <div class="job-form-hint">Maaş = A27 Puan. İlan kabul edilince puan emanete alınır.</div>
+                    <div class="job-form-hint">Maaş = AETHRION Puan. İlan kabul edilince puan emanete alınır.</div>
                 </div>
 
                 <div class="job-form-group">
@@ -2939,7 +3056,7 @@ def root():
                         <div class="job-detail-meta-item">
                             <div class="job-detail-meta-icon">💰</div>
                             <div class="job-detail-meta-content">
-                                <div class="job-detail-meta-label">Maaş (A27 Puan)</div>
+                                <div class="job-detail-meta-label">Maaş (AETHRION Puan)</div>
                                 <div class="job-detail-meta-value gold" id="jobDetailSalary">—</div>
                             </div>
                         </div>
@@ -3132,7 +3249,7 @@ def root():
                 <button onclick="window.jarvisQuickCommand && window.jarvisQuickCommand('Dolar kaç TL?')">💵 Dolar kaç?</button>
                 <button onclick="window.jarvisQuickCommand && window.jarvisQuickCommand('Bana Python kodu yaz')">💻 Kod yaz</button>
                 <button onclick="window.jarvisQuickCommand && window.jarvisQuickCommand('Bugün planım ne?')">📅 Bugün planım</button>
-                <button onclick="window.jarvisQuickCommand && window.jarvisQuickCommand('A27 API anahtarı oluştur')">🔑 A27 API</button>
+                <button onclick="window.jarvisQuickCommand && window.jarvisQuickCommand('AETHRION API anahtarı oluştur')">🔑 AETHRION API</button>
                 <button onclick="window.jarvisQuickCommand && window.jarvisQuickCommand('Günün özeti')">📊 Günün özeti</button>
             </div>
 
@@ -3172,7 +3289,7 @@ def root():
 <!-- AETHRION AI FULL PANEL (TAM EKRAN) -->
 <!-- YORUM SİSTEMİ -->
 <!-- BİLDİRİM MODALI -->
-<!-- A27 PAZARI MODALI -->
+<!-- AETHRION PAZARI MODALI -->
 <!-- PROJE SİHİRBAZI MODALI -->
 <!-- API EKLE MODALI -->
 <!-- API ANAHTARLARIM MODALI -->
@@ -3186,10 +3303,10 @@ def root():
 <!-- FULL 3D BUILDER TAM EKRAN SAYFASI -->
 <!-- [v7.9.0] PROFİL TAMAMLAMA MODALI -->
 <!-- [v7.9.0] KURTARMA MAİLİ İLE GİRİŞ MODALI -->
-<!-- [v7.9.0] A27 API KEY GENERATOR MODALI -->
-<!-- [v7.9.0] A27 API KEY CREATED MODALI -->
-<!-- [v7.9.1] A27 KOÇ TAM EKRAN PANELİ -->
-<!-- [v7.9.1] A27 KOÇ PAYLAŞIM MODALI -->
+<!-- [v7.9.0] AETHRION API KEY GENERATOR MODALI -->
+<!-- [v7.9.0] AETHRION API KEY CREATED MODALI -->
+<!-- [v7.9.1] AETHRION Coach TAM EKRAN PANELİ -->
+<!-- [v7.9.1] AETHRION Coach PAYLAŞIM MODALI -->
 
 
 
@@ -3204,14 +3321,14 @@ def root():
 <!--       + SESSION + COUNTERS + PARTICLES + CURSOR              -->
 <!--       + THEME + SPACE MODE + BRANDING                        -->
 <!-- [AETHRION v1.0.0 — Intelligence Without Limits.]             -->
-<!-- + [AETHRION] 29 model (13 Ollama + 7 NVIDIA NIM + 8 API)     -->
+<!-- + [AETHRION] çoklu model (13 Ollama + 7 NVIDIA NIM + 8 API)     -->
 <!-- + [AETHRION] İş ilanları plan limitleri (1/10/100/∞)         -->
 <!-- + [AETHRION] Kategori erişim limitleri                       -->
 <!-- + [AETHRION] AI Kişisel Asistan limiti                       -->
 <!-- + [AETHRION] Video Editor limiti                             -->
-<!-- + [AETHRION] Log seviyeleri + 29 model vurguları             -->
+<!-- + [AETHRION] Log seviyeleri + çoklu model vurguları             -->
 <!-- + [AETHRION] Sesli sohbet adil süre hesabı                   -->
-<!-- + [AETHRION] A27 alias'ları (A27 uyumlu)                     -->
+<!-- + [AETHRION] AETHRION alias'ları (AETHRION uyumlu)                     -->
 <!-- + [AETHRION] localStorage: aethrion_* key'leri               -->
 <!-- + [AETHRION] Version v1.0.0                                  -->
 <!-- + [AETHRION] Marka override (vizyon_ → aethrion_ migrate)    -->
@@ -3228,7 +3345,7 @@ def root():
 <!-- + [AETHRION] Register — Sözleşme + Gizlilik checkbox zorunlu -->
 <!-- + [AETHRION] Login — Sözleşme + Gizlilik checkbox zorunlu    -->
 <!-- + [AETHRION] Sosyal Giriş öncesi onay modalı                 -->
-<!-- + [AETHRION] Davet kodu: A27-XXXX-XXXX formatı               -->
+<!-- + [AETHRION] Davet kodu: AETHRION-XXXX-XXXX formatı               -->
 <!-- + [AETHRION] Mail template'leri AETHRION markalı             -->
 <!-- + [AETHRION] localStorage: aethrion_user                     -->
 <!-- + [AETHRION] Kurtarma maili ile giriş                        -->
@@ -3241,7 +3358,7 @@ def root():
 <!-- JS-3/B: 3D + SESLİ + AGENTS + COACH + MODERATÖR + ÇEVİRİ    -->
 <!--         + GIF + KOÇ FULL + EKRAN OKUMA                       -->
 <!-- [AETHRION v1.0.0 — Intelligence Without Limits.]             -->
-<!-- + [AETHRION] 29 model referansı (13+7+8)                     -->
+<!-- + [AETHRION] çoklu model referansı (13+7+8)                     -->
 <!-- + [AETHRION] Agents 4 mod yetki kontrolü                     -->
 <!-- + [AETHRION] Sesli sohbet continuous + mute                  -->
 <!-- + [AETHRION] AETHRION Coach FULL (chat + share + usage)      -->
@@ -3257,7 +3374,7 @@ def root():
 
 <!-- ============================================================ -->
 <!-- JS-4/A v1.0.0 FULL — DASHBOARD + PROJE SİHİRBAZI + MARKET   -->
-<!-- + API YÖNETİMİ + A27 API CLIENT + JARVIS SESLİ ASİSTAN      -->
+<!-- + API YÖNETİMİ + AETHRION API CLIENT + JARVIS SESLİ ASİSTAN      -->
 <!-- + NVIDIA NIM MODEL ENTEGRASYONU                             -->
 <!-- + KULLANICI API ANAHTARI KULLANIM DÜZELTMESİ                -->
 <!-- [AETHRION v1.0.0 — INTELLIGENCE WITHOUT LIMITS]              -->
@@ -3298,8 +3415,8 @@ def root():
 <!-- ============================================================ -->
 <!-- JS-7 v1.0.0 FULL — BİLDİRİM PANELİ FIX                       -->
 <!-- [AETHRION v1.0.0 — INTELLIGENCE WITHOUT LIMITS]              -->
-<!-- + [v1.0.0] 29 model referansları                             -->
-<!-- + [v1.0.0] A27 + A27 dual-compat bildirim tipleri            -->
+<!-- + [v1.0.0] çoklu model referansları                             -->
+<!-- + [v1.0.0] AETHRION + AETHRION dual-compat bildirim tipleri            -->
 <!-- + [v1.0.0] Duplicate loading önleme (_notifLoading)          -->
 <!-- + [v1.0.0] Duplicate render önleme (_notifLastHash)          -->
 <!-- + [v1.0.0] Optimistic UI (anında okundu işaretleme)          -->
@@ -3314,14 +3431,14 @@ def root():
 <!-- ============================================================ -->
 <!-- JS-8 v1.0.0 FULL — EBEVEYN PANELİ                            -->
 <!-- [AETHRION v1.0.0 — INTELLIGENCE WITHOUT LIMITS]              -->
-<!-- + [v1.0.0] 29 model desteği                                  -->
+<!-- + [v1.0.0] çoklu model desteği                                  -->
 <!-- + [v1.0.0] SHA-256 hash (crypto.subtle + fallback)           -->
 <!-- + [v1.0.0] Duplicate önleme (_parentActionLock)              -->
 <!-- + [v1.0.0] Optimistic UI (anında geri bildirim)              -->
 <!-- + [v1.0.0] Rate limit (aynı anda 2 tıklama önleme)           -->
 <!-- + [v1.0.0] escapeHtml her yerde (XSS koruması)               -->
-<!-- + [v1.0.0] Backend cloud function isimleri KORUNDU (A27)     -->
-<!-- + [v1.0.0] A27 + A27 dual-compat desteği                     -->
+<!-- + [v1.0.0] Backend cloud function isimleri KORUNDU (AETHRION)     -->
+<!-- + [v1.0.0] AETHRION + AETHRION dual-compat desteği                     -->
 <!-- + [v1.0.0] İş İlanları + Video Editör özellik kontrolleri    -->
 <!-- ============================================================ -->
 
@@ -3360,7 +3477,7 @@ def root():
 
 
 <!-- ═══════════════════════════════════════════════════════════ -->
-<!-- 🔧 [FIX v3] EKSİK MODAL GİZLEME — A27 Rehber + Quick Create -->
+<!-- 🔧 [FIX v3] EKSİK MODAL GİZLEME — AETHRION Rehber + Quick Create -->
 <!-- Bu modallar farklı class kullanıyor, onları da gizler       -->
 <!-- ═══════════════════════════════════════════════════════════ -->
 
@@ -3495,42 +3612,55 @@ def root():
     <!-- aethrion-experience.js is bundled in app.js; do not load a second event/splash controller. -->
     <!-- aethrion-auth-recovery.js is bundled in app.js; keep a single auth click dispatcher. -->
     <!-- Core application actions must load before menu/auth enhancements. -->
-    <script defer src="./aethrion-core.js?v=20261104-inrok-llm1"></script>
-    <script defer src="./app.js?v=20261104-inrok-llm1"></script>
+    <script defer src="./aethrion-softlogout.js?v=20261118-r1"></script>
+    <script defer src="./aethrion-core.js?v=20261118-r1"></script>
+    <script defer src="./app.js?v=20261118-r2"></script>
     <script defer src="./aethrion-referral-leaderboard.js?v=20261103-leaderboardfix1"></script>
     <!-- Full-screen AI/Coach/Agents workspaces open in-page instead of redirecting away from the home experience. -->
-    <script defer src="./aethrion-home-workspace.js?v=20261104-legacy-ai-route2"></script>
+    <script defer src="./aethrion-home-workspace.js?v=20261109-home-ai-route1"></script>
 <!-- aethrion-experience.js removed: its welcome and feature router duplicated app.js and overrode the canonical workspace. -->
-<script defer src="./aethrion-jarvis.js?v=20261104-jarvis-boot1"></script>
+<script defer src="./aethrion-jarvis.js?v=20261118-r1"></script>
+<script defer src="./aethrion-qr.js?v=20261108-qr1"></script>
+<script defer src="./aethrion-net.js?v=20261118-r1"></script>
+<script defer src="./aethrion-home-news.js?v=20261116-hn2"></script>
+<script defer src="./aethrion-security.js?v=20261118-r1"></script>
+<script defer src="./aethrion-voice.js?v=20261115-voice1"></script>
+<script defer src="./aethrion-jarvis-live.js?v=20261118-r1"></script>
+<script defer src="./aethrion-connectors.js?v=20261109-conn2"></script>
+<script defer src="./aethrion-ai-v8.js?v=20261109-ai1"></script>
+<script defer src="./aethrion-desktop-panel.js?v=20261109-dk1"></script>
+<script defer src="./aethrion-desk.js?v=20261115-desk1"></script>
+<script defer src="./aethrion-restore.js?v=20261115-rs1"></script>
+<script defer src="./aethrion-classic-hub.js?v=20261109-ch1"></script>
+<script defer src="./aethrion-ops-team.js?v=20261111-office1"></script>
+<script defer src="./aethrion-suite.js?v=20261114-suite2"></script>
+<script defer src="./aethrion-extras.js?v=20261114-ex1"></script>
+<script defer src="./aethrion-dock.js?v=20261114-dock1"></script>
+<script defer src="./aethrion-pwa.js?v=20261112-pwa1"></script>
+<script defer src="./aethrion-motion.js?v=20261113-br1"></script>
+
+<script defer src="./aethrion-home-v7.js?v=20261113-home2"></script>
 <script defer src="./aethrion-coach.js?v=20261103-coach-restore1"></script>
-    <script defer src="./aethrion-auth-hotfix.js?v=20261103-workspace-welcome1"></script>
+    <script defer src="./aethrion-auth-hotfix.js?v=20261107-fullscreen-v6-transition3"></script>
     <script defer src="./aethrion-social-auth.js?v=20261029-interactionfix1"></script>
-    <script defer src="./aethrion-ui-runtime.js?v=20261103-communityfix2"></script>
+    <script defer src="./aethrion-ui-runtime.js?v=20261107-panel-isolation1"></script>
 <script defer src="./aethrion-market-contest.js?v=20261103-market-contest-restore1"></script>
     <!-- Independent click recovery loads last so legacy homepage controls remain reachable. -->
-    <script defer src="./aethrion-interaction-recovery.js?v=20261029-chatrestore3"></script>
+    <script defer src="./aethrion-interaction-recovery.js?v=20261109-ai-mode-sync2"></script>
 <script defer src="./aethrion-job-market.js?v=20261103-workspace-release2"></script>
 <script defer src="./aethrion-video-editor.js?v=20261103-videoeditor2"></script>
 <script defer src="./aethrion-moderator-tools.js?v=20261103-modtools2"></script>
+<script defer src="./aethrion-legacy.js?v=20261118-r1"></script>
+<script defer src="./aethrion-workforce.js?v=20261108-workforce2"></script>
+    <script defer src="./aethrion-panels.js?v=20261118-r1"></script>
+<script defer src="./aethrion-studio-panels.js?v=20261107-poll-announcement-admin1"></script>
+<script defer src="./aethrion-session-guard.js?v=20261107-login-workspace-v6fix1"></script>
     <!-- Independent splash failsafe: never allow a failed app.js boot to block every page control. -->
     <script>
     (function () {
-      function releaseAethrionSplash() {
-        var splash = document.getElementById('splashScreen');
-        if (!splash) return;
-        // The legacy experience controller and app.js both manage the splash.
-        // Remove it from the DOM so an old MutationObserver cannot make it visible again.
-        splash.setAttribute('aria-hidden', 'true');
-        splash.style.setProperty('pointer-events', 'none', 'important');
-        splash.style.setProperty('visibility', 'hidden', 'important');
-        splash.style.setProperty('opacity', '0', 'important');
-        splash.style.setProperty('display', 'none', 'important');
-        if (splash.parentNode) splash.parentNode.removeChild(splash);
-      }
-      // Release any stale full-screen layer even when cached/older app code is running.
+      // This recovery script may clear stale authentication overlays only.
+      // The splash is exclusively owned by app.js and may end only after video ended.
       function releaseBlockingLayers() {
-        releaseAethrionSplash();
-        // Clear both legacy and current full-screen auth layers if a handler failed.
         ['aeAuthProgressOverlay', 'aethrionAuthBusyOverlay'].forEach(function (id) {
           var layer = document.getElementById(id);
           if (!layer) return;
@@ -3544,20 +3674,7 @@ def root():
       window.setTimeout(releaseBlockingLayers, 2800);
       window.setTimeout(releaseBlockingLayers, 4500);
       window.setTimeout(releaseBlockingLayers, 8000);
-      document.addEventListener('pointerdown', function (event) {
-        var splash = document.getElementById('splashScreen');
-        if (splash && (event.target === splash || splash.contains(event.target))) releaseAethrionSplash();
-        // Remove stale busy overlays before the browser dispatches the click event.
-        ['aeAuthProgressOverlay', 'aethrionAuthBusyOverlay'].forEach(function (id) {
-          var layer = document.getElementById(id);
-          if (!layer) return;
-          layer.classList.remove('is-visible');
-          layer.setAttribute('aria-hidden', 'true');
-          layer.style.setProperty('display', 'none', 'important');
-          layer.style.setProperty('visibility', 'hidden', 'important');
-          layer.style.setProperty('pointer-events', 'none', 'important');
-        });
-      }, true);
+      document.addEventListener('pointerdown', releaseBlockingLayers, true);
       window.addEventListener('error', function () {
         window.setTimeout(releaseBlockingLayers, 250);
       });
@@ -3566,7 +3683,16 @@ def root():
       });
     })();
     </script>
-<script async src="https://cdn.jsdelivr.net/gh/turkmenmuhammedeymen-dev/SENTRIX@633a82c7a0c3546e8b263b6b49018c459e371745/tracker.js" data-site-id="4bdf262827cfa07b2e3d845f5b04e022"></script>
+<script async src="https://cdn.jsdelivr.net/gh/turkmenmuhammedeymen-dev/SENTRIX@633a82c7a0c3546e8b263b6b49018c459e371745/tracker.js" data-site-id="4bdf262827cfa07b2e3d845f5b04e022" integrity="sha384-rDrslOY+jv5kJzXTvnCQPD7wMng0hll/AnIrOzNnfd+4TuSS0dK1UiHm9T3kX2kL" crossorigin="anonymous"></script>
+
+
+
+<script defer src="./aethrion-premium.js?v=20261121-p8"></script>
+<script src="./aethrion-theme.js?v=20261119-r3"></script><script src="./emsyllis-hub.js?v=20261110-auth-state1" defer></script><script defer src="./emsyllis-account-bridge.js?v=20261111-link1"></script>
+<script defer src="./my-account-insights.js?v=20261112-account1"></script>
+<script defer src="./aethrion-lang.js?v=20261118-r1"></script>
+<script defer src="./aethrion-launch.js?v=20261119-l7"></script>
+<script src="./aethrion-nexus.js?v=20261202-nx2" defer></script>
 </body>
 </html>
     

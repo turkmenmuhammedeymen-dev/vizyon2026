@@ -1,0 +1,37 @@
+/* AETHRION Omni v2 — cinematic, multi-tool AI ecosystem */
+:root{color-scheme:dark;--ao-bg:#05060d;--ao-panel:#101321;--ao-line:#34314f;--ao-gold:#e7c66b;--ao-violet:#9c7bff;--ao-cyan:#63e7f2;--ao-text:#f4f2ff;--ao-muted:#a8a5bd}
+html{background:var(--ao-bg)!important}
+body{background:radial-gradient(ellipse at 50% -15%,#4a287b55,transparent 42%),radial-gradient(ellipse at 92% 48%,#12647a33,transparent 30%),linear-gradient(145deg,#05060d,#0b0c1b 52%,#080e19)!important;color:var(--ao-text)!important}
+body.ae-shell-on{background:radial-gradient(ellipse at 68% 0%,#4a287b55,transparent 42%),linear-gradient(145deg,#070812,#0b1020 60%,#07121b)!important;color:var(--ao-text)!important}
+body.ae-shell-on #aeWorkspaceSidebar{background:linear-gradient(180deg,#101225f5,#090d19f5)!important;border-right:1px solid #373354!important;color:var(--ao-text)!important;box-shadow:12px 0 50px #0008!important;backdrop-filter:blur(18px)}
+body.ae-shell-on .aews-brand{border-bottom-color:#34314f!important}
+body.ae-shell-on .aews-brand strong{color:#f4f2ff!important}
+body.ae-shell-on .aews-brand small,body.ae-shell-on .aews-section,body.ae-shell-on .aews-footer,body.ae-shell-on .aews-user small{color:#9e9ab8!important}
+body.ae-shell-on .aews-link{color:#c9c5df!important;border-color:transparent!important}
+body.ae-shell-on .aews-link:hover{background:#201c39!important;color:#fff!important}
+body.ae-shell-on .aews-link.is-active{background:linear-gradient(100deg,#9c7bff2b,#63e7f21b)!important;border-color:#9c7bff66!important;color:#fff!important;box-shadow:inset 3px 0 #9c7bff!important}
+body.ae-shell-on .aews-icon{background:#25213d!important;color:var(--ao-cyan)!important}
+body.ae-shell-on .aews-avatar{background:#2b2548!important;color:#e7c66b!important}
+body.ae-shell-on #dashboardArea,body.ae-shell-on #dashboardArea .dashboard-content-wrapper{background:transparent!important;color:var(--ao-text)!important}
+body.ae-shell-on #aethrionExperienceWelcome{background:radial-gradient(ellipse at 78% 10%,#8d6bff22,transparent 40%),linear-gradient(135deg,#17162b,#101d2c 55%,#121326)!important;border:1px solid #514474!important;color:var(--ao-text)!important;box-shadow:0 28px 100px #0009,inset 0 1px #ffffff12!important}
+body.ae-shell-on #aethrionExperienceWelcome:after{background:radial-gradient(circle,#63e7f244,transparent 68%)!important;filter:blur(4px)}
+body.ae-shell-on .aew-eyebrow{color:#c7b8ff!important}
+body.ae-shell-on .aew-greeting,body.ae-shell-on .aew-copy{color:#b7b4cb!important}
+body.ae-shell-on .aew-name{color:#fff!important}
+body.ae-shell-on .aew-name em{background:linear-gradient(90deg,#e7c66b,#bda4ff,#63e7f2);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+body.ae-shell-on .aew-role{background:#24203c!important;border-color:#574b79!important;color:#d9d0ff!important}
+body.ae-shell-on .aews-home-cta{background:linear-gradient(100deg,#9c7bff,#63cfe0)!important;border:0!important;color:#080b16!important;box-shadow:0 10px 35px #9c7bff44!important}
+body.ae-shell-on #aewsMobileToggle{background:#17172a!important;border-color:#4b426a!important;color:#fff!important}
+body.ae-shell-on #aewsMobileShade{background:#03040bd9!important}
+#splashScreen{background:radial-gradient(ellipse at 50% 35%,#4b2879 0,#111126 38%,#05060d 78%)!important}
+.splash-title{color:#fff!important;text-shadow:0 0 28px #9c7bff88!important}
+.splash-sub,.splash-status,.splash-progress-head,.splash-progress-info{color:#c4bde1!important}
+.splash-progress{background:#ffffff1c!important}.splash-progress-bar{background:linear-gradient(90deg,#9c7bff,#63e7f2,#e7c66b)!important;box-shadow:0 0 20px #63e7f255!important}
+:where(.card,.panel,.modal-card,.tool-card,.feature-card,.workspace-card,.dashboard-card){background:linear-gradient(145deg,#17172b,#101d2b)!important;color:var(--ao-text)!important;border-color:#3b365b!important;box-shadow:0 18px 55px #0006!important}
+:where(input,select,textarea){background:#090e1b!important;color:#f4f2ff!important;border-color:#3c3a5b!important}
+:where(button,a,[role=button]){transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+:where(button,a,[role=button]):hover{border-color:#9c7bff!important}
+@keyframes aoAurora{0%,100%{filter:hue-rotate(0deg);transform:translate3d(0,0,0)}50%{filter:hue-rotate(22deg);transform:translate3d(0,-8px,0)}}
+body.ae-shell-on #aethrionExperienceWelcome{animation:aoAurora 14s ease-in-out infinite}
+@media(max-width:900px){body.ae-shell-on #aeWorkspaceSidebar{background:#0c1020f7!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

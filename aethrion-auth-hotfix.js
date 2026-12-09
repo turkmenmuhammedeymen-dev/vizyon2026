@@ -149,6 +149,84 @@
     if(tab==='verify'){var email=value('rEmail')||value('lEmail')||value('verifyEmail');if(field('verifyEmail')&&email)field('verifyEmail').value=email.toLowerCase()}
   }
   function releaseAuth(){hideBusyLayers();var e=field('aeAuthProgressOverlay');if(e){e.classList.remove('is-visible');e.setAttribute('aria-hidden','true')}}
+
+  // Successful sign-in transition: lock the auth UI before mounting the full-screen film.
+  function prepareLoginVideoStage(){
+    var auth=field('authModal'),main=field('mainSite');
+    if(auth){auth.classList.remove('open');auth.style.setProperty('display','none','important');auth.style.setProperty('visibility','hidden','important');auth.setAttribute('aria-hidden','true');}
+    if(main)main.style.setProperty('display','none','important');
+    ['aeAuthProgressOverlay','aethrionAuthBusyOverlay'].forEach(function(id){
+      var node=field(id);if(node){node.classList.remove('is-visible');node.style.setProperty('display','none','important');node.setAttribute('aria-hidden','true');}
+    });
+    document.body.classList.add('aethrion-login-transition');
+    document.body.style.setProperty('overflow','hidden','important');
+  }
+  function finishLoginVideoStage(){
+    document.body.classList.remove('aethrion-login-transition');
+    document.body.style.removeProperty('overflow');
+  }
+  // Original 12-second AETHRION film + source audio.
+  function playLoginSuccessVideo(){
+    return new Promise(function(resolve){
+      var overlay=document.createElement('div');
+      overlay.id='aethrionLoginVideoTransition';
+      overlay.setAttribute('role','status');
+      overlay.setAttribute('aria-label','AETHRION hesabınız hazırlanıyor');
+      overlay.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#03050b;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;';
+      var video=document.createElement('video');
+      video.src='https://resource2.heygen.ai/videos/4f032b455b6242598697ec916ed04dd0/4f032b455b6242598697ec916ed04dd0/01a1b6af-f859-7e24-9e1b-f630ca0d1e8f.mp4';
+      video.autoplay=true;video.playsInline=true;video.setAttribute('playsinline','');video.preload='auto';video.controls=false;
+      video.muted=false;video.volume=1;
+      video.style.cssText='width:100%;height:100%;object-fit:contain;background:#03050b;';
+      var shade=document.createElement('div');
+      shade.style.cssText='position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none;';
+      var label=document.createElement('div');
+      label.textContent='AETHRION · HESABINIZ HAZIRLANIYOR';
+      label.style.cssText='position:absolute;left:24px;bottom:48px;color:#fff;font:600 12px/1.4 Arial,sans-serif;letter-spacing:2px;text-shadow:0 1px 8px #000;';
+      var track=document.createElement('div');
+      track.style.cssText='position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.18);overflow:hidden;';
+      var fill=document.createElement('div');
+      fill.style.cssText='height:100%;width:0;background:linear-gradient(90deg,#64d8ff,#8c7bff,#fff);box-shadow:0 0 14px rgba(100,216,255,.8);transition:width .08s linear;';
+      track.appendChild(fill);
+      var sound=document.createElement('button');
+      sound.type='button';sound.textContent='Sesi Aç';
+      sound.style.cssText='position:absolute;top:22px;right:22px;padding:11px 16px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(0,0,0,.58);color:#fff;font:600 13px Arial;cursor:pointer;display:none;';
+      sound.addEventListener('click',function(){video.muted=false;video.volume=1;video.play().catch(function(){});sound.style.display='none';});
+      overlay.appendChild(video);overlay.appendChild(shade);overlay.appendChild(label);overlay.appendChild(track);overlay.appendChild(sound);
+      document.body.appendChild(overlay);
+      var started=0,done=false,timer=null,raf=null,fallbackTimer=null;
+      function cleanup(){if(done)return;done=true;if(timer)clearTimeout(timer);if(fallbackTimer)clearTimeout(fallbackTimer);if(raf)cancelAnimationFrame(raf);video.pause();overlay.remove();resolve(true);}
+      function tick(){
+        if(done||!started)return;
+        var elapsed=Math.min(12000,Date.now()-started);
+        fill.style.width=(elapsed/12000*100).toFixed(2)+'%';
+        if(elapsed>=12000){cleanup();return;}
+        raf=requestAnimationFrame(tick);
+      }
+      function beginPlaybackClock(){if(started||done)return;started=Date.now();if(fallbackTimer)clearTimeout(fallbackTimer);raf=requestAnimationFrame(tick);timer=setTimeout(cleanup,12000);}
+      // Autoplay/decoder promises can remain pending indefinitely on some browsers.
+      // Never keep a valid login locked behind an unavailable transition video.
+      fallbackTimer=setTimeout(cleanup,15000);
+      video.addEventListener('playing',beginPlaybackClock,{once:true});
+      video.addEventListener('ended',function(){
+        var remaining=12000-(Date.now()-started);
+        if(remaining<=0)cleanup();else timer=setTimeout(cleanup,remaining);
+      },{once:true});
+      video.addEventListener('error',function(){
+        console.error('[AETHRION] Login transition video could not be loaded.');
+        cleanup();
+      },{once:true});
+      var playPromise=video.play();
+      if(playPromise&&typeof playPromise.catch==='function'){
+        playPromise.catch(function(){
+          video.muted=true;
+          sound.style.display='block';
+          video.play().catch(function(){cleanup();});
+        });
+      }
+      // The 12-second progress clock begins only when the browser confirms playback.
+    });
+  }
   window.handleRegister=async function(){
     var name=value('rName'),email=value('rEmail').toLowerCase(),displayName=value('rUsername'),pass=value('rPass'),pass2=value('rPass2');
     if(!name||!displayName||!validEmail(email)||pass.length<8){notify('Ad soyad, kullanıcı adı, geçerli e-posta ve en az 8 karakterli şifre girin.','error');return false}
@@ -181,6 +259,8 @@
     if(field('loginTermsCheck')&&!field('loginTermsCheck').checked){notify('Devam etmek için Kullanıcı Sözleşmesi’ni kabul et.','warning');return false}
     if(field('loginPrivacyCheck')&&!field('loginPrivacyCheck').checked){notify('Devam etmek için Gizlilik Politikası’nı kabul et.','warning');return false}
     if(!window.Parse||!window.Parse.User||!window.Parse.Cloud){notify('Hesap servisi hazır değil. Sayfayı yenileyip tekrar dene.','error');return false}
+    if(window.__aethrionLoginInFlight){notify('Giriş isteğin zaten işleniyor. Lütfen bekle.','warning');return false}
+    window.__aethrionLoginInFlight=true;
     try{
       var user=null,directError=null,cloudResult=null;
       // First use the Parse browser login. Older accounts with a non-email username
@@ -236,6 +316,10 @@
       if(!current)throw new Error('Giriş yanıtı alındı ancak oturum tarayıcıya kaydedilemedi. Çerez/depolama ayarlarını kontrol edip tekrar deneyin.');
       user=current;
       window.currentUser=user;
+      // Do not reveal the account panel until the complete 12-second transition has played.
+      prepareLoginVideoStage();
+      await playLoginSuccessVideo();
+      finishLoginVideoStage();
       function revealDashboard(){
         var auth=field('authModal'),main=field('mainSite'),dash=field('dashboardArea');
         if(!dash)return false;
@@ -247,20 +331,17 @@
         dash.style.setProperty('pointer-events','auto','important');
         document.body.classList.add('logged-in-user','aethrion-authenticated');
         hideBusyLayers();
-        try{if(typeof window.onAethrionLoginSuccess==='function')window.onAethrionLoginSuccess(user)}catch(_){}
+        // The v6 app.js listener owns workspace creation. Do not invoke legacy welcome/dashboard handlers.
         try{window.dispatchEvent(new CustomEvent('aethrion:authenticated',{detail:{user:user}}))}catch(_){}
         return true;
       }
       if(!revealDashboard())throw new Error('Dashboard alanı sayfada bulunamadı. Arayüz dosyalarını kontrol edin.');
-      // Show the dedicated welcome workspace after login; do not expose the legacy dashboard cards.
-      window.setTimeout(function(){try{if(!document.body.classList.contains('aews-feature-view')&&typeof window.showWelcome==='function')window.showWelcome()}catch(error){console.warn('[AETHRION] Welcome workspace could not be restored:',error)}},80);
-      [250,800,1600,3000].forEach(function(delay){window.setTimeout(function(){try{revealDashboard()}catch(_){hideBusyLayers()}},delay)});
       notify('Giriş başarılı. AETHRION çalışma alanın açıldı.','success');
       return true;
     }catch(e){
       notify('Giriş tamamlanamadı: '+String(e&&e.message||e),'error');
       return false;
-    }finally{releaseAuth()}
+    }finally{window.__aethrionLoginInFlight=false;finishLoginVideoStage();releaseAuth()}
   };
   window.verifyAccount=async function(){
     var email=value('verifyEmail').toLowerCase(),code=value('verifyCode');

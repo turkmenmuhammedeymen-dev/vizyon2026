@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><link rel="canonical" href="https://www.aethrion.dev/api.html">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="AETHRION API Dokümantasyonu - 21 AI modeli, AETHRION AI, A27 API, A27 Koç, Takım Yönetimi ve tüm Cloud Code fonksiyonları.">
+<meta name="description" content="AETHRION API Dokümantasyonu - çoklu AI modeli, AETHRION AI, AETHRION API, AETHRION Coach, Takım Yönetimi ve tüm Cloud Code fonksiyonları.">
 <meta name="theme-color" content="#03050a">
 <title>API Dokümantasyonu | AETHRION</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@400;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
 
 <style>
 /* ============================================================ */
-/* VİZYON 2027 — API SAYFASI (v7.10.0)                          */
+/* AETHRION — API SAYFASI (v7.10.0)                          */
 /* Back4App Uyumlu · Aurora Tema                                */
 /* ============================================================ */
 :root{
@@ -503,8 +503,15 @@ footer::before{
 <style id="aethrion-visual-system-v3">:root{color-scheme:dark;--ae-bg:#070b16;--ae-line:rgba(133,169,224,.2);--ae-text:#f3f6ff;--ae-cyan:#6be7ff;--ae-violet:#b59aff;--ae-radius:22px}html{scroll-behavior:smooth;background:#070b16}body{background:radial-gradient(ellipse at 12% -10%,rgba(69,107,255,.2),transparent 38%),radial-gradient(ellipse at 90% 12%,rgba(33,220,238,.11),transparent 34%),linear-gradient(160deg,#070b16,#0b1020 55%,#090d19)!important;color:var(--ae-text)!important;-webkit-font-smoothing:antialiased}h1,h2,h3{letter-spacing:-.035em;text-wrap:balance}p,li{line-height:1.72}a,button{transition:all .2s ease}a:focus-visible,button:focus-visible{outline:2px solid var(--ae-cyan);outline-offset:3px}:where(.card,.panel,.glass-card,.feature-card,article,section .card){border-color:var(--ae-line)}::selection{background:rgba(107,231,255,.28);color:white}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}</style>
 <link rel="stylesheet" href="./aethrion-experience.css?v=20261022-light">
 <link rel="stylesheet" href="./aethrion-corporate-polish.css?v=20261024-3">
+<link rel="stylesheet" href="./aethrion-pages-v9.css?v=20261109-pg1">
+<link rel="stylesheet" href="./aethrion-pages-light.css?v=20261114-lt1">
+<script defer src="./aethrion-pages-v9.js?v=20261109-pg1"></script>
+<link rel="stylesheet" href="./aethrion-theme.css?v=20261119-r3">
+<link rel="stylesheet" href="./aethrion-premium.css?v=20261121-p13">
+<script src="./aethrion-theme.js?v=20261119-r3"></script>
+<link rel="stylesheet" href="./aethrion-experience-refresh.css?v=20261201-r1">
 </head>
-<body>
+<body class="ae9">
 
 <!-- ============ NAVBAR ============ -->
 <nav>
@@ -541,7 +548,7 @@ footer::before{
     <ul class="nav-menu" id="navMenu">
         <li><a href="./index.html#features">Özellikler</a></li>
         <li><a href="./index.html#ai">Yapay Zeka</a></li>
-        <li><a href="./api.html">A27 API</a></li>
+        <li><a href="./api.html">AETHRION API</a></li>
         <li><a href="./index.html#pricing">Fiyatlar</a></li>
         <li><a href="./bana-ogret.html">📖 Bana Öğret</a></li>
     </ul>
@@ -559,10 +566,10 @@ footer::before{
         <span>🔌</span> API DOKÜMANTASYONU
     </div>
     <h1>AETHRION API</h1>
-    <p>AETHRION A27 API; uygulamada yapılandırılmış Cloud Code ve Parse SDK işlevlerine erişmek için kullanılan geliştirici katmanıdır. Bu rehber; örnek çağrıları, kimlik doğrulamayı, anahtar güvenliğini ve ilgili özellik gruplarını açıklar. Gerçek uç noktalar, sağlayıcıların erişilebilirliği ve limitler canlı backend yapılandırmasıyla doğrulanmalıdır.</p>
+    <p>AETHRION API; uygulamada yapılandırılmış Cloud Code ve Parse SDK işlevlerine erişmek için kullanılan geliştirici katmanıdır. Bu rehber; örnek çağrıları, kimlik doğrulamayı, anahtar güvenliğini ve ilgili özellik gruplarını açıklar. Gerçek uç noktalar, sağlayıcıların erişilebilirliği ve limitler canlı backend yapılandırmasıyla doğrulanmalıdır.</p>
     <div class="api-hero-stats">
-        <div class="api-stat"><div class="api-stat-num">A27</div><div class="api-stat-label">Geliştirici API katmanı</div></div>
-        <div class="api-stat"><div class="api-stat-num">28</div><div class="api-stat-label">Tanımlı model seçeneği</div></div>
+        <div class="api-stat"><div class="api-stat-num">AETHRION</div><div class="api-stat-label">Geliştirici API katmanı</div></div>
+        <div class="api-stat"><div class="api-stat-num">11</div><div class="api-stat-label">Kendi modelimiz · çok yakında</div></div>
         <div class="api-stat"><div class="api-stat-num">Parse</div><div class="api-stat-label">Backend entegrasyonu</div></div>
     </div>
 </section>
@@ -575,10 +582,10 @@ footer::before{
         <h3>📋 İçindekiler</h3>
         <ul class="api-nav-list">
             <li><a href="#baslangic">🚀 Başlangıç</a></li>
-            <li><a href="#A27 API">🔑 A27 API (Kullanıcı)</a></li>
+            <li><a href="#aethrion-api">🔑 AETHRION API (Kullanıcı)</a></li>
             <li><a href="#ai">🤖 AI Modelleri</a></li>
             <li><a href="#vizyon-al">✨ AETHRION AI</a></li>
-            <li><a href="#koc">🧭 A27 Koç</a></li>
+            <li><a href="#koc">🧭 AETHRION Coach</a></li>
             <li><a href="#ses-dosya">🔊 Ses & Dosya</a></li>
             <li><a href="#video">🎬 Video Stüdyo</a></li>
             <li><a href="#logs">📋 Logs & Kullanım</a></li>
@@ -620,7 +627,7 @@ footer::before{
             <div class="code-block">
                 <span class="code-lang">HTML</span>
 <span class="comment">&lt;!-- index.html içine ekle --&gt;</span>
-&lt;<span class="keyword">script</span> src=<span class="string">"https://cdnjs.cloudflare.com/ajax/libs/parse/5.0.0/parse.min.js"</span>&gt;&lt;/<span class="keyword">script</span>&gt;
+&lt;<span class="keyword">script</span> src=<span class="string">"https://cdn.jsdelivr.net/npm/parse@6.0.0/dist/parse.min.js"</span>&gt;&lt;/<span class="keyword">script</span>&gt;
             </div>
 
             <h3>⚙️ 2. Başlat</h3>
@@ -638,9 +645,12 @@ footer::before{
             <div class="code-block">
                 <span class="code-lang">JavaScript</span>
 <span class="comment">// AETHRION AI'ya soru sor</span>
-<span class="keyword">const</span> reply = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'superAI'</span>, {
-  prompt: <span class="string">'Python'da hesap makinesi yaz'</span>
+<span class="keyword">const</span> result = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'aethrionChat'</span>, {
+  message: <span class="string">'Python'da hesap makinesi yaz'</span>,
+  mode: <span class="string">'normal'</span>
 });
+<span class="keyword">if</span> (!result.success) <span class="keyword">throw new</span> <span class="function">Error</span>(result.error);
+<span class="keyword">const</span> reply = result.reply;
 <span class="function">console.log</span>(reply);
             </div>
 
@@ -650,19 +660,19 @@ footer::before{
             </div>
         </section>
 
-        <!-- A27 API -->
-        <section id="A27 API">
+        <!-- AETHRION API -->
+        <section id="aethrion-api">
             <div class="section-head">
                 <div class="section-icon">🔑</div>
                 <div class="section-title">
-                    <h2>A27 API Sistemi <span class="badge-new">YENİ</span></h2>
+                    <h2>AETHRION API Sistemi <span class="badge-new">YENİ</span></h2>
                     <p>Kendi uygulamalarınızda AETHRION AI gücünü kullanın</p>
                 </div>
             </div>
 
             <div class="info-box premium">
-                <span class="info-box-title">🌟 A27 API Nedir?</span>
-                A27 API, AETHRION AI'nın 28 model birleşik gücünü dış uygulamalara açan bir REST API servisidir. Kendi web sitenizde, mobil uygulamanızda, bot'unuzda veya Discord/Telegram entegrasyonunuzda kullanabilirsiniz.
+                <span class="info-box-title">🌟 AETHRION API Nedir?</span>
+                AETHRION API, AETHRION AI'nın çoklu model birleşik gücünü dış uygulamalara açan bir REST API servisidir. Kendi web sitenizde, mobil uygulamanızda, bot'unuzda veya Discord/Telegram entegrasyonunuzda kullanabilirsiniz.
             </div>
 
             <h3>📊 Anahtar Limitleri</h3>
@@ -691,40 +701,40 @@ footer::before{
             <ul>
                 <li>Anahtar değeri <code>SHA-256</code> ile hash'lenir, sunucuda düz metin olarak saklanmaz.</li>
                 <li>Kullanıcıya <strong>sadece 1 kez</strong> tam anahtar gösterilir.</li>
-                <li>Sonrasında sadece maskelenmiş hali görünür: <code>V27-XXXX••••••••-XXXX</code></li>
+                <li>Sonrasında sadece maskelenmiş hali görünür: <code>AETHRION-XXXX••••••••-XXXX</code></li>
                 <li>Her istekte <code>usage_count</code> otomatik artar.</li>
                 <li>Süre dolduğunda anahtar otomatik geçersiz olur.</li>
             </ul>
 
-            <h3>📌 A27 API Fonksiyonları</h3>
+            <h3>📌 AETHRION API Fonksiyonları</h3>
             <div class="endpoint-grid">
                 <div class="endpoint-card">
-                    <div class="name">createV27ApiKey</div>
-                    <div class="desc">Yeni A27 API anahtarı oluştur</div>
-                    <span class="tag ai">A27 API</span>
+                    <div class="name">createAethrionApiKey</div>
+                    <div class="desc">Yeni AETHRION API anahtarı oluştur</div>
+                    <span class="tag ai">AETHRION API</span>
                 </div>
                 <div class="endpoint-card">
-                    <div class="name">getMyV27ApiKeys</div>
+                    <div class="name">getMyAethrionApiKeys</div>
                     <div class="desc">Kendi anahtarlarını listele (maskelenmiş)</div>
-                    <span class="tag ai">A27 API</span>
+                    <span class="tag ai">AETHRION API</span>
                 </div>
                 <div class="endpoint-card">
-                    <div class="name">revokeV27ApiKey</div>
+                    <div class="name">revokeAethrionApiKey</div>
                     <div class="desc">Anahtarı iptal et</div>
-                    <span class="tag ai">A27 API</span>
+                    <span class="tag ai">AETHRION API</span>
                 </div>
                 <div class="endpoint-card">
-                    <div class="name">validateV27ApiKey</div>
+                    <div class="name">validateAethrionApiKey</div>
                     <div class="desc">Anahtarın geçerliliğini kontrol et</div>
-                    <span class="tag ai">A27 API</span>
+                    <span class="tag ai">AETHRION API</span>
                 </div>
                 <div class="endpoint-card">
-                    <div class="name">v27ApiChat</div>
+                    <div class="name">aethrionApiChat</div>
                     <div class="desc">apiKey + prompt ile AI yanıtı al</div>
-                    <span class="tag ai">A27 API</span>
+                    <span class="tag ai">AETHRION API</span>
                 </div>
                 <div class="endpoint-card">
-                    <div class="name">v27ApiRest</div>
+                    <div class="name">aethrionApiRest</div>
                     <div class="desc">REST endpoint (Postman/cURL uyumlu)</div>
                     <span class="tag premium">Premium</span>
                 </div>
@@ -734,21 +744,21 @@ footer::before{
             <div class="code-block">
                 <span class="code-lang">JavaScript</span>
 <span class="comment">// 1 yıllık anahtar oluştur</span>
-<span class="keyword">const</span> result = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'createV27ApiKey'</span>, {
+<span class="keyword">const</span> result = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'createAethrionApiKey'</span>, {
   keyName: <span class="string">'Web Sitem İçin'</span>,
   keyDescription: <span class="string">'React projesi için API anahtarı'</span>,
   duration: <span class="string">'1y'</span>  <span class="comment">// '1w' | '1m' | '5m' | '1y' | 'unlimited'</span>
 });
 console.log(result.plainKey);   <span class="comment">// Sadece 1 kez gösterilir!</span>
-console.log(result.maskedKey);  <span class="comment">// A27-XXXX••••••••-XXXX</span>
+console.log(result.maskedKey);  <span class="comment">// AETHRION-XXXX••••••••-XXXX</span>
             </div>
 
             <h3>🌐 REST ile Kullanım (cURL)</h3>
             <div class="code-block">
                 <span class="code-lang">Bash</span>
-curl -X POST <span class="string">"https://vizyon2026.vercel.app/api/v27ApiRest"</span> \
+curl -X POST <span class="string">"https://www.aethrion.dev/api/aethrionApiRest"</span> \
   -H <span class="string">"Content-Type: application/json"</span> \
-  -H <span class="string">"X-A27-Api-Key: A27-XXXX-XXXX-XXXX-XXXX"</span> \
+  -H <span class="string">"X-AETHRION-Api-Key: AETHRION-XXXX-XXXX-XXXX-XXXX"</span> \
   -d <span class="string">'{"prompt": "Merhaba, nasılsın?", "lang": "tr"}'</span>
             </div>
 
@@ -757,24 +767,24 @@ curl -X POST <span class="string">"https://vizyon2026.vercel.app/api/v27ApiRest"
                 <span class="code-lang">Python</span>
 <span class="keyword">import</span> requests
 
-<span class="keyword">class</span> <span class="function">V27Bot</span>:
+<span class="keyword">class</span> <span class="function">AethrionBot</span>:
     <span class="keyword">def</span> <span class="function">__init__</span>(self, api_key):
         self.api_key = api_key
-        self.url = <span class="string">'https://vizyon2026.vercel.app/api/v27ApiRest'</span>
+        self.url = <span class="string">'https://www.aethrion.dev/api/aethrionApiRest'</span>
     
     <span class="keyword">def</span> <span class="function">sor</span>(self, prompt, lang=<span class="string">'tr'</span>):
         response = requests.post(
             self.url,
             headers={
                 <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span>,
-                <span class="string">'X-A27-Api-Key'</span>: self.api_key
+                <span class="string">'X-AETHRION-Api-Key'</span>: self.api_key
             },
             json={<span class="string">'prompt'</span>: prompt, <span class="string">'lang'</span>: lang}
         )
         <span class="keyword">return</span> response.json().get(<span class="string">'reply'</span>, <span class="string">''</span>)
 
 <span class="comment"># Kullanım</span>
-bot = <span class="function">V27Bot</span>(<span class="string">'A27-XXXX-XXXX-XXXX-XXXX'</span>)
+bot = <span class="function">AethrionBot</span>(<span class="string">'AETHRION-XXXX-XXXX-XXXX-XXXX'</span>)
 cevap = bot.<span class="function">sor</span>(<span class="string">'Python ile REST API nasıl yazılır?'</span>)
 <span class="function">print</span>(cevap)
             </div>
@@ -791,17 +801,20 @@ cevap = bot.<span class="function">sor</span>(<span class="string">'Python ile R
                 <div class="section-icon">🤖</div>
                 <div class="section-title">
                     <h2>AI Modelleri</h2>
-                    <p>28 model — 3 katmanlı yapı</p>
+                    <p>çoklu model — 3 katmanlı yapı</p>
                 </div>
             </div>
 
-            <h3>⭐ superAI (Önerilen)</h3>
-            <p>Tüm modelleri sırayla dener, ilk başarılı cevabı getirir. <strong>Günlük 100 sorgu (Free) / 2000 sorgu (Pro) / Sınırsız (Team).</strong></p>
+            <h3>⭐ AETHRION AI (Önerilen)</h3>
+            <p>AETHRION AI, yetkili sohbet uç noktasını kullanır ve sunucu tarafında günlük hakları uygular. <strong>Günlük 100 sorgu (Free) / 2000 sorgu (Pro) / Sınırsız (Team).</strong></p>
             <div class="code-block">
                 <span class="code-lang">JavaScript</span>
-<span class="keyword">const</span> reply = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'superAI'</span>, {
-  prompt: <span class="string">'Python'da REST API nasıl yazılır?'</span>
+<span class="keyword">const</span> result = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'aethrionChat'</span>, {
+  message: <span class="string">'Python'da REST API nasıl yazılır?'</span>,
+  mode: <span class="string">'normal'</span>
 });
+<span class="keyword">if</span> (!result.success) <span class="keyword">throw new</span> <span class="function">Error</span>(result.error);
+<span class="keyword">const</span> reply = result.reply;
             </div>
 
             <div class="info-box">
@@ -1089,12 +1102,12 @@ console.log(result.reply);
             </div>
         </section>
 
-        <!-- A27 KOÇ -->
+        <!-- AETHRION Coach -->
         <section id="koc">
             <div class="section-head">
                 <div class="section-icon">🧭</div>
                 <div class="section-title">
-                    <h2>A27 Koç Asistanı</h2>
+                    <h2>AETHRION Coach</h2>
                     <p>Samimi, yol gösteren yapay zeka koç</p>
                 </div>
             </div>
@@ -1395,8 +1408,8 @@ console.log(result.downloadUrl);  <span class="comment">// İndirilebilir dosya<
                 <tbody>
                     <tr><td>Günlük AI Sorgusu</td><td><code>100</code></td><td><code>2000</code></td><td><code>♾️</code></td></tr>
                     <tr><td>Aylık Proje</td><td><code>3</code></td><td><code>15</code></td><td><code>♾️</code></td></tr>
-                    <tr><td>A27 API Anahtarı</td><td><code>2</code></td><td><code>20</code></td><td><code>100</code></td></tr>
-                    <tr><td>A27 Koç / hafta</td><td><code>10</code></td><td><code>50</code></td><td><code>1000</code></td></tr>
+                    <tr><td>AETHRION API Anahtarı</td><td><code>2</code></td><td><code>20</code></td><td><code>100</code></td></tr>
+                    <tr><td>AETHRION Coach / hafta</td><td><code>10</code></td><td><code>50</code></td><td><code>1000</code></td></tr>
                     <tr><td>AETHRION AI / gün</td><td><code>10</code></td><td><code>500</code></td><td><code>♾️</code></td></tr>
                     <tr><td>Sesli Sohbet / gün</td><td><code>5 dk</code></td><td><code>60 dk</code></td><td><code>♾️</code></td></tr>
                     <tr><td>Dosya Analiz / gün</td><td><code>3</code></td><td><code>50</code></td><td><code>♾️</code></td></tr>
@@ -1439,7 +1452,7 @@ console.log(result.downloadUrl);  <span class="comment">// İndirilebilir dosya<
                 </div>
                 <div class="endpoint-card">
                     <div class="name">sendTeamMessage</div>
-                    <div class="desc">Takım mesajı (@AETHRION AI / @vizyondestek)</div>
+                    <div class="desc">Takım mesajı (@AETHRION AI / @aethrionsupport)</div>
                     <span class="tag">Takım</span>
                 </div>
                 <div class="endpoint-card">
@@ -1537,9 +1550,9 @@ console.log(result.downloadUrl);  <span class="comment">// İndirilebilir dosya<
             <div class="info-box">
                 <span class="info-box-title">💬 Takım Sohbetinde AI Komutları</span>
                 <strong>@AETHRION AI</strong> — AETHRION AI'ya sor<br>
-                <strong>@vizyondestek</strong> — Vizyon Destek'e sor (site bilgisi)<br>
-                <strong>@A27</strong> — A27 API hakkında bilgi<br>
-                <strong>@vizyonaltheoffline</strong> — AI sohbetten çıkar
+                <strong>@aethrionsupport</strong> — AETHRION Support'e sor (site bilgisi)<br>
+                <strong>@aethrionapi</strong> — AETHRION API hakkında bilgi<br>
+                <strong>@aethriontheoffline</strong> — AI sohbetten çıkar
             </div>
         </section>
 
@@ -2022,7 +2035,7 @@ console.log(result.downloadUrl);  <span class="comment">// İndirilebilir dosya<
 
             <div class="info-box premium">
                 <span class="info-box-title">🏆 Ödüller</span>
-                🥇 1. Takım Paketi · 🥈 2. Pro Paketi · 🥉 3. 5000 A27 Puan
+                🥇 1. Takım Paketi · 🥈 2. Pro Paketi · 🥉 3. 5000 AETHRION Puan
             </div>
         </section>
 
@@ -2071,7 +2084,7 @@ console.log(result.downloadUrl);  <span class="comment">// İndirilebilir dosya<
 
             <h3>🎨 Moderatör Yetkileri</h3>
             <ul>
-                <li>♾️ Sınırsız A27 API anahtarı</li>
+                <li>♾️ Sınırsız AETHRION API anahtarı</li>
                 <li>♾️ Sınırsız AI sorgusu</li>
                 <li>🎬 Video kesit alma ve paylaşma</li>
                 <li>📨 Proje taleplerini yönlendirme</li>
@@ -2308,20 +2321,20 @@ console.log(result.downloadUrl);  <span class="comment">// İndirilebilir dosya<
             <div class="section-head">
                 <div class="section-icon">🛡️</div>
                 <div class="section-title">
-                    <h2>Vizyon Devriye & Destek <span class="badge-new">YENİ</span></h2>
+                    <h2>AETHRION Guard & Destek <span class="badge-new">YENİ</span></h2>
                     <p>7/24 otomatik moderasyon + destek AI</p>
                 </div>
             </div>
 
             <div class="info-box">
-                <span class="info-box-title">🛡️ Vizyon Devriye Nedir?</span>
-                28 AI modelini kullanan, <strong>7/24 aktif</strong> otomatik moderasyon sistemi. Tüm siteyi tarar, küfür/argo/siyasi içeriği tespit eder, otomatik müdahale eder. Kurucu kontrolünde açılıp kapatılabilir.
+                <span class="info-box-title">🛡️ AETHRION Guard Nedir?</span>
+                çoklu AI modelini kullanan, <strong>7/24 aktif</strong> otomatik moderasyon sistemi. Tüm siteyi tarar, küfür/argo/siyasi içeriği tespit eder, otomatik müdahale eder. Kurucu kontrolünde açılıp kapatılabilir.
             </div>
 
             <div class="endpoint-grid">
                 <div class="endpoint-card">
                     <div class="name">vizyonSupportAI</div>
-                    <div class="desc">Vizyon Destek AI (kurucu özel komutlar dahil)</div>
+                    <div class="desc">AETHRION Support AI (kurucu özel komutlar dahil)</div>
                     <span class="tag ai">Destek</span>
                 </div>
                 <div class="endpoint-card">
@@ -2378,7 +2391,7 @@ console.log(result.downloadUrl);  <span class="comment">// İndirilebilir dosya<
                     <tr><th>İşlem</th><th>Limit</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td>A27 API REST</td><td><code>60 istek / dakika</code></td></tr>
+                    <tr><td>AETHRION API REST</td><td><code>60 istek / dakika</code></td></tr>
                     <tr><td>AETHRION AI Chat</td><td><code>30 istek / dakika</code></td></tr>
                     <tr><td>Ekran Okuma</td><td><code>20 istek / dakika</code></td></tr>
                     <tr><td>Dosya Analiz</td><td><code>30 istek / dakika</code></td></tr>
@@ -2395,10 +2408,10 @@ console.log(result.downloadUrl);  <span class="comment">// İndirilebilir dosya<
             <ul>
                 <li><strong>AES-256-GCM:</strong> Kullanıcı API anahtarları şifreli saklanır</li>
                 <li><strong>PBKDF2-SHA512:</strong> API şifreleri 100.000 iterasyonla hash'lenir</li>
-                <li><strong>SHA-256:</strong> A27 API anahtarları hash'lenir</li>
+                <li><strong>SHA-256:</strong> AETHRION API anahtarları hash'lenir</li>
                 <li><strong>Rate Limiting:</strong> In-memory + persistent (Back4App)</li>
                 <li><strong>Content Filtering:</strong> Argo/küfür/siyasi içerik filtrelenir</li>
-                <li><strong>Vizyon Devriye:</strong> 7/24 otomatik moderasyon</li>
+                <li><strong>AETHRION Guard:</strong> 7/24 otomatik moderasyon</li>
                 <li><strong>XSS Koruması:</strong> Tüm kullanıcı girdileri escape edilir</li>
             </ul>
 
@@ -2425,9 +2438,12 @@ console.log(result.downloadUrl);  <span class="comment">// İndirilebilir dosya<
 <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'useQuery'</span>);
 
 <span class="comment">// AI'ya sor</span>
-<span class="keyword">const</span> reply = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'superAI'</span>, {
-  prompt: <span class="string">'React hook nedir?'</span>
+<span class="keyword">const</span> aiResult = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'aethrionChat'</span>, {
+  message: <span class="string">'React hook nedir?'</span>,
+  mode: <span class="string">'normal'</span>
 });
+<span class="keyword">if</span> (!aiResult.success) <span class="keyword">throw new</span> <span class="function">Error</span>(aiResult.error);
+<span class="keyword">const</span> reply = aiResult.reply;
 
 <span class="comment">// Cevabı kaydet</span>
 <span class="keyword">const</span> project = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'saveProject'</span>, {
@@ -2454,25 +2470,25 @@ console.log(<span class="string">'Takım kodu:'</span>, team.teamCode);
 });
             </div>
 
-            <h3>3. A27 API ile Kendi Chatbot'unu Yap</h3>
+            <h3>3. AETHRION API ile Kendi Chatbot'unu Yap</h3>
             <div class="code-block">
                 <span class="code-lang">JavaScript</span>
-<span class="comment">// 1. A27 API anahtarı oluştur</span>
-<span class="keyword">const</span> apiKey = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'createV27ApiKey'</span>, {
+<span class="comment">// 1. AETHRION API anahtarı oluştur</span>
+<span class="keyword">const</span> apiKey = <span class="keyword">await</span> <span class="function">Parse.Cloud.run</span>(<span class="string">'createAethrionApiKey'</span>, {
   keyName: <span class="string">'Web Chatbot'</span>,
   duration: <span class="string">'1y'</span>
 });
 
 <span class="comment">// 2. Anahtarı kaydet (bir kez gösterilir!)</span>
-localStorage.setItem(<span class="string">'v27_key'</span>, apiKey.plainKey);
+localStorage.setItem(<span class="string">'aethrion_api_key'</span>, apiKey.plainKey);
 
 <span class="comment">// 3. Kendi backend'inden çağır</span>
 <span class="keyword">async function</span> <span class="function">chat</span>(message) {
-  <span class="keyword">const</span> res = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'https://vizyon2026.vercel.app/api/v27ApiRest'</span>, {
+  <span class="keyword">const</span> res = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'https://www.aethrion.dev/api/aethrionApiRest'</span>, {
     method: <span class="string">'POST'</span>,
     headers: {
       <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span>,
-      <span class="string">'X-A27-Api-Key'</span>: localStorage.getItem(<span class="string">'v27_key'</span>)
+      <span class="string">'X-AETHRION-Api-Key'</span>: localStorage.getItem(<span class="string">'aethrion_api_key'</span>)
     },
     body: JSON.stringify({ prompt: message, lang: <span class="string">'tr'</span> })
   });
@@ -2522,15 +2538,15 @@ console.log(<span class="string">'İndir:'</span>, presentation.fileDownloadUrl)
                 </div>
                 <div class="endpoint-card" style="cursor:default;">
                     <div class="name">🌐 Web</div>
-                    <div class="desc"><a href="https://vizyon2026.vercel.app">vizyon2026.vercel.app</a></div>
+                    <div class="desc"><a href="https://www.aethrion.dev">www.aethrion.dev</a></div>
                 </div>
                 <div class="endpoint-card" style="cursor:default;">
                     <div class="name">📖 Bana Öğret</div>
                     <div class="desc"><a href="./bana-ogret.html">Rehber sayfası</a></div>
                 </div>
                 <div class="endpoint-card" style="cursor:default;">
-                    <div class="name">💬 Vizyon Destek</div>
-                    <div class="desc">Dashboard → 📢 Vizyon Destek butonu</div>
+                    <div class="name">💬 AETHRION Support</div>
+                    <div class="desc">Dashboard → 📢 AETHRION Support butonu</div>
                 </div>
             </div>
 
@@ -2547,7 +2563,7 @@ console.log(<span class="string">'İndir:'</span>, presentation.fileDownloadUrl)
 <footer>
     <div class="footer-inner">
         <div class="footer-copy">
-            © 2027 AETHRION · <span>AETHRION Ekibi</span> güvencesiyle.
+            © 2026 AETHRION · <span>AETHRION Ekibi</span> güvencesiyle.
         </div>
         <div class="footer-links">
             <a href="./gizlilik.html">Gizlilik Politikası</a>
@@ -2565,29 +2581,8 @@ console.log(<span class="string">'İndir:'</span>, presentation.fileDownloadUrl)
 /* ============================================================ */
 /* TEMA + UX                                                     */
 /* ============================================================ */
-function toggleTheme() {
-    var body = document.body;
-    var btn = document.querySelector('.nav-theme-btn');
-    if (body.getAttribute('data-theme') === 'light') {
-        body.removeAttribute('data-theme');
-        if (btn) btn.innerHTML = '🌙';
-        try { localStorage.setItem('vizyon_theme', 'dark'); } catch (e) {}
-    } else {
-        body.setAttribute('data-theme', 'light');
-        if (btn) btn.innerHTML = '☀️';
-        try { localStorage.setItem('vizyon_theme', 'light'); } catch (e) {}
-    }
-}
-(function applyTheme() {
-    try {
-        var saved = localStorage.getItem('vizyon_theme');
-        var btn = document.querySelector('.nav-theme-btn');
-        if (saved === 'light') {
-            document.body.setAttribute('data-theme', 'light');
-            if (btn) btn.innerHTML = '☀️';
-        }
-    } catch (e) {}
-})();
+
+
 
 /* Back to top göster/gizle */
 window.addEventListener('scroll', function () {
@@ -2633,10 +2628,13 @@ document.querySelectorAll('.endpoint-card .name').forEach(function (el) {
     });
 });
 
-console.log('🔌 VİZYON 2027 API Dokümantasyonu v7.10.0 yüklendi');
+console.log('🔌 AETHRION API Dokümantasyonu v7.10.0 yüklendi');
 </script>
 <script defer src="./aethrion-identity.js?v=20261022-light"></script>
 <script defer src="./aethrion-security-guard.js?v=20261022-security1"></script>
+<script defer src="./aethrion-lang.js?v=20261118-r1"></script>
+<link rel="stylesheet" href="./aethrion-nexus.css?v=20261202-nx2">
+<script src="./aethrion-nexus.js?v=20261202-nx2" defer></script>
 </body>
 </html>
-<script async src="https://cdn.jsdelivr.net/gh/turkmenmuhammedeymen-dev/SENTRIX@main/tracker.js" data-site-id="4bdf262827cfa07b2e3d845f5b04e022"></script>
+<script async src="https://cdn.jsdelivr.net/gh/turkmenmuhammedeymen-dev/SENTRIX@633a82c7a0c3546e8b263b6b49018c459e371745/tracker.js" data-site-id="4bdf262827cfa07b2e3d845f5b04e022" integrity="sha384-rDrslOY+jv5kJzXTvnCQPD7wMng0hll/AnIrOzNnfd+4TuSS0dK1UiHm9T3kX2kL" crossorigin="anonymous"></script>

@@ -24,13 +24,13 @@
       modal.setAttribute('role', 'dialog');
       modal.setAttribute('aria-modal', 'true');
       modal.setAttribute('aria-labelledby', 'aeSettingsTitle');
-      modal.innerHTML = '<div class="modal-content" style="width:min(760px,94vw);max-height:88vh;overflow:auto;background:var(--card,#111827);color:var(--text,#f4f6fb);border:1px solid var(--border,#334155);border-radius:20px;padding:24px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><small style="letter-spacing:.16em;color:var(--accent2,#d8bd6a)">AETHRION ACCOUNT</small><h2 id="aeSettingsTitle" style="margin:6px 0">Ayarlar</h2><p style="margin:0;color:var(--text3,#9ca3af)">Hesap ve uygulama tercihleri</p></div><button type="button" data-ae-settings-close aria-label="Kapat">✕</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px"><label>Dil<select id="aeSettingsLanguage" style="display:block;width:100%;padding:12px;margin-top:7px"><option value="tr">Türkçe</option><option value="en">English</option><option value="es">Español</option><option value="ru">Русский</option><option value="fr">Français</option></select></label><label>Görünüm<select id="aeSettingsTheme" style="display:block;width:100%;padding:12px;margin-top:7px"><option value="dark">Koyu tema</option><option value="light">Açık tema</option></select></label></div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px"><button type="button" data-ae-settings-save class="btn-primary">Tercihleri kaydet</button><button type="button" data-ae-settings-security class="btn-secondary">Hesap ve oturum güvenliği</button><button type="button" data-ae-settings-logs class="btn-secondary">Sistem kayıtları</button></div><p style="font-size:12px;color:var(--text3,#9ca3af);margin-top:16px">Değişiklikler bu tarayıcıda saklanır. Hesap ve sunucu güvenliği ayarları ilgili yetkili servisler üzerinden yönetilir.</p></div>';
+      modal.innerHTML = '<div class="modal-content" style="width:min(760px,94vw);max-height:88vh;overflow:auto;background:var(--card,#111827);color:var(--text,#f4f6fb);border:1px solid var(--border,#334155);border-radius:20px;padding:24px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><small style="letter-spacing:.16em;color:var(--accent2,#d8bd6a)">AETHRION ACCOUNT</small><h2 id="aeSettingsTitle" style="margin:6px 0">Ayarlar</h2><p style="margin:0;color:var(--text3,#9ca3af)">Hesap ve uygulama tercihleri</p></div><button type="button" data-ae-settings-close aria-label="Kapat">✕</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px"><label>Görünüm<select id="aeSettingsTheme" style="display:block;width:100%;padding:12px;margin-top:7px"><option value="dark">Koyu tema</option><option value="light">Açık tema</option></select></label></div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px"><button type="button" data-ae-settings-save class="btn-primary">Tercihleri kaydet</button><button type="button" data-ae-settings-security class="btn-secondary">Hesap ve oturum güvenliği</button><button type="button" data-ae-settings-logs class="btn-secondary">Sistem kayıtları</button></div><p style="font-size:12px;color:var(--text3,#9ca3af);margin-top:16px">Değişiklikler bu tarayıcıda saklanır. Hesap ve sunucu güvenliği ayarları ilgili yetkili servisler üzerinden yönetilir.</p></div>';
       d.body.appendChild(modal);
       modal.addEventListener('click', function(e) {
         if (e.target === modal || e.target.closest('[data-ae-settings-close]')) { modal.style.display='none'; modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); }
         if (e.target.closest('[data-ae-settings-save]')) {
           var lang=byId('aeSettingsLanguage'), theme=byId('aeSettingsTheme');
-          if(lang){try{localStorage.setItem('aethrion_language',lang.value)}catch(_){} if(typeof w.changeLanguage==='function')w.changeLanguage(lang.value)}
+
           if(theme){d.documentElement.setAttribute('data-theme',theme.value);d.body.classList.toggle('dark-theme',theme.value==='dark');try{localStorage.setItem('aethrion_theme',theme.value)}catch(_){}}
           w.showNotification&&w.showNotification('Tercihler kaydedildi.','success');
         }
@@ -39,7 +39,7 @@
       });
     }
     var lang=byId('aeSettingsLanguage'),theme=byId('aeSettingsTheme');
-    try{if(lang)lang.value=localStorage.getItem('aethrion_language')||'tr';if(theme)theme.value=localStorage.getItem('aethrion_theme')||'dark'}catch(_){}
+    try{if(lang)lang.value=localStorage.getItem('aethrion_language')||'tr';if(theme)theme.value=localStorage.getItem('aethrion_theme')||'light'}catch(_){}
     modal.style.display='flex';modal.classList.add('open');modal.setAttribute('aria-hidden','false');
     return true;
   }
@@ -97,7 +97,7 @@
       modal.style.cssText = 'position:fixed;inset:0;z-index:2147483200;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,6,16,.78);backdrop-filter:blur(12px)';
       modal.innerHTML = '<div style="width:min(680px,96vw);max-height:88vh;overflow:auto;padding:24px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:22px;background:var(--card,#111827);color:var(--text,#f4f6fb);box-shadow:0 24px 90px rgba(0,0,0,.45)"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><small style="letter-spacing:.15em;color:var(--accent2,#d8bd6a)">AETHRION ACCOUNT</small><h2 id="aeAccountProfileTitle" style="margin:7px 0">Hesap bilgilerim</h2></div><button type="button" data-ae-account-close aria-label="Kapat">✕</button></div><div id="aeAccountProfileDetails" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:20px 0"></div><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" class="btn-secondary" data-ae-account-settings>Ayarlar</button><button type="button" class="btn-secondary" data-ae-account-security>Güvenlik</button><button type="button" class="btn-primary" data-ae-account-close>Paneli kapat</button></div></div>';
       modal.addEventListener('click', function (e) {
-        if (e.target === modal || e.target.closest('[data-ae-account-close]')) { modal.style.display = 'none'; modal.setAttribute('aria-hidden', 'true'); }
+        if (e.target === modal || e.target.closest('[data-ae-account-close]')) { modal.style.display = 'none'; modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); }
         if (e.target.closest('[data-ae-account-settings]')) w.openSettingsModal();
         if (e.target.closest('[data-ae-account-security]')) w.openParentSettings();
       });
@@ -123,7 +123,7 @@
         card.appendChild(label); card.appendChild(value); details.appendChild(card);
       });
     }
-    modal.style.display = 'flex'; modal.setAttribute('aria-hidden', 'false'); return true;
+    modal.classList.add('open'); modal.style.display = 'flex'; modal.style.visibility = 'visible'; modal.setAttribute('aria-hidden', 'false'); return true;
   }
   install('openAccountInfo', openAccountProfilePanel);
   install('openProfileModal', openAccountProfilePanel);
@@ -136,7 +136,7 @@
   install('showDownloadOptions', function () {
     var modal = byId('downloadModal');
     if (modal) { modal.style.display = 'flex'; modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); }
-    else go('/indir.html');
+    else go('/aethrion-desktop.html');
   });
   install('closeDownloadOptions', function () {
     var modal = byId('downloadModal');
@@ -196,6 +196,7 @@
     return false;
   });
   install('logout', function () {
+    if (typeof w.aethrionSoftLogout === 'function') return w.aethrionSoftLogout();
     var P = w.Parse;
     if (P && P.User && typeof P.User.logOut === 'function') {
       return P.User.logOut().finally(function () { try { localStorage.removeItem('aethrion_user'); } catch (e) {} w.location.reload(); });
@@ -230,6 +231,31 @@
     return w.Parse.Cloud.run(name, params || {});
   }
   function aiPanel() { return byId('vizyonAlPanel'); }
+  function refreshAethrionAIQuota() {
+    var panel = aiPanel();
+    if (!panel) return Promise.resolve(null);
+    var badge = byId('aeAIDailyQuota');
+    if (!badge) {
+      badge = d.createElement('div');
+      badge.id = 'aeAIDailyQuota';
+      badge.style.cssText = 'margin:8px 14px;padding:7px 11px;border-radius:10px;border:1px solid rgba(226,190,91,.28);background:rgba(226,190,91,.07);color:#d8c58e;font:600 12px Inter,system-ui,sans-serif';
+      var header = panel.querySelector('.vizyon-al-header');
+      if (header && header.parentNode) header.parentNode.insertBefore(badge, header.nextSibling);
+      else panel.insertBefore(badge, panel.firstChild);
+    }
+    return aiCloud('getAethrionAIQuota', {}).then(function (result) {
+      if (!result || result.success !== true) throw new Error(result && result.error || 'Kota bilgisi alınamadı.');
+      badge.textContent = result.limit === 'Sınırsız'
+        ? '⚡ Günlük AI hakkı: Sınırsız'
+        : '⚡ Günlük AI hakkı: ' + result.remaining + '/' + result.limit + ' kaldı';
+      return result;
+    }).catch(function (error) {
+      badge.textContent = 'Günlük AI hakkı şu anda doğrulanamıyor.';
+      console.warn('[AETHRION] AI quota status unavailable:', error);
+      return null;
+    });
+  }
+  w.refreshAethrionAIQuota = refreshAethrionAIQuota;
   function aiChat() { return byId('vzChat'); }
   function aiMessages() {
     if (!Array.isArray(w.__aethrionAIChatMessages)) w.__aethrionAIChatMessages = [];
@@ -349,6 +375,8 @@
       return false;
     }
   }
+  w.refreshAethrionAIHistory = aiRenderHistoryList;
+  w.openAethrionAIConversation = aiOpenConversation;
   async function aiLoadHistory() {
     try {
       var conversations = await aiCloud('getConversations', {});
@@ -397,24 +425,42 @@
     if (input) input.value = '';
     if (button) { button.disabled = true; button.textContent = 'Yanıt hazırlanıyor…'; }
     aiAppend('user', message);
+    var delivered = false;
     try {
-      var conversationId = await aiCreateConversation();
-      await aiCloud('sendMessage', { conversationId: conversationId, text: message });
-      var result = await aiCloud('vizyonAlChat', { message: message, mode: activeMode, model: selectedModel });
+      var conversationId = null;
+      var signedInUser = (w.Parse && w.Parse.User && w.Parse.User.current && w.Parse.User.current()) || null;
+      if (signedInUser) {
+        try {
+          conversationId = await aiCreateConversation();
+          await aiCloud('sendMessage', { conversationId: conversationId, text: message });
+        } catch (saveError) {
+          conversationId = null;
+          console.warn('[AETHRION] Sohbet geçmişi kaydedilemedi; yanıt yine de üretilecek:', saveError);
+        }
+      }
+      var result = await aiCloud('aethrionChat', { message: message, mode: activeMode, model: selectedModel });
       if (!result || result.success !== true) throw new Error(result && result.error || 'AETHRION AI yanıt üretemedi.');
       var reply = String(result.reply || 'Yanıt alınamadı.');
-      var source = { provider: result.provider || 'unknown', model: result.model || 'unknown' };
+      var source = { provider: result.provider || 'AETHRION AI', model: result.model || selectedModel || 'auto' };
       aiAppend('assistant', reply, source);
-      await aiCloud('sendAIMessage', { conversationId: conversationId, text: reply, fromName: 'AETHRION AI · ' + source.provider + ' · ' + source.model });
-      if (typeof w.refreshAethrionAIQuota === 'function') w.refreshAethrionAIQuota();
+      delivered = true;
+      if (conversationId) {
+        try {
+          await aiCloud('sendAIMessage', { conversationId: conversationId, text: reply, fromName: 'AETHRION AI · ' + source.provider + ' · ' + source.model });
+        } catch (saveReplyError) {
+          console.warn('[AETHRION] Yanıt geçmişe kaydedilemedi:', saveReplyError);
+        }
+      }
+      if (typeof w.refreshAethrionAIQuota === 'function') await w.refreshAethrionAIQuota();
     } catch (e) {
       aiAppend('assistant', 'Mesaj gönderilemedi: ' + (e && e.message || 'Bilinmeyen hata'));
       w.showNotification && w.showNotification(e && e.message || 'AETHRION AI şu anda yanıt veremiyor.', 'error');
+      if (typeof w.refreshAethrionAIQuota === 'function') w.refreshAethrionAIQuota();
     } finally {
       if (button) { button.disabled = false; button.textContent = '⚡ Gönder'; }
       if (input) input.focus();
     }
-    return true;
+    return delivered;
   });
   install('startScreenReading', async function () {
     var screenStream = null;
@@ -460,7 +506,12 @@
   });
   install('closeDownloadOptions', function () { var m = byId('downloadModal'); if (m) { m.style.display = 'none'; m.classList.remove('open'); } });
   install('openV27ApiGuide', function () { go('/api.html'); });
-  install('openVizyonSupport', function () { go('/iletisim.html'); });
+  install('openVizyonSupport', function () {
+    // Prefer the in-app support conversation; keep the contact page as a real fallback.
+    if (typeof w.openAethrionSupport === 'function') return w.openAethrionSupport();
+    go('/iletisim.html');
+    return true;
+  });
   install('togglePassword', function (id, button) {
     var input = byId(id); if (!input) return;
     input.type = input.type === 'password' ? 'text' : 'password';
@@ -487,7 +538,7 @@
     var list = byId('aethrionNotificationList'); if (list) list.textContent = 'Bildirimler yükleniyor…';
     return aiCloud('getNotifications', {}).then(function (items) {
       items = Array.isArray(items) ? items : [];
-      var unread = items.filter(function (n) { return !n.is_read; }).length;
+      var unread = items.filter(function (n) { return !n.is_read; }).length; w.__aethrionNotifBase = unread; unread += Number(w.__aethrionAnnUnread) || 0;
       var badge = byId('notificationBadge'); if (badge) { badge.textContent = String(unread); badge.style.display = unread ? '' : 'none'; }
       if (list) {
         list.innerHTML = '';
@@ -558,7 +609,7 @@
         var result = await aiCloud('aethrionChat', { message: said, mode: 'normal', model: selectedModel });
         if (!result || result.success !== true) throw new Error(result && result.error || 'Yanıt alınamadı.');
         var reply = String(result.reply || 'Yanıt boş döndü.'); voiceLine(reply, 'assistant');
-        if (w.speechSynthesis && w.SpeechSynthesisUtterance) { w.speechSynthesis.cancel(); var utterance = new w.SpeechSynthesisUtterance(reply); utterance.lang = 'tr-TR'; w.speechSynthesis.speak(utterance); }
+        if (w.aethrionSpeak) { w.aethrionSpeak(reply, { lang: 'tr-TR' }); } else if (w.speechSynthesis && w.SpeechSynthesisUtterance) { w.speechSynthesis.cancel(); var utterance = new w.SpeechSynthesisUtterance(reply); utterance.lang = 'tr-TR'; w.speechSynthesis.speak(utterance); }
         voiceStatus('🎤 SESLİ SOHBET HAZIR');
       } catch (e) { voiceLine('Yanıt alınamadı: ' + (e && e.message || 'Hata'), 'assistant'); voiceStatus('BAĞLANTI HATASI'); }
     };
@@ -605,7 +656,53 @@
   });
   install('switchToSiteAI', function () { go('/aethrion-ai.html'); });
   install('openApiKeySelectionModal', function () { go('/aethrion-developer.html'); });
-  install('sendDashboardAI', async function () { var source = byId('dashboardAiInput'); var message = source ? String(source.value || '').trim() : ''; if (!message) { if (source) source.focus(); w.showNotification && w.showNotification('Önce AETHRION AI için bir mesaj yazın.', 'warning'); return false; } var target = byId('vzInput'); if (typeof w.openFullAIPanel === 'function') w.openFullAIPanel(); if (!target || typeof w.sendVizyonAlMessage !== 'function') { w.showNotification && w.showNotification('AETHRION AI sohbet paneli hazır değil. Sayfayı yenileyip tekrar deneyin.', 'error'); return false; } target.value = message; target.dispatchEvent(new Event('input', { bubbles: true })); if (source) source.value = ''; try { target.focus({ preventScroll: true }); } catch (_) { target.focus(); } return await w.sendVizyonAlMessage(); });
+  install('sendDashboardAI', async function () {
+    var source = byId('dashboardAiInput');
+    var chat = byId('dashboardAiMessages');
+    var message = source ? String(source.value || '').trim() : '';
+    if (!message) { if (source) source.focus(); w.showNotification && w.showNotification('Önce AETHRION AI için bir mesaj yazın.', 'warning'); return false; }
+    if (!chat) { w.showNotification && w.showNotification('Ana ekran AETHRION AI sohbet alanı bulunamadı.', 'error'); return false; }
+    if (message.length > 4000) { w.showNotification && w.showNotification('Mesaj en fazla 4000 karakter olabilir.', 'warning'); return false; }
+    var inputArea = source.closest('.ai-input-area');
+    var button = inputArea && inputArea.querySelector('button.btn-primary');
+    if (button && button.disabled) return false;
+    function addMessage(role, text, model) {
+      var item = d.createElement('div');
+      item.className = 'ai-message ' + (role === 'user' ? 'user' : 'bot');
+      var label = d.createElement('div');
+      label.className = 'role';
+      label.textContent = role === 'user' ? 'SİZ' : '🧠 AETHRION AI' + (model ? ' · ' + model : '');
+      var body = d.createElement('div');
+      body.textContent = String(text || '');
+      body.style.whiteSpace = 'pre-wrap';
+      item.appendChild(label); item.appendChild(body); chat.appendChild(item);
+      chat.scrollTop = chat.scrollHeight;
+    }
+    if (source) source.value = '';
+    if (button) { button.disabled = true; button.textContent = 'Yanıt hazırlanıyor…'; }
+    addMessage('user', message);
+    try {
+      var result = await aiCloud('aethrionChat', { message: message, mode: 'normal', model: 'auto' });
+      if (!result || result.success !== true) throw new Error(result && result.error || 'AETHRION AI yanıt üretemedi.');
+      var reply = String(result.reply || 'Yanıt alınamadı.');
+      addMessage('assistant', reply, result.model || result.provider || 'çoklu model');
+      w.lastAIResponse = reply;
+      var quota = await aiCloud('getAethrionAIQuota', {});
+      var quotaBadge = byId('queryLimitBadge');
+      if (quota && quota.success === true && quotaBadge) {
+        quotaBadge.textContent = quota.limit === 'Sınırsız' ? '🔋 Sınırsız AI hakkı' : '🔋 ' + quota.remaining + ' sorgu kaldı';
+        quotaBadge.style.display = '';
+      }
+      return true;
+    } catch (error) {
+      addMessage('assistant', 'Mesaj gönderilemedi: ' + String(error && error.message || error));
+      w.showNotification && w.showNotification(error && error.message || 'AETHRION AI şu anda yanıt veremiyor.', 'error');
+      return false;
+    } finally {
+      if (button) { button.disabled = false; button.textContent = 'Gönder'; }
+      if (source) source.focus();
+    }
+  });
   install('speakLastAIResponse', function () { w.showNotification && w.showNotification('Önce AI yanıtı oluşturun.', 'warning'); });
   install('stopAIResponse', function () { if (w.speechSynthesis) w.speechSynthesis.cancel(); });
   install('setAssistantReminder', function () { w.showNotification && w.showNotification('Hatırlatıcı panelini açmak için AETHRION Assistant bölümüne gidin.', 'warning'); });
@@ -626,7 +723,7 @@
       creative: { title: 'Yaratıcı Araçlar', icon: '🎨', description: 'Dijital içerik ve yaratıcı üretim fikirleri.', items: ['Video Editör', 'Ses Klonlama', 'Müzik', 'Anime Selfie', 'Logo Tasarımı', 'Instagram Bio'] },
       professional: { title: 'Profesyonel Araçlar', icon: '💼', description: 'İş ve belge üretimi için yardımcı araçlar.', items: ['CV Hazırlama', 'İş Mektubu', 'Sözleşme Analizi', 'Sunum Oluşturma', 'E-posta', 'Fatura'] },
       health: { title: 'Sağlık & Yaşam', icon: '🌿', description: 'Genel yaşam düzeni ve iyi oluş desteği.', items: ['Beslenme Bilgisi', 'Hareket Planı', 'Uyku Günlüğü', 'Meditasyon', 'Tarif Önerileri', 'Su Hatırlatıcısı'] },
-      social: { title: 'Sosyal Sorumluluk', icon: '🌍', description: 'Toplumsal katkı ve öğrenme fikirleri.', items: ['Çevre', 'Bağış Bilgisi', 'Gönüllülük', 'Kodlama', 'Blog', 'GIF + DM Sistemi'] },
+      social: { title: 'Sosyal Sorumluluk', icon: '🌍', description: 'Toplumsal katkı ve öğrenme fikirleri.', items: ['Çevre', 'Bağış Bilgisi', 'Gönüllülük', 'Kodlama', 'Blog'] },
       surprise: { title: '“Vay Be!” Özellikler', icon: '🎁', description: 'Yaratıcı keşif ve kişisel düşünme araçları.', items: ['Rüya Üzerine Düşünme', 'Astroloji Hakkında Bilgi', 'Karakter Analizi', 'İlişki İletişimi', 'Vizyon Haritası', 'Anı Defteri'] },
       earn: { title: 'Para Kazandıran Araçlar', icon: '💰', description: 'İş, girişim ve dijital ürün fikirleri.', items: ['Freelance', 'Reklam Fikirleri', 'Kurs Pazarı', 'Şablonlar', 'API Bayilik', 'Sponsorluk', 'Puan Mağazası + Cüzdan'] }
     };
@@ -763,7 +860,8 @@
       if (!result || result.success !== true) throw new Error(result && result.error || 'JARVIS yanıt üretemedi.');
       var reply = String(result.reply || 'Yanıt alınamadı.');
       jarvisWrite(reply, 'assistant'); jarvisStatus('HAZIR');
-      if (!jarvisMuted && w.speechSynthesis && w.SpeechSynthesisUtterance) {
+      if (!jarvisMuted && w.aethrionSpeak) { w.aethrionSpeak(reply, { lang: 'tr-TR' }); }
+      else if (!jarvisMuted && w.speechSynthesis && w.SpeechSynthesisUtterance) {
         w.speechSynthesis.cancel();
         var utterance = new w.SpeechSynthesisUtterance(reply);
         utterance.lang = 'tr-TR'; w.speechSynthesis.speak(utterance);

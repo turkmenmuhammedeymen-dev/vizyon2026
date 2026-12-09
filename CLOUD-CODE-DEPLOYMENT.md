@@ -2,9 +2,12 @@
 
 ## Deployment sequence
 1. Open the AETHRION application in Back4App.
-2. Upload `back4app/main.js` as Cloud Code `main.js`.
-3. Deploy Cloud Code and inspect startup logs for syntax or initialization errors.
-4. Verify email/password registration and login, verification email delivery, Google/Facebook sign-in, AI chat, translation, file analysis and API-key workflows.
+2. Upload all runtime files into the same Back4App Cloud Code directory, preserving their names:
+   - `back4app/main.js` as `main.js`
+   - `back4app/emsyllis-identity.js` as `emsyllis-identity.js`
+   - `back4app/aethrion-suite.js` as `aethrion-suite.js`
+3. Deploy Cloud Code and inspect startup logs for syntax, missing-module or initialization errors. The identity bridge and suite are optional at startup, but their features require their files to be present.
+4. Verify email/password registration, verification email delivery and code verification, Google/Facebook sign-in, AI chat, translation, file analysis and API-key workflows.
 5. Confirm server-side role checks, rate limits and feature permissions remain active.
 
 ## Credential handling

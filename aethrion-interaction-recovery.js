@@ -7,6 +7,10 @@
   var originalOpenModal = typeof w.openModal === 'function' ? w.openModal : null;
   var sending = false;
   var currentMode = 'normal';
+  try {
+    var savedMode = w.sessionStorage.getItem('aethrion_ai_mode');
+    if (['normal', 'deep', 'agent', 'developer'].indexOf(savedMode) >= 0) currentMode = savedMode;
+  } catch (_) {}
 
   function byId(id) { return d.getElementById(id); }
   function notify(message, type) {
@@ -107,9 +111,9 @@
       header.insertBefore(p, header.lastElementChild || null);
     }
     if (result && result.remaining !== undefined) {
-      p.textContent = result.remaining === 'Sınırsız' ? 'Günlük hak: Sınırsız' : 'Günlük kalan: ' + result.remaining + '/' + (result.limit || 24);
+      p.textContent = result.remaining === 'Sınırsız' ? 'Günlük hak: Sınırsız' : 'Günlük kalan: ' + result.remaining + '/' + (result.limit || 100);
     } else {
-      p.textContent = 'Ücretsiz: 24 mesaj/gün';
+      p.textContent = 'Ücretsiz: 100 mesaj/gün';
     }
   }
   async function ensureParse() {
@@ -132,14 +136,46 @@
     var button = byId('vzSendBtn');
     var message = input ? String(input.value || '').trim() : '';
     if (!message || sending) return false;
-    if (message.length > 8000) { notify('Mesaj en fazla 8000 karakter olabilir.', 'warning'); return false; }
+    if (message.length > 4000) { notify('Mesaj en fazla 4.000 karakter olabilir.', 'warning'); return false; }
     sending = true;
     if (input) { input.value = ''; input.disabled = true; }
     if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
     addMessage('user', message);
     var pending = addMessage('bot', 'Yanıt hazırlanıyor…');
+    var conversationId = null;
     try {
       await ensureParse();
+      var signedInUser = w.Parse && w.Parse.User && w.Parse.User.current ? w.Parse.User.current() : null;
+      if (signedInUser) {
+        conversationId = w.fullAIConversationId || w.currentConversationId || null;
+        if (!conversationId) {
+          try {
+            var created = await w.Parse.Cloud.run('startConversation', {});
+            if (created && created.success === true && created.conversationId) {
+              conversationId = created.conversationId;
+              w.fullAIConversationId = conversationId;
+              w.currentConversationId = conversationId;
+              try {
+                await w.Parse.Cloud.run('renameConversation', {
+                  conversationId: conversationId,
+                  name: 'AETHRION AI | ' + message.slice(0, 64)
+                });
+              } catch (renameError) {
+                console.warn('[AETHRION] Sohbet başlığı kaydedilemedi:', String(renameError && renameError.message || renameError));
+              }
+            }
+          } catch (createError) {
+            console.warn('[AETHRION] Sohbet kaydı başlatılamadı; AI yanıtı yine de üretilecek:', String(createError && createError.message || createError));
+          }
+        }
+        if (conversationId) {
+          try {
+            await w.Parse.Cloud.run('sendMessage', { conversationId: conversationId, text: message });
+          } catch (saveUserError) {
+            console.warn('[AETHRION] Kullanıcı mesajı geçmişe kaydedilemedi:', String(saveUserError && saveUserError.message || saveUserError));
+          }
+        }
+      }
       var result = await Promise.race([
         w.Parse.Cloud.run('aethrionChat', { message: message, mode: currentMode }),
         new Promise(function (_, reject) { w.setTimeout(function () { reject(new Error('AI yanıtı zaman aşımına uğradı. Tekrar deneyin.')); }, 60000); })
@@ -151,8 +187,23 @@
         notify(errorText, 'warning');
         return false;
       }
-      if (pending) pending.querySelector('.vz-message-body').textContent = String(result.reply || 'Yanıt alınamadı.');
+      var reply = String(result.reply || 'Yanıt alınamadı.');
+      if (pending) pending.querySelector('.vz-message-body').textContent = reply;
       setQuota(result);
+      if (conversationId) {
+        try {
+          await w.Parse.Cloud.run('sendAIMessage', {
+            conversationId: conversationId,
+            text: reply,
+            fromName: 'AETHRION AI'
+          });
+        } catch (saveReplyError) {
+          console.warn('[AETHRION] AI yanıtı geçmişe kaydedilemedi:', String(saveReplyError && saveReplyError.message || saveReplyError));
+        }
+      }
+      if (typeof w.refreshAethrionAIHistory === 'function') {
+        try { await w.refreshAethrionAIHistory(); } catch (_) {}
+      }
       return true;
     } catch (error) {
       var msg = String(error && error.message || error);
@@ -165,6 +216,7 @@
       if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
     }
   };
+
   w.setVizyonAlMode = function (mode) {
     currentMode = ['normal','deep','agent','developer'].indexOf(mode) >= 0 ? mode : 'normal';
     w.aethrionCurrentMode = currentMode;
@@ -176,6 +228,8 @@
     try { w.sessionStorage.setItem('aethrion_ai_mode', currentMode); } catch (_) {}
     return currentMode;
   };
+  // Restore the last selected mode and synchronize all four controls on first load.
+  w.setVizyonAlMode(currentMode);
   w.handleVizyonAlResponsibility = function () {
     var check = byId('aaResponsibilityCheckbox');
     var button = byId('aaStartBtn');
@@ -207,17 +261,8 @@
         w.sendVizyonAlMessage();
       }
     }, true);
-    [2800, 5000, 8000].forEach(function (delay) {
-      w.setTimeout(function () {
-        var splash = byId('splashScreen');
-        if (splash && d.readyState === 'complete') {
-          splash.style.setProperty('pointer-events', 'none', 'important');
-          splash.style.setProperty('visibility', 'hidden', 'important');
-          splash.style.setProperty('opacity', '0', 'important');
-          splash.style.setProperty('display', 'none', 'important');
-        }
-      }, delay);
-    });
+    // Splash lifetime is owned only by app.js: real video "ended" + 2-second progress.
+    // Never hide the intro from a generic page-load recovery timer.
     var panel = byId('vizyonAlPanel');
     if (panel) panel.addEventListener('click', function (event) {
       var close = event.target && event.target.closest ? event.target.closest('.vizyon-al-close') : null;

@@ -1,0 +1,55 @@
+/* AETHRION — cohesive premium all-in-one experience layer */
+:root{--ae-gold:#d8b86b;--ae-ink:#0c1220;--ae-panel:#121b2b;--ae-line:rgba(190,205,228,.15);--ae-muted:#aab6c9}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{overflow-x:hidden}
+a,button{ -webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #e5c77a!important;outline-offset:3px!important}
+button,[role=button],a{touch-action:manipulation}
+img,video,canvas{max-width:100%}
+main{min-width:0}
+@media(max-width:900px){.sidebar,.ae-sidebar,.app-sidebar{max-width:min(86vw,340px)}}
+@media(max-width:640px){.container,.wrap,.ae-container{width:min(100% - 28px,100%)!important}.hero h1,h1{overflow-wrap:anywhere}.card,.panel,.tool-card{border-radius:16px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* Unified surfaces without replacing provider- or feature-specific contracts */
+.ae-card,.ae-panel,.feature-card,.tool-card,.workspace-card{border-color:var(--ae-line)}
+
+/* Final light-mode product composition: one coherent All-in-One AI workspace. */
+html[data-ae-theme="light"] #mainSite{background:#f5f8fc!important;color:#172a43!important}
+html[data-ae-theme="light"] #mainSite section.hero{
+  min-height:0!important;padding:clamp(104px,12vw,148px) clamp(18px,4vw,54px) clamp(66px,8vw,96px)!important;
+  background:radial-gradient(ellipse at 80% 12%,rgba(69,126,205,.10),transparent 38%),linear-gradient(135deg,#fff 0%,#f4f8fd 58%,#edf3fb 100%)!important;
+  color:#172a43!important;overflow:hidden
+}
+html[data-ae-theme="light"] #mainSite .hero-layout{max-width:1320px!important;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr)!important;gap:clamp(28px,5vw,68px)!important}
+html[data-ae-theme="light"] #mainSite .hero-copy{max-width:760px!important}
+html[data-ae-theme="light"] #mainSite .hero-badge{background:#eef4fc!important;color:#315a91!important;border:1px solid #dce7f4!important;border-radius:999px!important;padding:9px 14px!important;letter-spacing:.09em!important}
+html[data-ae-theme="light"] #mainSite .hero-title{font-size:clamp(42px,6.1vw,78px)!important;line-height:1.02!important;letter-spacing:-.065em!important;color:#172a43!important;text-shadow:none!important}
+html[data-ae-theme="light"] #mainSite .hero-title .line1{background:linear-gradient(100deg,#173b66,#2e68ad 62%,#9b783b)!important;background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important}
+html[data-ae-theme="light"] #mainSite .hero-title .line2{font-size:clamp(23px,3vw,39px)!important;color:#314a68!important;line-height:1.14!important}
+html[data-ae-theme="light"] #mainSite .hero-title .line3{color:#72839a!important;font-size:clamp(12px,1.35vw,15px)!important}
+html[data-ae-theme="light"] #mainSite .hero-sub{max-width:680px!important;color:#596e88!important;font-size:clamp(16px,1.7vw,19px)!important;line-height:1.8!important}
+html[data-ae-theme="light"] #mainSite .hero-visual{transform:none!important;border:1px solid #dce6f1!important;border-radius:26px!important;background:linear-gradient(145deg,#fff,#f2f6fb)!important;box-shadow:0 28px 75px rgba(34,65,102,.11)!important}
+html[data-ae-theme="light"] #mainSite .hero-visual-card{background:#fff!important;border:1px solid #e1e9f2!important;box-shadow:0 12px 28px rgba(30,55,86,.06)!important}
+html[data-ae-theme="light"] #mainSite :is(.features,.categories,.ai-section,.tech-section,.pricing,#ecosystem){
+  background:transparent!important;color:#172a43!important;padding:clamp(58px,7vw,92px) clamp(18px,4vw,54px)!important
+}
+html[data-ae-theme="light"] #mainSite .section-header{max-width:900px!important;margin:0 auto 34px!important;text-align:center}
+html[data-ae-theme="light"] #mainSite .section-title{color:#172a43!important;font-size:clamp(30px,4vw,48px)!important;letter-spacing:-.045em!important}
+html[data-ae-theme="light"] #mainSite .section-sub{color:#65778e!important;line-height:1.8!important}
+html[data-ae-theme="light"] #mainSite :is(.features-grid,.feature-grid,.category-grid,.model-showcase-grid,.model-showcase-grid-full,.pricing-grid){
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))!important;gap:18px!important;max-width:1320px!important;margin:0 auto!important
+}
+html[data-ae-theme="light"] #mainSite :is(.feature-card,.category-card,.model-mini-card,.model-tile,.nvidia-card-mini,.tech-item,.price-card,.feature-item,.ecosystem-card,.review-card,.stat-card,.dashboard-card,.tool-card,.api-card,.model-card){
+  background:#fff!important;color:#263b54!important;border:1px solid #e0e8f1!important;border-radius:18px!important;box-shadow:0 10px 30px rgba(29,55,86,.055)!important;backdrop-filter:none!important
+}
+html[data-ae-theme="light"] #mainSite :is(.feature-card,.category-card,.price-card,.model-mini-card,.tool-card){padding:24px!important}
+html[data-ae-theme="light"] #mainSite :is(.feature-card,.category-card,.price-card,.model-mini-card,.tool-card):hover{transform:translateY(-4px)!important;border-color:#b8cce2!important;box-shadow:0 18px 38px rgba(29,55,86,.10)!important}
+html[data-ae-theme="light"] #mainSite :is(.feature-title,.category-title,.price-name,.model-mini-name){color:#1d3552!important}
+html[data-ae-theme="light"] #mainSite :is(.feature-desc,.category-desc,.price-desc){color:#64778e!important}
+html[data-ae-theme="light"] #mainSite .price-card.featured{border-color:#8aa9d2!important;box-shadow:0 18px 44px rgba(43,88,147,.12)!important}
+html[data-ae-theme="light"] #mainSite .price-card.featured .btn-price{background:#285bb7!important;color:#fff!important;box-shadow:none!important;animation:none!important}
+html[data-ae-theme="light"] #mainSite :is(.hero-actions,.button-group){gap:12px!important;flex-wrap:wrap!important}
+html[data-ae-theme="light"] #mainSite :is(.btn-primary,.btn-price,.nav-cta){border-radius:11px!important}
+html[data-ae-theme="light"] #mainSite footer{background:#f1f5fa!important;color:#64778e!important;border-top:1px solid #dfe7f0!important}
+@media(max-width:900px){html[data-ae-theme="light"] #mainSite .hero-layout{grid-template-columns:1fr!important}.hero-visual{max-width:720px;margin:0 auto}}
+@media(max-width:640px){html[data-ae-theme="light"] #mainSite section.hero{padding-top:92px!important}.hero-title{font-size:clamp(38px,11vw,54px)!important}.hero-visual{padding:16px!important}}

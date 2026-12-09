@@ -16,22 +16,8 @@
     }
     console.warn('[AETHRION workspace]', message);
   }
-  function installStyles() {
-    if (node('aeWorkspaceLauncherStyles')) return;
-    var style = d.createElement('style');
-    style.id = 'aeWorkspaceLauncherStyles';
-    style.textContent = [
-      '#vizyonAlPanel.ae-fullscreen-ai.open{position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;min-width:0!important;max-height:none!important;margin:0!important;transform:none!important;border-radius:0!important;z-index:2147483000!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}',
-      '#vizyonAlPanel.ae-fullscreen-ai .vizyon-al-header{flex:0 0 auto!important;padding:12px 16px!important;padding-top:max(12px,env(safe-area-inset-top))!important}',
-      '#vizyonAlPanel.ae-fullscreen-ai #vzMainArea{display:flex!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}',
-      '#vizyonAlPanel.ae-fullscreen-ai #vzChat{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}',
-      '#vizyonAlPanel.ae-fullscreen-ai .vizyon-al-input-area{flex:0 0 auto!important;padding-bottom:max(12px,env(safe-area-inset-bottom))!important}',
-      '#vizyonAlPanel.ae-fullscreen-ai #vzInput{max-height:25vh!important}',
-      '#vizyonAlPanel.ae-fullscreen-ai #aaResponsibilityArea[hidden]{display:none!important}',
-      '@media(max-width:600px){#vizyonAlPanel.ae-fullscreen-ai .vizyon-al-header{padding-left:12px!important;padding-right:12px!important}#vizyonAlPanel.ae-fullscreen-ai .vizyon-al-input-area{gap:6px!important}}'
-    ].join('');
-    (d.head || d.documentElement).appendChild(style);
-  }
+  // Panel ölçülerini style.css belirler; burada ikinci bir görünüm zorlaması uygulanmaz.
+  function installStyles() {}
   function getPanel() {
     panel = node('vizyonAlPanel');
     if (!panel) return null;
@@ -45,37 +31,14 @@
       return false;
     }
     priorOverflow = d.body.style.overflow || '';
-    p.classList.add('ae-fullscreen-ai', 'open');
+    p.classList.remove('ae-fullscreen-ai');
+    p.classList.add('open');
     p.style.setProperty('display', 'flex', 'important');
     p.style.setProperty('visibility', 'visible', 'important');
     p.style.setProperty('opacity', '1', 'important');
     p.style.setProperty('pointer-events', 'auto', 'important');
-    d.body.style.overflow = 'hidden';
-
     var title = p.querySelector('.vz-title');
     if (title) title.textContent = kind === 'agents' ? 'AETHRION AGENTS' : 'AETHRION AI';
-    // Sohbet yönetimi ana menüden çıkarıldı; yalnızca AETHRION AI panelinin içinde bulunur.
-    var aiTools = node('aeInlineAIControls');
-    if (!aiTools) {
-      aiTools = d.createElement('div');
-      aiTools.id = 'aeInlineAIControls';
-      aiTools.setAttribute('role', 'toolbar');
-      aiTools.setAttribute('aria-label', 'AETHRION AI sohbet araçları');
-      aiTools.style.cssText = 'display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--border,rgba(255,255,255,.1));background:var(--card,transparent)';
-      var header = p.querySelector('.vizyon-al-header') || p.firstElementChild || p;
-      header.insertAdjacentElement('afterend', aiTools);
-      function toolButton(id, label, title) {
-        var b = d.createElement('button'); b.type = 'button'; b.id = id; b.textContent = label; b.title = title;
-        b.style.cssText = 'padding:8px 12px;border:1px solid var(--border,rgba(255,255,255,.18));border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer';
-        return b;
-      }
-      var fresh = toolButton('aeInlineNewChat', '＋ Yeni Sohbet', 'Yeni AETHRION AI sohbeti başlat');
-      var history = toolButton('aeInlineChatHistory', '▤ Sohbet Geçmişi', 'Önceki AETHRION AI sohbetlerini aç');
-      fresh.addEventListener('click', function () { if (typeof w.newConversation === 'function') w.newConversation(); else notify('Yeni sohbet işlevi yüklenemedi.', 'error'); });
-      history.addEventListener('click', function () { if (typeof w.toggleConversationHistory === 'function') w.toggleConversationHistory(); else notify('Sohbet geçmişi işlevi yüklenemedi.', 'error'); });
-      aiTools.appendChild(fresh); aiTools.appendChild(history);
-    }
-    aiTools.style.display = kind === 'ai' ? 'flex' : 'none';
     var responsibility = node('aaResponsibilityArea');
     var main = node('vzMainArea');
     if (kind === 'agents') {
@@ -98,7 +61,7 @@
       if (first) {
         first.innerHTML = kind === 'agents'
           ? '<div class="vz-role">✨ AETHRION AGENTS · 28 MODEL</div><div class="vz-message-body">AETHRION Agents alanına hoş geldin. Ajan araçları ve ekran izinleri için önce sorumluluk onayını tamamla.</div>'
-          : '<div class="vz-role">✨ AETHRION AI · 28 MODEL</div><div class="vz-message-body">Merhaba! 13 Ollama + 7 NVIDIA NIM + 8 bulut API olmak üzere 28 modelle çalışan AETHRION AI sohbetine hoş geldin. Ücretsiz kullanım hakkı günlük 24 mesajdır. Mesajını yazıp Gönder düğmesine basabilirsin.</div>';
+          : '<div class="vz-role">✨ AETHRION AI · 28 MODEL</div><div class="vz-message-body">Merhaba! 13 Ollama + 7 NVIDIA NIM + 8 bulut API olmak üzere çoklu modelle çalışan AETHRION AI sohbetine hoş geldin. Ücretsiz kullanım hakkı: misafir günde 25, üye günde 100 mesajdır. Mesajını yazıp Gönder düğmesine basabilirsin.</div>';
       }
     }
     if (kind === 'ai' && typeof w.refreshAethrionAIQuota === 'function') w.refreshAethrionAIQuota();
@@ -106,7 +69,32 @@
     if (input) w.setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (_) {} }, 80);
     return true;
   }
+  /* Konsol gibi sağ yana oturan AI: sayfa üstüne binmez, içerik küçülür; kapanınca eski boy. */
+  var DOCK_KEY = 'aeAiDockW';
+  function dockW() { var v = 0; try { v = parseInt(w.localStorage.getItem(DOCK_KEY), 10) || 0; } catch (_) {} var max = Math.round(w.innerWidth * 0.7); return Math.max(360, Math.min(max, v || Math.round(w.innerWidth * 0.4))); }
+  function setDockW(px) { d.documentElement.style.setProperty('--ae-dock-w', px + 'px'); try { w.localStorage.setItem(DOCK_KEY, String(px)); } catch (_) {} }
+  function undock() { d.body.classList.remove('ae-ai-dock'); d.documentElement.style.removeProperty('--ae-dock-w'); }
+  function dockHandle(p) {
+    if (p.querySelector('.ae-dock-grip')) return;
+    var g = d.createElement('div'); g.className = 'ae-dock-grip'; g.setAttribute('role', 'separator'); g.setAttribute('aria-label', 'Genişliği ayarla'); g.title = 'Sürükleyerek genişliği ayarla';
+    p.insertBefore(g, p.firstChild);
+    g.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (_) {}
+      function mv(ev) { setDockW(Math.max(360, Math.min(Math.round(w.innerWidth * 0.7), Math.round(w.innerWidth - ev.clientX)))); }
+      function up() { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); }
+      g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up);
+    });
+  }
+  w.__aeDockApi = { width: dockW, setWidth: setDockW, grip: dockHandle };
+  function wide() { return w.innerWidth > 900; }
+  w.openAethrionAIDock = function () {
+    if (w.__aeDockJv) w.__aeDockJv(false); var ok = w.__aeOpenAIPlain(); if (!ok) return false;
+    var p = getPanel(); dockHandle(p); setDockW(dockW());
+    d.body.classList.add('ae-ai-dock'); d.body.style.overflow = priorOverflow;
+    return true;
+  };
   function close() {
+    undock();
     var p = getPanel();
     if (p) {
       p.classList.remove('open', 'ae-fullscreen-ai');
@@ -146,19 +134,24 @@
     if(launcher){launcher.click();return true;}
     notify('JARVIS tam ekran paneli bulunamadı.','error');return false;
   };
-  w.openFullAIPanel = function () {
+  function openAIPlain() {
     var opened = showChat('ai');
     if (opened && !w.__aethrionAIHistoryLoaded && typeof w.loadConversationHistory === 'function') {
       w.__aethrionAIHistoryLoaded = true;
-      w.__aethrionAIHistoryPromise = w.loadConversationHistory();
+      w.__aethrionAIHistoryPromise = Promise.resolve(w.loadConversationHistory()).catch(function (error) {
+        w.__aethrionAIHistoryLoaded = false;
+        console.warn('[AETHRION AI] Conversation history could not be loaded:', error);
+        return false;
+      });
     }
     return opened;
-  };
-  w.openFullAIPanel = function () { return showChat('ai'); };
+  }
+  w.__aeOpenAIPlain = openAIPlain;
+  w.openFullAIPanel = function () { if (wide()) return w.openAethrionAIDock(); undock(); return openAIPlain(); };
   w.openAethrionAI = w.openFullAIPanel;
   w.openAethrionAlPanel = w.openFullAIPanel;
   w.openVizyonAlPanel = w.openAethrionAlPanel;
-  w.openAethrionAgentsPanel = function () { return showChat('agents'); };
+  w.openAethrionAgentsPanel = function () { return showChat('ai'); };
   w.openKocPanel = function () {
     var koc = node('kocPanelOverlay');
     if (koc) { koc.classList.add('open'); koc.style.setProperty('display', 'flex', 'important'); return true; }
@@ -199,6 +192,6 @@
   }, true);
 
   d.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && panel && panel.classList.contains('ae-fullscreen-ai')) close();
+    if (event.key === 'Escape' && panel && panel.classList.contains('open')) close();
   });
 })(window, document);
