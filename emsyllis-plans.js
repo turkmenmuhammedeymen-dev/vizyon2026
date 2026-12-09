@@ -33,39 +33,61 @@
       '.ep-btn{border:0;border-radius:12px;padding:12px 14px;font:700 14px/1 system-ui,sans-serif;cursor:pointer;background:var(--ep-accent,#7c5cff);color:#fff}',
       '.ep-btn[disabled]{opacity:.55;cursor:default}.ep-btn.ep-ghost{background:transparent;color:inherit;border:1px solid var(--ep-line,rgba(127,127,127,.4))}',
       '.ep-msg{margin-top:14px;font-size:14px;min-height:20px}.ep-msg.ep-err{color:#f87171}.ep-msg.ep-ok{color:#22c55e}',
-      '.ep-foot{margin-top:14px;font-size:12px;opacity:.65}'
+      '.ep-foot{margin-top:14px;font-size:12px;opacity:.65}',
+      '.ep-inline{padding:48px 16px;display:flex;justify-content:center}.ep-inline-box{box-shadow:none;width:min(1100px,100%)}'
     ].join('');
     document.head.appendChild(s);
   }
-  function theme() {
-    try {
+  function theme(el) {
+    el = el || root; try {
       var cs = getComputedStyle(document.body), bg = cs.backgroundColor, fg = cs.color;
       if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') bg = getComputedStyle(document.documentElement).backgroundColor;
-      if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') { root.style.setProperty('--ep-bg', bg); root.style.setProperty('--ep-fg', fg); }
-      if (cfg.accent) root.style.setProperty('--ep-accent', cfg.accent);
+      if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') { el.style.setProperty('--ep-bg', bg); el.style.setProperty('--ep-fg', fg); }
+      if (cfg.accent) el.style.setProperty('--ep-accent', cfg.accent);
     } catch (e) { /* varsayılan tema */ }
   }
   function load() {
     if (plans) return Promise.resolve(plans);
     return fetch(cfg.plansUrl || '/plans/plans.json', { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('plans'); return r.json(); }).then(function (j) { plans = j; return j; });
   }
-  function say(text, kind) { var m = root && root.querySelector('.ep-msg'); if (m) { m.className = 'ep-msg' + (kind ? ' ep-' + kind : ''); m.textContent = text || ''; } }
-  function render() {
-    if (!plans) return;
+  function say(text, kind) { var list = document.querySelectorAll('.ep-msg'); for (var i = 0; i < list.length; i++) { list[i].className = 'ep-msg' + (kind ? ' ep-' + kind : ''); list[i].style.whiteSpace = 'pre-wrap'; list[i].textContent = text || ''; } }
+  function html(inline) {
     var u = user(), cur = normId(current(u)), logged = !!u;
-    var html = '<div class="ep-box" role="dialog" aria-modal="true" aria-label="Paketler"><div class="ep-head"><div><h2>Paketler</h2></div><button class="ep-x" data-ep-close aria-label="Kapat">×</button></div>' +
+    var out = '<div class="ep-box' + (inline ? ' ep-inline-box' : '') + '"' + (inline ? '' : ' role="dialog" aria-modal="true" aria-label="Paketler"') + '><div class="ep-head"><div><h2>Paketler</h2></div>' + (inline ? '' : '<button class="ep-x" data-ep-close aria-label="Kapat">×</button>') + '</div>' +
       '<p class="ep-sub">' + (logged ? 'Mevcut paketin: <b>' + esc(labelOf(cur)) + '</b>. Yükseltmek için bir paket seç.' : 'Bir paket seçmek için önce hesabına giriş yapmalısın.') + '</p><div class="ep-grid">';
-    plans.plans.forEach(function (p, i) {
+    plans.plans.forEach(function (p) {
       var isCur = logged && normId(p.id) === cur, free = normId(p.id) === 'free';
       var label = !logged ? (free ? 'Ücretsiz başla' : 'Giriş yap ve seç') : (isCur ? 'Mevcut paketin' : (free ? 'Ücretsiz pakete dön' : 'Paketi yükselt'));
       var disabled = isCur || (logged && free);
-      html += '<div class="ep-card' + (p.popular ? ' ep-feat' : '') + (isCur ? ' ep-cur' : '') + '">' + (p.popular ? '<span class="ep-badge">En popüler</span>' : '') +
+      out += '<div class="ep-card' + (p.popular ? ' ep-feat' : '') + (isCur ? ' ep-cur' : '') + '">' + (p.popular ? '<span class="ep-badge">En popüler</span>' : '') +
         '<div class="ep-name">' + esc(p.label) + '</div><div class="ep-price">' + esc(p.price_label || (p.price === 0 ? 'Ücretsiz' : 'Fiyat yakında')) + '</div>' +
         '<ul class="ep-list">' + (p.highlights || p.features || []).map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' +
         '<button class="ep-btn' + (disabled ? ' ep-ghost' : '') + '" data-ep-plan="' + esc(p.id) + '"' + (disabled ? ' disabled' : '') + '>' + esc(label) + '</button></div>';
     });
-    html += '</div><div class="ep-msg" role="status" aria-live="polite"></div><div class="ep-foot">Ödeme, sağlayıcının güvenli sayfasında yapılır; kart bilgilerin bu sitede saklanmaz. Paket sınırları sunucuda uygulanır.</div></div>';
-    root.innerHTML = html; theme();
+    return out + '</div><div class="ep-msg" role="status" aria-live="polite"></div><div class="ep-foot">Ödeme güvenli şekilde alınır; kart bilgilerin bu sitede saklanmaz. Paket sınırları sunucuda uygulanır.</div></div>';
+  }
+  function adminPanel() {
+    if (!cfg.orders || !user()) return;
+    Promise.resolve(cfg.orders.list()).then(function (res) {
+      var rows = (res && res.orders) || []; var holders = document.querySelectorAll('.ep-box');
+      for (var i = 0; i < holders.length; i++) {
+        var old = holders[i].querySelector('.ep-admin'); if (old) old.remove();
+        var d = document.createElement('div'); d.className = 'ep-admin'; d.style.cssText = 'margin-top:18px;border-top:1px solid rgba(127,127,127,.3);padding-top:12px;font-size:14px';
+        d.innerHTML = '<b>Bekleyen siparişler (yönetici)</b>' + (rows.length ? rows.map(function (o) { return '<div style="display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap"><span><b>' + esc(o.ref) + '</b> · ' + esc(o.plan) + ' · ' + esc(o.email || o.user_id) + '</span><button class="ep-btn" style="padding:7px 10px" data-ep-approve="' + esc(o.id) + '">Onayla</button><button class="ep-btn ep-ghost" style="padding:7px 10px" data-ep-reject="' + esc(o.id) + '">Reddet</button></div>'; }).join('') : '<div style="opacity:.7;margin-top:6px">Bekleyen sipariş yok.</div>');
+        holders[i].appendChild(d);
+      }
+    }).catch(function () { /* yönetici değil: panel gösterilmez */ });
+  }
+  function adminAction(kind, id) {
+    var fn = kind === 'approve' ? cfg.orders.approve : cfg.orders.reject; say('İşleniyor…', '');
+    Promise.resolve(fn(id)).then(function () { say(kind === 'approve' ? 'Sipariş onaylandı, paket açıldı.' : 'Sipariş reddedildi.', 'ok'); adminPanel(); }).catch(function (e) { say((e && e.message) || 'İşlem başarısız.', 'err'); });
+  }
+  function render() {
+    if (!plans) return;
+    if (root) { root.innerHTML = html(false); theme(root); }
+    var inl = document.getElementById('emsyllis-plans-section');
+    if (inl) { inl.innerHTML = html(true); theme(inl); }
+    adminPanel();
   }
   function labelOf(id) { var f = (plans && plans.plans || []).filter(function (p) { return normId(p.id) === id; })[0]; return f ? f.label : id; }
   function open() {
@@ -81,6 +103,7 @@
     if (typeof cfg.checkout !== 'function') { say('Ödeme sistemi bu uygulamada henüz etkin değil. Etkinleştiğinde bu butondan satın alabileceksin.', 'err'); return; }
     if (busy) return; busy = true; say('Güvenli ödeme sayfası hazırlanıyor…', '');
     Promise.resolve(cfg.checkout(planId)).then(function (res) {
+      if (res && res.order) { say('Siparişin alındı. Referans kodun: ' + res.order.ref + '\n\n' + res.order.instructions, 'ok'); return; }
       var url = res && (res.url || res);
       if (typeof url === 'string' && /^https:\/\//.test(url)) { say('Ödeme sayfasına yönlendiriliyorsun…', 'ok'); global.location.href = url; }
       else say('Ödeme sayfası açılamadı. Lütfen tekrar dene.', 'err');
@@ -93,6 +116,8 @@
       var t = e.target;
       if (t === root || (t.closest && t.closest('[data-ep-close]'))) return close();
       var b = t.closest && t.closest('[data-ep-plan]'); if (b && !b.disabled) choose(b.getAttribute('data-ep-plan'));
+      var ap = t.closest && t.closest('[data-ep-approve]'); if (ap) adminAction('approve', ap.getAttribute('data-ep-approve'));
+      var rj = t.closest && t.closest('[data-ep-reject]'); if (rj) adminAction('reject', rj.getAttribute('data-ep-reject'));
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   }
@@ -103,14 +128,22 @@
       if (n.where === 'prepend') host.insertBefore(el, host.firstChild); else host.appendChild(el);
     });
   }
+  function mountInline() {
+    var s = cfg.section; if (!s || document.getElementById('emsyllis-plans-section')) return;
+    var ref = document.querySelector(s.selector); if (!ref) return; injectStyle();
+    var el = document.createElement('section'); el.id = 'emsyllis-plans-section'; el.className = 'ep-inline';
+    if (s.where === 'before') ref.parentNode.insertBefore(el, ref); else if (s.where === 'append') ref.appendChild(el); else ref.parentNode.insertBefore(el, ref.nextSibling);
+    el.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-ep-plan]'); if (b && !b.disabled) choose(b.getAttribute('data-ep-plan')); var ap = e.target.closest && e.target.closest('[data-ep-approve]'); if (ap) adminAction('approve', ap.getAttribute('data-ep-approve')); var rj = e.target.closest && e.target.closest('[data-ep-reject]'); if (rj) adminAction('reject', rj.getAttribute('data-ep-reject')); });
+    load().then(render).catch(function () { el.remove(); });
+  }
   function init(c) {
     cfg = c || {}; if (global.EmsyllisPlansReady) return; global.EmsyllisPlansReady = true;
     document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-plans-open]'); if (t) { e.preventDefault(); open(); } });
     document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-plans-open]:not(button):not(a)')) { e.preventDefault(); open(); } });
-    function boot() { injectStyle(); addNav(); if (cfg.floating !== false && !document.querySelector('[data-plans-open]')) { var f = document.createElement('button'); f.className = 'ep-fab'; f.setAttribute('data-plans-open', ''); f.textContent = 'Paketler'; if (cfg.accent) f.style.setProperty('--ep-accent', cfg.accent); document.body.appendChild(f); } }
+    function boot() { injectStyle(); addNav(); mountInline(); if (cfg.floating !== false && !document.querySelector('[data-plans-open]')) { var f = document.createElement('button'); f.className = 'ep-fab'; f.setAttribute('data-plans-open', ''); f.textContent = 'Paketler'; if (cfg.accent) f.style.setProperty('--ep-accent', cfg.accent); document.body.appendChild(f); } }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-    global.addEventListener('emsyllis:auth-state', function () { if (root && root.classList.contains('ep-open')) render(); });
-    setTimeout(addNav, 1500); setTimeout(addNav, 4000);
+    global.addEventListener('emsyllis:auth-state', function () { render(); });
+    setTimeout(function () { addNav(); mountInline(); }, 1500); setTimeout(function () { addNav(); mountInline(); }, 4000);
     if (/[?&#]paketler\b/.test(global.location.search + global.location.hash)) setTimeout(open, 600);
   }
   global.EmsyllisPlans = { init: init, open: open, close: close, choose: choose, _esc: esc, _normId: normId };

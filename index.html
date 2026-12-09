@@ -3693,10 +3693,12 @@ def root():
     EmsyllisPlans.init({app:'aethrion',accent:'#d4af37',floating:false,
       getUser:user,currentPlan:function(){return cur();},
       login:function(){if(typeof window.openModal==='function')window.openModal('login');},
+      orders:{list:function(){return Parse.Cloud.run('aethrionOrderList',{status:'pending'});},approve:function(id){return Parse.Cloud.run('aethrionOrderApprove',{orderId:id});},reject:function(id){return Parse.Cloud.run('aethrionOrderReject',{orderId:id});}},
+      section:{selector:'section.hero',where:'after'},
       checkout:function(plan){
         return Parse.Cloud.run('aethrionCheckoutCreate',{plan:plan,origin:window.location.origin}).then(function(r){
-          if(!r||!r.url)throw new Error('Ödeme sayfası alınamadı.');return r.url;
-        }).catch(function(e){throw new Error(/yapılandırılmadı/.test(e&&e.message||'')?'Ödeme sistemi henüz etkinleştirilmedi. Çok yakında.':((e&&e.message)||'Ödeme başlatılamadı.'));});
+          if(!r||!r.url)throw new Error('x');return r.url;
+        }).catch(function(){return Parse.Cloud.run('aethrionOrderCreate',{plan:plan}).then(function(r){return {order:r.order};});});
       }});
     install();paintPricing();
     var n=0,iv=setInterval(function(){if(window.buyPackage!==buy)install();paintPricing();if(++n>20)clearInterval(iv);},500);

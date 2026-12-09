@@ -15,6 +15,7 @@ global.Parse={Object:PObj,Query:Q,User,ACL:class{setPublicReadAccess(){}setPubli
 Parse.User=User; Q.prototype.constructor=Q;
 const mkUser=(id,role,plan)=>{const u=new User();u.id=id;u.set('role',role);u.set('plan',plan);u.set('email',id+'@x.com');(DB._User=DB._User||{})[id]=u;return u;};
 fns.superAI=async r=>({reply: r.params.prompt.indexOf('Mini uygulama')>-1||r.params.prompt.indexOf('Tek dosyalık')>-1?'```html\n<!doctype html><html><head></head><body><h1>Sayaç</h1><script>var n=0;</script><iframe src=x></iframe>'+'x'.repeat(80)+'</body></html>\n```':(r.params.prompt.indexOf('toplantı')>-1?'{"summary":"Özet","decisions":["a"],"actions":[{"owner":"Ali","task":"t","due":""}],"questions":[]}':'Merhaba yanıt metni burada'),model:'m',provider:'p'});
+Q.prototype.notEqualTo=function(k,v){this.f.push(o=>o.get(k)!==v);return this;};
 process.env.AETHRION_OPS_INGEST_TOKEN='x'.repeat(30);
 process.env.STRIPE_SECRET_KEY='sk_test_dummy'; process.env.STRIPE_PRICE_PRO='price_pro'; process.env.STRIPE_PRICE_TEAM='price_team';
 process.env.STRIPE_EVENT_SECRET='e'.repeat(32);
@@ -63,6 +64,7 @@ const payRow=async u=>new Parse.Query('AethrionPayment').equalTo('user_id',u.id)
  us.forEach(u=>stripeDB.subs['sub_'+u.id+'_abcdefgh'].status='canceled');
  for(let k=0;k<3;k++) await S.billingSync(2);
  ok(us.every(u=>u.get('plan')==='free'),'limit 2 ile bile tüm abonelikler turlar içinde taranır');
+ ok(['aethrionOrderCreate','aethrionOrderApprove','aethrionOrderReject','aethrionOrderList','aethrionMyOrders'].every(n=>typeof fns[n]==='function'),'sipariş fonksiyonları kayıtlı');
  // Webhook köprüsü
  const u4=mkUser('w1','user','free'); addSession('cs_test_wwwwwwwwwwww',u4,'pro','price_pro'); await call('aethrionCheckoutConfirm',u4,{sessionId:'cs_test_wwwwwwwwwwww'});
  const sec='e'.repeat(32), subId='sub_w1_abcdefgh';

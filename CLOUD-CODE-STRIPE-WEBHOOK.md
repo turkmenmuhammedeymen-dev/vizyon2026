@@ -6,3 +6,6 @@
 4. Test: Stripe CLI ile `stripe trigger customer.subscription.deleted`; Back4App'te `AethrionStripeEvent` sınıfında kayıt oluşmalı.
 5. Canlıya geçiş (sk_live): yalnızca test modunda uçtan uca denedikten sonra, kendi onayınla.
 Kurallar: kart bilgisi sistemde tutulmaz; `past_due` için 7 gün ek süre; iptal/unpaid/itiraz anında plan düşer.
+
+## Stripe hazır değilken: sipariş akışı (şu an çalışır)
+"Paketi yükselt" → Stripe yapılandırılmamışsa sipariş oluşur (referans kodu + `PAYMENT_INSTRUCTIONS` talimatı). Yönetici (admin/founder) hesabıyla **Paketler** penceresinde "Bekleyen siparişler" listesinden Onayla/Reddet yapılır; onay paketi 31 gün açar. Süresi dolanları düşürmek için sipariş modülünün günlük işi `aethrionOrdersSweep` Back4App Jobs'ta zamanlanmalı.

@@ -759,6 +759,13 @@ module.exports = function installAethrionSuite(S) {
     if (!res.ok) { console.warn('[Suite] stripe error', res.status, j && j.error && j.error.type); throw new Error('Ödeme sağlayıcısı isteği reddetti.'); }
     return j;
   }
+  /* Sağlayıcıdan bağımsız sipariş akışı (Stripe hazır değilken veya havale/EFT için). */
+  require('./emsyllis-orders')(Parse, {
+    fnPrefix: 'aethrion', classPrefix: 'Aethrion', paymentClass: 'AethrionPayment', freePlanId: 'free',
+    plans: { member: { label: 'Üye', limits: DEFAULT_LIMITS.member }, pro: { label: 'Pro', limits: DEFAULT_LIMITS.pro }, team: { label: 'Takım', limits: DEFAULT_LIMITS.team } },
+    paidPlans: ['pro', 'team'], enforced: Object.keys(DEFAULT_LIMITS.member),
+    isStaff: user => isStaffTier(tierOf(user)), getConfig: key => getAPIKey(key)
+  });
   Parse.Cloud.define('aethrionBillingStatus', async request => {
     const user = need(request);
     const configured = !!(await stripeKey()), plans = [];
@@ -851,7 +858,7 @@ module.exports = function installAethrionSuite(S) {
   async function billingSync(limit) {
     // En uzun süredir kontrol edilmeyen kayıtlardan başlar: her çalıştırmada tüm abonelikler sırayla döner.
     let ended = 0, checked = 0, pastDue = 0;
-    const rows = await new Parse.Query('AethrionPayment').equalTo('status', 'active').ascending('last_checked').limit(limit || 30).find(MASTER);
+    const rows = await new Parse.Query('AethrionPayment').equalTo('status', 'active').notEqualTo('manual', true).ascending('last_checked').limit(limit || 30).find(MASTER);
     for (const row of rows) {
       if (!row.get('subscription_id')) continue;
       checked++;
