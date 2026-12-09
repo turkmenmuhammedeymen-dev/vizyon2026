@@ -27,6 +27,8 @@ jobs:
         run: node tests/suite-server.test.js
       - name: Billing and Stripe webhook tests
         run: node tests/billing.test.js
+      - name: Plan enforcement audit
+        run: node tests/plans-enforcement.test.js
       - name: Plan catalog consistency
         run: node tests/plans-consistency.test.js
       - name: Extras server test
