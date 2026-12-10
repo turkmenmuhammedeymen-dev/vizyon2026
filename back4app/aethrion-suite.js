@@ -759,6 +759,13 @@ module.exports = function installAethrionSuite(S) {
     if (!res.ok) { console.warn('[Suite] stripe error', res.status, j && j.error && j.error.type); throw new Error('Ödeme sağlayıcısı isteği reddetti.'); }
     return j;
   }
+  /* Sağlayıcıdan bağımsız sipariş akışı (Stripe hazır değilken veya havale/EFT için). */
+  require('./emsyllis-orders')(Parse, {
+    fnPrefix: 'aethrion', classPrefix: 'Aethrion', paymentClass: 'AethrionPayment', freePlanId: 'free',
+    plans: { member: { label: 'Üye', limits: DEFAULT_LIMITS.member }, pro: { label: 'Pro', limits: DEFAULT_LIMITS.pro }, team: { label: 'Takım', limits: DEFAULT_LIMITS.team } },
+    paidPlans: ['pro', 'team'], enforced: Object.keys(DEFAULT_LIMITS.member),
+    isStaff: user => isStaffTier(tierOf(user)), getConfig: key => getAPIKey(key)
+  });
   Parse.Cloud.define('aethrionBillingStatus', async request => {
     const user = need(request);
     const configured = !!(await stripeKey()), plans = [];
@@ -812,27 +819,98 @@ module.exports = function installAethrionSuite(S) {
     const s = await stripe('POST', 'billing_portal/sessions', { customer: row.get('customer_id'), return_url: origin + '/' });
     return { success: true, url: s.url };
   });
+  /* Abonelik durumu → plan. Kurallar: canceled/unpaid/incomplete_expired hemen düşer;
+     past_due için PAST_DUE_GRACE_DAYS gün ek süre; active/trialing süreyi sıfırlar. */
+  const PAST_DUE_GRACE_DAYS = 7;
+  const HARD_END = ['canceled', 'unpaid', 'incomplete_expired'];
+  async function downgradeUser(row, reason) {
+    row.set('status', reason === 'disputed' ? 'disputed' : 'ended'); await row.save(null, MASTER);
+    try {
+      const u = await new Parse.Query(Parse.User).equalTo('objectId', row.get('user_id')).first(MASTER);
+      if (u && String(u.get('plan')) === row.get('plan') && !isStaffTier(tierOf(u))) {
+        u.set('plan', 'free'); await u.save(null, MASTER);
+        await notify(u.id, 'Aboneliğin sona erdi', 'Paketin Üye\'ye döndü. İstediğin zaman Plan ve Ödeme bölümünden yeniden yükseltebilirsin.', 'warn');
+        await log(u.id, 'billing', 'billing.downgrade', row.get('plan'), 'Neden: ' + reason);
+      }
+    } catch (e) { console.warn('[Suite] downgrade failed:', e && e.message); }
+  }
+  async function applyStripeStatus(row, sub, now) {
+    now = now || new Date();
+    const st = sub && sub.status;
+    row.set('last_checked', now);
+    if (HARD_END.indexOf(st) !== -1) { await downgradeUser(row, st); return 'ended'; }
+    if (st === 'past_due') {
+      let since = row.get('past_due_since');
+      if (!since) {
+        since = now; row.set('past_due_since', since); await row.save(null, MASTER);
+        try { await notify(row.get('user_id'), 'Ödemen alınamadı', PAST_DUE_GRACE_DAYS + ' gün içinde ödeme yöntemini güncellemezsen paketin Üye\'ye döner.', 'warn'); } catch (e) { /* bildirim başarısız olsa da süre işler */ }
+        return 'past_due';
+      }
+      if ((now.getTime() - new Date(since).getTime()) > PAST_DUE_GRACE_DAYS * 86400000) { await downgradeUser(row, 'past_due_grace_expired'); return 'ended'; }
+      await row.save(null, MASTER); return 'past_due';
+    }
+    if (st === 'active' || st === 'trialing') {
+      if (row.get('past_due_since')) row.set('past_due_since', null);
+      await row.save(null, MASTER); return 'active';
+    }
+    await row.save(null, MASTER); return 'unchanged';
+  }
   async function billingSync(limit) {
-    let ended = 0, checked = 0;
-    const rows = await new Parse.Query('AethrionPayment').equalTo('status', 'active').limit(limit || 30).find(MASTER);
+    // En uzun süredir kontrol edilmeyen kayıtlardan başlar: her çalıştırmada tüm abonelikler sırayla döner.
+    let ended = 0, checked = 0, pastDue = 0;
+    const rows = await new Parse.Query('AethrionPayment').equalTo('status', 'active').notEqualTo('manual', true).ascending('last_checked').limit(limit || 30).find(MASTER);
     for (const row of rows) {
       if (!row.get('subscription_id')) continue;
       checked++;
       let sub; try { sub = await stripe('GET', 'subscriptions/' + encodeURIComponent(row.get('subscription_id'))); } catch (e) { continue; }
-      if (['canceled', 'unpaid', 'incomplete_expired'].indexOf(sub.status) === -1) continue;
-      row.set('status', 'ended'); await row.save(null, MASTER);
-      try {
-        const u = await new Parse.Query(Parse.User).equalTo('objectId', row.get('user_id')).first(MASTER);
-        if (u && String(u.get('plan')) === row.get('plan') && !isStaffTier(tierOf(u))) {
-          u.set('plan', 'free'); await u.save(null, MASTER);
-          await notify(u.id, 'Aboneliğin sona erdi', 'Paketin Üye\'ye döndü. İstediğin zaman Plan ve Ödeme bölümünden yeniden yükseltebilirsin.', 'warn');
-          await log(u.id, 'billing', 'billing.downgrade', row.get('plan'), 'Abonelik ' + sub.status);
-        }
-      } catch (e) { console.warn('[Suite] downgrade failed:', e && e.message); }
-      ended++;
+      const r = await applyStripeStatus(row, sub);
+      if (r === 'ended') ended++; else if (r === 'past_due') pastDue++;
     }
-    return { checked, ended };
+    return { checked, ended, pastDue };
   }
+  /* Stripe webhook köprüsü (api/stripe-webhook.js imzayı doğrular, buraya yalnızca "şu aboneliği yeniden doğrula" der).
+     Güvenlik: paylaşılan sır + durumun Stripe'tan YENİDEN okunması; sahte çağrı sadece bir yeniden doğrulama tetikler. */
+  const STRIPE_EVENT_TYPES = ['customer.subscription.updated', 'customer.subscription.deleted', 'invoice.payment_failed', 'invoice.payment_succeeded', 'charge.refunded', 'charge.dispute.created'];
+  function eventSecretOk(given) {
+    const expected = process.env.STRIPE_EVENT_SECRET || '';
+    if (!expected || expected.length < 24 || typeof given !== 'string') return false;
+    const a = nodeCrypto.createHash('sha256').update(expected).digest();
+    const b = nodeCrypto.createHash('sha256').update(given).digest();
+    return nodeCrypto.timingSafeEqual(a, b);
+  }
+  Parse.Cloud.define('aethrionStripeEvent', async request => {
+    const p = request.params || {};
+    await enforceRateLimitStrict('aethrionStripeEvent', 120, 60 * 1000);
+    if (!eventSecretOk(p.secret)) throw new Error('Yetkisiz.');
+    const eventId = String(p.eventId || ''), type = String(p.type || '');
+    if (!/^evt_[A-Za-z0-9_]{8,100}$/.test(eventId)) throw new Error('Geçersiz olay.');
+    if (STRIPE_EVENT_TYPES.indexOf(type) === -1) return { success: true, ignored: true };
+    const subId = /^sub_[A-Za-z0-9_]{8,100}$/.test(String(p.subscriptionId || '')) ? String(p.subscriptionId) : '';
+    let custId = /^cus_[A-Za-z0-9_]{8,100}$/.test(String(p.customerId || '')) ? String(p.customerId) : '';
+    const chargeId = /^(ch|py)_[A-Za-z0-9_]{8,100}$/.test(String(p.chargeId || '')) ? String(p.chargeId) : '';
+    if (!subId && !custId && chargeId) { // itiraz olayı yalnızca charge taşır: müşteriyi Stripe'tan öğren
+      try { const ch = await stripe('GET', 'charges/' + encodeURIComponent(chargeId)); custId = typeof ch.customer === 'string' ? ch.customer : ''; } catch (e) { throw new Error('Ödeme sağlayıcısı doğrulaması başarısız.'); }
+    }
+    if (!subId && !custId) return { success: true, ignored: true };
+    // Aynı olay iki kez işlenmez (Stripe yeniden dener).
+    if (await new Parse.Query('AethrionStripeEvent').equalTo('event_id', eventId).first(MASTER)) return { success: true, duplicate: true };
+    const rowQ = new Parse.Query('AethrionPayment');
+    if (subId) rowQ.equalTo('subscription_id', subId); else rowQ.equalTo('customer_id', custId);
+    const rows = await rowQ.limit(20).find(MASTER);
+    const results = [];
+    for (const row of rows) {
+      if (row.get('status') !== 'active') continue;
+      if (type === 'charge.dispute.created') { await downgradeUser(row, 'disputed'); results.push('disputed'); continue; }
+      if (type === 'charge.refunded' && !subId) { // iade: aboneliğin durumuna bak; iptal edilmişse düşer
+        const sid = row.get('subscription_id'); if (!sid) continue;
+        const sub = await stripe('GET', 'subscriptions/' + encodeURIComponent(sid)); results.push(await applyStripeStatus(row, sub)); continue;
+      }
+      const sub = await stripe('GET', 'subscriptions/' + encodeURIComponent(row.get('subscription_id') || subId));
+      results.push(await applyStripeStatus(row, sub));
+    }
+    await mk('AethrionStripeEvent', { event_id: eventId, type, handled: results.length }).save(null, MASTER);
+    return { success: true, handled: results.length, results };
+  });
 
   /* ------------------------------------------------------------------ yönetim politikası + istatistik */
   Parse.Cloud.define('aethrionAdminPolicyGet', async request => {
@@ -893,7 +971,7 @@ module.exports = function installAethrionSuite(S) {
     await enforceRateLimitStrict('aethrionSuiteTick', 30, 60 * 1000);
     if (!tokenOk(p.token)) throw new Error('Yetkisiz.');
     const out = { tasks: await runDueTasks(45000), billing: { checked: 0, ended: 0 } };
-    try { if (await stripeKey()) out.billing = await billingSync(30); } catch (e) { out.billing.error = true; }
+    try { if (await stripeKey()) out.billing = await billingSync(100); } catch (e) { out.billing.error = true; }
     try {
       const now = new Date();
       const exp = await new Parse.Query('AethrionApproval').equalTo('status', 'pending').lessThanOrEqualTo('expires_at', now).limit(100).find(MASTER);
@@ -913,7 +991,7 @@ module.exports = function installAethrionSuite(S) {
   /* ------------------------------------------------------------------ dışa açılan yardımcılar */
   global.__aethrionSuite = {
     chatPre, tierOf, limitsFor, createApproval, notify, log, tokenOk, complexity, sanitizeHtml, looksSecret, formEncode, parseRpc,
-    DEFAULT_LIMITS, BUILTIN_TEMPLATES, isStaffTier,
+    DEFAULT_LIMITS, BUILTIN_TEMPLATES, isStaffTier, applyStripeStatus, billingSync, PAST_DUE_GRACE_DAYS,
     runAI, spend, refund, mk, findOwn, countOwn, getOwn, need, needStaff, rl, clip, isoOrNull, dayKey, parseJsonLoose, probeUrl, getPolicy, TIER_LABEL, MASTER, runDueHooks: []
   };
   console.log('[AETHRION Suite] yüklendi: hafıza, şablonlar, görevler, onay kuyruğu, mini uygulama, toplantı, MCP, ödeme, yönetim');

@@ -579,6 +579,9 @@
                 <span class="navbar-avatar-name" id="navbarAvatarName">Kullanıcı</span>
                 <span class="aath-avatar-chev">▼</span>
                 <div class="navbar-avatar-menu" id="navbarAvatarMenu">
+                    <button type="button" data-plans-open onclick="window.closeNavbarAvatarMenu && window.closeNavbarAvatarMenu()">
+                        <span>⭐</span> Paketlerim / Yükselt
+                    </button>
                     <button onclick="window.openProfileModal && window.openProfileModal(); window.closeNavbarAvatarMenu && window.closeNavbarAvatarMenu()">
                         <span>👤</span> Profilim
                     </button>
@@ -3661,6 +3664,49 @@ def root():
 <script defer src="./aethrion-lang.js?v=20261118-r1"></script>
 <script defer src="./aethrion-launch.js?v=20261119-l7"></script>
 <script src="./aethrion-nexus.js?v=20261202-nx2" defer></script>
+<script src="emsyllis-plans.js" defer></script>
+<script>
+(function(){
+  var PLAN_IDX={free:0,pro:1,team:2};
+  function user(){try{return window.Parse&&Parse.User.current()||null;}catch(e){return null;}}
+  function cur(){var u=user();var p=String(u&&u.get&&u.get('plan')||'free').toLowerCase();return p==='member'?'free':p;}
+  function paintPricing(){
+    var btns=document.querySelectorAll('#pricing .btn-price');if(btns.length<3)return;
+    var logged=!!user(),c=cur(),names=['Ücretsiz','Pro','Takım'],ids=['free','pro','team'];
+    btns.forEach(function(b,i){
+      var id=ids[i];
+      if(!logged){b.textContent=i===0?'Ücretsiz Başla':'Giriş yap ve '+names[i]+"'a geç";b.disabled=false;return;}
+      if(id===c){b.textContent='Mevcut paketin';b.disabled=true;}
+      else if(id==='free'){b.textContent='Ücretsiz paket';b.disabled=true;}
+      else{b.textContent=names[i]+"'a yükselt";b.disabled=false;}
+    });
+  }
+  function buy(plan){
+    plan=String(plan||'');
+    if(!user()){window.EmsyllisPlans&&EmsyllisPlans.choose(plan);return;}
+    if(plan==='free'){return;}
+    if(window.EmsyllisPlans)EmsyllisPlans.choose(plan);
+  }
+  function install(){window.buyPackage=buy;}
+  window.addEventListener('DOMContentLoaded',function(){
+    if(!window.EmsyllisPlans)return;
+    EmsyllisPlans.init({app:'aethrion',accent:'#d4af37',floating:false,
+      getUser:user,currentPlan:function(){return cur();},
+      login:function(){if(typeof window.openModal==='function')window.openModal('login');},
+      orders:{list:function(){return Parse.Cloud.run('aethrionOrderList',{status:'pending'});},approve:function(id){return Parse.Cloud.run('aethrionOrderApprove',{orderId:id});},reject:function(id){return Parse.Cloud.run('aethrionOrderReject',{orderId:id});}},
+      section:{selector:'section.hero',where:'after'},
+      checkout:function(plan){
+        return Parse.Cloud.run('aethrionCheckoutCreate',{plan:plan,origin:window.location.origin}).then(function(r){
+          if(!r||!r.url)throw new Error('x');return r.url;
+        }).catch(function(){return Parse.Cloud.run('aethrionOrderCreate',{plan:plan}).then(function(r){return {order:r.order};});});
+      }});
+    install();paintPricing();
+    var n=0,iv=setInterval(function(){if(window.buyPackage!==buy)install();paintPricing();if(++n>20)clearInterval(iv);},500);
+    window.addEventListener('emsyllis:auth-state',paintPricing);window.addEventListener('aethrion:authenticated',paintPricing);
+  });
+  window.addEventListener('load',function(){install();paintPricing();});
+})();
+</script>
 </body>
 </html>
     

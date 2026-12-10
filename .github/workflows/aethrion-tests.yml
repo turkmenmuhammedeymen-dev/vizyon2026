@@ -25,6 +25,12 @@ jobs:
           package-manager-cache: false
       - name: Server unit test
         run: node tests/suite-server.test.js
+      - name: Billing and Stripe webhook tests
+        run: node tests/billing.test.js
+      - name: Plan enforcement audit
+        run: node tests/plans-enforcement.test.js
+      - name: Plan catalog consistency
+        run: node tests/plans-consistency.test.js
       - name: Extras server test
         run: node tests/extras-server.test.js
       - name: Parent control server tests

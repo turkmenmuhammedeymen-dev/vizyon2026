@@ -13,7 +13,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Security and plan checks
+        run: |
+          node scripts/secret-scan.js
+          node scripts/check-security-headers.js
+          node scripts/validate-plans.js
+      - name: Project validation
+        run: |
+          node --check back4app/aethrion-suite.js
+          node --check api/stripe-webhook.js
+          node tests/suite-server.test.js
+          node tests/billing.test.js
+          node tests/plans-consistency.test.js
+          node scripts/check-release-gates.js
+
   deploy:
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
