@@ -3646,7 +3646,6 @@ def root():
       getUser:user,currentPlan:function(){return cur();},
       login:function(){if(typeof window.openModal==='function')window.openModal('login');},
       orders:{list:function(){return Parse.Cloud.run('aethrionOrderList',{status:'pending'});},approve:function(id){return Parse.Cloud.run('aethrionOrderApprove',{orderId:id});},reject:function(id){return Parse.Cloud.run('aethrionOrderReject',{orderId:id});}},
-      section:{selector:'section.hero',where:'after'},
       checkout:function(plan){
         return Parse.Cloud.run('aethrionCheckoutCreate',{plan:plan,origin:window.location.origin}).then(function(r){
           if(!r||!r.url)throw new Error('x');return r.url;

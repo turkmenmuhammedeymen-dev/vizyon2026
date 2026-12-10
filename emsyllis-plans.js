@@ -92,13 +92,14 @@
   function labelOf(id) { var f = (plans && plans.plans || []).filter(function (p) { return normId(p.id) === id; })[0]; return f ? f.label : id; }
   function open() {
     if (!cfg) return; ensureRoot();
-    load().then(function () { render(); root.classList.add('ep-open'); var b = root.querySelector('[data-ep-close]'); if (b) b.focus(); })
+    return load().then(function () { render(); root.classList.add('ep-open'); var b = root.querySelector('[data-ep-close]'); if (b) b.focus(); })
       .catch(function () { root.innerHTML = '<div class="ep-box"><div class="ep-head"><h2>Paketler</h2><button class="ep-x" data-ep-close>×</button></div><p>Paket bilgisi şu an yüklenemedi. Biraz sonra tekrar dene.</p></div>'; root.classList.add('ep-open'); });
   }
   function close() { if (root) root.classList.remove('ep-open'); }
   function choose(planId) {
     var u = user();
     if (!u) { close(); try { cfg.login && cfg.login(); } catch (e) { /* giriş penceresi yok */ } return; }
+    if (!document.getElementById('emsyllis-plans-section') && !(root && root.classList.contains('ep-open'))) { open().then(function () { choose(planId); }); return; }
     if (normId(planId) === 'free') { say('Ücretsiz pakete dönmek için mevcut aboneliğini hesap ayarlarından iptal etmelisin.', ''); return; }
     if (typeof cfg.checkout !== 'function') { say('Ödeme sistemi bu uygulamada henüz etkin değil. Etkinleştiğinde bu butondan satın alabileceksin.', 'err'); return; }
     if (busy) return; busy = true; say('Güvenli ödeme sayfası hazırlanıyor…', '');
