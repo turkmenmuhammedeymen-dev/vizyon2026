@@ -3688,6 +3688,14 @@ def root():
     if(window.EmsyllisPlans)EmsyllisPlans.choose(plan);
   }
   function install(){window.buyPackage=buy;}
+  function ensureSideBtn(){
+    var sb=document.getElementById('aeWorkspaceSidebar');if(!sb||sb.querySelector('[data-plans-open]'))return;
+    var b=document.createElement('button');b.type='button';b.className='aews-link';b.setAttribute('data-plans-open','');
+    b.innerHTML='<span class="aews-icon">\u2B50</span><span>Paketlerim / Yükselt</span>';
+    var f=sb.querySelector('.aews-footer');if(f&&f.parentNode===sb)sb.insertBefore(b,f);else if(f&&f.parentNode)f.parentNode.insertBefore(b,f);else sb.appendChild(b);
+  }
+  try{new MutationObserver(ensureSideBtn).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+  setInterval(ensureSideBtn,1500);window.addEventListener('load',ensureSideBtn);
   window.addEventListener('DOMContentLoaded',function(){
     if(!window.EmsyllisPlans)return;
     EmsyllisPlans.init({app:'aethrion',accent:'#d4af37',floating:false,
