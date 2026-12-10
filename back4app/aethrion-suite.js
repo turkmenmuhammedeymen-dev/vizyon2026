@@ -893,7 +893,14 @@ module.exports = function installAethrionSuite(S) {
     }
     if (!subId && !custId) return { success: true, ignored: true };
     // Aynı olay iki kez işlenmez (Stripe yeniden dener).
-    if (await new Parse.Query('AethrionStripeEvent').equalTo('event_id', eventId).first(MASTER)) return { success: true, duplicate: true };
+    // Çift işleme koruması: ÖNCE talep kaydı yazılır; eşzamanlı tekrarlarda en erken talep kazanır, diğerleri çıkar.
+    const claimRow = mk('AethrionStripeEvent', { event_id: eventId, type, status: 'processing', claimed_at: Date.now() }); await claimRow.save(null, MASTER);
+    await new Promise(res => setTimeout(res, 150)); // eşzamanlı tekrarların talep kaydını yazması için kısa bekleme
+    const same = (await new Parse.Query('AethrionStripeEvent').equalTo('event_id', eventId).limit(20).find(MASTER)).filter(r => !r.get('status') || r.get('status') === 'done' || (r.get('status') === 'processing' && Date.now() - Number(r.get('claimed_at') || 0) < 300000));
+    const done = r => (!r.get('status') || r.get('status') === 'done') ? 0 : 1;
+    same.sort((a, b) => (done(a) - done(b)) || (Number(a.get('claimed_at') || 0) - Number(b.get('claimed_at') || 0)) || (a.id < b.id ? -1 : 1));
+    if (!same.length || same[0].id !== claimRow.id) { try { await claimRow.destroy(MASTER); } catch (e) { claimRow.set('status', 'duplicate'); await claimRow.save(null, MASTER).catch(() => {}); } return { success: true, duplicate: true }; }
+    try {
     const rowQ = new Parse.Query('AethrionPayment');
     if (subId) rowQ.equalTo('subscription_id', subId); else rowQ.equalTo('customer_id', custId);
     const rows = await rowQ.limit(20).find(MASTER);
@@ -908,8 +915,9 @@ module.exports = function installAethrionSuite(S) {
       const sub = await stripe('GET', 'subscriptions/' + encodeURIComponent(row.get('subscription_id') || subId));
       results.push(await applyStripeStatus(row, sub));
     }
-    await mk('AethrionStripeEvent', { event_id: eventId, type, handled: results.length }).save(null, MASTER);
+    claimRow.set('status', 'done'); claimRow.set('handled', results.length); await claimRow.save(null, MASTER);
     return { success: true, handled: results.length, results };
+    } catch (e) { claimRow.set('status', 'error'); claimRow.set('error', String((e && e.message) || e).slice(0, 200)); await claimRow.save(null, MASTER).catch(() => {}); throw e; }
   });
 
   /* ------------------------------------------------------------------ yönetim politikası + istatistik */

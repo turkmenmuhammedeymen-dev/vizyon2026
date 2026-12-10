@@ -9,3 +9,9 @@ Kurallar: kart bilgisi sistemde tutulmaz; `past_due` için 7 gün ek süre; ipta
 
 ## Stripe hazır değilken: sipariş akışı (şu an çalışır)
 "Paketi yükselt" → Stripe yapılandırılmamışsa sipariş oluşur (referans kodu + `PAYMENT_INSTRUCTIONS` talimatı). Yönetici (admin/founder) hesabıyla **Paketler** penceresinde "Bekleyen siparişler" listesinden Onayla/Reddet yapılır; onay paketi 31 gün açar. Süresi dolanları düşürmek için sipariş modülünün günlük işi `aethrionOrdersSweep` Back4App Jobs'ta zamanlanmalı.
+
+## Güvenlik sertleştirmesi (eşzamanlılık, denetim)
+- Sipariş onay/ret: sunucuda atomik `claims` sayacıyla tek kazanan; aynı siparişe eşzamanlı istekte yalnızca biri geçer, ödeme kaydı tek oluşur (`manual_<ref>` kaydı varsa yeniden kullanılır). Hata olursa talep geri bırakılır.
+- Yönetici işlemleri `<Sınıf>OrderAudit` sınıfına yazılır (onay, ret, reddedilen ve yetkisiz denemeler; yönetici, sipariş, IP). Onay/ret/liste istek sınırlıdır.
+- Bekleyen siparişler 14 gün sonra `expired` olur (günlük `OrdersSweep`); eski siparişe ödeme talimatı verilmez. "Siparişlerim" listesi talimat (IBAN) döndürmez; talimat yalnızca giriş yapmış kullanıcıya, kendi taze bekleyen siparişi için verilir.
+- Stripe webhook: olay önce `processing` kaydıyla talep edilir; eşzamanlı tekrarlarda en erken talep kazanır, diğerleri `duplicate` döner. İşlem başarısızsa kayıt `error` olur ve Stripe'ın yeniden denemesi işlenir. Back4App'ta `<Sınıf>OrderAudit` sınıfının istemci yazma izni (CLP) kapalı olmalıdır.

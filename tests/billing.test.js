@@ -1,7 +1,7 @@
 const DB={}; let seq=1; const fns={};
 class PObj{constructor(c){this.className=c;this.attrs={};this.id=null;this.createdAt=null;this.updatedAt=null;}
- set(k,v){this.attrs[k]=v;return this;} get(k){return this.attrs[k];} setACL(){}
- async save(){ if(!this.id){this.id='o'+(seq++);this.createdAt=new Date(Date.now()+seq);} this.updatedAt=new Date(); (DB[this.className]=DB[this.className]||{})[this.id]=this; return this;}
+ set(k,v){this.attrs[k]=v;return this;} increment(k,n){this._inc=this._inc||{};this._inc[k]=(this._inc[k]||0)+(n===undefined?1:n);return this;} get(k){return this.attrs[k];} setACL(){}
+ async save(){ if(this._inc){Object.keys(this._inc).forEach(k=>{this.attrs[k]=(Number(this.attrs[k])||0)+this._inc[k];});this._inc=null;} if(!this.id){this.id='o'+(seq++);this.createdAt=new Date(Date.now()+seq);} this.updatedAt=new Date(); (DB[this.className]=DB[this.className]||{})[this.id]=this; return this;}
  async destroy(){ delete (DB[this.className]||{})[this.id]; }
  static async destroyAll(a){a.forEach(o=>delete DB[o.className][o.id]);} static async saveAll(a){for(const o of a)await o.save();}}
 class Q{constructor(c){this.c=typeof c==='function'?c.name:c;this.f=[];this.lim=100;this.ord=null;}
@@ -88,5 +88,11 @@ const payRow=async u=>new Parse.Query('AethrionPayment').equalTo('user_id',u.id)
  ok(!W.verifySignature(raw,sig(now-1000,raw),whsec,now),'webhook: eski zaman damgası (tekrar oynatma) reddedilir');
  ok(!W.verifySignature(raw,sig(now,raw),'whsec_baska',now),'webhook: yanlış sır reddedilir');
  ok(!W.verifySignature(raw,'',whsec,now)&&!W.verifySignature(raw,'t=1,v1=zz',whsec,now),'webhook: eksik/bozuk başlık reddedilir');
+ const rc1=mkUser('r1','user','free'); addSession('cs_test_rrrr77777777',rc1,'pro','price_pro'); await call('aethrionCheckoutConfirm',rc1,{sessionId:'cs_test_rrrr77777777'}); const rsub='sub_r1_abcdefgh'; stripeDB.subs[rsub].status='canceled';
+ const racer=await Promise.all([1,2,3].map(()=>call('aethrionStripeEvent',null,{secret:sec,eventId:'evt_race000001',type:'customer.subscription.deleted',subscriptionId:rsub})));
+ ok(racer.filter(x=>x.duplicate!==true).length===1&&racer.filter(x=>x.handled===1).length===1&&rc1.get('plan')==='free','eşzamanlı aynı webhook olayı yalnızca bir kez işlenir');
+ const rc2=mkUser('r2','user','free'); addSession('cs_test_rrrr88888888',rc2,'pro','price_pro'); await call('aethrionCheckoutConfirm',rc2,{sessionId:'cs_test_rrrr88888888'}); const rsub2='sub_r2_abcdefgh', savedSub=stripeDB.subs[rsub2]; delete stripeDB.subs[rsub2];
+ await rej(call('aethrionStripeEvent',null,{secret:sec,eventId:'evt_retry000001',type:'customer.subscription.deleted',subscriptionId:rsub2}),/./,'Stripe doğrulaması başarısızsa olay hata verir'); stripeDB.subs[rsub2]=savedSub; savedSub.status='canceled';
+ const retried=await call('aethrionStripeEvent',null,{secret:sec,eventId:'evt_retry000001',type:'customer.subscription.deleted',subscriptionId:rsub2}); ok(retried.duplicate!==true&&retried.handled===1&&rc2.get('plan')==='free','başarısız olay Stripe yeniden denediğinde işlenir (kilit takılı kalmaz)');
  const x=W.extract({id:'evt_9',type:'charge.dispute.created',data:{object:{charge:'ch_1'}}}); ok(x.chargeId==='ch_1','webhook: itirazdan charge çıkarılır');
 })().catch(e=>{console.log('CRASH',e);process.exitCode=1;});
