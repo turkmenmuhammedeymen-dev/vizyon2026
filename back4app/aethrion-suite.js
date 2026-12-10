@@ -762,7 +762,7 @@ module.exports = function installAethrionSuite(S) {
   /* Sağlayıcıdan bağımsız sipariş akışı (Stripe hazır değilken veya havale/EFT için). */
   require('./emsyllis-orders')(Parse, {
     fnPrefix: 'aethrion', classPrefix: 'Aethrion', paymentClass: 'AethrionPayment', freePlanId: 'free',
-    plans: { member: { label: 'Üye', limits: DEFAULT_LIMITS.member }, pro: { label: 'Pro', limits: DEFAULT_LIMITS.pro }, team: { label: 'Takım', limits: DEFAULT_LIMITS.team } },
+    plans: { member: { label: 'Üye', limits: DEFAULT_LIMITS.member }, pro: { label: 'Pro', price_try: 299, limits: DEFAULT_LIMITS.pro }, team: { label: 'Takım', price_try: 899, limits: DEFAULT_LIMITS.team } },
     paidPlans: ['pro', 'team'], enforced: Object.keys(DEFAULT_LIMITS.member),
     isStaff: user => isStaffTier(tierOf(user)), getConfig: key => getAPIKey(key)
   });

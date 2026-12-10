@@ -15,6 +15,7 @@ module.exports = function registerOrders(Parse, opts) {
   function rl(r, name, max) { const k = name + '|' + (r.user ? r.user.id : (r.ip || 'a')), now = Date.now(); const a = (hits.get(k) || []).filter(t => now - t < 60000); if (a.length >= max) throw new Error('Çok fazla istek. Biraz bekle.'); a.push(now); hits.set(k, a); }
   const cfg = async k => String(process.env[k] || await getConfig(k) || '');
   const planLabel = id => (PLANS[id] && PLANS[id].label) || id;
+  const priceOf = id => Number((PLANS[id] && PLANS[id].price_try) || 0);
   const unenforced = id => Object.keys(PLANS[id].limits).filter(k => !ENFORCED.has(k));
   const setPlan = opts.setPlan || (async (user, plan) => { user.set('plan', plan); await user.save(null, MASTER); });
   const clearPlan = opts.clearPlan || (async (user, plan) => { if (String(user.get('plan')) === plan) { user.set('plan', opts.freePlanId || 'free'); await user.save(null, MASTER); } });
@@ -25,17 +26,18 @@ module.exports = function registerOrders(Parse, opts) {
     const user = need(request); rl(request, P + 'OrderCreate', 5);
     const plan = String((request.params || {}).plan || '');
     if (PAID.indexOf(plan) === -1) throw new Error('Geçersiz paket.');
+    const amount = priceOf(plan); if (!(amount > 0)) throw new Error('Bu paket için fiyat belirlenmemiş; sipariş açılmadı.');
     const miss = unenforced(plan); if (miss.length) throw new Error('Bu paketin bazı özellikleri henüz sunucuda uygulanmıyor; sipariş açılmadı.');
     if (await isStaff(user)) throw new Error('Yönetici hesapları ödeme yapmadan tüm özelliklere sahiptir.');
     const pending = await new Parse.Query(ORDER).equalTo('user_id', user.id).equalTo('status', 'pending').limit(10).find(MASTER);
     const same = pending.find(o => o.get('plan') === plan); if (same) return { success: true, order: out(same, await instructions()), existing: true };
     if (pending.length >= 3) throw new Error('Bekleyen en fazla 3 siparişin olabilir. Önce mevcutlarını tamamla.');
-    const row = mk(ORDER, { user_id: user.id, email: user.get('email') || '', plan, status: 'pending', ref: refCode() });
+    const row = mk(ORDER, { user_id: user.id, email: user.get('email') || '', plan, status: 'pending', ref: refCode(), amount_try: amount });
     await row.save(null, MASTER);
     return { success: true, order: out(row, await instructions()) };
   });
   async function instructions() { return (await cfg('PAYMENT_INSTRUCTIONS')) || 'Ödeme yöntemi çok yakında burada açıklanacak. Referans kodunu sakla; ödeme yöntemi açıldığında siparişin bu kodla tamamlanır.'; }
-  function out(row, text) { return { ref: row.get('ref'), plan: row.get('plan'), label: planLabel(row.get('plan')), status: row.get('status'), instructions: text }; }
+  function out(row, text) { const amt = Number(row.get('amount_try') || priceOf(row.get('plan')) || 0); return { ref: row.get('ref'), plan: row.get('plan'), label: planLabel(row.get('plan')), amount_try: amt, amount_label: amt ? '₺' + amt + ' (aylık, 31 gün)' : '', status: row.get('status'), instructions: text }; }
   Parse.Cloud.define(P + 'MyOrders', async request => {
     const user = need(request); const rows = await new Parse.Query(ORDER).equalTo('user_id', user.id).descending('createdAt').limit(20).find(MASTER);
     return { success: true, orders: rows.map(r => out(r, '')) };
@@ -43,7 +45,7 @@ module.exports = function registerOrders(Parse, opts) {
   Parse.Cloud.define(P + 'OrderList', async request => {
     await staffOnly(request); const status = String((request.params || {}).status || 'pending');
     const rows = await new Parse.Query(ORDER).equalTo('status', status).descending('createdAt').limit(100).find(MASTER);
-    return { success: true, orders: rows.map(r => ({ id: r.id, ref: r.get('ref'), user_id: r.get('user_id'), email: r.get('email'), plan: r.get('plan'), status: r.get('status') })) };
+    return { success: true, orders: rows.map(r => ({ id: r.id, ref: r.get('ref'), user_id: r.get('user_id'), email: r.get('email'), plan: r.get('plan'), amount_try: Number(r.get('amount_try') || priceOf(r.get('plan')) || 0), status: r.get('status') })) };
   });
   Parse.Cloud.define(P + 'OrderApprove', async request => {
     const staff = await staffOnly(request); rl(request, P + 'OrderApprove', 30);

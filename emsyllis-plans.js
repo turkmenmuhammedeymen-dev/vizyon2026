@@ -73,7 +73,7 @@
       for (var i = 0; i < holders.length; i++) {
         var old = holders[i].querySelector('.ep-admin'); if (old) old.remove();
         var d = document.createElement('div'); d.className = 'ep-admin'; d.style.cssText = 'margin-top:18px;border-top:1px solid rgba(127,127,127,.3);padding-top:12px;font-size:14px';
-        d.innerHTML = '<b>Bekleyen siparişler (yönetici)</b>' + (rows.length ? rows.map(function (o) { return '<div style="display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap"><span><b>' + esc(o.ref) + '</b> · ' + esc(o.plan) + ' · ' + esc(o.email || o.user_id) + '</span><button class="ep-btn" style="padding:7px 10px" data-ep-approve="' + esc(o.id) + '">Onayla</button><button class="ep-btn ep-ghost" style="padding:7px 10px" data-ep-reject="' + esc(o.id) + '">Reddet</button></div>'; }).join('') : '<div style="opacity:.7;margin-top:6px">Bekleyen sipariş yok.</div>');
+        d.innerHTML = '<b>Bekleyen siparişler (yönetici)</b>' + (rows.length ? rows.map(function (o) { return '<div style="display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap"><span><b>' + esc(o.ref) + '</b> · ' + esc(o.plan) + (o.amount_try ? ' · ₺' + esc(o.amount_try) : '') + ' · ' + esc(o.email || o.user_id) + '</span><button class="ep-btn" style="padding:7px 10px" data-ep-approve="' + esc(o.id) + '">Onayla</button><button class="ep-btn ep-ghost" style="padding:7px 10px" data-ep-reject="' + esc(o.id) + '">Reddet</button></div>'; }).join('') : '<div style="opacity:.7;margin-top:6px">Bekleyen sipariş yok.</div>');
         holders[i].appendChild(d);
       }
     }).catch(function () { /* yönetici değil: panel gösterilmez */ });
@@ -103,7 +103,7 @@
     if (typeof cfg.checkout !== 'function') { say('Ödeme sistemi bu uygulamada henüz etkin değil. Etkinleştiğinde bu butondan satın alabileceksin.', 'err'); return; }
     if (busy) return; busy = true; say('Güvenli ödeme sayfası hazırlanıyor…', '');
     Promise.resolve(cfg.checkout(planId)).then(function (res) {
-      if (res && res.order) { say('Siparişin alındı. Referans kodun: ' + res.order.ref + '\n\n' + res.order.instructions, 'ok'); return; }
+      if (res && res.order) { say('Siparişin alındı. Referans kodun: ' + res.order.ref + (res.order.amount_label ? '\nÖdenecek tutar: ' + res.order.amount_label : '') + '\n\n' + res.order.instructions, 'ok'); return; }
       var url = res && (res.url || res);
       if (typeof url === 'string' && /^https:\/\//.test(url)) { say('Ödeme sayfasına yönlendiriliyorsun…', 'ok'); global.location.href = url; }
       else say('Ödeme sayfası açılamadı. Lütfen tekrar dene.', 'err');
