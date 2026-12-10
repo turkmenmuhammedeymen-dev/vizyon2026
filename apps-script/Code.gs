@@ -81,7 +81,14 @@ function doPost(e) {
       timestamp: new Date().toISOString()
     });
   } catch (err) {
-    console.error('[AETHRION Mail] ' + String(err && err.message ? err.message : err));
+    var errorMessage = String(err && err.message ? err.message : err);
+    console.error('[AETHRION Mail] ' + errorMessage.slice(0, 240));
+    if (/unauthorized mail request|not authorized to call|authorization is required|permission to call/i.test(errorMessage)) {
+      return aethrionJson_({
+        success: false,
+        error: 'MailApp authorization is missing. The Apps Script owner must run authorizeAethrionMailGateway() in the editor, approve the mail permission, and deploy a new Web App version.'
+      });
+    }
     return aethrionJson_({ success: false, error: 'Mail gateway could not complete the request.' });
   }
 }
@@ -153,10 +160,19 @@ function aethrionStripHtml_(html) {
 }
 
 // Run this once from the Apps Script editor as the deployment owner.
-// It triggers/checks MailApp authorization without sending a message or exposing secrets.
+// Google displays the OAuth consent screen if MailApp authorization is missing.
+// This checks authorization and quota without sending a message or exposing secrets.
+function authorizeAethrionMailGateway() {
+  var quota = MailApp.getRemainingDailyQuota();
+  console.log('[AETHRION Mail] MailApp authorization confirmed; remaining daily quota: ' + quota);
+  return { success: true, mailAppAuthorized: true, remainingDailyQuota: quota };
+}
+
+// Run this after authorization to verify token configuration and remaining quota.
 function diagnoseAethrionMailGateway() {
   var token = PropertiesService.getScriptProperties().getProperty('APPS_SCRIPT_TOKEN');
-  var quota = MailApp.getRemainingDailyQuota();
+  var authorization = authorizeAethrionMailGateway();
+  var quota = authorization.remainingDailyQuota;
   var result = {
     service: 'AETHRION Mail Gateway',
     scriptTokenConfigured: !!(token && String(token).trim()),
