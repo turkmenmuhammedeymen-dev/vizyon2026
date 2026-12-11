@@ -50,7 +50,7 @@ const duplicateIds = [];
 for (const file of jsFiles) {
   const result = spawnSync(process.execPath, ['--check', file], { cwd: ROOT, encoding: 'utf8' });
   if (result.status !== 0) {
-    syntaxFailures.push({ file: rel(file), message: (result.stderr || result.stdout || 'node --check failed').trim().slice(0, 500) });
+    syntaxFailures.push({ file: rel(file), message: 'JavaScript syntax check failed' });
   }
 }
 
@@ -64,20 +64,25 @@ for (const file of htmlFiles) {
   for (const match of content.matchAll(/\bid\s*=\s*(["'])(.*?)\1/gi)) {
     const id = match[2].trim();
     if (!id) continue;
-    if (seen.has(id)) duplicateIds.push({ file: rel(file), id });
+    if (seen.has(id)) duplicateIds.push({ file: rel(file), line: content.slice(0, match.index).split('\n').length });
     seen.add(id);
   }
   for (const match of content.matchAll(attrPattern)) {
     const raw = match[2].trim();
     if (!raw || ignoredPrefixes.test(raw) || !assetExt.test(raw)) continue;
     if (/[{}$]|%7B|%7D/.test(raw)) continue;
+    const refLocation = {
+      from: rel(file),
+      line: content.slice(0, match.index).split('\n').length,
+      attribute: match[0].slice(0, match[0].indexOf('=')).trim()
+    };
     let clean;
     try { clean = decodeURIComponent(raw.split(/[?#]/, 1)[0]); }
-    catch (error) { brokenRefs.push({ from: rel(file), ref: raw }); continue; }
+    catch (error) { brokenRefs.push(refLocation); continue; }
     const target = clean.startsWith('/')
       ? path.join(ROOT, clean.replace(/^\/+/, ''))
       : path.resolve(path.dirname(file), clean);
-    if (!fs.existsSync(target)) brokenRefs.push({ from: rel(file), ref: raw });
+    if (!fs.existsSync(target)) brokenRefs.push(refLocation);
   }
 }
 
@@ -125,8 +130,8 @@ if (json) {
   console.log('Duplicate HTML IDs:', duplicateIds.length);
   console.log('Missing legacy contracts:', missingContracts.length);
   for (const item of syntaxFailures) console.log('SYNTAX', item.file, item.message);
-  for (const item of brokenRefs) console.log('ASSET', item.from, '->', item.ref);
-  for (const item of duplicateIds) console.log('DUPLICATE_ID', item.file, item.id);
+  for (const item of brokenRefs) console.log('ASSET', item.from, 'line', item.line, item.attribute);
+  for (const item of duplicateIds) console.log('DUPLICATE_ID', item.file, 'line', item.line);
   for (const name of missingContracts) console.log('LEGACY_CONTRACT_MISSING', name);
   for (const note of summary.notes) console.log('NOTE', note);
 }

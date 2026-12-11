@@ -24,5 +24,7 @@ jobs:
           node-version: "20"
       - name: Validate audit script syntax
         run: node --check scripts/aethrion-audit.js
+      - name: Verify sensitive diagnostics are redacted
+        run: node tests/aethrion-audit.test.js
       - name: Run non-destructive repository inventory
         run: node scripts/aethrion-audit.js --json
