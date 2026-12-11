@@ -54,7 +54,7 @@
 
   if (document.querySelector('script[data-aethrion-jsonld="true"]') || hasAethrionGraph()) return;
 
-  var siteUrl = 'https://www.aethrion.dev/';
+  var siteUrl = 'https://aethrion.dev/';
   var graph = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -94,7 +94,19 @@
         operatingSystem: 'Any device with a modern web browser',
         browserRequirements: 'JavaScript enabled; microphone and speech features depend on browser support and user permission. Some features require an account or supported third-party provider.',
         inLanguage: ['tr', 'en'],
-        isAccessibleForFree: true,
+                isAccessibleForFree: true,
+        offers: {
+          '@type': 'AggregateOffer',
+          priceCurrency: 'TRY',
+          lowPrice: 0,
+          highPrice: 899,
+          offerCount: 3,
+          offers: [
+            { '@type': 'Offer', name: 'Ücretsiz', price: 0, priceCurrency: 'TRY', url: siteUrl },
+            { '@type': 'Offer', name: 'Pro', price: 299, priceCurrency: 'TRY', url: siteUrl, priceSpecification: { '@type': 'UnitPriceSpecification', price: 299, priceCurrency: 'TRY', billingDuration: 'P1M' } },
+            { '@type': 'Offer', name: 'Takım', price: 899, priceCurrency: 'TRY', url: siteUrl, priceSpecification: { '@type': 'UnitPriceSpecification', price: 899, priceCurrency: 'TRY', billingDuration: 'P1M' } }
+          ]
+        },
         publisher: { '@id': siteUrl + '#organization' },
         featureList: [
           'AETHRION AI conversational assistant',
