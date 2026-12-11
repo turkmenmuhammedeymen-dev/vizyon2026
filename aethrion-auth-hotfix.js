@@ -245,7 +245,7 @@
       }catch(e){mailError=String(e&&e.message||e)}
       try{await window.Parse.User.logOut()}catch(_){}
       authTab('verify');
-      notify(mailSent?'Hesap oluşturuldu. E-postana gelen 6 haneli kodu gir.':'Hesap oluşturuldu; doğrulama e-postası gönderilemedi. “Yeni Kod Gönder” seçeneğini dene. '+mailError.slice(0,140),mailSent?'success':'warning');
+      notify(mailSent?'Hesabınız oluşturuldu. 6 haneli doğrulama kodu e-posta adresinize gönderildi. Gelen kutunuzda görünmüyorsa spam veya gereksiz e-posta klasörünü kontrol edin.':'Hesabınız oluşturuldu; doğrulama e-postası gönderilemedi. “Yeni Kod Gönder” seçeneğini deneyin. '+mailError.slice(0,140),mailSent?'success':'warning');
       return true;
     }catch(e){
       var msg=String(e&&e.message||e);
@@ -360,7 +360,7 @@
     try{
       var result=await window.Parse.Cloud.run('resendAccountVerification',{email:email});
       if(!result||result.success!==true)throw new Error((result&&result.error)||'Kod gönderilemedi.');
-      notify('Hesap uygunsa yeni doğrulama kodu e-posta adresine gönderildi.','success');return true
+      notify('E-posta gönderildi. 6 haneli doğrulama kodunu e-posta kutunuzdan alın. Gelen kutunuzda görünmüyorsa spam veya gereksiz e-posta klasörünü kontrol edin.','success');return true
     }catch(e){notify('Kod gönderilemedi: '+String(e&&e.message||e),'error');return false}
     finally{releaseAuth()}
   };
