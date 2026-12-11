@@ -1213,10 +1213,10 @@
         '<div class="aep-row"><button type="button" class="aep-btn aep-primary" id="aesScPw">Şifre sıfırlama e-postası gönder</button><a class="aep-btn" href="./hesap-ve-oturum-guvenligi.html" target="_blank" rel="noopener noreferrer">Ayrıntılı güvenlik sayfası ↗</a></div></div>' +
         '<div class="aep-card"><h3>👨‍👩‍👧 Ebeveyn ayarları</h3><div id="aesPar"><p class="aep-muted">Yükleniyor…</p></div></div></div>';
       var u = user();
-      $('#aesSc', body).innerHTML = '<div class="aes-stat"><b>' + esc(u.get('email') || '—') + '</b><span>E-posta</span></div><div class="aes-stat"><b>' + (u.get('emailVerified') ? '✓ Doğrulandı' : '✗ Doğrulanmadı') + '</b><span>Doğrulama</span></div><div class="aes-stat"><b>' + esc(u.get('role') || 'user') + '</b><span>Rol</span></div>';
+      $('#aesSc', body).innerHTML = '<div class="aes-stat"><b>' + esc(u.get('email') || '—') + '</b><span>E-posta</span></div><div class="aes-stat"><b>' + ((u.get('isVerified') || u.get('emailVerified')) ? '✓ Doğrulandı' : '✗ Doğrulanmadı') + '</b><span>Doğrulama</span></div><div class="aes-stat"><b>' + esc(u.get('role') || 'user') + '</b><span>Rol</span></div>';
       $('#aesScPw', body).addEventListener('click', function () {
-        if (!w.Parse || !w.Parse.User || !w.Parse.User.requestPasswordReset) { err('Bu işlem şu an kullanılamıyor.'); return; }
-        busyBtn(this, w.Parse.User.requestPasswordReset(u.get('email'))).then(function () { note('Şifre sıfırlama e-postası gönderildi.'); }, function (e) { err(msgOf(e)); });
+        if (typeof w.aethrionOpenPasswordReset !== 'function') { err('Bu işlem şu an kullanılamıyor.'); return; }
+        w.aethrionOpenPasswordReset(u.get('email') || '');
       });
       call('getParentSettings').then(function (r) {
         $('#aesPar', body).innerHTML = '<p class="aep-muted">' + ((r && (r.has_parent || r.hasParent || r.parent_email)) ? 'Ebeveyn denetimi bu hesapta etkin.' : 'Bu hesapta ebeveyn denetimi etkin değil.') + '</p>';

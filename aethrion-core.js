@@ -517,13 +517,59 @@
     input.type = input.type === 'password' ? 'text' : 'password';
     if (button) button.setAttribute('aria-pressed', input.type === 'text' ? 'true' : 'false');
   });
+  // Code-based password reset (Cloud Code sends the mail through the Apps Script gateway).
+  // Parse.User.requestPasswordReset needs a server mail adapter that this deployment does not have.
+  function openPasswordResetFlow(prefill) {
+    var old = byId('aethrionResetModal'); if (old) old.remove();
+    var notify = function (m, t) { if (w.showNotification) w.showNotification(m, t || 'info'); };
+    var overlay = d.createElement('div'); overlay.id = 'aethrionResetModal';
+    overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Şifre sıfırlama');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px';
+    var box = d.createElement('div');
+    box.style.cssText = 'width:100%;max-width:400px;background:var(--bg2,#10182b);color:var(--text,#eaf0fb);border:1px solid var(--border,rgba(255,255,255,.15));border-radius:16px;padding:22px;font-family:inherit';
+    var title = d.createElement('h3'); title.textContent = 'Şifre sıfırlama'; title.style.margin = '0 0 12px';
+    var info = d.createElement('p'); info.style.cssText = 'margin:0 0 12px;font-size:13px;opacity:.85'; info.textContent = 'E-posta adresinize 6 haneli bir kod göndereceğiz.';
+    function field(type, ph, ac) { var i = d.createElement('input'); i.type = type; i.placeholder = ph; i.autocomplete = ac; i.style.cssText = 'width:100%;box-sizing:border-box;margin:0 0 10px;padding:11px 12px;border-radius:10px;border:1px solid var(--border,rgba(255,255,255,.2));background:rgba(255,255,255,.06);color:inherit;font-size:15px'; return i; }
+    function btn(label, primary) { var b = d.createElement('button'); b.type = 'button'; b.textContent = label; b.style.cssText = 'width:100%;margin:0 0 8px;padding:11px;border-radius:10px;border:' + (primary ? '0' : '1px solid var(--border,rgba(255,255,255,.2))') + ';background:' + (primary ? 'var(--accent,#d4af37)' : 'transparent') + ';color:' + (primary ? '#111' : 'inherit') + ';font-weight:700;cursor:pointer'; return b; }
+    var email = field('email', 'E-posta', 'email'); email.value = prefill || '';
+    var code = field('text', '6 haneli kod', 'one-time-code'); code.inputMode = 'numeric'; code.maxLength = 6;
+    var pass1 = field('password', 'Yeni şifre (en az 8 karakter)', 'new-password');
+    var pass2 = field('password', 'Yeni şifre (tekrar)', 'new-password');
+    var send = btn('Kod gönder', true), reset = btn('Şifreyi değiştir', true), close = btn('Kapat', false);
+    var step2 = d.createElement('div'); step2.style.display = 'none';
+    [code, pass1, pass2, reset].forEach(function (n) { step2.appendChild(n); });
+    [title, info, email, send, step2, close].forEach(function (n) { box.appendChild(n); });
+    overlay.appendChild(box); d.body.appendChild(overlay);
+    function cloud(name, params) { if (!w.Parse || !w.Parse.Cloud) return Promise.reject(new Error('Servis hazır değil.')); return w.Parse.Cloud.run(name, params); }
+    function done() { overlay.remove(); }
+    close.addEventListener('click', done);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) done(); });
+    send.addEventListener('click', function () {
+      var v = email.value.trim().toLowerCase();
+      if (!v) { notify('E-posta adresinizi girin.', 'warning'); email.focus(); return; }
+      send.disabled = true;
+      cloud('sendVerificationCode', { email: v }).then(function () {
+        info.textContent = 'Hesap varsa kod gönderildi. Gelen kutunuzu (ve spam klasörünü) kontrol edin.';
+        step2.style.display = 'block'; code.focus(); notify('Kod gönderildi.', 'success');
+      }).catch(function (e) { notify((e && e.message) || 'Kod gönderilemedi.', 'error'); }).then(function () { send.disabled = false; });
+    });
+    reset.addEventListener('click', function () {
+      var c = code.value.trim();
+      if (!/^\d{6}$/.test(c)) { notify('6 haneli kodu girin.', 'warning'); return; }
+      if (pass1.value.length < 8) { notify('Şifre en az 8 karakter olmalı.', 'warning'); return; }
+      if (pass1.value !== pass2.value) { notify('Şifreler eşleşmiyor.', 'warning'); return; }
+      reset.disabled = true;
+      cloud('resetPasswordWithCode', { email: email.value.trim().toLowerCase(), code: c, newPassword: pass1.value }).then(function () {
+        notify('Şifre değiştirildi. Yeni şifrenizle giriş yapabilirsiniz.', 'success'); done();
+      }).catch(function (e) { notify((e && e.message) || 'Şifre değiştirilemedi.', 'error'); }).then(function () { reset.disabled = false; });
+    });
+    email.focus();
+    return overlay;
+  }
+  w.aethrionOpenPasswordReset = openPasswordResetFlow;
   install('openResetPasswordModal', function () {
-    var email = (byId('lEmail') && byId('lEmail').value || '').trim();
-    if (!email) { w.showNotification && w.showNotification('Önce e-posta adresinizi girin.', 'warning'); if (byId('lEmail')) byId('lEmail').focus(); return; }
-    if (w.Parse && w.Parse.User && typeof w.Parse.User.requestPasswordReset === 'function') {
-      return w.Parse.User.requestPasswordReset(email).then(function () { w.showNotification && w.showNotification('Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.', 'success'); }).catch(function (e) { w.showNotification && w.showNotification(e.message || 'Şifre sıfırlama isteği başarısız oldu.', 'error'); });
-    }
-    w.showNotification && w.showNotification('Şifre sıfırlama servisi hazır değil.', 'error');
+    var typed = (byId('lEmail') && byId('lEmail').value || '').trim();
+    return openPasswordResetFlow(typed);
   });
   install('goToAethrionHome', function () { go('/'); });
   install('openMarket', function () { go('/topluluk.html'); });

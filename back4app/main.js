@@ -2866,6 +2866,17 @@ async function _aethrionSendEmail(to, subject, html) {
     }
 }
 
+// Delivery that must not silently fail: callers that tell the user "mail sent"
+// use this so a provider failure surfaces as an error instead of a false success.
+async function _aethrionMailOrThrow(to, subject, html) {
+    var mail = await _aethrionSendEmail(to, subject, html);
+    if (!mail || mail.success !== true) {
+        var detail = String((mail && mail.error) || 'E-posta sağlayıcısı gönderimi onaylamadı.').replace(/[\r\n]+/g, ' ').slice(0, 300);
+        throw new Error('E-posta gönderilemedi: ' + detail);
+    }
+    return mail;
+}
+
 Parse.Cloud.define("sendEmail", async function (request) {
     var params = request.params || {};
     var to = params.to;
@@ -5425,53 +5436,69 @@ Parse.Cloud.define("editComment", async function (request) {
 // ========== ŞİFRE SIFIRLAMA =====================================
 // ================================================================
 Parse.Cloud.define("sendVerificationCode", async function (request) {
-    var email = request.params.email;
-    if (!email) throw new Error('E-posta adresi gerekli!');
+    var email = String((request.params && request.params.email) || '').trim().toLowerCase();
+    if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Geçerli bir e-posta adresi girin!');
 
     var _rlk = getRateLimitKey(request, 'sendVerificationCode');
-    await checkRateLimit(_rlk);
+    await checkRateLimit(_rlk, 3, 15 * 60 * 1000);
     await recordAttempt(_rlk);
 
+    var generic = { success: true, message: 'Hesap uygunsa şifre sıfırlama kodu e-postanıza gönderildi.' };
     var query = new Parse.Query(Parse.User);
     query.equalTo("email", email);
     var user = await query.first({ useMasterKey: true });
-    if (!user) throw new Error('Kullanıcı bulunamadı!');
+    // Same answer whether or not the account exists, so addresses cannot be probed.
+    if (!user) return generic;
 
-    var code = Math.floor(100000 + Math.random() * 900000).toString();
+    var code = require('crypto').randomInt(100000, 1000000).toString();
     user.set("resetCode", code);
     user.set("resetCodeExpires", new Date(Date.now() + 15 * 60000));
+    user.set("resetCodeAttempts", 0);
     await user.save(null, { useMasterKey: true });
 
+    var safeName = String(user.get('name') || 'Kullanıcı').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     var html = '<h1>Şifre Sıfırlama Kodu</h1>' +
-        '<p>Sayın ' + (user.get('name') || 'Kullanıcı') + ',</p>' +
-        '<p>Şifre sıfırlama kodunuz: <strong>' + code + '</strong></p>' +
-        '<p>Bu kod 15 dakika geçerlidir.</p><p>AETHRION Ekibi</p>';
-    var result = await Parse.Cloud.run("sendEmail", { to: email, subject: "Şifre Sıfırlama Kodu - AETHRION", html: html }, { useMasterKey: true });
-    if (result.success) return { success: true, message: 'Doğrulama kodu gönderildi.' };
-    else throw new Error('E-posta gönderilemedi: ' + (result.error || 'Bilinmeyen hata'));
+        '<p>Sayın ' + safeName + ',</p>' +
+        '<p>Şifre sıfırlama kodunuz: <strong style="font-size:24px">' + code + '</strong></p>' +
+        '<p>Bu kod 15 dakika geçerlidir. Bu isteği siz yapmadıysanız bu e-postayı yok sayın.</p><p>AETHRION Ekibi</p>';
+    await _aethrionMailOrThrow(email, "Şifre Sıfırlama Kodu - AETHRION", html);
+    return generic;
 });
 
 Parse.Cloud.define("resetPasswordWithCode", async function (request) {
-    var email = request.params.email;
-    var code = request.params.code;
-    var newPassword = request.params.newPassword;
+    var email = String((request.params && request.params.email) || '').trim().toLowerCase();
+    var code = String((request.params && request.params.code) || '').trim();
+    var newPassword = request.params && request.params.newPassword;
     if (!email || !code || !newPassword) throw new Error('Tüm alanlar gerekli!');
-    if (newPassword.length < 8) throw new Error('Şifre en az 8 karakter olmalı!');
+    if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 200) throw new Error('Şifre en az 8 karakter olmalı!');
 
     var _rlk = getRateLimitKey(request, 'resetPasswordWithCode');
-    await checkRateLimit(_rlk);
+    await checkRateLimit(_rlk, 8, 15 * 60 * 1000);
     await recordAttempt(_rlk);
 
     var query = new Parse.Query(Parse.User);
     query.equalTo("email", email);
     var user = await query.first({ useMasterKey: true });
-    if (!user) throw new Error('Kullanıcı bulunamadı!');
-    if (user.get("resetCode") !== code) throw new Error('Geçersiz kod!');
-    if (new Date(user.get("resetCodeExpires")) < new Date()) throw new Error('Kod süresi doldu!');
+    var stored = user ? String(user.get("resetCode") || '') : '';
+    if (!user || !stored) throw new Error('Geçersiz veya süresi dolmuş kod!');
+    if ((user.get("resetCodeAttempts") || 0) >= 5) {
+        user.set("resetCode", null); user.set("resetCodeExpires", null); user.set("resetCodeAttempts", 0);
+        await user.save(null, { useMasterKey: true });
+        throw new Error('Çok fazla hatalı deneme. Yeni kod isteyin.');
+    }
+    var a = Buffer.from(stored), b = Buffer.from(code);
+    var same = a.length === b.length && require('crypto').timingSafeEqual(a, b);
+    if (!same) {
+        user.increment("resetCodeAttempts", 1);
+        await user.save(null, { useMasterKey: true });
+        throw new Error('Geçersiz veya süresi dolmuş kod!');
+    }
+    if (!user.get("resetCodeExpires") || new Date(user.get("resetCodeExpires")) < new Date()) throw new Error('Geçersiz veya süresi dolmuş kod!');
 
     user.set("password", newPassword);
     user.set("resetCode", null);
     user.set("resetCodeExpires", null);
+    user.set("resetCodeAttempts", 0);
     await user.save(null, { useMasterKey: true });
     return { success: true, message: 'Şifre değiştirildi!' };
 });
@@ -8916,7 +8943,7 @@ Parse.Cloud.define("requestParentVerification", async function (request) {
     user.set('parent_code_expires', new Date(Date.now() + 15 * 60000));
     user.unset('parent_verification_code');
     await user.save(null, { useMasterKey: true });
-    await Parse.Cloud.run('sendEmail', { to: email, subject: 'AETHRION Ebeveyn Doğrulama Kodu', html: '<h3>Ebeveyn Doğrulama</h3><p>Kodunuz: <strong>' + code + '</strong></p><p>15 dakika geçerlidir. Bu isteği siz yapmadıysanız yok sayın.</p>' }, { useMasterKey: true });
+    await _aethrionMailOrThrow(email, 'AETHRION Ebeveyn Doğrulama Kodu', '<h3>Ebeveyn Doğrulama</h3><p>Kodunuz: <strong>' + code + '</strong></p><p>15 dakika geçerlidir. Bu isteği siz yapmadıysanız yok sayın.</p>');
     return { success: true };
 });
 
@@ -9047,7 +9074,7 @@ Parse.Cloud.define("sendParentReport", async function (request) {
     var lastActive = child.get('updatedAt') || child.get('createdAt');
     var html = '<h3>📊 AETHRION Haftalık Rapor</h3><p><strong>Hesap:</strong> ' + _parentEsc(child.get('name') || child.get('username')) + ' (' + _parentEsc(child.get('email')) + ')</p>' +
         '<p><strong>Puan:</strong> ' + (child.get('points') || 0) + '</p><p><strong>Seviye:</strong> ' + _parentEsc(child.get('level') || 'Çaylak') + '</p><p><strong>Son Aktivite:</strong> ' + new Date(lastActive).toLocaleString('tr-TR') + '</p>';
-    await Parse.Cloud.run('sendEmail', { to: to, subject: 'AETHRION - ' + String(child.get('name') || 'Hesap').slice(0, 60) + ' Haftalık Rapor', html: html }, { useMasterKey: true });
+    await _aethrionMailOrThrow(to, 'AETHRION - ' + String(child.get('name') || 'Hesap').slice(0, 60) + ' Haftalık Rapor', html);
     return { success: true, message: 'Rapor ' + (t.self ? 'ebeveyn e-postasına' : 'e-postanıza') + ' gönderildi.' };
 });
 
@@ -9071,7 +9098,7 @@ Parse.Cloud.define("requestParentReset", async function (request) {
     var code = require('crypto').randomInt(100000, 1000000).toString();
     user.set('parent_reset_hash', _parentHash(user, 'reset|' + code)); user.set('parent_reset_expires', new Date(Date.now() + 15 * 60000)); user.unset('parent_reset_code');
     await user.save(null, { useMasterKey: true });
-    await Parse.Cloud.run('sendEmail', { to: parentEmail, subject: 'AETHRION Ebeveyn PIN Sıfırlama', html: '<h3>Ebeveyn PIN Sıfırlama</h3><p>Kodunuz: <strong>' + code + '</strong></p><p>15 dakika geçerlidir.</p>' }, { useMasterKey: true });
+    await _aethrionMailOrThrow(parentEmail, 'AETHRION Ebeveyn PIN Sıfırlama', '<h3>Ebeveyn PIN Sıfırlama</h3><p>Kodunuz: <strong>' + code + '</strong></p><p>15 dakika geçerlidir.</p>');
     return { success: true, message: 'Sıfırlama kodu ebeveyn e-postanıza gönderildi.' };
 });
 
