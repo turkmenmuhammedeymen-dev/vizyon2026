@@ -950,7 +950,7 @@ module.exports = function installAethrionExtras(S) {
     const kind = p.kind === 'agent' ? 'Ajani' : 'Uygulamasi', name = 'AETHRION-Masaustu-' + kind + '-' + platform + plat[platform];
     const clean = v => String(v == null ? '' : v).trim().replace(/^[`'"]+|[`'"]+$/g, '').trim();
     const key = clean(await getAPIKey('GITHUB_RELEASE_TOKEN')); if (!key) throw new Error('İndirme servisi yapılandırılmamış (GITHUB_RELEASE_TOKEN).');
-    const rawRepo = clean(await getAPIKey('GITHUB_RELEASE_REPO')), DEF = 'EMSYLLIS/vizyon2026';
+    const rawRepo = clean(await getAPIKey('GITHUB_RELEASE_REPO')), DEF = 'turkmenmuhammedeymen-dev/vizyon2026';
     let repo = DEF;
     const m1 = /github\.com[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/?#\s].*)?$/i.exec(rawRepo), m2 = /^([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec(rawRepo), m3 = /^([\w.-]+)$/.exec(rawRepo);
     if (m1) repo = m1[1] + '/' + m1[2]; else if (m2) repo = m2[1] + '/' + m2[2]; else if (m3 && rawRepo.length < 100) repo = 'EMSYLLIS/' + m3[1];
