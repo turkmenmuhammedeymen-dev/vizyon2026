@@ -3645,7 +3645,7 @@ def root():
     EmsyllisPlans.init({app:'aethrion',accent:'#d4af37',floating:false,
       getUser:user,currentPlan:function(){return cur();},
       login:function(){if(typeof window.openModal==='function')window.openModal('login');},
-      orders:{mine:function(){return Parse.Cloud.run('aethrionMyOrders',{});},list:function(){return Parse.Cloud.run('aethrionOrderList',{status:'pending'});},approve:function(id){return Parse.Cloud.run('aethrionOrderApprove',{orderId:id});},reject:function(id){return Parse.Cloud.run('aethrionOrderReject',{orderId:id});}},
+      orders:{status:function(){return Parse.Cloud.run('aethrionBillingStatus',{});},portal:function(){return Parse.Cloud.run('aethrionBillingPortal',{origin:location.origin});},mine:function(){return Parse.Cloud.run('aethrionMyOrders',{});},list:function(){return Parse.Cloud.run('aethrionOrderList',{status:'pending'});},approve:function(id){return Parse.Cloud.run('aethrionOrderApprove',{orderId:id});},reject:function(id){return Parse.Cloud.run('aethrionOrderReject',{orderId:id});}},
       checkout:function(plan){
         return Parse.Cloud.run('aethrionCheckoutCreate',{plan:plan,origin:window.location.origin}).then(function(r){
           if(!r||!r.url)throw new Error('x');return r.url;

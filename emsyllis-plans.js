@@ -79,18 +79,33 @@
     }).catch(function () { /* yönetici değil: panel gösterilmez */ });
   }
   var STAT = { pending: 'Ödeme bekleniyor', approved: 'Onaylandı', rejected: 'Reddedildi', expired: 'Süresi doldu' };
+  function fmtDate(s) { try { var d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('tr-TR'); } catch (e) { return ''; } }
   function myPanel() {
-    if (!cfg.orders || !cfg.orders.mine || !user()) return;
-    Promise.resolve(cfg.orders.mine()).then(function (res) {
-      var rows = ((res && res.orders) || []).slice(0, 5); var holders = document.querySelectorAll('.ep-box');
+    if (!cfg.orders || !user() || !(cfg.orders.mine || cfg.orders.status)) return;
+    Promise.all([
+      cfg.orders.mine ? Promise.resolve(cfg.orders.mine()).catch(function () { return null; }) : null,
+      cfg.orders.status ? Promise.resolve(cfg.orders.status()).catch(function () { return null; }) : null
+    ]).then(function (r) {
+      var rows = ((r[0] && r[0].orders) || []).slice(0, 5), st = r[1] || {}; var holders = document.querySelectorAll('.ep-box');
+      var plan = normId(String(st.plan || ''));
+      var head = '';
+      if (plan && plan !== 'free' && plan !== 'member') {
+        var sub = st.subscription || {}, until = sub.period_end ? fmtDate(sub.period_end) : '';
+        head = '<div style="margin:8px 0">Mevcut paketin: <b>' + esc(labelOf(plan)) + '</b>' + (until ? ' · ' + (sub.manual ? 'bitiş: ' : 'yenileme/bitiş: ') + esc(until) : '') +
+          (st.subscription && !sub.manual && cfg.orders.portal ? ' <button class="ep-btn" style="padding:7px 10px" data-ep-portal="1">Aboneliği yönet</button>' : '') + '</div>';
+      }
       for (var i = 0; i < holders.length; i++) {
         var old = holders[i].querySelector('.ep-mine'); if (old) old.remove();
-        if (!rows.length) continue;
+        if (!rows.length && !head) continue;
         var d = document.createElement('div'); d.className = 'ep-mine'; d.style.cssText = 'margin-top:18px;border-top:1px solid rgba(127,127,127,.3);padding-top:12px;font-size:14px';
-        d.innerHTML = '<b>Siparişlerim</b>' + rows.map(function (o) { return '<div style="display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap"><span><b>' + esc(o.ref) + '</b> · ' + esc(labelOf(normId(o.plan))) + (o.amount_try ? ' · ₺' + esc(o.amount_try) : '') + ' · ' + esc(STAT[o.status] || o.status) + '</span>' + (o.status === 'pending' ? '<button class="ep-btn" style="padding:7px 10px" data-ep-plan="' + esc(normId(o.plan)) + '">Ödeme talimatını göster</button>' : '') + '</div>'; }).join('');
+        d.innerHTML = '<b>Paketim ve siparişlerim</b>' + head + rows.map(function (o) { return '<div style="display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap"><span><b>' + esc(o.ref) + '</b> · ' + esc(labelOf(normId(o.plan))) + (o.amount_try ? ' · ₺' + esc(o.amount_try) : '') + ' · ' + esc(STAT[o.status] || o.status) + '</span>' + (o.status === 'pending' ? '<button class="ep-btn" style="padding:7px 10px" data-ep-plan="' + esc(normId(o.plan)) + '">Ödeme talimatını göster</button>' : '') + '</div>'; }).join('');
         holders[i].appendChild(d);
       }
-    }).catch(function () { /* liste alınamadı: bölüm gösterilmez */ });
+    });
+  }
+  function openPortal() {
+    if (!cfg.orders || !cfg.orders.portal) return; say('Abonelik sayfası açılıyor…', '');
+    Promise.resolve(cfg.orders.portal()).then(function (r) { if (r && r.url) location.href = r.url; else say('Abonelik sayfası açılamadı.', 'err'); }).catch(function (e) { say((e && e.message) || 'Abonelik sayfası açılamadı.', 'err'); });
   }
   function adminAction(kind, id) {
     var fn = kind === 'approve' ? cfg.orders.approve : cfg.orders.reject; say('İşleniyor…', '');
@@ -131,6 +146,7 @@
       var t = e.target;
       if (t === root || (t.closest && t.closest('[data-ep-close]'))) return close();
       var b = t.closest && t.closest('[data-ep-plan]'); if (b && !b.disabled) choose(b.getAttribute('data-ep-plan'));
+      if (t.closest && t.closest('[data-ep-portal]')) openPortal();
       var ap = t.closest && t.closest('[data-ep-approve]'); if (ap) adminAction('approve', ap.getAttribute('data-ep-approve'));
       var rj = t.closest && t.closest('[data-ep-reject]'); if (rj) adminAction('reject', rj.getAttribute('data-ep-reject'));
     });
@@ -148,7 +164,7 @@
     var ref = document.querySelector(s.selector); if (!ref) return; injectStyle();
     var el = document.createElement('section'); el.id = 'emsyllis-plans-section'; el.className = 'ep-inline';
     if (s.where === 'before') ref.parentNode.insertBefore(el, ref); else if (s.where === 'append') ref.appendChild(el); else ref.parentNode.insertBefore(el, ref.nextSibling);
-    el.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-ep-plan]'); if (b && !b.disabled) choose(b.getAttribute('data-ep-plan')); var ap = e.target.closest && e.target.closest('[data-ep-approve]'); if (ap) adminAction('approve', ap.getAttribute('data-ep-approve')); var rj = e.target.closest && e.target.closest('[data-ep-reject]'); if (rj) adminAction('reject', rj.getAttribute('data-ep-reject')); });
+    el.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-ep-plan]'); if (b && !b.disabled) choose(b.getAttribute('data-ep-plan')); if (e.target.closest && e.target.closest('[data-ep-portal]')) openPortal(); var ap = e.target.closest && e.target.closest('[data-ep-approve]'); if (ap) adminAction('approve', ap.getAttribute('data-ep-approve')); var rj = e.target.closest && e.target.closest('[data-ep-reject]'); if (rj) adminAction('reject', rj.getAttribute('data-ep-reject')); });
     load().then(render).catch(function () { el.remove(); });
   }
   function init(c) {

@@ -771,7 +771,7 @@ module.exports = function installAethrionSuite(S) {
     const configured = !!(await stripeKey()), plans = [];
     for (const id of Object.keys(PLAN_ENV)) plans.push({ id, label: PLAN_LABEL[id], available: configured && !!(await priceFor(id)), limits: await limitsFor(id) });
     const sub = await new Parse.Query('AethrionPayment').equalTo('user_id', user.id).equalTo('status', 'active').first(MASTER);
-    return { success: true, configured, tier: tierOf(user), plan: String(user.get('plan') || 'free'), plans, subscription: sub ? { plan: sub.get('plan'), since: isoOrNull(sub.createdAt) } : null, free: await limitsFor('member') };
+    return { success: true, configured, tier: tierOf(user), plan: String(user.get('plan') || 'free'), plans, subscription: sub ? { plan: sub.get('plan'), since: isoOrNull(sub.createdAt), manual: !!sub.get('manual'), period_end: sub.get('period_end') ? new Date(sub.get('period_end')).toISOString() : null } : null, free: await limitsFor('member') };
   });
   Parse.Cloud.define('aethrionCheckoutCreate', async request => {
     const user = need(request); await rl(request, 'aethrionCheckoutCreate', 5);
