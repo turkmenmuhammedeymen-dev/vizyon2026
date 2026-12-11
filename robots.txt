@@ -6,4 +6,4 @@ Disallow: /offline.html
 Disallow: /back4app/
 Disallow: /tests/
 Disallow: /yedek/
-Sitemap: https://www.aethrion.dev/sitemap.xml
+Sitemap: https://aethrion.dev/sitemap.xml
