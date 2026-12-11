@@ -39,6 +39,8 @@ jobs:
         run: node tests/mail-server.test.js
       - name: Secure (2FA, sessions, polls) server test
         run: node tests/secure-server.test.js
+      - name: HTML structure regression tests
+        run: node --test tests/html-structure.test.js
       - name: Install Playwright
         run: |
           npm install --no-save --no-audit --no-fund playwright
