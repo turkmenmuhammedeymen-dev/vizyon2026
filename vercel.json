@@ -79,6 +79,12 @@
   ],
   "redirects": [
     {
+      "source": "/:path*",
+      "destination": "https://aethrion.dev/:path*",
+      "statusCode": 308,
+      "has": [{ "type": "host", "value": "www.aethrion.dev" }]
+    },
+    {
       "source": "/vizyon-ai.html",
       "destination": "/aethrion-ai.html",
       "permanent": true
@@ -90,7 +96,7 @@
     },
     {
       "source": "/:path*",
-      "destination": "https://www.aethrion.dev/:path*",
+      "destination": "https://aethrion.dev/:path*",
       "statusCode": 308,
       "has": [
         {
