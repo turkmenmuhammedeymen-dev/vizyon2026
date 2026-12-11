@@ -549,8 +549,8 @@
       if (!v) { notify('E-posta adresinizi girin.', 'warning'); email.focus(); return; }
       send.disabled = true;
       cloud('sendVerificationCode', { email: v }).then(function () {
-        info.textContent = 'Hesap varsa kod gönderildi. Gelen kutunuzu (ve spam klasörünü) kontrol edin.';
-        step2.style.display = 'block'; code.focus(); notify('Kod gönderildi.', 'success');
+        info.textContent = 'E-posta adresi sistemde kayıtlıysa 6 haneli şifre sıfırlama kodu gönderildi. Gelen kutunuzda görünmüyorsa spam veya gereksiz e-posta klasörünü kontrol edin.';
+        step2.style.display = 'block'; code.focus(); notify('E-posta gönderildi. 6 haneli şifre sıfırlama kodunu e-posta kutunuzdan alın; görünmüyorsa spam veya gereksiz e-posta klasörünü kontrol edin.', 'success');
       }).catch(function (e) { notify((e && e.message) || 'Kod gönderilemedi.', 'error'); }).then(function () { send.disabled = false; });
     });
     reset.addEventListener('click', function () {
