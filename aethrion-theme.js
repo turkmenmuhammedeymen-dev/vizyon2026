@@ -2,19 +2,19 @@
 (function (w, d) {
   'use strict';
   if (w.__aethrionTheme) return; w.__aethrionTheme = true;
-  var KEY = 'aethrion_theme', H = d.documentElement, cur = 'dark', lock = false;
+  var KEY = 'aethrion_theme', H = d.documentElement, cur = 'light', lock = false;
   function norm(v) { return v === 'dark' ? 'dark' : 'light'; }
-  function saved() { try { var v = w.localStorage.getItem(KEY); if (v === 'dark' || v === 'light') return v; } catch (e) { } return 'dark'; }
+  function saved() { try { var v = w.localStorage.getItem(KEY); if (v === 'dark' || v === 'light') return v; } catch (e) { } return 'light'; }
   function paint(t) {
     lock = true; cur = t;
     H.setAttribute('data-ae-theme', t);
     H.setAttribute('data-theme', t);
-    if (d.body) { d.body.classList.toggle('dark-theme', t === 'dark'); d.body.classList.remove('light-theme'); d.body.removeAttribute('data-theme'); }
+    if (d.body) { d.body.classList.toggle('dark-theme', t === 'dark'); d.body.classList.remove('light-theme'); d.body.removeAttribute('data-theme'); if (t === 'dark') { d.body.style.removeProperty('background-color'); d.body.style.removeProperty('background-image'); } }
     d.querySelectorAll('.theme-toggle-btn').forEach(function (b) { b.textContent = t === 'dark' ? '☀️' : '🌙'; b.setAttribute('title', t === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç'); b.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); });
     d.querySelectorAll('#aeSettingsTheme').forEach(function (s) { if (s.value !== t) s.value = t; });
     var m = d.querySelector('meta[name="theme-color"]'); if (m) { if (!m.getAttribute('data-ae-light')) m.setAttribute('data-ae-light', m.getAttribute('content') || ''); m.setAttribute('content', t === 'dark' ? '#000000' : m.getAttribute('data-ae-light')); }
     w.setTimeout(function () { lock = false; }, 0);
-    if (t === 'dark') { w.setTimeout(function () { schedule(d.body); }, 80); w.setTimeout(function () { schedule(d.body); }, 2500); } else unfix();
+    if (t === 'dark') { w.setTimeout(function () { schedule(d.body); }, 80); w.setTimeout(function () { schedule(d.body); }, 2500); } else { unfix(); var page = (w.location.pathname || '').split('/').pop() || 'index.html'; if (d.body && (page === 'index.html' || page === 'gizlilik.html')) { d.body.style.setProperty('background-color', page === 'gizlilik.html' ? '#f3f6ff' : '#f5f7fc', 'important'); d.body.style.setProperty('background-image', 'none', 'important'); } }
   }
 
   // ---- Koyu temada çalışma zamanı okunabilirlik düzeltici: açık zeminli kutuları karartır, düşük kontrastlı yazıyı açar.
