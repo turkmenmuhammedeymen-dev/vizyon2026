@@ -78,6 +78,20 @@
       }
     }).catch(function () { /* yönetici değil: panel gösterilmez */ });
   }
+  var STAT = { pending: 'Ödeme bekleniyor', approved: 'Onaylandı', rejected: 'Reddedildi', expired: 'Süresi doldu' };
+  function myPanel() {
+    if (!cfg.orders || !cfg.orders.mine || !user()) return;
+    Promise.resolve(cfg.orders.mine()).then(function (res) {
+      var rows = ((res && res.orders) || []).slice(0, 5); var holders = document.querySelectorAll('.ep-box');
+      for (var i = 0; i < holders.length; i++) {
+        var old = holders[i].querySelector('.ep-mine'); if (old) old.remove();
+        if (!rows.length) continue;
+        var d = document.createElement('div'); d.className = 'ep-mine'; d.style.cssText = 'margin-top:18px;border-top:1px solid rgba(127,127,127,.3);padding-top:12px;font-size:14px';
+        d.innerHTML = '<b>Siparişlerim</b>' + rows.map(function (o) { return '<div style="display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap"><span><b>' + esc(o.ref) + '</b> · ' + esc(labelOf(normId(o.plan))) + (o.amount_try ? ' · ₺' + esc(o.amount_try) : '') + ' · ' + esc(STAT[o.status] || o.status) + '</span>' + (o.status === 'pending' ? '<button class="ep-btn" style="padding:7px 10px" data-ep-plan="' + esc(normId(o.plan)) + '">Ödeme talimatını göster</button>' : '') + '</div>'; }).join('');
+        holders[i].appendChild(d);
+      }
+    }).catch(function () { /* liste alınamadı: bölüm gösterilmez */ });
+  }
   function adminAction(kind, id) {
     var fn = kind === 'approve' ? cfg.orders.approve : cfg.orders.reject; say('İşleniyor…', '');
     Promise.resolve(fn(id)).then(function () { say(kind === 'approve' ? 'Sipariş onaylandı, paket açıldı.' : 'Sipariş reddedildi.', 'ok'); adminPanel(); }).catch(function (e) { say((e && e.message) || 'İşlem başarısız.', 'err'); });
@@ -87,7 +101,7 @@
     if (root) { root.innerHTML = html(false); theme(root); }
     var inl = document.getElementById('emsyllis-plans-section');
     if (inl) { inl.innerHTML = html(true); theme(inl); }
-    adminPanel();
+    adminPanel(); myPanel();
   }
   function labelOf(id) { var f = (plans && plans.plans || []).filter(function (p) { return normId(p.id) === id; })[0]; return f ? f.label : id; }
   function open() {

@@ -49,7 +49,7 @@ module.exports = function registerOrders(Parse, opts) {
   function out(row, text) { const amt = Number(row.get('amount_try') || priceOf(row.get('plan')) || 0); return { ref: row.get('ref'), plan: row.get('plan'), label: planLabel(row.get('plan')), amount_try: amt, amount_label: amt ? '₺' + amt + ' (aylık, 31 gün)' : '', status: row.get('status'), instructions: text }; }
   Parse.Cloud.define(P + 'MyOrders', async request => {
     const user = need(request); const rows = await new Parse.Query(ORDER).equalTo('user_id', user.id).descending('createdAt').limit(20).find(MASTER);
-    return { success: true, orders: rows.map(r => out(r, '')) };
+    return { success: true, orders: rows.map(r => { const o = out(r, ''); if (o.status === 'pending' && !fresh(r)) o.status = 'expired'; return o; }) };
   });
   Parse.Cloud.define(P + 'OrderList', async request => {
     await staffOnly(request); rl(request, P + 'OrderList', 60); const status = ['pending', 'approved', 'rejected', 'expired'].indexOf(String((request.params || {}).status)) !== -1 ? String(request.params.status) : 'pending';
