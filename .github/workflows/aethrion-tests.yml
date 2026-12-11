@@ -47,3 +47,5 @@ jobs:
         run: node tests/browser/suite-smoke.js
       - name: Theme smoke test
         run: node tests/browser/theme-smoke.js
+      - name: Public announcements and polls smoke test
+        run: node tests/browser/public-news-smoke.js
