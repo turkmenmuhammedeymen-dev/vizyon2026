@@ -164,12 +164,190 @@ if (typeof globalThis.fetch === 'undefined') {
 }
 
 // ================================================================
+// AETHRION SECURITY GATE — Back4App Cloud Code
+// Configure IPQS_API_KEY as a private Cloud Code runtime secret.
+// The website gate calls this Back4App function; no Vercel IPQS secret is needed.
+// Never put the key in source code or client-side configuration.
+// ================================================================
+var _aethrionVpnCache = new Map();
+
+function _aethrionGetIPQSApiKey() {
+    // IPQS credentials must be private Back4App runtime environment variables.
+    // Do not fall back to Parse.Config: client-readable config can expose secrets.
+    try {
+        if (typeof process !== 'undefined' && process.env) {
+            var value = process.env.IPQS_API_KEY;
+            if (typeof value === 'string' && value.trim()) return value.trim();
+        }
+    } catch (e) {}
+    return '';
+}
+
+// Use Parse Server's normalized client IP first. A proxy header is only a
+// fallback when the deployment's trusted proxy explicitly sets it. Never parse
+// X-Forwarded-For here: choosing the wrong hop can classify the proxy itself,
+// while trusting an arbitrary chain can enable IP spoofing.
+function _aethrionGetClientIp(request) {
+    if (!request) return '';
+    var direct = String(request.ip || '').trim();
+    if (direct) return direct;
+    var headers = request.headers || {};
+    var realIp = String(headers['x-real-ip'] || headers['X-Real-IP'] || '').trim();
+    if (realIp && realIp.indexOf(',') === -1 && !/\s/.test(realIp)) return realIp;
+    return '';
+}
+
+async function _aethrionEnforceVpnPolicy(request) {
+    if (request && (request.master === true || request.isMaster === true)) return;
+    var apiKey = _aethrionGetIPQSApiKey();
+    if (!apiKey) throw new Error('AETHRION_SECURITY_CONFIGURATION_REQUIRED: IPQS_API_KEY must be configured in Back4App Cloud Code.');
+    var ip = _aethrionGetClientIp(request);
+    if (!ip || ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1') {
+        throw new Error('AETHRION_SECURITY_IP_UNAVAILABLE: client IP could not be verified; access denied.');
+    }
+    var now = Date.now();
+    var cached = _aethrionVpnCache.get(ip);
+    if (cached && cached.expiresAt > now) {
+        if (cached.blocked) throw new Error('AETHRION_VPN_PROXY_BLOCKED: VPN, proxy or Tor connections are not permitted.');
+        return;
+    }
+    try {
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timeout = controller ? setTimeout(function () { controller.abort(); }, 6500) : null;
+        var response;
+        try {
+            var url = 'https://ipqualityscore.com/api/json/ip/' + encodeURIComponent(apiKey) + '/' + encodeURIComponent(ip) + '?strictness=1&allow_public_access_points=true';
+            response = await fetch(url, controller ? { method: 'GET', signal: controller.signal } : { method: 'GET' });
+        } finally {
+            if (timeout) clearTimeout(timeout);
+        }
+        if (!response || !response.ok) throw new Error('reputation provider unavailable');
+        var data = await response.json();
+        if (!data || data.success !== true) throw new Error('reputation provider returned an invalid response');
+        var flags = {
+            vpn: data.vpn === true || data.active_vpn === true,
+            proxy: data.proxy === true,
+            tor: data.tor === true || data.active_tor === true
+        };
+        var blocked = flags.vpn || flags.proxy || flags.tor;
+        if (blocked) {
+            console.warn('[AETHRION Security] IPQS classification:', JSON.stringify({
+                vpn: flags.vpn,
+                proxy: flags.proxy,
+                tor: flags.tor,
+                fraudScore: typeof data.fraud_score === 'number' ? data.fraud_score : null,
+                connectionType: typeof data.connection_type === 'string' ? data.connection_type : null
+            }));
+        }
+        if (_aethrionVpnCache.size >= 1500) {
+            var firstKey = _aethrionVpnCache.keys().next().value;
+            if (firstKey) _aethrionVpnCache.delete(firstKey);
+        }
+        _aethrionVpnCache.set(ip, { blocked: blocked, expiresAt: now + 5 * 60 * 1000 });
+        if (blocked) throw new Error('AETHRION_VPN_PROXY_BLOCKED: VPN, proxy or Tor connections are not permitted.');
+    } catch (error) {
+        if (error && String(error.message || '').indexOf('AETHRION_VPN_PROXY_BLOCKED:') === 0) throw error;
+        console.error('[AETHRION Security] IP reputation check failed; request denied.');
+        throw new Error('AETHRION_SECURITY_CHECK_UNAVAILABLE: network security could not be verified; access denied.');
+    }
+}
+if (Parse && Parse.Cloud && typeof Parse.Cloud.define === 'function' && !Parse.Cloud.define.__aethrionVpnWrapped) {
+    var _aethrionOriginalCloudDefine = Parse.Cloud.define;
+    var _aethrionWrappedCloudDefine = function () {
+        var args = Array.prototype.slice.call(arguments);
+        var handlerIndex = args.length - 1;
+        var originalHandler = args[handlerIndex];
+        if (typeof originalHandler !== 'function') return _aethrionOriginalCloudDefine.apply(this, args);
+        var cloudFunctionName = typeof args[0] === 'string' ? args[0] : '';
+        args[handlerIndex] = async function (request) {
+            // The public gate function performs its own IPQS check and must return a
+            // structured result to the browser; every other function remains gated.
+            if (cloudFunctionName !== 'aethrionSecurityCheck') {
+                await _aethrionEnforceVpnPolicy(request);
+            }
+            return originalHandler.apply(this, arguments);
+        };
+        return _aethrionOriginalCloudDefine.apply(this, args);
+    };
+    _aethrionWrappedCloudDefine.__aethrionVpnWrapped = true;
+    _aethrionWrappedCloudDefine.__aethrionOriginal = _aethrionOriginalCloudDefine;
+    Parse.Cloud.define = _aethrionWrappedCloudDefine;
+}
+
+// ================================================================
 // [MADDE 2] RATE LIMITING ALTYAPISI
 // ================================================================
 
-// Security note: this backend does not block sign-in based on VPN/proxy/Tor status.
-// Parse Server request.ip may still be used for rate limiting and abuse prevention.
-// Keep authentication and rate limiting independent from VPN usage.
+// Public browser gate accepts only Parse Server's normalized IP or a trusted
+// x-real-ip header; unknown IP/provider/configuration errors fail closed.
+Parse.Cloud.define("aethrionSecurityCheck", async function (request) {
+    var apiKey = _aethrionGetIPQSApiKey();
+    if (!apiKey) {
+        return { ok: false, configured: false, blocked: true, code: 'VPN_CHECK_NOT_CONFIGURED' };
+    }
+
+    var ip = _aethrionGetClientIp(request);
+    if (!ip || ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1') {
+        return { ok: false, configured: true, blocked: true, code: 'IP_UNAVAILABLE' };
+    }
+
+    var now = Date.now();
+    var cached = _aethrionVpnCache.get(ip);
+    if (cached && cached.expiresAt > now) {
+        return {
+            ok: true, configured: true, blocked: cached.blocked === true,
+            code: cached.blocked ? 'VPN_PROXY_OR_TOR' : 'CLEAR'
+        };
+    }
+
+    try {
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timeout = controller ? setTimeout(function () { controller.abort(); }, 6500) : null;
+        var response;
+        try {
+            var url = 'https://ipqualityscore.com/api/json/ip/' +
+                encodeURIComponent(apiKey) + '/' + encodeURIComponent(ip) +
+                '?strictness=1&allow_public_access_points=true';
+            response = await fetch(url, controller ? { method: 'GET', signal: controller.signal } : { method: 'GET' });
+        } finally {
+            if (timeout) clearTimeout(timeout);
+        }
+        if (!response || !response.ok) {
+            return { ok: false, configured: true, blocked: true, code: 'REPUTATION_PROVIDER_UNAVAILABLE' };
+        }
+        var data = await response.json();
+        if (!data || data.success !== true) {
+            return { ok: false, configured: true, blocked: true, code: 'REPUTATION_CHECK_FAILED' };
+        }
+        var vpnFlag = data.vpn === true || data.active_vpn === true;
+        var proxyFlag = data.proxy === true;
+        var torFlag = data.tor === true || data.active_tor === true;
+        var blocked = vpnFlag || proxyFlag || torFlag;
+        // Log only provider classification signals, never the client's IP or API key.
+        if (blocked) {
+            console.warn('[AETHRION Security] IPQS classification:', JSON.stringify({
+                vpn: vpnFlag,
+                proxy: proxyFlag,
+                tor: torFlag,
+                fraudScore: typeof data.fraud_score === 'number' ? data.fraud_score : null,
+                connectionType: typeof data.connection_type === 'string' ? data.connection_type : null
+            }));
+        }
+        if (_aethrionVpnCache.size >= 1500) {
+            var firstKey = _aethrionVpnCache.keys().next().value;
+            if (firstKey) _aethrionVpnCache.delete(firstKey);
+        }
+        _aethrionVpnCache.set(ip, { blocked: blocked, expiresAt: now + 5 * 60 * 1000 });
+        return {
+            ok: true, configured: true, blocked: blocked,
+            code: blocked ? 'VPN_PROXY_OR_TOR' : 'CLEAR'
+        };
+    } catch (error) {
+        console.error('[AETHRION Security] Browser gate reputation check failed; access denied.');
+        return { ok: false, configured: true, blocked: true, code: 'REPUTATION_CHECK_UNAVAILABLE' };
+    }
+});
+
 var _rateLimitStore = new Map();
 var _RATE_LIMIT_CLASS = "RateLimitAttempt";
 
