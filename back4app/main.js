@@ -2595,7 +2595,7 @@ Parse.Cloud.define("aethrionChat", async function (request) {
     var plan = user ? String(user.get('plan') || 'free').toLowerCase() : 'free';
     var unlimited = ['admin', 'founder', 'moderator', 'beta'].indexOf(role) !== -1 || plan === 'team';
     var limit = unlimited ? -1 : (plan === 'pro' ? 2000 : (user ? 100 : 25)); // ziyaretçi günde 25, üye günde 100 (eski kod)
-    var identity = user ? String(user.get('email') || user.id) : String(request.ip || request.installationId || '');
+    var identity = user ? String(user.get('email') || user.id) : String(request.installationId || request.ip || '');
     if (!identity) return { success: false, error: 'Ziyaretçi kimliği belirlenemedi. Sayfayı yenileyip tekrar deneyin.' };
 
     var internalUserId = user ? user.id : (typeof visitorHash !== 'undefined' ? visitorHash : require('crypto').createHash('sha256').update(identity).digest('hex').slice(0, 32));
@@ -2712,7 +2712,7 @@ Parse.Cloud.define("getAethrionAIQuota", async function (request) {
     var plan = user ? String(user.get('plan') || 'free').toLowerCase() : 'free';
     var unlimited = ['admin', 'founder', 'moderator', 'beta'].indexOf(role) !== -1 || plan === 'team';
     var limit = unlimited ? 'Sınırsız' : (plan === 'pro' ? 2000 : (user ? 100 : 25));
-    var identity = user ? String(user.get('email') || user.id) : String(request.ip || request.installationId || '');
+    var identity = user ? String(user.get('email') || user.id) : String(request.installationId || request.ip || '');
     if (!identity) return { success: false, error: 'Kullanım hakkı kontrol edilemedi.' };
 
     var Usage = Parse.Object.extend('AethrionAIUsage');
@@ -6589,7 +6589,7 @@ Parse.Cloud.define("vizyonSupportAI", async function (request) {
     if (message.length > 2000) throw new Error('Destek mesajı en fazla 2.000 karakter olabilir.');
 
     // Guest support is allowed, but only for support topics and with strict per-identity throttling.
-    var identity = user ? String(user.id) : String(request.ip || request.installationId || '');
+    var identity = user ? String(user.id) : String(request.installationId || request.ip || '');
     if (!identity) return { reply: 'Destek isteği için kimlik doğrulaması belirlenemedi. Lütfen sayfayı yenileyin.' };
     try {
         await enforceRateLimitStrict('vizyonSupportAI:' + identity, user ? 8 : 3, 5 * 60 * 1000);
