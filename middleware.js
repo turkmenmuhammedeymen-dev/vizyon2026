@@ -122,7 +122,7 @@ function proofParams(request, host) {
   if (!edgeIp) throw new Error("EDGE_CLIENT_IP_MISSING");
   const edgeTimestamp = Date.now();
   const edgeSignature = hmacHex(
-    process.env.SENTRIX_EDGE_SHARED_SECRET,
+    String(process.env.SENTRIX_EDGE_SHARED_SECRET || '').trim(),
     siteIdValue() + "|" + host + "|" + edgeIp + "|" + edgeTimestamp
   );
   return {
