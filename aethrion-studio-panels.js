@@ -9,6 +9,46 @@
   if (w.__aethrionStudioPanels) return;
   w.__aethrionStudioPanels = true;
 
+  var threeLoadPromise = null;
+  function loadThreeScript(src, integrity) {
+    return new Promise(function (resolve, reject) {
+      var script = d.createElement('script');
+      script.src = src;
+      script.integrity = integrity;
+      script.crossOrigin = 'anonymous';
+      script.onload = resolve;
+      script.onerror = function () { reject(new Error('3D motoru bileşeni yüklenemedi.')); };
+      (d.head || d.documentElement).appendChild(script);
+    });
+  }
+  function ensureThree() {
+    if (w.THREE && w.THREE.OrbitControls && w.THREE.GLTFLoader && w.THREE.GLTFExporter) return Promise.resolve();
+    if (threeLoadPromise) return threeLoadPromise;
+    threeLoadPromise = loadThreeScript(
+      'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+      'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu'
+    ).then(function () {
+      return loadThreeScript(
+        'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js',
+        'sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf'
+      );
+    }).then(function () {
+      return loadThreeScript(
+        'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js',
+        'sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E'
+      );
+    }).then(function () {
+      return loadThreeScript(
+        'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js',
+        'sha384-rGtaymDtw9nk80MOKrYMkPbGnrELAWx6L/Lxn7kG4sc4+09Aa1xll+AwI+/ZKGSz'
+      );
+    }).catch(function (error) {
+      threeLoadPromise = null;
+      throw error;
+    });
+    return threeLoadPromise;
+  }
+
   function boot() {
     var P = w.__aethrionPanels;
     if (!P) return false;
@@ -471,6 +511,19 @@
     }
 
     function build3D(label, m) {
+      if (!w.THREE || !w.THREE.OrbitControls || !w.THREE.GLTFLoader || !w.THREE.GLTFExporter) {
+        styles();
+        var loadingBody = open(label, m, '3D motoru hazırlanıyor…');
+        loadingBody.innerHTML = '<div class="aep-card"><p class="aep-muted">3D Studio bileşenleri yalnızca bu panel açıldığında yüklenir. Lütfen bekleyin…</p></div>';
+        ensureThree().then(function () {
+          if (loadingBody.isConnected) build3D(label, m);
+        }).catch(function (error) {
+          if (loadingBody.isConnected) loadingBody.innerHTML = '<div class="aep-card"><p class="aep-muted">3D motoru yüklenemedi: ' + esc(msgOf(error)) + '</p><button type="button" class="aep-btn" data-ae-three-retry>Yeniden dene</button></div>';
+          var retry = loadingBody.querySelector('[data-ae-three-retry]');
+          if (retry) retry.addEventListener('click', function () { build3D(label, m); });
+        });
+        return true;
+      }
       styles();
       var body = open(label, m, '94+ şekil kütüphanesi · Yazıdan 3D model oluştur · Projelerini kaydet ve GLB indir');
       var u = user();
