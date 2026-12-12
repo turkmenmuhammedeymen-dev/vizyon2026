@@ -8,11 +8,12 @@
  * protected when the control plane cannot be reached.
  */
 import { next, ipAddress } from "@vercel/functions";
+import { isIP } from "node:net";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 // SENTRIX_MANAGED_ADAPTER — generated per verified property by SENTRIX.
-const GENERATED_SITE_ID = "__SENTRIX_SITE_ID__";
-const GENERATED_HOST = "www.aethrion.dev";
+const GENERATED_SITE_ID = "30079cb9f7f70b9884f18b01c9a1ab05";
+const GENERATED_HOST = "aethrion.dev";
 function siteIdValue() {
   return String(process.env["SENTRIX_SITE_ID"] || (GENERATED_SITE_ID.startsWith("__") ? "" : GENERATED_SITE_ID)).trim();
 }
@@ -56,14 +57,22 @@ function hostAllowed(host) {
   return !!configured && configured === host.toLowerCase();
 }
 
+function normalizeEdgeIp(value) {
+  const raw = String(value || "").trim().toLowerCase();
+  const version = isIP(raw);
+  if (version === 0) return "";
+  if (raw.startsWith("::ffff:") && isIP(raw.slice(7)) === 4) return raw.slice(7);
+  if (version === 6) {
+    // WHATWG URL canonicalizes equivalent IPv6 spellings before comparison.
+    return new URL("http://[" + raw + "]/").hostname.slice(1, -1);
+  }
+  return raw;
+}
+
 function clientIp(request) {
-  const forwarded = request.headers.get("x-forwarded-for");
-  const fromHeader = forwarded ? forwarded.split(",")[0].trim() : "";
-  if (fromHeader) return fromHeader;
-  const realIp = request.headers.get("x-real-ip");
-  if (realIp) return realIp.trim();
+  // Use Vercel's trusted request metadata, never visitor-supplied forwarding headers.
   try {
-    return ipAddress(request) || "";
+    return normalizeEdgeIp(ipAddress(request));
   } catch {
     return "";
   }
@@ -193,7 +202,7 @@ small{color:#8b9bb1}
 <input id="code" name="code" required maxlength="80" autocomplete="one-time-code" placeholder="Mülke özel erişim kodu">
 <button type="submit">Kodu doğrula</button>
 </form>
-<p><small>SENTRIX · <a href="https://turkmenmuhammedeymen-dev.github.io/SENTRIX/" rel="noopener noreferrer">Güvenlik çalışma alanı</a></small></p>
+<p><small>SENTRIX · <a href="https://sentrix-security.vercel.app/" rel="noopener noreferrer">Güvenlik çalışma alanı</a></small></p>
 </main>
 </body>
 </html>`;
@@ -284,6 +293,7 @@ export default async function sentrixRoutingMiddleware(request) {
 
   try {
     const state = await signedStatus(request, host);
+    if (!Array.isArray(state.blockedIps)) throw new Error("IP_BLOCK_LIST_UNAVAILABLE");
 
     if (url.pathname === "/__sentrix/health" && request.method === "GET") {
       return json({
@@ -294,11 +304,26 @@ export default async function sentrixRoutingMiddleware(request) {
         provider: PROVIDER,
         adapterVersion: ADAPTER_VERSION,
         edgeProof: "verified",
+        supportsIpBlocking: true,
+        blockedIpsCount: state.blockedIps.length,
         blocked: !!state.blocked,
         checkedAt: new Date().toISOString()
       });
     }
 
+    const requestIp = clientIp(request);
+    if (!requestIp) throw new Error("EDGE_CLIENT_IP_MISSING");
+    const blocked = new Set(state.blockedIps.map(normalizeEdgeIp).filter(Boolean));
+    if (blocked.has(requestIp)) {
+      return new Response("Erişim bu IP adresi için engellendi.", {
+        status: 403,
+        headers: {
+          "cache-control": "no-store, no-cache, must-revalidate",
+          "content-type": "text/plain; charset=utf-8",
+          "x-content-type-options": "nosniff"
+        }
+      });
+    }
     if (state.blocked && !validBypassCookie(request, host)) {
       return blockedPage(host);
     }
