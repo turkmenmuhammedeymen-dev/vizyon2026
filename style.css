@@ -18967,14 +18967,11 @@ body.light-theme .legal-banner {
     }
 }
 
-/* Splash Ekranını Kesin Gizle */
+/* Splash visibility and lifecycle are controlled by app.js.
+   Do not globally hide the splash: that prevents the intro from ever rendering. */
 #splashScreen,
 .splash-screen {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-    z-index: -9999 !important;
+    z-index: 9999999;
 }
 
 /* MainSite ve Legal Banner (Gizli olmalı) */
