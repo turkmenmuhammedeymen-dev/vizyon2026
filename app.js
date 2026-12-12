@@ -1460,7 +1460,9 @@ function initSplash() {
  }
 
  if (!video) {
-  showAudioNote('Açılış videosu bulunamadı. Ana ekrana geçiş engellendi.');
+  showAudioNote('Açılış videosu bulunamadı. Ana ekrana geçiliyor.');
+  hasPlayed = true;
+  window.setTimeout(runLoadingBar, 900);
   return;
  }
 
@@ -1479,17 +1481,42 @@ function initSplash() {
   if (!hasPlayed || video.currentTime < 1) return;
   runLoadingBar();
  }, {once:true});
- // Availability fallback: if the (third-party hosted) video cannot load or never starts, do not trap the visitor.
+ // Availability fallback: recover from a missing, failed, or stalled video without trapping visitors.
+ var stallTimer = null;
+ function clearStallFallback() {
+  if (stallTimer !== null) {
+   window.clearTimeout(stallTimer);
+   stallTimer = null;
+  }
+ }
  function continueWithoutVideo() {
-  if (finished || hasPlayed || videoEnded) return;
+  if (finished || videoEnded) return;
   hasPlayed = true;
+  clearStallFallback();
+  try { if (video && !video.ended) video.pause(); } catch (error) {}
   runLoadingBar();
  }
+ function scheduleStallFallback() {
+  clearStallFallback();
+  stallTimer = window.setTimeout(function () {
+   if (!finished && !videoEnded && video && (video.paused || video.readyState < 3)) {
+    showAudioNote('Açılış videosu yanıt vermedi. Ana ekrana geçiliyor.');
+    continueWithoutVideo();
+   }
+  }, 10000);
+ }
+ video.addEventListener('playing', clearStallFallback);
+ video.addEventListener('timeupdate', clearStallFallback);
+ video.addEventListener('waiting', scheduleStallFallback);
+ video.addEventListener('stalled', scheduleStallFallback);
  video.addEventListener('error', function () {
   showAudioNote('Açılış videosu yüklenemedi. Ana ekrana geçiliyor.');
   window.setTimeout(continueWithoutVideo, 1200);
  });
- window.setTimeout(continueWithoutVideo, 15000);
+ // This timer only covers a video that never starts; a normally playing intro may be longer than 15 seconds.
+ window.setTimeout(function () {
+  if (!hasPlayed && !videoEnded) continueWithoutVideo();
+ }, 15000);
  splash.addEventListener('pointerdown', function () {
   if (finished || videoEnded) return;
   if (video.paused) tryPlayFromGesture();
