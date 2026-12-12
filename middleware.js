@@ -218,6 +218,46 @@ small{color:#8b9bb1}
   });
 }
 
+function blockedIpPage(host) {
+  const safeHost = escapeHtml(host);
+  const html = `<!doctype html><html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#07111d">
+<title>Erişim engellendi · SENTRIX</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#153d5b 0,transparent 48%),linear-gradient(145deg,#050b16,#091827 55%,#07111d);color:#eef8ff;font:16px/1.65 Inter,ui-sans-serif,system-ui,Segoe UI,sans-serif}
+main{position:relative;isolation:isolate;overflow:hidden;width:min(100%,620px);padding:clamp(28px,6vw,54px);border:1px solid #31516d;border-radius:28px;background:linear-gradient(145deg,#102438f2,#0a1726f5);text-align:center;box-shadow:0 30px 100px #0009,0 0 70px #238cff18}
+main:before{content:"";position:absolute;z-index:-1;width:360px;height:360px;left:50%;top:-280px;transform:translateX(-50%);border-radius:50%;background:#36c9ed22;filter:blur(28px)}
+.logo{width:104px;height:104px;display:block;margin:0 auto 18px;filter:drop-shadow(0 0 24px #438dff55)}
+.brand{font-size:13px;font-weight:900;letter-spacing:.34em;color:#b8dfff}
+.tag{display:inline-flex;align-items:center;gap:8px;margin:22px auto 8px;padding:7px 12px;border:1px solid #78414c;border-radius:999px;background:#381c2a;color:#ffb6c0;font-size:11px;font-weight:800;letter-spacing:.14em}
+.dot{width:7px;height:7px;border-radius:50%;background:#ff7487;box-shadow:0 0 12px #ff7487}
+h1{margin:12px 0;font-size:clamp(30px,6vw,44px);line-height:1.12;letter-spacing:-.04em}
+p{margin:12px auto;color:#b5c7d9;max-width:470px}
+.host{display:inline-block;margin:12px auto 2px;padding:9px 14px;border:1px solid #29465f;border-radius:10px;background:#071522;color:#9fe6ff;font:600 13px ui-monospace,monospace;overflow-wrap:anywhere}
+.rule{height:1px;margin:26px 0;background:linear-gradient(90deg,transparent,#34516a,transparent)}
+.note{font-size:13px;color:#8fa8bd}
+.foot{margin-top:24px;font-size:11px;font-weight:800;letter-spacing:.22em;color:#7894ae}
+</style></head><body><main>
+<img class="logo" alt="SENTRIX shield logo" src="data:image/svg+xml,${encodeURIComponent(logo)}">
+<div class="brand">SENTRIX SECURITY</div>
+<div class="tag"><span class="dot"></span> ERİŞİM ENGELLENDİ · HTTP 403</div>
+<h1>Bu siteye erişiminiz<br>engellendi.</h1>
+<p>Bu erişim, site kurucusu tarafından SENTRIX güvenlik sistemi üzerinden kısıtlandı.</p>
+<div class="host">${safeHost}</div><div class="rule"></div>
+<p class="note">Bu karar otomatik güvenlik denetimi kapsamında uygulanmaktadır. Hatalı olduğunu düşünüyorsanız site yöneticisiyle iletişime geçin.</p>
+<div class="foot">PROTECTED BY SENTRIX · AN EMSYLLIS PROJECT</div>
+</main></body></html>`;
+  return new Response(html, {status:403,headers:{
+    "content-type":"text/html; charset=utf-8",
+    "cache-control":"no-store, no-cache, must-revalidate",
+    "x-robots-tag":"noindex, nofollow",
+    "x-content-type-options":"nosniff",
+    "referrer-policy":"no-referrer"
+  }});
+}
+
 async function signedStatus(request, host) {
   const params = proofParams(request, host);
   return parseCall("sentrixGetPublicAccessStatus", params);
@@ -314,16 +354,7 @@ export default async function sentrixRoutingMiddleware(request) {
     const requestIp = clientIp(request);
     if (!requestIp) throw new Error("EDGE_CLIENT_IP_MISSING");
     const blocked = new Set(state.blockedIps.map(normalizeEdgeIp).filter(Boolean));
-    if (blocked.has(requestIp)) {
-      return new Response("Erişim bu IP adresi için engellendi.", {
-        status: 403,
-        headers: {
-          "cache-control": "no-store, no-cache, must-revalidate",
-          "content-type": "text/plain; charset=utf-8",
-          "x-content-type-options": "nosniff"
-        }
-      });
-    }
+    if (blocked.has(requestIp)) return blockedIpPage(host);
     if (state.blocked && !validBypassCookie(request, host)) {
       return blockedPage(host);
     }
