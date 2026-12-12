@@ -17,5 +17,18 @@
 <footer><span>© 2026 EMSYLLIS · APPLICATION DIRECTORY</span><span>BEYOND WHAT IS KNOWN</span></footer></main><script defer src="./aethrion-lang.js?v=20261118-r1"></script>
 <link rel="stylesheet" href="./aethrion-nexus.css?v=20261202-nx2">
 <script src="./aethrion-nexus.js?v=20261202-nx2" defer></script>
-<script async src="https://cdn.jsdelivr.net/gh/EMSYLLIS/SENTRIX@b61b05849dea589e8e6909b66fae93f2175722b2/tracker.js" data-site-id="30079cb9f7f70b9884f18b01c9a1ab05"></script>
+<script>
+(function(){
+  var host=location.hostname.toLowerCase();
+  var siteId=null;
+  if(host==='aethrion.dev'||host==='www.aethrion.dev')siteId='30079cb9f7f70b9884f18b01c9a1ab05';
+  else if(host==='vizyon2026.vercel.app')siteId='4bdf262827cfa07b2e3d845f5b04e022';
+  if(!siteId)return;
+  var tracker=document.createElement('script');
+  tracker.async=true;
+  tracker.src='https://cdn.jsdelivr.net/gh/EMSYLLIS/SENTRIX@main/tracker.js';
+  tracker.setAttribute('data-site-id',siteId);
+  document.body.appendChild(tracker);
+})();
+</script>
 </body></html>
