@@ -78,10 +78,8 @@
     if (typeof send === 'function' && !send.__aeGuest) {
       var wrapped = async function () {
         if (isGuest()) {
-          if (used() >= GUEST_LIMIT) {
-            notify('Misafir günlük mesaj hakkın (' + GUEST_LIMIT + ') doldu. Devam etmek için giriş yap.', 'warning');
-            paintGuest(); openLogin(); return false;
-          }
+          // localStorage is display-only: stale/shared browser counters must never
+          // deny a guest. The server's getAethrionAIQuota/aethrionChat result is authoritative.
           var input = d.getElementById('vzInput');
           if (!input || !String(input.value || '').trim()) return send.apply(this, arguments);
           var ok = await send.apply(this, arguments);
