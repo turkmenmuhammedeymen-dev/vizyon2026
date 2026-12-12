@@ -783,7 +783,7 @@
     <!-- + %100 olunca otomatik ana ekrana geçiş                      -->
     <!-- ============================================================ -->
     <div class="splash-screen ae-video-splash" id="splashScreen" data-video-splash="true" aria-label="AETHRION açılış videosu">
-        <video id="splashIntroVideo" class="ae-splash-video" autoplay playsinline preload="auto" aria-label="AETHRION sinematik açılış videosu">
+        <video id="splashIntroVideo" class="ae-splash-video" autoplay muted playsinline preload="metadata" aria-label="AETHRION sinematik açılış videosu">
             <source src="https://resource2.heygen.ai/videos/4f032b455b6242598697ec916ed04dd0/4f032b455b6242598697ec916ed04dd0/01a1b6ae-0f87-761d-88df-db8bf7e8d0c9.mp4" type="video/mp4">
         </video>
         <div class="ae-splash-video-shade" aria-hidden="true"></div>
@@ -799,6 +799,108 @@
         </div>
         <p class="ae-splash-audio-note" id="splashAudioNote" hidden>Sesli oynatma tarayıcı tarafından engellendiyse ekrana dokunun.</p>
     </div>
+
+    <!-- Early splash controller: runs during HTML parsing, independent of the large app bundle. -->
+    <script>
+    (function () {
+      'use strict';
+      var splash = document.getElementById('splashScreen');
+      var video = document.getElementById('splashIntroVideo');
+      if (!splash || !video || splash.dataset.splashController === 'early') return;
+      splash.dataset.splashController = 'early';
+
+      var finished = false;
+      var startupTimer = 0;
+      var stallTimer = 0;
+      var hardTimer = 0;
+
+      function clearTimers() {
+        window.clearTimeout(startupTimer);
+        window.clearTimeout(stallTimer);
+        window.clearTimeout(hardTimer);
+      }
+
+      function releaseSplash(reason) {
+        if (finished) return;
+        finished = true;
+        clearTimers();
+        splash.dataset.splashReleaseReason = reason || 'complete';
+        splash.style.setProperty('transition', 'opacity .35s ease, visibility .35s ease', 'important');
+        splash.style.setProperty('opacity', '0', 'important');
+        splash.style.setProperty('visibility', 'hidden', 'important');
+        splash.style.setProperty('pointer-events', 'none', 'important');
+        window.setTimeout(function () {
+          if (splash.parentNode) splash.parentNode.removeChild(splash);
+        }, 380);
+      }
+
+      function scheduleStallRelease() {
+        window.clearTimeout(stallTimer);
+        stallTimer = window.setTimeout(function () {
+          if (!finished && (video.paused || video.readyState < 3)) releaseSplash('video-stalled');
+        }, 7000);
+      }
+
+      video.muted = true;
+      video.defaultMuted = true;
+      video.setAttribute('muted', '');
+      video.autoplay = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+
+      video.addEventListener('playing', function () {
+        window.clearTimeout(startupTimer);
+        scheduleStallRelease();
+      });
+      video.addEventListener('timeupdate', function () {
+        if (!video.paused) scheduleStallRelease();
+      });
+      video.addEventListener('waiting', scheduleStallRelease);
+      video.addEventListener('stalled', scheduleStallRelease);
+      video.addEventListener('ended', function () { releaseSplash('video-ended'); }, { once: true });
+      video.addEventListener('error', function () { releaseSplash('video-error'); }, { once: true });
+
+      splash.addEventListener('pointerdown', function () {
+        if (finished) return;
+        if (video.paused) {
+          try {
+            var playResult = video.play();
+            if (playResult && typeof playResult.catch === 'function') playResult.catch(function () {});
+          } catch (error) {}
+        } else if (video.muted) {
+          video.muted = false;
+          video.defaultMuted = false;
+          video.removeAttribute('muted');
+          var audioNote = document.getElementById('splashAudioNote');
+          if (audioNote) audioNote.hidden = true;
+        }
+      }, { passive: true });
+
+      startupTimer = window.setTimeout(function () {
+        if (!finished && video.paused) releaseSplash('video-start-timeout');
+      }, 10000);
+      hardTimer = window.setTimeout(function () { releaseSplash('hard-timeout'); }, 45000);
+
+      try {
+        var result = video.play();
+        if (result && typeof result.catch === 'function') {
+          result.catch(function () {
+            var note = document.getElementById('splashAudioNote');
+            if (note) {
+              note.hidden = false;
+              note.textContent = 'Videoyu başlatmak için ekrana dokunun.';
+            }
+          });
+        }
+      } catch (error) {
+        var note = document.getElementById('splashAudioNote');
+        if (note) {
+          note.hidden = false;
+          note.textContent = 'Videoyu başlatmak için ekrana dokunun.';
+        }
+      }
+    })();
+    </script>
 
     <!-- ===== HERO ===== -->
     <section class="hero" aria-labelledby="aethrionHeroTitle">
