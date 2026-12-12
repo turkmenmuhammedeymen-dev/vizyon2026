@@ -1385,7 +1385,7 @@ function installClickRouter() {
 }
 function initSplash() {
  var splash = qs('#splashScreen');
- if (!splash || splashDone) return;
+ if (!splash || splashDone || splash.dataset.splashController === 'early') return;
  splashDone = true;
  var video = qs('#splashIntroVideo');
  var loading = qs('#splashLoading');
