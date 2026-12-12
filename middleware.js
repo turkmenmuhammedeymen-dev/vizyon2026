@@ -59,8 +59,13 @@ function hostAllowed(host) {
 
 function normalizeEdgeIp(value) {
   const raw = String(value || "").trim().toLowerCase();
-  if (isIP(raw) === 0) return "";
+  const version = isIP(raw);
+  if (version === 0) return "";
   if (raw.startsWith("::ffff:") && isIP(raw.slice(7)) === 4) return raw.slice(7);
+  if (version === 6) {
+    // WHATWG URL canonicalizes equivalent IPv6 spellings before comparison.
+    return new URL("http://[" + raw + "]/").hostname.slice(1, -1);
+  }
   return raw;
 }
 
