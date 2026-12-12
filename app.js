@@ -1410,9 +1410,9 @@ function initSplash() {
 
  // The two-second progress animation starts ONLY after the actual video ended event.
  function runLoadingBar() {
-  if (finished || videoEnded || !hasPlayed || !loading) return;
+  if (finished || videoEnded || !hasPlayed) return;
   videoEnded = true;
-  loading.hidden = false;
+  if (loading) loading.hidden = false;
   var start = (window.performance && performance.now) ? performance.now() : Date.now();
   var duration = 2000;
   function step(now) {
