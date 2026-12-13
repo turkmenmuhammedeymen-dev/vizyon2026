@@ -13171,3 +13171,14 @@ try {
 } catch (extrasLoadError) {
     console.error('[AETHRION Extras] yüklenemedi:', String(extrasLoadError && extrasLoadError.message || extrasLoadError));
 }
+
+// AETHRION Sosyal (avatar, profil, takip, engelleme, şikayet, DM)
+try {
+    require('./aethrion-social.js')({
+        filterText: filterText,
+        enforceRateLimitStrict: enforceRateLimitStrict,
+        rateLimitKey: _aethrionRateLimitKey
+    });
+} catch (socialLoadError) {
+    console.error('[AETHRION Sosyal] yüklenemedi:', String(socialLoadError && socialLoadError.message || socialLoadError));
+}

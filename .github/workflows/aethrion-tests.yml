@@ -39,6 +39,8 @@ jobs:
         run: node tests/mail-server.test.js
       - name: Secure (2FA, sessions, polls) server test
         run: node tests/secure-server.test.js
+      - name: Social (avatar, follow, DM) server test
+        run: node tests/social-server.test.js
       - name: Install Playwright
         run: |
           npm install --no-save --no-audit --no-fund playwright
@@ -47,5 +49,9 @@ jobs:
         run: node tests/browser/suite-smoke.js
       - name: Theme smoke test
         run: node tests/browser/theme-smoke.js
+      - name: Social UI smoke test
+        run: node tests/browser/social-smoke.js
+      - name: API key entry smoke test
+        run: node tests/browser/apikeys-smoke.js
       - name: Public announcements and polls smoke test
         run: node tests/browser/public-news-smoke.js
