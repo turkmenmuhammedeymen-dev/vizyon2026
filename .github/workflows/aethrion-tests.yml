@@ -51,5 +51,7 @@ jobs:
         run: node tests/browser/theme-smoke.js
       - name: Social UI smoke test
         run: node tests/browser/social-smoke.js
+      - name: API key entry smoke test
+        run: node tests/browser/apikeys-smoke.js
       - name: Public announcements and polls smoke test
         run: node tests/browser/public-news-smoke.js
