@@ -15,3 +15,8 @@ Keep production API credentials in private server-side environment variables. Ne
 
 ## Verification limits
 GitHub Actions syntax checks do not prove the Back4App runtime, authentication providers or external API credentials work live. Verify the runtime configuration and test the full application before production. Review privacy/KVKK disclosures against actual processing, retention, legal basis and cross-border-transfer requirements.
+
+## AETHRION Sosyal (avatar, profil, takip, engelleme, DM)
+
+Back4App Cloud Code'a `back4app/main.js` ile birlikte yeni `back4app/aethrion-social.js` dosyası da yüklenmelidir (aynı klasörde). `aeSocial*` işlevleri, `AeFollow`, `AeBlock`, `AeReport` sınıflarını ve `_User` korumalı alan denetimini (`role`, `plan`, `isVerified`, `isBanned`, `isFounder` istemciden değiştirilemez) kaydeder. Yüklenmezse site eski davranışa düşmez: avatar ve DM panelleri hata gösterir.
+Testler: `node tests/social-server.test.js`, `node tests/browser/social-smoke.js`.
