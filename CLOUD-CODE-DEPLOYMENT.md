@@ -20,3 +20,8 @@ GitHub Actions syntax checks do not prove the Back4App runtime, authentication p
 
 Back4App Cloud Code'a `back4app/main.js` ile birlikte yeni `back4app/aethrion-social.js` dosyası da yüklenmelidir (aynı klasörde). `aeSocial*` işlevleri, `AeFollow`, `AeBlock`, `AeReport` sınıflarını ve `_User` korumalı alan denetimini (`role`, `plan`, `isVerified`, `isBanned`, `isFounder` istemciden değiştirilemez) kaydeder. Yüklenmezse site eski davranışa düşmez: avatar ve DM panelleri hata gösterir.
 Testler: `node tests/social-server.test.js`, `node tests/browser/social-smoke.js`.
+
+## AETHRION JARVIS Komuta Merkezi
+
+`back4app/aethrion-hud.js` dosyasını `main.js` ile birlikte Back4App'e yükle (`aeHudNews`: beyaz listeli RSS kaynaklarından haber, 5 dk önbellek, hız sınırlı). İstemci: `aethrion-jarvis-hud.js` (özellik listesi → "JARVIS Komuta Merkezi"). Testler: `node tests/hud-server.test.js`, `node tests/browser/hud-smoke.js`.
+Sınırlar: tarayıcı yerel uygulamaları açamaz (web sürümlerini yeni sekmede açar); cihaz kontrolü kullanıcının kendi HTTPS webhook'larıyla yapılır; WhatsApp mesajı yalnızca hazırlanır, kullanıcı onaylar.

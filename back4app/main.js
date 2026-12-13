@@ -13172,6 +13172,12 @@ try {
     console.error('[AETHRION Extras] yüklenemedi:', String(extrasLoadError && extrasLoadError.message || extrasLoadError));
 }
 
+// AETHRION JARVIS Komuta Merkezi (haber akışı)
+try {
+    require('./aethrion-hud.js')({ enforceRateLimitStrict: enforceRateLimitStrict, rateLimitKey: _aethrionRateLimitKey });
+} catch (hudLoadError) {
+    console.error('[AETHRION HUD] yüklenemedi:', String(hudLoadError && hudLoadError.message || hudLoadError));
+}
 // AETHRION Sosyal (avatar, profil, takip, engelleme, şikayet, DM)
 try {
     require('./aethrion-social.js')({

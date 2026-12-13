@@ -2117,6 +2117,7 @@ var CORE=[
 ['YAPAY ZEKÂ','◉','Model Kataloğu','Tanımlı AI modellerini incele','openModelsShowcase',''],
 ['YAPAY ZEKÂ','🤖','AI Kişisel Asistan','Günlük özet, hatırlatıcı ve kişisel yardımcı','openPersonalAssistant','./aethrion-assistant.html'],
 ['YAPAY ZEKÂ','🧠','JARVIS','Ayrı sesli asistan çalışma alanı','startJarvisMode','./aethrion-jarvis.html'],
+['YAPAY ZEKÂ','🛰️','JARVIS Komuta Merkezi','HUD: sesli komut, haber, hava, video, radyo, kamera, cihaz otomasyonu','openAethrionJarvisHud',''],
 ['YAPAY ZEKÂ','◉','JARVIS Classic','Eski tam ekran JARVIS paneli · mikrofon varsayılan kapalı','openJarvisPanel',''],
 ['YAPAY ZEKÂ','🖥️','AETHRION Masaüstü','Masaüstü ajanını indir ve JARVIS ile bilgisayarını onaylı komutlarla yönet','','./aethrion-desktop.html'],
 ['YAPAY ZEKÂ','🔌','JARVIS Eklentileri','E-posta, takvim, GitHub, Slack, Notion ve daha fazlası','',''],
