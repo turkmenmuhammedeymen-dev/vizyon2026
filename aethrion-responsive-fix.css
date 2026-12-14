@@ -1,0 +1,18 @@
+/* Final responsive/overlap safety net — loaded last */
+html,body{max-width:100%;overflow-x:hidden}
+img,svg,video,canvas,iframe{max-width:100%}
+table{max-width:100%}
+@media(hover:none),(pointer:coarse){.custom-cursor,.custom-cursor-ring,#customCursor,#customCursorRing{display:none!important}}
+@media(max-width:900px){
+ html body #aewsMobileToggle{top:auto!important;right:auto!important;left:10px!important;bottom:78px!important}
+ html body nav .button-group{flex-wrap:wrap;justify-content:flex-end;gap:6px!important}
+ html body nav .button-group>*{max-width:100%}
+ html body .notification{left:10px!important;right:10px!important;max-width:none!important;width:auto!important}
+ html body :is(h1,h2,h3,p,li,a,span,button){overflow-wrap:anywhere}
+ html body [class*=grid]{min-width:0}
+}
+@media(max-width:600px){
+ html body nav{padding-left:10px!important;padding-right:10px!important;gap:8px!important}
+}
+html body .aethrion-al-trigger{top:auto!important;bottom:150px!important;right:20px!important}
+@media(max-width:900px){html body .aethrion-al-trigger{bottom:130px!important;right:10px!important}}
