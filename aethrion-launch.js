@@ -59,7 +59,7 @@
     }).join('');
     s.innerHTML = stars + '<div class="aeL-in">' +
       '<span class="aeL-tag">✦ Çok Yakında · Kendi yapay zekâmız</span>' +
-      '<h2 id="aeLaunchTitle"><span class="aeL-gold"><span class="aeL-num">11</span> Modelli</span><br><span class="aeL-gold">AETHRION Yapay Zekâ</span></h2>' +
+      '<h2 id="aeLaunchTitle"><span class="aeL-gold"><span class="aeL-num">12</span> Üyeli</span><br><span class="aeL-gold">AETHRION Yapay Zekâ</span></h2>' +
       '<p class="aeL-sub">Kodlamadan analize, sohbetten 3D ve görsel üretime kadar her işi tek çatı altında, kendi modellerimizle yapın. Yeni model ailemiz geliştirme aşamasında; çok yakında sizlerle.</p>' +
       '<ul class="aeL-pills" aria-label="Geliştirme yaklaşımı"><li>Harici API’ye bağlı olmayacak</li><li>Ollama kullanılmayacak</li><li>Bağımsız altyapı</li><li>Baştan sona özenle kodlanıyor</li></ul>' +
       '<div class="aeL-grid">' + cards + '</div>' +
