@@ -5934,10 +5934,8 @@ try{ if(typeof window.openAvatarCreator!=="function"||__OVER.indexOf("openAvatar
         if (typeof showNotification === 'function') showNotification('Önce giriş yapın!', 'error');
         return;
     }
-    if (typeof showNotification === 'function') {
-        showNotification('✨ Avatar Oluşturucu yakında! Şu anda deneysel özellik.', 'warning');
-    }
-    if (typeof window.addLogWarning === 'function') window.addLogWarning('Avatar oluşturucu çağrıldı (yakında)');
+    if (window.AethrionSocial && typeof window.AethrionSocial.openAvatarCreator === 'function') return window.AethrionSocial.openAvatarCreator();
+    if (typeof showNotification === 'function') showNotification('Avatar oluşturucu yükleniyor; birkaç saniye sonra tekrar deneyin.', 'info');
 };}catch(e){console.warn("[legacy] openAvatarCreator",e);}
 try{ if(typeof window.openAssistantSettings!=="function"||__OVER.indexOf("openAssistantSettings")>=0) window.openAssistantSettings=function () {
     if (!window.currentUser) {
@@ -7091,15 +7089,22 @@ try{ if(typeof window.openInfoPage!=="function"||__OVER.indexOf("openInfoPage")>
         case 'dokumantasyon':
             title = '📚 AETHRION Dokümantasyon';
             content = `
-                <p><strong>AETHRION Dokümantasyonu</strong> yakında tüm özellikleri, API kullanımını, takım yönetimini ve daha fazlasını detaylıca anlatacak.</p>
-                <p>Şimdilik aşağıdaki kaynaklardan yararlanabilirsin:</p>
+                <p><strong>AETHRION Dokümantasyonu</strong> — platformun ana bölümleri:</p>
+                <ul>
+                    <li>🤖 <strong>AETHRION Al:</strong> 4 mod (sohbet, ajan, ekran okuma, sesli); ekran okuma ve ajan modu yalnızca onayınla çalışır.</li>
+                    <li>🛰️ <strong>JARVIS Komuta Merkezi:</strong> sesli komut, haber, hava, video, radyo, kamera ve kendi webhook'larınla cihaz otomasyonu.</li>
+                    <li>👥 <strong>Takım:</strong> üyeler, roller, ortak çalışma ve takım paketleri.</li>
+                    <li>🔑 <strong>API anahtarı:</strong> Özellikler → API Anahtarı. Sınırlar: Ücretsiz 2, Pro 20, Takım 100; <code>X-A27-Api-Key</code> başlığıyla kullanılır.</li>
+                    <li>👤 <strong>Profil ve sosyal:</strong> avatar oluşturucu, takip, kişi arama, özel mesajlar (DM), engelleme ve şikayet.</li>
+                    <li>📋 <strong>Loglar ve güvenlik:</strong> hesap etkinlikleri, 2 adımlı doğrulama, IP engeli (SENTRIX).</li>
+                </ul>
+                <p>Daha fazlası için:</p>
                 <ul>
                     <li>📖 <a href="javascript:void(0)" onclick="window.closeModal('infoModal'); window.openHelpArticle();">"Bana Öğret"</a> – Temel rehber</li>
                     <li>📖 <a href="javascript:void(0)" onclick="window.closeModal('infoModal'); window.openV27ApiGuide();">A27 API Key Rehberi</a> – Detaylı API rehberi</li>
                     <li>💬 <a href="javascript:void(0)" onclick="window.closeModal('infoModal'); window.openVizyonSupport();">Aethrion Destek</a> – Canlı yardım</li>
                     <li>👑 <a href="javascript:void(0)" onclick="window.closeModal('infoModal'); window.contactFounder();">Kurucu ile İletişim</a></li>
                 </ul>
-                <p>Dokümantasyon tamamlandığında buradan erişilebilir olacak.</p>
                 <p style="text-align:center;color:var(--accent2);font-style:italic;margin-top:14px;">AETHRION — Intelligence Without Limits.</p>
             `;
             break;
@@ -7107,7 +7112,7 @@ try{ if(typeof window.openInfoPage!=="function"||__OVER.indexOf("openInfoPage")>
             title = '📝 AETHRION Blog';
             content = `
                 <p><strong>AETHRION Blog</strong>, yapay zeka dünyasındaki gelişmeleri, platform güncellemelerini ve eğitim içeriklerini paylaşacağımız yer.</p>
-                <p>Yakında yayınlanacak konular:</p>
+                <p>Blog konuları:</p>
                 <ul>
                     <li>🧠 28 Yapay Zeka Modeli Karşılaştırması</li>
                     <li>⚡ AETHRION AI ile Verimlilik Artışı</li>
@@ -7120,7 +7125,7 @@ try{ if(typeof window.openInfoPage!=="function"||__OVER.indexOf("openInfoPage")>
                     <li>🎨 Moderatör Rütbesi Nedir?</li>
                     <li>💼 A27 İş İlanları Mağazası</li>
                 </ul>
-                <p>Blog yazıları için bizi takip etmeye devam et!</p>
+                <p>Yazılar tam metin olarak Blog sayfasında yayınlanır.</p>
                 <p style="text-align:center;color:var(--accent2);font-style:italic;margin-top:14px;">AETHRION — Intelligence Without Limits.</p>
             `;
             break;
@@ -7187,7 +7192,7 @@ try{ if(typeof window.openInfoPage!=="function"||__OVER.indexOf("openInfoPage")>
             break;
         default:
             title = 'ℹ️ Bilgi';
-            content = '<p>Bu bölüm yakında doldurulacak.</p>';
+            content = '<p>Bu bölüm bulunamadı. Yardım için “Bana Öğret” veya Aethrion Destek’i kullanabilirsin.</p>';
     }
 
     modal.innerHTML = `
