@@ -15,8 +15,8 @@
   function lockUi() {
     if (locked || !loggedIn()) return; locked = true;
     var d = document.createElement('div'); d.id = 'aeSessionLock';
-    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(5,8,20,.92);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif';
-    d.innerHTML = '<div style="max-width:380px;background:#111827;color:#fff;border:1px solid #334155;border-radius:16px;padding:26px;text-align:center"><h2 style="margin:0 0 10px;font-size:20px">Oturumunuz kapandı</h2><p style="margin:0 0 18px;color:#cbd5e1;line-height:1.5">1 saattir hiç işlem yapılmadı. Güvenliğin için çıkış yapıp tekrar girin.</p><button id="aeSessionBtn" style="background:#6366f1;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-size:15px;cursor:pointer">Çıkış yap ve tekrar gir</button></div>';
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,12,8,.92);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif';
+    d.innerHTML = '<div style="max-width:380px;background:#051d18;color:#fff;border:1px solid #274741;border-radius:16px;padding:26px;text-align:center"><h2 style="margin:0 0 10px;font-size:20px">Oturumunuz kapandı</h2><p style="margin:0 0 18px;color:#c7d8d5;line-height:1.5">1 saattir hiç işlem yapılmadı. Güvenliğin için çıkış yapıp tekrar girin.</p><button id="aeSessionBtn" style="background:#009173;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-size:15px;cursor:pointer">Çıkış yap ve tekrar gir</button></div>';
     document.body.appendChild(d);
     d.querySelector('#aeSessionBtn').onclick = function () {
       var go = function () { try { w.localStorage.removeItem(KEY); w.localStorage.removeItem('aethrion_user'); } catch (e) { } if (d.parentNode) d.parentNode.removeChild(d); w.location.reload(); };

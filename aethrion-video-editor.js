@@ -79,7 +79,7 @@
     video.playsInline = true;
     video.preload = 'metadata';
     video.src = state.url;
-    video.style.cssText = 'display:block;width:100%;height:100%;max-height:52vh;object-fit:contain;background:#05070d;border-radius:12px';
+    video.style.cssText = 'display:block;width:100%;height:100%;max-height:52vh;object-fit:contain;background:#000a08;border-radius:12px';
     preview.appendChild(video);
     state.video = video;
     video.addEventListener('loadedmetadata', function () {

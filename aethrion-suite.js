@@ -11,21 +11,21 @@
   function css() {
     if (d.getElementById(CSS_ID)) return; var s = d.createElement('style'); s.id = CSS_ID;
     s.textContent = [
-      '.aes{display:grid;gap:16px;color:#c3d2ea}.aes h3{margin:0 0 6px;color:#f4f8ff;font-size:17px}.aes p{margin:0;color:#9fb1ca;line-height:1.5}',
-      '.aes-card{background:#0d182d;border:1px solid #1c2d4a;border-radius:16px;padding:16px 18px;display:grid;gap:12px}',
-      '.aes input,.aes textarea,.aes select{width:100%;box-sizing:border-box;background:#07101f;color:#e8f1ff;border:1px solid #27405f;border-radius:12px;padding:11px 12px;font:15px Inter,system-ui,sans-serif}.aes textarea{min-height:90px;resize:vertical}',
-      '.aes input:focus,.aes textarea:focus,.aes select:focus,.aes-btn:focus-visible{outline:2px solid #4d94ff;outline-offset:1px}',
-      '.aes-btn{border:1px solid #27405f;background:#102039;color:#e8f1ff;border-radius:11px;padding:9px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}.aes-btn:hover{border-color:#4d94ff}.aes-btn.pri{background:#2c64d8;border-color:#4d94ff}.aes-btn.bad{border-color:#7a2c3a;color:#ff9aa8}.aes-btn:disabled{opacity:.5;cursor:not-allowed}',
+      '.aes{display:grid;gap:16px;color:#b8d9d2}.aes h3{margin:0 0 6px;color:#effbf8;font-size:17px}.aes p{margin:0;color:#94b8b1;line-height:1.5}',
+      '.aes-card{background:#041e19;border:1px solid #13342e;border-radius:16px;padding:16px 18px;display:grid;gap:12px}',
+      '.aes input,.aes textarea,.aes select{width:100%;box-sizing:border-box;background:#001411;color:#e2f5f1;border:1px solid #084941;border-radius:12px;padding:11px 12px;font:15px Inter,system-ui,sans-serif}.aes textarea{min-height:90px;resize:vertical}',
+      '.aes input:focus,.aes textarea:focus,.aes select:focus,.aes-btn:focus-visible{outline:2px solid #00ae99;outline-offset:1px}',
+      '.aes-btn{border:1px solid #084941;background:#082621;color:#e2f5f1;border-radius:11px;padding:9px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}.aes-btn:hover{border-color:#00ae99}.aes-btn.pri{background:#007f6e;border-color:#00ae99}.aes-btn.bad{border-color:#7b2d2f;color:#fa9f9c}.aes-btn:disabled{opacity:.5;cursor:not-allowed}',
       '.aes-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.aes-row>.grow{flex:1 1 200px;min-width:0}',
       '.aes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}',
-      '.aes-item{background:#0b1424;border:1px solid #1c2d4a;border-radius:12px;padding:12px;display:grid;gap:6px;align-content:start}.aes-item.on{border-color:#4d94ff;background:#0f1f3a}',
-      '.aes-note{font-size:12px;color:#7f91ad}.aes-ok{color:#3fd6a0}.aes-bad{color:#ff7a8a}.aes-warn{color:#f0b955}',
-      '.aes-tabs{display:flex;gap:6px;flex-wrap:wrap}.aes-tab{border:1px solid #27405f;background:#0b1424;color:#c3d2ea;border-radius:999px;padding:7px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}.aes-tab.on{background:#2c64d8;color:#fff;border-color:#4d94ff}',
-      '.aes-meter{height:8px;border-radius:99px;background:#16243f;overflow:hidden}.aes-meter i{display:block;height:100%;background:linear-gradient(90deg,#4d94ff,#3fd6a0)}',
+      '.aes-item{background:#021914;border:1px solid #13342e;border-radius:12px;padding:12px;display:grid;gap:6px;align-content:start}.aes-item.on{border-color:#00ae99;background:#082520}',
+      '.aes-note{font-size:12px;color:#719a91}.aes-ok{color:#49d4ab}.aes-bad{color:#f98180}.aes-warn{color:#f0b955}',
+      '.aes-tabs{display:flex;gap:6px;flex-wrap:wrap}.aes-tab{border:1px solid #084941;background:#021914;color:#b8d9d2;border-radius:999px;padding:7px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}.aes-tab.on{background:#007f6e;color:#fff;border-color:#00ae99}',
+      '.aes-meter{height:8px;border-radius:99px;background:#0c2b25;overflow:hidden}.aes-meter i{display:block;height:100%;background:linear-gradient(90deg,#00ae99,#49d4ab)}',
       '.aes-sw{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.aes-sw input{width:auto;margin-top:3px}',
-      '.aes-frame{width:100%;height:420px;border:1px solid #27405f;border-radius:12px;background:#fff}',
-      '.aes-tbl{width:100%;border-collapse:collapse;font-size:13px}.aes-tbl th,.aes-tbl td{border-bottom:1px solid #1c2d4a;padding:6px 8px;text-align:left}.aes-tbl input{padding:6px 8px;font-size:13px;min-width:70px}',
-      '.aes-out{white-space:pre-wrap;background:#07101f;border:1px solid #1c2d4a;border-radius:12px;padding:12px;max-height:340px;overflow:auto;font-size:14px}',
+      '.aes-frame{width:100%;height:420px;border:1px solid #084941;border-radius:12px;background:#fff}',
+      '.aes-tbl{width:100%;border-collapse:collapse;font-size:13px}.aes-tbl th,.aes-tbl td{border-bottom:1px solid #13342e;padding:6px 8px;text-align:left}.aes-tbl input{padding:6px 8px;font-size:13px;min-width:70px}',
+      '.aes-out{white-space:pre-wrap;background:#001411;border:1px solid #13342e;border-radius:12px;padding:12px;max-height:340px;overflow:auto;font-size:14px}',
       '@media (max-width:560px){.aes-card{padding:14px}.aes-frame{height:320px}}'
     ].join('\n'); d.head.appendChild(s);
   }
@@ -81,7 +81,7 @@
       function paint(r) {
         b.innerHTML = wrap('<div class="aes-card"><h3>Hazır şablonlar</h3><div class="aes-grid">' + r.builtin.map(function (t) { return card(t, r.activeId === t.id, false); }).join('') + '</div></div>' +
           '<div class="aes-card"><h3>Benim şablonlarım <small class="aes-note">(' + r.custom.length + '/' + r.limit + ')</small></h3>' + (r.custom.length ? '<div class="aes-grid">' + r.custom.map(function (t) { return card(t, r.activeId === t.id, true); }).join('') + '</div>' : '<p>Henüz kendi şablonun yok.</p>') +
-          (r.canCreate ? '<div id="aesTplForm" class="aes-card" style="background:#0b1424"><h3 id="aesTplHead">Yeni şablon</h3><div class="aes-row"><input style="max-width:70px" id="aesTplIcon" maxlength="4" value="🧩" aria-label="Simge"><input class="grow" id="aesTplName" maxlength="60" placeholder="Ad (örn: Satış Asistanı)" aria-label="Ad"></div><input id="aesTplDesc" maxlength="160" placeholder="Kısa açıklama" aria-label="Açıklama"><textarea id="aesTplPrompt" maxlength="1200" placeholder="Talimat: bu kişilik nasıl davranmalı, hangi tonda ve formatta yanıt vermeli?" aria-label="Talimat"></textarea><input id="aesTplSkills" placeholder="Yetenekler (virgülle ayır, en fazla 8)" aria-label="Yetenekler"><div class="aes-row"><button class="aes-btn pri" id="aesTplSave">Kaydet</button></div></div>' : '<p class="aes-warn">Şablon oluşturma izni yönetici tarafından “' + esc(r.creators) + '” ve üstü paketlere ayrıldı. Hazır şablonları yine kullanabilirsin.</p>') + '</div>');
+          (r.canCreate ? '<div id="aesTplForm" class="aes-card" style="background:#021914"><h3 id="aesTplHead">Yeni şablon</h3><div class="aes-row"><input style="max-width:70px" id="aesTplIcon" maxlength="4" value="🧩" aria-label="Simge"><input class="grow" id="aesTplName" maxlength="60" placeholder="Ad (örn: Satış Asistanı)" aria-label="Ad"></div><input id="aesTplDesc" maxlength="160" placeholder="Kısa açıklama" aria-label="Açıklama"><textarea id="aesTplPrompt" maxlength="1200" placeholder="Talimat: bu kişilik nasıl davranmalı, hangi tonda ve formatta yanıt vermeli?" aria-label="Talimat"></textarea><input id="aesTplSkills" placeholder="Yetenekler (virgülle ayır, en fazla 8)" aria-label="Yetenekler"><div class="aes-row"><button class="aes-btn pri" id="aesTplSave">Kaydet</button></div></div>' : '<p class="aes-warn">Şablon oluşturma izni yönetici tarafından “' + esc(r.creators) + '” ve üstü paketlere ayrıldı. Hazır şablonları yine kullanabilirsin.</p>') + '</div>');
         var editId = '';
         Array.prototype.forEach.call(b.querySelectorAll('[data-use]'), function (x) { x.onclick = function () { busy(x, function () { return run('aethrionPrefsSet', { personaId: x.getAttribute('data-use') }).then(load); }); }; });
         Array.prototype.forEach.call(b.querySelectorAll('[data-del]'), function (x) { x.onclick = function () { if (!w.confirm('Şablon silinsin mi?')) return; busy(x, function () { return run('aethrionTemplateDelete', { id: x.getAttribute('data-del') }).then(load); }); }; });

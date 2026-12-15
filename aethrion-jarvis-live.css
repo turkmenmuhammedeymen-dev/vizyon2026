@@ -1,23 +1,23 @@
-.ae-lv-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 14px;padding:10px;border:1px solid #9bbce32b;border-radius:14px;background:#0b1424e6}
-.ae-lv-bar button,.ae-lv-bar select{font:700 13px Inter,system-ui,sans-serif;border-radius:11px;border:1px solid #9bbce344;background:#ffffff0d;color:#e8f1ff;padding:9px 12px;cursor:pointer}
+.ae-lv-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 14px;padding:10px;border:1px solid #88c7bc2b;border-radius:14px;background:#021914e6}
+.ae-lv-bar button,.ae-lv-bar select{font:700 13px Inter,system-ui,sans-serif;border-radius:11px;border:1px solid #88c7bc44;background:#ffffff0d;color:#e2f5f1;padding:9px 12px;cursor:pointer}
 .ae-lv-bar select{max-width:190px}
-#aeLvLive{background:linear-gradient(135deg,#2c64d8,#3d86ff);border:0;color:#fff;min-width:130px}
+#aeLvLive{background:linear-gradient(135deg,#007f6e,#00a28e);border:0;color:#fff;min-width:130px}
 #aeLvLive[aria-pressed=true]{background:linear-gradient(135deg,#c0392b,#e74c3c)}
-.ae-lv-dot{display:none;width:10px;height:10px;border-radius:50%;background:#2ee59d;box-shadow:0 0 0 0 #2ee59d99;animation:aeLvPulse 1.4s infinite}
+.ae-lv-dot{display:none;width:10px;height:10px;border-radius:50%;background:#3ee3aa;box-shadow:0 0 0 0 #3ee3aa99;animation:aeLvPulse 1.4s infinite}
 .ae-lv-bar.is-live .ae-lv-dot{display:inline-block}
-.ae-lv-state{flex:1;min-width:140px;font:600 12px Inter,system-ui,sans-serif;color:#9fb1ca}
-@keyframes aeLvPulse{70%{box-shadow:0 0 0 10px #2ee59d00}100%{box-shadow:0 0 0 0 #2ee59d00}}
+.ae-lv-state{flex:1;min-width:140px;font:600 12px Inter,system-ui,sans-serif;color:#94b8b1}
+@keyframes aeLvPulse{70%{box-shadow:0 0 0 10px #3ee3aa00}100%{box-shadow:0 0 0 0 #3ee3aa00}}
 @media (prefers-reduced-motion:reduce){.ae-lv-dot{animation:none}}
-.ae-lv-modal{position:fixed;inset:0;z-index:2147483300;display:none;align-items:center;justify-content:center;padding:16px;background:#030712d9}
+.ae-lv-modal{position:fixed;inset:0;z-index:2147483300;display:none;align-items:center;justify-content:center;padding:16px;background:#000a07d9}
 .ae-lv-modal.open{display:flex}
-.ae-lv-card{width:min(420px,100%);max-height:92dvh;overflow:auto;border:1px solid #9bbce344;border-radius:20px;background:#0b1424;color:#e8f1ff;padding:20px;font:500 14px Inter,system-ui,sans-serif;text-align:center}
+.ae-lv-card{width:min(420px,100%);max-height:92dvh;overflow:auto;border:1px solid #88c7bc44;border-radius:20px;background:#021914;color:#e2f5f1;padding:20px;font:500 14px Inter,system-ui,sans-serif;text-align:center}
 .ae-lv-card h3{margin:0 0 6px;font-size:18px}
-.ae-lv-card p{margin:6px 0;color:#9fb1ca;font-size:13px}
+.ae-lv-card p{margin:6px 0;color:#94b8b1;font-size:13px}
 .ae-lv-qr{display:inline-block;background:#fff;border-radius:14px;padding:8px;margin:10px 0}
-.ae-lv-code{font:800 26px ui-monospace,Menlo,monospace;letter-spacing:.14em;margin:6px 0;color:#9af3ff}
-.ae-lv-card button{font:700 13px Inter,system-ui,sans-serif;border-radius:11px;border:1px solid #9bbce344;background:#ffffff0d;color:#e8f1ff;padding:10px 14px;cursor:pointer;margin:4px}
-.ae-lv-card .pri{background:linear-gradient(135deg,#2c64d8,#3d86ff);border:0}
-.ae-lv-card textarea{width:100%;box-sizing:border-box;min-height:80px;border:1px solid #9bbce344;border-radius:12px;background:#07101f;color:#e8f1ff;padding:10px;font:inherit}
+.ae-lv-code{font:800 26px ui-monospace,Menlo,monospace;letter-spacing:.14em;margin:6px 0;color:#c1ece6}
+.ae-lv-card button{font:700 13px Inter,system-ui,sans-serif;border-radius:11px;border:1px solid #88c7bc44;background:#ffffff0d;color:#e2f5f1;padding:10px 14px;cursor:pointer;margin:4px}
+.ae-lv-card .pri{background:linear-gradient(135deg,#007f6e,#00a28e);border:0}
+.ae-lv-card textarea{width:100%;box-sizing:border-box;min-height:80px;border:1px solid #88c7bc44;border-radius:12px;background:#001411;color:#e2f5f1;padding:10px;font:inherit}
 .ae-lv-log{max-height:36dvh;overflow:auto;text-align:left;margin:10px 0}
 .ae-lv-log div{padding:8px 10px;border-radius:10px;margin:6px 0;background:#ffffff0a;white-space:pre-wrap;word-break:break-word}
-.ae-lv-log .me{background:#2c64d833}
+.ae-lv-log .me{background:#007f6e33}

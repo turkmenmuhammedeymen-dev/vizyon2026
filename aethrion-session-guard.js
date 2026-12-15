@@ -62,7 +62,7 @@
         b = d.createElement('div');
         b.id = 'aeGuestBanner';
         b.style.cssText = 'margin:8px 14px;padding:9px 12px;border-radius:12px;border:1px solid rgba(226,190,91,.4);background:rgba(226,190,91,.1);color:#f0dfa8;font:600 13px Inter,system-ui,sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
-        b.innerHTML = '<span></span><button type="button" style="margin-left:auto;border:0;border-radius:9px;padding:7px 12px;background:linear-gradient(135deg,#2c64d8,#3d86ff);color:#fff;font:700 12px Inter,system-ui,sans-serif;cursor:pointer">Giriş yap / Kayıt ol</button>';
+        b.innerHTML = '<span></span><button type="button" style="margin-left:auto;border:0;border-radius:9px;padding:7px 12px;background:linear-gradient(135deg,#007f6e,#00a28e);color:#fff;font:700 12px Inter,system-ui,sans-serif;cursor:pointer">Giriş yap / Kayıt ol</button>';
         b.lastChild.addEventListener('click', openLogin);
         var header = panel.querySelector('.vizyon-al-header');
         if (header && header.parentNode) header.parentNode.insertBefore(b, header.nextSibling); else panel.insertBefore(b, panel.firstChild);

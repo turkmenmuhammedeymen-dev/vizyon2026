@@ -1169,8 +1169,8 @@ function copyCode(btn) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(code).then(function () {
             btn.innerHTML = '✅ Kopyalandı!';
-            btn.style.borderColor = '#b8c0d0';
-            btn.style.color = '#b8c0d0';
+            btn.style.borderColor = '#b0c5c0';
+            btn.style.color = '#b0c5c0';
             setTimeout(function () {
                 btn.innerHTML = originalText;
                 btn.style.borderColor = '';
@@ -1194,8 +1194,8 @@ function fallbackCopy(code, btn) {
         document.execCommand('copy');
         var originalText = btn.innerHTML;
         btn.innerHTML = '✅ Kopyalandı!';
-        btn.style.borderColor = '#b8c0d0';
-        btn.style.color = '#b8c0d0';
+        btn.style.borderColor = '#b0c5c0';
+        btn.style.color = '#b0c5c0';
         setTimeout(function () {
             btn.innerHTML = originalText;
             btn.style.borderColor = '';
@@ -1526,7 +1526,7 @@ async function sendFullAI() {
     window.currentAIRequestId = thisRequestId;
 
     var userName = getUserDisplayName();
-    chat.innerHTML += '<div class="ai-msg user" style="padding:10px 14px;font-size:13px;max-width:90%;border-radius:12px;background:linear-gradient(135deg, rgba(212,175,55,0.18), rgba(124,92,255,0.12));border:1px solid rgba(212,175,55,0.25);align-self:flex-end;text-align:right;"><div class="role">👤 ' + window.escapeHtml(userName) + '</div>' + msg.replace(/</g, '&lt;') + '</div>';
+    chat.innerHTML += '<div class="ai-msg user" style="padding:10px 14px;font-size:13px;max-width:90%;border-radius:12px;background:linear-gradient(135deg, rgba(212,175,55,0.18), rgba(0,151,109,0.12));border:1px solid rgba(212,175,55,0.25);align-self:flex-end;text-align:right;"><div class="role">👤 ' + window.escapeHtml(userName) + '</div>' + msg.replace(/</g, '&lt;') + '</div>';
     inp.value = '';
     chat.scrollTop = chat.scrollHeight;
 
@@ -1573,7 +1573,7 @@ async function sendFullAI() {
     var cleaned = cleanClientResponse(response);
     var botMsgId = 'botmsg_full_' + thisRequestId;
     chat.innerHTML +=
-        '<div class="ai-msg bot" id="' + botMsgId + '" style="padding:10px 14px;font-size:13px;max-width:90%;border-radius:12px;background:linear-gradient(135deg, rgba(184,192,208,0.08), rgba(212,175,55,0.06));border-left:3px solid #b8c0d0;border:1px solid rgba(184,192,208,0.15);">' +
+        '<div class="ai-msg bot" id="' + botMsgId + '" style="padding:10px 14px;font-size:13px;max-width:90%;border-radius:12px;background:linear-gradient(135deg, rgba(176,197,192,0.08), rgba(212,175,55,0.06));border-left:3px solid #b0c5c0;border:1px solid rgba(176,197,192,0.15);">' +
             '<div class="role">🧠 AETHRION AI</div>' + cleaned +
             '<div class="ai-msg-actions-container">' +
                 '<button class="btn-edit" onclick="window.editAIMessage(\'' + botMsgId + '\', \'full\')" title="Bu cevabı sil ve mesajı düzenle">✏️ Düzenle</button>' +
@@ -1622,7 +1622,7 @@ async function uploadFullFile(input) {
             console.warn('fullAIFilePreviewContainer bulunamadı, yeni oluşturuluyor...');
             container = document.createElement('div');
             container.id = 'fullAIFilePreviewContainer';
-            container.style.cssText = 'display:flex; flex-wrap:wrap; gap:10px; padding:8px 12px; background:rgba(0,0,0,0.2); min-height:0; border-top:1px solid rgba(212,175,55,0.15);';
+            container.style.cssText = 'display:flex; flex-wrap:wrap; gap:10px; padding:8px 12px; background:rgba(5,13,12,0.2); min-height:0; border-top:1px solid rgba(212,175,55,0.15);';
             var fullAIChat = document.getElementById('fullAIChat');
             if (fullAIChat && fullAIChat.parentNode) {
                 fullAIChat.parentNode.insertBefore(container, fullAIChat.nextSibling);
@@ -2357,7 +2357,7 @@ try{ if(typeof window.showLimitModal!=="function"||__OVER.indexOf("showLimitModa
             <p style="color:var(--text2); font-size:14px; line-height:1.75; margin-bottom:22px;">
                 <strong style="color:var(--accent);">${name}</strong> için paket limitiniz doldu veya bu özellik paketinizde yok.
             </p>
-            <div style="background:linear-gradient(135deg, rgba(212,175,55,0.08), rgba(124,92,255,0.05)); border:1px solid rgba(212,175,55,0.3); border-radius:14px; padding:16px 20px; margin-bottom:22px; text-align:left; font-size:13px; line-height:1.8; color:var(--text2);">
+            <div style="background:linear-gradient(135deg, rgba(212,175,55,0.08), rgba(0,151,109,0.05)); border:1px solid rgba(212,175,55,0.3); border-radius:14px; padding:16px 20px; margin-bottom:22px; text-align:left; font-size:13px; line-height:1.8; color:var(--text2);">
                 <div><strong>📊 Mevcut Kullanım:</strong> ${checkResult.used || 0} / ${checkResult.limit === -1 ? '∞' : checkResult.limit}</div>
                 <div style="margin-top:6px;"><strong>💡 Sebep:</strong> ${checkResult.reason || 'Limit doldu'}</div>
                 <div style="margin-top:6px;"><strong>👤 Planınız:</strong> ${userPlan.toUpperCase()}</div>
@@ -2365,18 +2365,18 @@ try{ if(typeof window.showLimitModal!=="function"||__OVER.indexOf("showLimitModa
             <div style="margin-bottom:22px;">
                 <div style="font-size:13px; color:var(--text3); margin-bottom:12px; font-weight:600;">Bu özelliğin planlara göre karşılaştırması:</div>
                 <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; text-align:center; font-size:11.5px;">
-                    <div style="background:rgba(0,0,0,0.35); padding:14px 8px; border-radius:12px; border-left:3px solid var(--text3); ${userPlan === 'free' ? 'outline:2px solid var(--accent);' : ''}">
+                    <div style="background:rgba(5,13,12,0.35); padding:14px 8px; border-radius:12px; border-left:3px solid var(--text3); ${userPlan === 'free' ? 'outline:2px solid var(--accent);' : ''}">
                         <div style="font-size:22px; margin-bottom:5px;">🆓</div>
                         <div style="font-weight:700; color:var(--text3); margin-bottom:6px;">Ücretsiz</div>
                         <div style="color:var(--text2); font-weight:600;">${compare.free}</div>
                     </div>
-                    <div style="background:linear-gradient(135deg, rgba(212,175,55,0.12), rgba(124,92,255,0.08)); padding:14px 8px; border-radius:12px; border-left:3px solid var(--gold); ${userPlan === 'pro' ? 'outline:2px solid var(--accent);' : ''}">
+                    <div style="background:linear-gradient(135deg, rgba(212,175,55,0.12), rgba(0,151,109,0.08)); padding:14px 8px; border-radius:12px; border-left:3px solid var(--gold); ${userPlan === 'pro' ? 'outline:2px solid var(--accent);' : ''}">
                         <div style="font-size:22px; margin-bottom:5px;">🌟</div>
                         <div style="font-weight:700; color:var(--gold); margin-bottom:6px;">Pro</div>
                         <div style="color:var(--text2); font-weight:600;">${compare.pro}</div>
                         <div style="color:var(--text3); font-size:10px; margin-top:4px;">₺299/ay</div>
                     </div>
-                    <div style="background:linear-gradient(135deg, rgba(124,92,255,0.12), rgba(212,175,55,0.08)); padding:14px 8px; border-radius:12px; border-left:3px solid var(--purple); ${userPlan === 'team' ? 'outline:2px solid var(--accent);' : ''}">
+                    <div style="background:linear-gradient(135deg, rgba(0,151,109,0.12), rgba(212,175,55,0.08)); padding:14px 8px; border-radius:12px; border-left:3px solid var(--purple); ${userPlan === 'team' ? 'outline:2px solid var(--accent);' : ''}">
                         <div style="font-size:22px; margin-bottom:5px;">👥</div>
                         <div style="font-weight:700; color:var(--purple); margin-bottom:6px;">Takım</div>
                         <div style="color:var(--text2); font-weight:600;">${compare.team}</div>
@@ -2646,7 +2646,7 @@ try{ if(typeof window.buildFeaturesPanelHTML!=="function"||__OVER.indexOf("build
     html += '<div class="aethrion-features-title">';
     html += '<span class="aethrion-features-logo">';
     html += '<svg width="36" height="36" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">';
-    html += '<defs><linearGradient id="afpGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d4af37"/><stop offset="50%" stop-color="#b8c0d0"/><stop offset="100%" stop-color="#7c5cff"/></linearGradient></defs>';
+    html += '<defs><linearGradient id="afpGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d4af37"/><stop offset="50%" stop-color="#b0c5c0"/><stop offset="100%" stop-color="#00976d"/></linearGradient></defs>';
     html += '<circle cx="32" cy="32" r="28" fill="none" stroke="url(#afpGrad)" stroke-width="1.6"/>';
     html += '<path d="M 22 44 L 32 18 L 42 44" fill="none" stroke="url(#afpGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
     html += '<path d="M 26 34 L 38 34" stroke="url(#afpGrad)" stroke-width="2" stroke-linecap="round"/>';
@@ -3031,7 +3031,7 @@ try{ if(typeof window.showDashboard!=="function"||__OVER.indexOf("showDashboard"
         if (nameEl && limits) {
             var planBadge = document.createElement('span');
             planBadge.className = 'plan-badge-auto';
-            planBadge.style.cssText = 'display:inline-block; font-size:11px; padding:3px 10px; border-radius:12px; margin-left:8px; background:linear-gradient(135deg, rgba(212,175,55,0.15), rgba(124,92,255,0.08)); border:1px solid rgba(212,175,55,0.3); color:var(--accent); font-weight:600;';
+            planBadge.style.cssText = 'display:inline-block; font-size:11px; padding:3px 10px; border-radius:12px; margin-left:8px; background:linear-gradient(135deg, rgba(212,175,55,0.15), rgba(0,151,109,0.08)); border:1px solid rgba(212,175,55,0.3); color:var(--accent); font-weight:600;';
             planBadge.textContent = limits.label;
             nameEl.parentNode.insertBefore(planBadge, nameEl.nextSibling);
         }
@@ -4059,7 +4059,7 @@ try{ if(typeof window.createProjectWizard!=="function"||__OVER.indexOf("createPr
                             <button class="btn-primary" onclick="window.wizardSelectType('3d')" style="font-size:16px; padding:14px;">🧊 3D Tasarım</button>
                             <button class="btn-primary" onclick="window.wizardSelectType('code')" style="font-size:16px; padding:14px;">⌨️ Kod Yazma</button>
                             <button class="btn-primary" onclick="window.wizardSelectType('image')" style="font-size:16px; padding:14px;">🖼️ Görsel Oluşturma</button>
-                            <button class="btn-primary" onclick="window.wizardOpen3DBuilder()" style="font-size:16px; padding:14px; background: linear-gradient(135deg, #d4af37, #7c5cff) !important;">🎨 Kendin 3D Oluştur</button>
+                            <button class="btn-primary" onclick="window.wizardOpen3DBuilder()" style="font-size:16px; padding:14px; background: linear-gradient(135deg, #d4af37, #00976d) !important;">🎨 Kendin 3D Oluştur</button>
                         </div>
                         <div style="margin-top:18px; padding:12px 16px; background:linear-gradient(135deg, rgba(118,185,0,0.08), rgba(212,175,55,0.04)); border:1px dashed rgba(118,185,0,0.35); border-radius:12px; font-size:11.5px; color:#b8e070; line-height:1.65;">
                             🟢 <strong style="color:var(--nvidia);">Çoklu Model:</strong> Proje oluştururken çoklu AI modeli (13 Ollama + 7 NVIDIA NIM + 8 Bulut API) birleşik gücünü kullanır.
@@ -4427,7 +4427,7 @@ try{ if(typeof window.createProjectRequest!=="function"||__OVER.indexOf("createP
                         <label>Proje Açıklaması</label>
                         <textarea id="requestDescription" placeholder="Projenizi detaylıca anlatın..." rows="4" class="form-input"></textarea>
                     </div>
-                    <div style="background:linear-gradient(135deg, rgba(212,175,55,0.1), rgba(124,92,255,0.06)); border:1px solid var(--gold); border-radius:12px; padding:12px; margin-bottom:16px;">
+                    <div style="background:linear-gradient(135deg, rgba(212,175,55,0.1), rgba(0,151,109,0.06)); border:1px solid var(--gold); border-radius:12px; padding:12px; margin-bottom:16px;">
                         ⚠️ Bu talep önce moderatörlere, yoksa tüm admin ve kuruculara gönderilecektir. İlk değerlendiren kabul ederse projeniz oluşturulacaktır.
                     </div>
                     <button class="btn-primary" onclick="window.submitProjectRequest()" style="width:100%; padding:14px;">📤 Talebi Gönder</button>
@@ -5421,8 +5421,8 @@ try{ if(typeof window.checkAndShowSubscriptionCard!=="function"||__OVER.indexOf(
         if (!result || (!result.blogActive && !result.systemActive)) { wrapper.style.display = 'none'; return; }
         wrapper.style.display = 'block';
         var html = '<div style="display:flex; flex-direction:column; gap:10px;">';
-        if (result.blogActive) html += '<div style="padding:10px 14px; background:linear-gradient(135deg, rgba(184,192,208,0.1), rgba(212,175,55,0.06)); border-left:3px solid var(--accent2); border-radius:10px; font-size:13px;">✅ <strong>Blog Güncellemeleri</strong> aktif</div>';
-        if (result.systemActive) html += '<div style="padding:10px 14px; background:linear-gradient(135deg, rgba(212,175,55,0.1), rgba(124,92,255,0.06)); border-left:3px solid var(--accent); border-radius:10px; font-size:13px;">✅ <strong>Sistem Güncellemeleri</strong> aktif</div>';
+        if (result.blogActive) html += '<div style="padding:10px 14px; background:linear-gradient(135deg, rgba(176,197,192,0.1), rgba(212,175,55,0.06)); border-left:3px solid var(--accent2); border-radius:10px; font-size:13px;">✅ <strong>Blog Güncellemeleri</strong> aktif</div>';
+        if (result.systemActive) html += '<div style="padding:10px 14px; background:linear-gradient(135deg, rgba(212,175,55,0.1), rgba(0,151,109,0.06)); border-left:3px solid var(--accent); border-radius:10px; font-size:13px;">✅ <strong>Sistem Güncellemeleri</strong> aktif</div>';
         html += '<button class="btn-secondary btn-sm" onclick="window.unsubscribeAll()" style="font-size:12px; margin-top:6px;">🔕 Tüm Abonelikleri İptal Et</button>';
         html += '</div>';
         content.innerHTML = html;
@@ -5446,7 +5446,7 @@ try{ if(typeof window.loadMySubscriptions!=="function"||__OVER.indexOf("loadMySu
         if (!wrapper || !content) return;
         wrapper.style.display = 'block';
         var html = '<div style="display:flex; flex-direction:column; gap:12px;">';
-        html += '<div style="padding:14px 18px; background:rgba(184,192,208,0.08); border-radius:12px; border-left:3px solid var(--accent2);">';
+        html += '<div style="padding:14px 18px; background:rgba(176,197,192,0.08); border-radius:12px; border-left:3px solid var(--accent2);">';
         html += '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">';
         html += '<div><strong style="color:var(--accent2);">📝 Blog Güncellemeleri</strong></div>';
         if (result.blogActive) html += '<button class="btn-danger btn-sm" onclick="window.toggleSubscription(\'blog\')" style="font-size:11px;">🔕 İptal</button>';
@@ -5501,19 +5501,19 @@ function createJarvisUI() {
     overlay.setAttribute('aria-hidden', 'true');
     overlay.style.cssText = `
         position: fixed; inset: 0; z-index: 9999998;
-        background: radial-gradient(ellipse at 50% 40%, #0f0f14 0%, #050507 60%, #000 100%);
+        background: radial-gradient(ellipse at 50% 40%, #021311 0%, #000706 60%, #050d0c 100%);
         display: none; flex-direction: column; align-items: center; justify-content: center;
         padding: 32px; overflow: hidden; backdrop-filter: blur(20px);
     `;
     overlay.innerHTML = `
-        <div id="jarvisStatus" style="position: fixed; top: 32px; left: 32px; display: flex; align-items: center; gap: 11px; padding: 11px 20px; background: rgba(0,0,0,0.55); border-radius: 999px; border: 1px solid rgba(212,175,55,0.4); color: var(--accent); font-size: 13px; font-weight: 600; z-index: 3;">
-            <span style="width: 10px; height: 10px; border-radius: 50%; background: #7fd4ff; box-shadow: 0 0 18px #7fd4ff; animation: splashStatusBlink 1s ease-in-out infinite;"></span>
+        <div id="jarvisStatus" style="position: fixed; top: 32px; left: 32px; display: flex; align-items: center; gap: 11px; padding: 11px 20px; background: rgba(5,13,12,0.55); border-radius: 999px; border: 1px solid rgba(212,175,55,0.4); color: var(--accent); font-size: 13px; font-weight: 600; z-index: 3;">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: #71ded1; box-shadow: 0 0 18px #71ded1; animation: splashStatusBlink 1s ease-in-out infinite;"></span>
             JARVIS ÇEVRİMİÇİ
         </div>
         <button id="jarvisCloseBtn" style="position: fixed; top: 26px; right: 26px; padding: 13px 24px; background: linear-gradient(135deg, rgba(239,68,68,0.24), rgba(230,57,70,0.18)); border: 1.5px solid rgba(239,68,68,0.55); color: #ef4444; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; z-index: 3; display: flex; align-items: center; gap: 9px;">
             ✕ Kapat
         </button>
-        <div id="jarvisLogo" style="width: 200px; height: 200px; border-radius: 50%; background: linear-gradient(135deg, #d4af37, #b8c0d0, #7c5cff, #7fd4ff); background-size: 250% 250%; display: flex; align-items: center; justify-content: center; font-size: 80px; position: relative; z-index: 2; animation: voiceLogoPulse 2.2s ease-in-out infinite, gradientMove 5s ease infinite; box-shadow: 0 0 70px rgba(212,175,55,0.8), 0 0 140px rgba(124,92,255,0.55); color: #fff;">
+        <div id="jarvisLogo" style="width: 200px; height: 200px; border-radius: 50%; background: linear-gradient(135deg, #d4af37, #b0c5c0, #00976d, #71ded1); background-size: 250% 250%; display: flex; align-items: center; justify-content: center; font-size: 80px; position: relative; z-index: 2; animation: voiceLogoPulse 2.2s ease-in-out infinite, gradientMove 5s ease infinite; box-shadow: 0 0 70px rgba(212,175,55,0.8), 0 0 140px rgba(0,151,109,0.55); color: #fff;">
             <svg width="80" height="80" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
                 <defs><linearGradient id="jarvisGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#d4af37"/></linearGradient></defs>
                 <circle cx="32" cy="32" r="28" fill="none" stroke="url(#jarvisGrad)" stroke-width="2"/>
@@ -5541,8 +5541,8 @@ function createJarvisUI() {
         </div>
         <div style="position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 3; flex-wrap: wrap; justify-content: center;">
             <span class="koc-limit-badge" id="jarvisLimitBadge" style="display:inline-flex;">📅 – / – (günlük)</span>
-            <button id="jarvisMicBtn" style="width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #d4af37, #b8c0d0, #7c5cff); border: none; color: #0a0a0e; font-size: 28px; cursor: pointer; box-shadow: 0 0 40px rgba(212,175,55,0.6); transition: all 0.25s;" title="Mikrofon">🎤</button>
-            <button id="jarvisWakeBtn" type="button" aria-pressed="false" style="padding:11px 16px;background:transparent;border:1px solid rgba(127,212,255,.5);color:#7fd4ff;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;">🔔 Uyandırma: Kapalı</button>
+            <button id="jarvisMicBtn" style="width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #d4af37, #b0c5c0, #00976d); border: none; color: #000e0c; font-size: 28px; cursor: pointer; box-shadow: 0 0 40px rgba(212,175,55,0.6); transition: all 0.25s;" title="Mikrofon">🎤</button>
+            <button id="jarvisWakeBtn" type="button" aria-pressed="false" style="padding:11px 16px;background:transparent;border:1px solid rgba(113,222,209,.5);color:#71ded1;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;">🔔 Uyandırma: Kapalı</button>
             <button id="jarvisMuteBtn" style="padding: 11px 22px; background: transparent; border: 1.5px solid rgba(212,175,55,0.5); color: var(--accent); border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.25s;">🔊 Sesi Aç/Kapat</button>
         </div>
     `;
@@ -5681,7 +5681,7 @@ function startJarvisCommandListening() {
             if (wakeBtn) { wakeBtn.textContent = '🔔 Uyandırma: Kapalı'; wakeBtn.setAttribute('aria-pressed', 'false'); }
             updateJarvisStatus('Mikrofon izni verilmedi · Mikrofon kapalı', '#ef7777');
         } else if (window.jarvisWakeWordEnabled && window.jarvisActive) startJarvisWakeWordListening();
-        else updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
+        else updateJarvisStatus('Hazır · Mikrofon kapalı', '#71ded1');
     };
 
     recognition.onend = function () {
@@ -5689,7 +5689,7 @@ function startJarvisCommandListening() {
         window.jarvisRecognition = null;
         if (finalTranscript.trim()) processJarvisCommand(finalTranscript.trim());
         else if (window.jarvisWakeWordEnabled && window.jarvisActive) startJarvisWakeWordListening();
-        else updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
+        else updateJarvisStatus('Hazır · Mikrofon kapalı', '#71ded1');
     };
 
     try { recognition.start(); } catch (e) {
@@ -5743,7 +5743,7 @@ async function processJarvisCommand(text) {
         if (window.jarvisWakeWordEnabled && window.jarvisActive) {
             setTimeout(function () { startJarvisWakeWordListening(); }, 1000);
         } else {
-            updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
+            updateJarvisStatus('Hazır · Mikrofon kapalı', '#71ded1');
         }
 
         if (typeof window.incrementUsage === 'function') {
@@ -5762,7 +5762,7 @@ async function processJarvisCommand(text) {
         updateJarvisStatus('🎤 Dinleniyor...', 'var(--ice)');
         if (window.jarvisWakeWordEnabled && window.jarvisActive) {
             setTimeout(function () { startJarvisWakeWordListening(); }, 2000);
-        } else updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
+        } else updateJarvisStatus('Hazır · Mikrofon kapalı', '#71ded1');
     } finally {
         window.jarvisProcessing = false;
     }
@@ -5800,7 +5800,7 @@ function toggleJarvisListening() {
         try { window.jarvisRecognition.abort(); } catch (_) {}
         window.jarvisRecognition = null;
         window.jarvisListening = false;
-        updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
+        updateJarvisStatus('Hazır · Mikrofon kapalı', '#71ded1');
         return true;
     }
     if (window.jarvisRecognition) { try { window.jarvisRecognition.abort(); } catch (_) {} }
@@ -5830,7 +5830,7 @@ function toggleJarvisWakeWord(force) {
         if (window.jarvisRecognition) { try { window.jarvisRecognition.abort(); } catch (_) {} }
         window.jarvisRecognition = null;
         window.jarvisListening = false;
-        updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
+        updateJarvisStatus('Hazır · Mikrofon kapalı', '#71ded1');
     }
     return true;
 }
@@ -5860,7 +5860,7 @@ function openJarvisPanel() {
     window.jarvisTranscriptEl = document.getElementById('jarvisTranscript');
     window.jarvisStatusEl = document.getElementById('jarvisStatus');
     window.jarvisFinalTranscript = '';
-    updateJarvisStatus('Hazır · Mikrofon kapalı', '#7fd4ff');
+    updateJarvisStatus('Hazır · Mikrofon kapalı', '#71ded1');
     updateJarvisLimitBadge();
     if (typeof window.addLogInfo === 'function') window.addLogInfo('JARVIS paneli açıldı; mikrofon kullanıcı izni bekliyor.');
     return true;
@@ -5880,7 +5880,7 @@ function closeJarvisPanel() {
     var overlay = document.getElementById('jarvisOverlay');
     if (overlay) { overlay.style.display = 'none'; overlay.setAttribute('aria-hidden', 'true'); }
     if (document.body) document.body.classList.remove('aep-panel-on');
-    updateJarvisStatus('Kapalı', '#7fd4ff');
+    updateJarvisStatus('Kapalı', '#71ded1');
     if (__wasOpen && typeof window.addLogInfo === 'function') window.addLogInfo('JARVIS paneli kapatıldı.');
     return true;
 }
@@ -6059,7 +6059,7 @@ try{ if(typeof window.loadJobMarketFallbackList!=="function"||__OVER.indexOf("lo
         var html = '';
         jobs.forEach(function(job) {
             var typeIcon = job.job_type === 'Kod' ? '💻' : job.job_type === 'Tasarım' ? '🎨' : job.job_type === 'Video' ? '🎬' : '📦';
-            html += '<div style="background:linear-gradient(135deg,rgba(212,175,55,0.06),rgba(124,92,255,0.03)); border:1px solid var(--border2); border-radius:14px; padding:16px; cursor:pointer;" onclick="window.openJobDetail && window.openJobDetail(\'' + job.id + '\')">';
+            html += '<div style="background:linear-gradient(135deg,rgba(212,175,55,0.06),rgba(0,151,109,0.03)); border:1px solid var(--border2); border-radius:14px; padding:16px; cursor:pointer;" onclick="window.openJobDetail && window.openJobDetail(\'' + job.id + '\')">';
             html += '<div style="font-size:10px; color:var(--accent); font-family:var(--font-code); margin-bottom:6px;">' + window.escapeHtml(job.job_number || '') + '</div>';
             html += '<div style="font-weight:700; color:var(--text); margin-bottom:6px;">' + typeIcon + ' ' + window.escapeHtml(job.job_type || 'İlan') + '</div>';
             html += '<div style="font-size:12px; color:var(--text2); line-height:1.6; margin-bottom:8px;">' + window.escapeHtml((job.description || '').substring(0, 100)) + '</div>';
@@ -6248,7 +6248,7 @@ try{ if(typeof window.loadJobMarketDashboardPreview!=="function"||__OVER.indexOf
         var html = '';
         jobs.forEach(function (job) {
             var typeIcon = job.job_type === 'Kod' ? '💻' : job.job_type === 'Tasarım' ? '🎨' : job.job_type === 'Video' ? '🎬' : job.job_type === 'Çeviri' ? '🌐' : job.job_type === 'Yazar' ? '✍️' : job.job_type === '3D' ? '🧊' : job.job_type === 'Müzik' ? '🎵' : '📦';
-            html += '<div style="background:linear-gradient(135deg, rgba(212,175,55,0.06), rgba(124,92,255,0.04)); border:1px solid var(--border2); border-radius:12px; padding:12px; cursor:pointer; transition:all 0.22s;" onclick="window.openJobDetail && window.openJobDetail(\'' + job.id + '\')" onmouseover="this.style.borderColor=\'var(--accent)\'; this.style.transform=\'translateY(-3px)\'" onmouseout="this.style.borderColor=\'var(--border2)\'; this.style.transform=\'translateY(0)\'">';
+            html += '<div style="background:linear-gradient(135deg, rgba(212,175,55,0.06), rgba(0,151,109,0.04)); border:1px solid var(--border2); border-radius:12px; padding:12px; cursor:pointer; transition:all 0.22s;" onclick="window.openJobDetail && window.openJobDetail(\'' + job.id + '\')" onmouseover="this.style.borderColor=\'var(--accent)\'; this.style.transform=\'translateY(-3px)\'" onmouseout="this.style.borderColor=\'var(--border2)\'; this.style.transform=\'translateY(0)\'">';
             html += '<div style="font-size:10px; color:var(--accent); font-family:var(--font-code); margin-bottom:4px;">' + window.escapeHtml(job.job_number || '') + '</div>';
             html += '<div style="font-weight:700; font-size:12.5px; margin-bottom:5px;">' + typeIcon + ' ' + window.escapeHtml((job.title || job.job_type || '').substring(0, 40)) + '</div>';
             html += '<div style="font-size:10.5px; color:var(--text3); margin-bottom:6px;">👤 ' + window.escapeHtml(job.owner_name || 'Kullanıcı') + '</div>';
@@ -6404,7 +6404,7 @@ try{ if(typeof window.getModelsListHTML!=="function"||__OVER.indexOf("getModelsL
     var html = '';
     models.forEach(function(m) {
         var color = m.badge === 'nvidia' ? 'var(--nvidia)' : (m.badge === 'ollama' ? 'var(--accent)' : 'var(--purple)');
-        html += '<div style="background:linear-gradient(135deg, rgba(0,0,0,0.35), rgba(0,0,0,0.25)); border:1px solid var(--border2); border-radius:12px; padding:12px 14px; position:relative;">';
+        html += '<div style="background:linear-gradient(135deg, rgba(5,13,12,0.35), rgba(5,13,12,0.25)); border:1px solid var(--border2); border-radius:12px; padding:12px 14px; position:relative;">';
         html += '<div style="font-size:11px; font-weight:700; color:' + color + '; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:4px;">' + m.badge + '</div>';
         html += '<div style="font-weight:700; color:var(--text); font-size:12.5px; line-height:1.3; word-break:break-word;">' + window.escapeHtml(m.name) + '</div>';
         html += '<div style="font-size:10.5px; color:var(--text3); margin-top:3px;">' + window.escapeHtml(m.provider) + '</div>';
@@ -6659,7 +6659,7 @@ try{ if(typeof window.loadModeratorsList!=="function"||__OVER.indexOf("loadModer
             var safeEmail = window.escapeHtml(m.email || '');
             var safeName = window.escapeHtml(m.name || 'İsimsiz');
             var safeEmailOnclick = (window.escapeForOnclick ? window.escapeForOnclick(m.email) : m.email);
-            html += '<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:rgba(0,0,0,0.25); border-radius:8px; border-left:3px solid var(--moderator); gap:8px; flex-wrap:wrap;">';
+            html += '<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:rgba(5,13,12,0.25); border-radius:8px; border-left:3px solid var(--moderator); gap:8px; flex-wrap:wrap;">';
             html += '<div style="flex:1; min-width:0;">';
             html += '<div style="font-weight:600; color:var(--moderator); font-size:13px;">🎨 ' + safeName + '</div>';
             html += '<div style="font-size:11px; color:var(--text3); word-break:break-all;">' + safeEmail + '</div>';
@@ -6959,7 +6959,7 @@ try{ if(typeof window.openInfoPage!=="function"||__OVER.indexOf("openInfoPage")>
                     <li><code>v27ApiRest</code> – REST endpoint (Postman/cURL için)</li>
                 </ul>
                 <p><strong>Örnek çağrı:</strong></p>
-                <pre style="background:#0a0a0a; padding:10px; border-radius:8px; border:1px solid #262632; color:#b8c0d0;">window.__aeSiteAI({ prompt: 'Merhaba' })
+                <pre style="background:#000e0b; padding:10px; border-radius:8px; border:1px solid #1d2b25; color:#b0c5c0;">window.__aeSiteAI({ prompt: 'Merhaba' })
   .then(console.log)
   .catch(console.error);</pre>
                 <p style="text-align:center;color:var(--accent2);font-style:italic;margin-top:14px;">AETHRION — Intelligence Without Limits.</p>
@@ -8343,8 +8343,8 @@ function createDownloadButton() {
         'bottom: 15px;' +
         'right: 15px;' +
         'padding: 10px 20px;' +
-        'background: linear-gradient(135deg, #d4af37, #b8c0d0, #7c5cff);' +
-        'color: #050507;' +
+        'background: linear-gradient(135deg, #d4af37, #b0c5c0, #00976d);' +
+        'color: #000706;' +
         'border: none;' +
         'border-radius: 30px;' +
         'cursor: pointer;' +
@@ -9102,7 +9102,7 @@ try{ if(typeof window.captureScreenAndAnalyze!=="function"||__OVER.indexOf("capt
 
     chat.innerHTML += '<div class="vz-msg bot" id="vz_scan_info">' +
         '<div class="vz-role">✨ AETHRION AL</div>' +
-        '<span style="color:#b8c0d0;">🖥️ Ekran okunuyor... (kare yakalanıyor)</span>' +
+        '<span style="color:#b0c5c0;">🖥️ Ekran okunuyor... (kare yakalanıyor)</span>' +
         '</div>';
     chat.scrollTop = chat.scrollHeight;
 
@@ -9137,7 +9137,7 @@ try{ if(typeof window.captureScreenAndAnalyze!=="function"||__OVER.indexOf("capt
         var infoEl = document.getElementById('vz_scan_info');
         if (infoEl) {
             infoEl.innerHTML = '<div class="vz-role">✨ AETHRION AL</div>' +
-                '<span style="color:#b8c0d0;">🧠 Analiz ediliyor...</span>';
+                '<span style="color:#b0c5c0;">🧠 Analiz ediliyor...</span>';
         }
 
         var result = await Parse.Cloud.run('vizyonAlScreenRead', {
@@ -9243,8 +9243,8 @@ try{ if(typeof window.startVizyonAlLiveScreen!=="function"||__OVER.indexOf("star
         btn.style.color = 'var(--danger)';
     }
 
-    chat.innerHTML += '<div class="vz-msg bot" style="border-left-color:#b8c0d0;">' +
-        '<div class="vz-role" style="color:#b8c0d0;">🟢 CANLI MOD AKTİF</div>' +
+    chat.innerHTML += '<div class="vz-msg bot" style="border-left-color:#b0c5c0;">' +
+        '<div class="vz-role" style="color:#b0c5c0;">🟢 CANLI MOD AKTİF</div>' +
         'Ekranı sürekli izliyorum. Sadece <strong>değişiklik olduğunda</strong> konuşacağım. Durdurmak için 🛑 butonuna bas.' +
         '</div>';
     chat.scrollTop = chat.scrollHeight;
@@ -9278,8 +9278,8 @@ try{ if(typeof window.startVizyonAlLiveScreen!=="function"||__OVER.indexOf("star
                 window.vizyonAlLiveLastDesc = result.reply;
                 var cleaned = cleanClientResponse(result.reply);
                 var timeStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                chat.innerHTML += '<div class="vz-msg bot" style="border-left-color:#b8c0d0;">' +
-                    '<div class="vz-role" style="color:#b8c0d0;">👁️ AETHRION AL (canlı ' + timeStr + ')</div>' +
+                chat.innerHTML += '<div class="vz-msg bot" style="border-left-color:#b0c5c0;">' +
+                    '<div class="vz-role" style="color:#b0c5c0;">👁️ AETHRION AL (canlı ' + timeStr + ')</div>' +
                     cleaned +
                     '</div>';
                 chat.scrollTop = chat.scrollHeight;
@@ -9302,9 +9302,9 @@ try{ if(typeof window.stopVizyonAlLiveScreen!=="function"||__OVER.indexOf("stopV
     var btn = document.getElementById('vzLiveBtn');
     if (btn) {
         btn.innerHTML = '🟢 Canlı';
-        btn.style.background = 'rgba(184,192,208,0.1)';
-        btn.style.borderColor = 'rgba(184,192,208,0.35)';
-        btn.style.color = '#b8c0d0';
+        btn.style.background = 'rgba(176,197,192,0.1)';
+        btn.style.borderColor = 'rgba(176,197,192,0.35)';
+        btn.style.color = '#b0c5c0';
     }
 
     var chat = document.getElementById('vzChat');
@@ -9334,9 +9334,9 @@ try{ if(typeof window.ensureScreenReadButton!=="function"||__OVER.indexOf("ensur
         btn.className = 'vz-mic-btn';
         btn.title = 'Ekranı Tek Sefer Oku';
         btn.innerHTML = '👁️';
-        btn.style.background = 'rgba(184,192,208,0.1)';
-        btn.style.borderColor = 'rgba(184,192,208,0.35)';
-        btn.style.color = '#b8c0d0';
+        btn.style.background = 'rgba(176,197,192,0.1)';
+        btn.style.borderColor = 'rgba(176,197,192,0.35)';
+        btn.style.color = '#b0c5c0';
         btn.onclick = function () { window.captureScreenAndAnalyze(); };
         var sendBtn = document.getElementById('vzSendBtn');
         if (sendBtn) inputArea.insertBefore(btn, sendBtn);
@@ -9349,9 +9349,9 @@ try{ if(typeof window.ensureScreenReadButton!=="function"||__OVER.indexOf("ensur
         liveBtn.className = 'vz-mic-btn';
         liveBtn.title = 'Canlı Ekran İzleme';
         liveBtn.innerHTML = '🟢 Canlı';
-        liveBtn.style.background = 'rgba(184,192,208,0.1)';
-        liveBtn.style.borderColor = 'rgba(184,192,208,0.35)';
-        liveBtn.style.color = '#b8c0d0';
+        liveBtn.style.background = 'rgba(176,197,192,0.1)';
+        liveBtn.style.borderColor = 'rgba(176,197,192,0.35)';
+        liveBtn.style.color = '#b0c5c0';
         liveBtn.style.fontSize = '11px';
         liveBtn.style.padding = '0 12px';
         liveBtn.style.width = 'auto';
@@ -9481,7 +9481,7 @@ try{ if(typeof window.renderKocMessage!=="function"||__OVER.indexOf("renderKocMe
     if (!text) return '';
     var safe = window.escapeHtml(text);
     safe = safe.replace(/```([a-zA-Z0-9+#]*)\n?([\s\S]*?)```/g, function (match, lang, code) {
-        return '<pre style="background:rgba(0,0,0,0.4);padding:8px 12px;border-radius:8px;overflow-x:auto;margin:6px 0;border:1px solid rgba(212,175,55,0.15);"><code style="font-family:var(--font-code);color:#b8c0d0;font-size:12px;">' + code + '</code></pre>';
+        return '<pre style="background:rgba(5,13,12,0.4);padding:8px 12px;border-radius:8px;overflow-x:auto;margin:6px 0;border:1px solid rgba(212,175,55,0.15);"><code style="font-family:var(--font-code);color:#b0c5c0;font-size:12px;">' + code + '</code></pre>';
     });
     safe = safe.replace(/`([^`\n]+)`/g, '<code>$1</code>');
     safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');

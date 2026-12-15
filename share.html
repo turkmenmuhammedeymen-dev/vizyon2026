@@ -21,47 +21,47 @@
         /* ROOT DEĞİŞKENLERİ — index.html v7.10.0 ile aynı             */
         /* ============================================================ */
         :root {
-            --bg: #03050a;
-            --bg2: #060a14;
-            --bg3: #0a1020;
-            --surface: #0a1020;
-            --surface2: #0e1630;
-            --surface3: #141e40;
-            --border: #1a2a4a;
-            --border2: #24365e;
+            --bg: #000706;
+            --bg2: #010d0a;
+            --bg3: #011510;
+            --surface: #011510;
+            --surface2: #041d17;
+            --surface3: #0a2720;
+            --border: #11312b;
+            --border2: #1c3f37;
 
-            --accent: #00e5ff;
-            --accent-hover: #4df0ff;
-            --accent2: #00ff9d;
+            --accent: #48e7d9;
+            --accent-hover: #6bf1e3;
+            --accent2: #2efcad;
             --accent3: #ff5e1a;
-            --accent4: #ff2d92;
+            --accent4: #ff4547;
             --gold: #ffd11a;
             --gold-soft: #ffcc4d;
-            --purple: #b845ff;
-            --purple-hover: #d17bff;
-            --pink: #ff2d92;
-            --deep-blue: #0049ff;
+            --purple: #679d00;
+            --purple-hover: #b4ac00;
+            --pink: #ff4547;
+            --deep-blue: #007967;
 
             --text: #ffffff;
-            --text2: #d4e5ff;
-            --text3: #8aa8d4;
-            --text4: #5a7aa8;
+            --text2: #c8ede5;
+            --text3: #71b5a8;
+            --text4: #39887b;
 
             --danger: #ff4757;
-            --success: #00ff9d;
+            --success: #2efcad;
             --warning: #ffb700;
-            --info: #00e5ff;
+            --info: #48e7d9;
 
             --font-display: 'Syne', sans-serif;
             --font-code: 'Fira Code', monospace;
             --font-body: 'Inter', sans-serif;
 
-            --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.4);
-            --shadow-md: 0 6px 24px rgba(0, 0, 0, 0.5);
-            --shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.6);
-            --shadow-glow: 0 0 30px rgba(0, 229, 255, 0.45);
-            --shadow-glow-purple: 0 0 40px rgba(184, 69, 255, 0.55);
-            --shadow-glow-pink: 0 0 40px rgba(255, 45, 146, 0.55);
+            --shadow-sm: 0 2px 10px rgba(5,13,12,0.4);
+            --shadow-md: 0 6px 24px rgba(5,13,12,0.5);
+            --shadow-lg: 0 12px 48px rgba(5,13,12,0.6);
+            --shadow-glow: 0 0 30px rgba(72,231,217,0.45);
+            --shadow-glow-purple: 0 0 40px rgba(103,157,0,0.55);
+            --shadow-glow-pink: 0 0 40px rgba(255,69,71,0.55);
 
             --transition-fast: 0.15s ease;
             --transition-normal: 0.25s ease;
@@ -102,10 +102,10 @@
             z-index: 0;
             pointer-events: none;
             background:
-                radial-gradient(ellipse 80% 50% at 20% 0%, rgba(0, 229, 255, 0.12) 0%, transparent 55%),
-                radial-gradient(ellipse 70% 50% at 80% 10%, rgba(184, 69, 255, 0.10) 0%, transparent 55%),
-                radial-gradient(ellipse 90% 60% at 50% 100%, rgba(255, 45, 146, 0.08) 0%, transparent 60%),
-                radial-gradient(ellipse 60% 40% at 10% 60%, rgba(0, 255, 157, 0.06) 0%, transparent 60%);
+                radial-gradient(ellipse 80% 50% at 20% 0%, rgba(72,231,217,0.12) 0%, transparent 55%),
+                radial-gradient(ellipse 70% 50% at 80% 10%, rgba(103,157,0,0.10) 0%, transparent 55%),
+                radial-gradient(ellipse 90% 60% at 50% 100%, rgba(255,69,71,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 10% 60%, rgba(46,252,173,0.06) 0%, transparent 60%);
             animation: auroraShift 24s ease-in-out infinite alternate;
             will-change: opacity, transform;
             backface-visibility: hidden;
@@ -126,8 +126,8 @@
             z-index: 0;
             pointer-events: none;
             background-image:
-                linear-gradient(rgba(0, 229, 255, 0.025) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 229, 255, 0.025) 1px, transparent 1px);
+                linear-gradient(rgba(72,231,217,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(72,231,217,0.025) 1px, transparent 1px);
             background-size: 60px 60px;
             mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, black 30%, transparent 85%);
             -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, black 30%, transparent 85%);
@@ -202,15 +202,15 @@
         .container {
             max-width: 960px;
             width: 100%;
-            background: linear-gradient(135deg, rgba(10, 16, 32, 0.88), rgba(6, 10, 20, 0.92));
+            background: linear-gradient(135deg, rgba(1,21,16,0.88), rgba(1,13,10,0.92));
             backdrop-filter: blur(28px) saturate(160%);
             -webkit-backdrop-filter: blur(28px) saturate(160%);
-            border: 1px solid rgba(0, 229, 255, 0.20);
+            border: 1px solid rgba(72,231,217,0.20);
             border-radius: 28px;
             padding: 40px 36px;
             box-shadow:
-                0 20px 80px rgba(0, 0, 0, 0.6),
-                0 0 60px rgba(0, 229, 255, 0.10),
+                0 20px 80px rgba(5,13,12,0.6),
+                0 0 60px rgba(72,231,217,0.10),
                 inset 0 1px 0 rgba(255, 255, 255, 0.05);
             position: relative;
             z-index: 2;
@@ -253,7 +253,7 @@
             flex-wrap: wrap;
             gap: 16px;
             padding-bottom: 24px;
-            border-bottom: 1px solid rgba(0, 229, 255, 0.12);
+            border-bottom: 1px solid rgba(72,231,217,0.12);
             margin-bottom: 30px;
             position: relative;
         }
@@ -268,14 +268,14 @@
             width: 52px;
             height: 52px;
             flex-shrink: 0;
-            filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.6));
+            filter: drop-shadow(0 0 12px rgba(72,231,217,0.6));
         }
 
         .logo-text {
             font-family: var(--font-display);
             font-size: 24px;
             font-weight: 800;
-            background: linear-gradient(45deg, #00e5ff, #00ff9d, #b845ff, #ff2d92, #ffd11a, #00e5ff);
+            background: linear-gradient(45deg, #48e7d9, #2efcad, #679d00, #ff4547, #ffd11a, #48e7d9);
             background-size: 400% 400%;
             -webkit-background-clip: text;
             background-clip: text;
@@ -313,7 +313,7 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.15), transparent);
+            background: linear-gradient(90deg, transparent, rgba(72,231,217,0.15), transparent);
             transform: translateX(-100%);
             transition: transform 0.6s;
             pointer-events: none;
@@ -324,8 +324,8 @@
         }
 
         .back-link:hover {
-            background: rgba(0, 229, 255, 0.12);
-            box-shadow: 0 0 25px rgba(0, 229, 255, 0.4);
+            background: rgba(72,231,217,0.12);
+            box-shadow: 0 0 25px rgba(72,231,217,0.4);
             transform: translateY(-2px);
             color: var(--accent);
             text-decoration: none;
@@ -356,11 +356,11 @@
             margin: 0 auto 26px;
             padding: 10px;
             border-radius: 28px;
-            background: rgba(8, 14, 28, 0.75);
-            border: 1.5px solid rgba(0, 229, 255, 0.5);
+            background: rgba(0,19,14,0.75);
+            border: 1.5px solid rgba(72,231,217,0.5);
             box-shadow:
-                0 0 40px rgba(0, 229, 255, 0.35),
-                0 0 100px rgba(184, 69, 255, 0.25);
+                0 0 40px rgba(72,231,217,0.35),
+                0 0 100px rgba(103,157,0,0.25);
             position: relative;
             overflow: hidden;
             animation: loadingPulse 2.2s ease-in-out infinite;
@@ -373,7 +373,7 @@
             border-radius: 30px;
             background: conic-gradient(
                 from 0deg,
-                #00e5ff, #00ff9d, #ffd11a, #ff2d92, #b845ff, #00e5ff
+                #48e7d9, #2efcad, #ffd11a, #ff4547, #679d00, #48e7d9
             );
             animation: logoBorderSpin 4s linear infinite;
             z-index: -1;
@@ -384,7 +384,7 @@
             position: absolute;
             inset: 3px;
             border-radius: 25px;
-            background: #050812;
+            background: #010b08;
             z-index: -1;
         }
 
@@ -398,8 +398,8 @@
         }
 
         @keyframes loadingPulse {
-            0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(0, 229, 255, 0.35), 0 0 100px rgba(184, 69, 255, 0.25); }
-            50%      { transform: scale(1.04); box-shadow: 0 0 60px rgba(0, 229, 255, 0.55), 0 0 130px rgba(184, 69, 255, 0.4); }
+            0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(72,231,217,0.35), 0 0 100px rgba(103,157,0,0.25); }
+            50%      { transform: scale(1.04); box-shadow: 0 0 60px rgba(72,231,217,0.55), 0 0 130px rgba(103,157,0,0.4); }
         }
 
         @keyframes logoBorderSpin {
@@ -453,7 +453,7 @@
             height: 100px;
             margin: 0 auto 22px;
             border-radius: 50%;
-            background: linear-gradient(135deg, rgba(255, 71, 87, 0.15), rgba(255, 45, 146, 0.10));
+            background: linear-gradient(135deg, rgba(255, 71, 87, 0.15), rgba(255,69,71,0.10));
             border: 2px solid rgba(255, 71, 87, 0.4);
             display: flex;
             align-items: center;
@@ -492,7 +492,7 @@
             color: var(--text4);
             margin-top: 12px;
             padding: 10px 18px;
-            background: rgba(0, 0, 0, 0.3);
+            background: rgba(5,13,12,0.3);
             border: 1px solid var(--border);
             border-radius: 12px;
             line-height: 1.6;
@@ -514,14 +514,14 @@
             height: 100px;
             margin: 0 auto 24px;
             border-radius: 50%;
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(184, 69, 255, 0.15));
-            border: 2px solid rgba(0, 229, 255, 0.5);
+            background: linear-gradient(135deg, rgba(72,231,217,0.15), rgba(103,157,0,0.15));
+            border: 2px solid rgba(72,231,217,0.5);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 42px;
             color: var(--accent);
-            box-shadow: 0 0 40px rgba(0, 229, 255, 0.35);
+            box-shadow: 0 0 40px rgba(72,231,217,0.35);
             animation: lockPulse 2s ease-in-out infinite;
             position: relative;
         }
@@ -531,7 +531,7 @@
             position: absolute;
             inset: -8px;
             border-radius: 50%;
-            border: 1px dashed rgba(0, 229, 255, 0.3);
+            border: 1px dashed rgba(72,231,217,0.3);
             animation: lockRingSpin 12s linear infinite;
         }
 
@@ -540,8 +540,8 @@
         }
 
         @keyframes lockPulse {
-            0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(0, 229, 255, 0.35); }
-            50%      { transform: scale(1.05); box-shadow: 0 0 60px rgba(0, 229, 255, 0.6); }
+            0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(72,231,217,0.35); }
+            50%      { transform: scale(1.05); box-shadow: 0 0 60px rgba(72,231,217,0.6); }
         }
 
         .password-title {
@@ -569,7 +569,7 @@
         .password-subtitle strong {
             color: var(--accent2);
             font-weight: 700;
-            text-shadow: 0 0 15px rgba(0, 255, 157, 0.5);
+            text-shadow: 0 0 15px rgba(46,252,173,0.5);
         }
 
         .password-input-wrap {
@@ -580,8 +580,8 @@
         .password-input {
             width: 100%;
             padding: 16px 54px 16px 20px;
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.04), rgba(184, 69, 255, 0.02));
-            border: 2px solid rgba(0, 229, 255, 0.25);
+            background: linear-gradient(135deg, rgba(72,231,217,0.04), rgba(103,157,0,0.02));
+            border: 2px solid rgba(72,231,217,0.25);
             border-radius: 16px;
             color: var(--text);
             font-size: 17px;
@@ -595,9 +595,9 @@
         .password-input:focus {
             border-color: var(--accent);
             box-shadow:
-                0 0 0 4px rgba(0, 229, 255, 0.10),
-                0 0 30px rgba(0, 229, 255, 0.30);
-            background: rgba(5, 10, 15, 0.95);
+                0 0 0 4px rgba(72,231,217,0.10),
+                0 0 30px rgba(72,231,217,0.30);
+            background: rgba(0,13,10,0.95);
         }
 
         .password-input::placeholder {
@@ -624,13 +624,13 @@
 
         .password-toggle:hover {
             color: var(--accent);
-            background: rgba(0, 229, 255, 0.08);
+            background: rgba(72,231,217,0.08);
         }
 
         .password-btn {
             width: 100%;
             padding: 16px;
-            background: linear-gradient(135deg, #00e5ff, #b845ff, #ff2d92);
+            background: linear-gradient(135deg, #48e7d9, #679d00, #ff4547);
             background-size: 200% 200%;
             color: #fff;
             border: none;
@@ -645,9 +645,9 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
-            box-shadow: 0 4px 25px rgba(0, 229, 255, 0.4);
+            box-shadow: 0 4px 25px rgba(72,231,217,0.4);
             animation: btnGrad 4s ease infinite;
-            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            text-shadow: 0 1px 3px rgba(5,13,12,0.3);
             position: relative;
             overflow: hidden;
         }
@@ -677,8 +677,8 @@
         .password-btn:hover:not(:disabled) {
             transform: translateY(-2px) scale(1.01);
             box-shadow:
-                0 8px 40px rgba(0, 229, 255, 0.7),
-                0 0 60px rgba(184, 69, 255, 0.4);
+                0 8px 40px rgba(72,231,217,0.7),
+                0 0 60px rgba(103,157,0,0.4);
         }
 
         .password-btn:disabled {
@@ -691,10 +691,10 @@
             display: none;
             margin-top: 14px;
             padding: 12px 16px;
-            background: linear-gradient(135deg, rgba(255, 71, 87, 0.12), rgba(255, 45, 146, 0.08));
+            background: linear-gradient(135deg, rgba(255, 71, 87, 0.12), rgba(255,69,71,0.08));
             border: 1.5px solid rgba(255, 71, 87, 0.4);
             border-radius: 12px;
-            color: #ff6b7c;
+            color: #f87474;
             font-size: 13px;
             line-height: 1.6;
             text-align: left;
@@ -726,8 +726,8 @@
         .password-info {
             margin-top: 24px;
             padding: 14px 18px;
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.05), rgba(184, 69, 255, 0.03));
-            border: 1px solid rgba(0, 229, 255, 0.15);
+            background: linear-gradient(135deg, rgba(72,231,217,0.05), rgba(103,157,0,0.03));
+            border: 1px solid rgba(72,231,217,0.15);
             border-radius: 14px;
             font-size: 12px;
             color: var(--text3);
@@ -756,7 +756,7 @@
 
         .chat-title .chat-emoji {
             font-size: 30px;
-            filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.5));
+            filter: drop-shadow(0 0 10px rgba(72,231,217,0.5));
         }
 
         .chat-subtitle {
@@ -774,8 +774,8 @@
             align-items: center;
             gap: 6px;
             padding: 5px 14px;
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.08), rgba(184, 69, 255, 0.04));
-            border: 1px solid rgba(0, 229, 255, 0.25);
+            background: linear-gradient(135deg, rgba(72,231,217,0.08), rgba(103,157,0,0.04));
+            border: 1px solid rgba(72,231,217,0.25);
             border-radius: 30px;
             font-size: 11.5px;
             color: var(--accent);
@@ -786,13 +786,13 @@
         .sub-badge.readonly {
             color: var(--warning);
             border-color: rgba(255, 183, 0, 0.35);
-            background: linear-gradient(135deg, rgba(255, 183, 0, 0.10), rgba(255, 140, 0, 0.05));
+            background: linear-gradient(135deg, rgba(255, 183, 0, 0.10), rgba(246,146,44,0.05));
         }
 
         .sub-badge.koc {
             color: var(--gold);
             border-color: rgba(255, 209, 26, 0.35);
-            background: linear-gradient(135deg, rgba(255, 209, 26, 0.10), rgba(255, 140, 0, 0.05));
+            background: linear-gradient(135deg, rgba(255, 209, 26, 0.10), rgba(246,146,44,0.05));
             box-shadow: 0 0 15px rgba(255, 209, 26, 0.15);
         }
 
@@ -811,8 +811,8 @@
             align-items: center;
             gap: 6px;
             padding: 9px 18px;
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.06), rgba(184, 69, 255, 0.03));
-            border: 1.5px solid rgba(0, 229, 255, 0.25);
+            background: linear-gradient(135deg, rgba(72,231,217,0.06), rgba(103,157,0,0.03));
+            border: 1.5px solid rgba(72,231,217,0.25);
             border-radius: 30px;
             color: var(--accent);
             font-size: 12px;
@@ -824,10 +824,10 @@
         }
 
         .chat-action-btn:hover {
-            background: rgba(0, 229, 255, 0.15);
+            background: rgba(72,231,217,0.15);
             border-color: var(--accent);
             transform: translateY(-2px);
-            box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+            box-shadow: 0 0 20px rgba(72,231,217,0.4);
         }
 
         /* ============================================================ */
@@ -851,9 +851,9 @@
             border-radius: 10px;
         }
         .messages-container::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, rgba(0, 229, 255, 0.4), rgba(184, 69, 255, 0.4));
+            background: linear-gradient(180deg, rgba(72,231,217,0.4), rgba(103,157,0,0.4));
             border-radius: 10px;
-            border: 2px solid rgba(13, 26, 38, 0.6);
+            border: 2px solid rgba(6,29,26,0.6);
         }
         .messages-container::-webkit-scrollbar-thumb:hover {
             background: linear-gradient(180deg, var(--accent), var(--purple));
@@ -890,17 +890,17 @@
         }
 
         .message-row.left .message-avatar {
-            background: linear-gradient(135deg, rgba(255, 209, 26, 0.25), rgba(0, 255, 157, 0.15));
+            background: linear-gradient(135deg, rgba(255, 209, 26, 0.25), rgba(46,252,173,0.15));
             border-color: rgba(255, 209, 26, 0.55);
             color: var(--gold);
             box-shadow: 0 0 20px rgba(255, 209, 26, 0.30);
         }
 
         .message-row.right .message-avatar {
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.25), rgba(184, 69, 255, 0.15));
-            border-color: rgba(0, 229, 255, 0.55);
+            background: linear-gradient(135deg, rgba(72,231,217,0.25), rgba(103,157,0,0.15));
+            border-color: rgba(72,231,217,0.55);
             color: var(--accent);
-            box-shadow: 0 0 20px rgba(0, 229, 255, 0.30);
+            box-shadow: 0 0 20px rgba(72,231,217,0.30);
         }
 
         .message-bubble {
@@ -915,22 +915,22 @@
         }
 
         .message-row.left .message-bubble {
-            background: linear-gradient(135deg, rgba(255, 209, 26, 0.10), rgba(0, 255, 157, 0.06));
+            background: linear-gradient(135deg, rgba(255, 209, 26, 0.10), rgba(46,252,173,0.06));
             border-left: 3px solid var(--gold);
             border-radius: 18px 18px 18px 6px;
             box-shadow:
-                0 4px 20px rgba(0, 0, 0, 0.3),
+                0 4px 20px rgba(5,13,12,0.3),
                 0 0 25px rgba(255, 209, 26, 0.12),
                 inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
 
         .message-row.right .message-bubble {
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(0, 229, 255, 0.06));
+            background: linear-gradient(135deg, rgba(72,231,217,0.16), rgba(72,231,217,0.06));
             border-right: 3px solid var(--accent);
             border-radius: 18px 18px 6px 18px;
             box-shadow:
-                0 4px 20px rgba(0, 0, 0, 0.3),
-                0 0 25px rgba(0, 229, 255, 0.12),
+                0 4px 20px rgba(5,13,12,0.3),
+                0 0 25px rgba(72,231,217,0.12),
                 inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
 
@@ -939,11 +939,11 @@
         }
 
         .message-row.left .message-bubble:hover {
-            box-shadow: 0 6px 30px rgba(0, 0, 0, 0.4), 0 0 35px rgba(255, 209, 26, 0.20);
+            box-shadow: 0 6px 30px rgba(5,13,12,0.4), 0 0 35px rgba(255, 209, 26, 0.20);
         }
 
         .message-row.right .message-bubble:hover {
-            box-shadow: 0 6px 30px rgba(0, 0, 0, 0.4), 0 0 35px rgba(0, 229, 255, 0.20);
+            box-shadow: 0 6px 30px rgba(5,13,12,0.4), 0 0 35px rgba(72,231,217,0.20);
         }
 
         .message-sender {
@@ -965,7 +965,7 @@
             font-weight: 700;
             padding: 2px 9px;
             border-radius: 20px;
-            background: rgba(0, 0, 0, 0.35);
+            background: rgba(5,13,12,0.35);
             color: inherit;
             border: 1px solid currentColor;
             letter-spacing: 0.4px;
@@ -982,13 +982,13 @@
         }
 
         .message-text code {
-            background: linear-gradient(135deg, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.3));
+            background: linear-gradient(135deg, rgba(5,13,12,0.45), rgba(5,13,12,0.3));
             padding: 3px 9px;
             border-radius: 6px;
             font-family: var(--font-code);
             font-size: 13px;
             color: var(--accent2);
-            border: 1px solid rgba(0, 229, 255, 0.15);
+            border: 1px solid rgba(72,231,217,0.15);
             display: inline-block;
             margin: 1px 0;
         }
@@ -1009,8 +1009,8 @@
             align-items: center;
             gap: 8px;
             padding: 7px 16px;
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.10), rgba(184, 69, 255, 0.06));
-            border: 1.5px solid rgba(0, 229, 255, 0.25);
+            background: linear-gradient(135deg, rgba(72,231,217,0.10), rgba(103,157,0,0.06));
+            border: 1.5px solid rgba(72,231,217,0.25);
             border-radius: 20px;
             font-size: 12.5px;
             color: var(--accent);
@@ -1021,9 +1021,9 @@
         }
 
         .message-file:hover {
-            background: rgba(0, 229, 255, 0.20);
+            background: rgba(72,231,217,0.20);
             border-color: var(--accent);
-            box-shadow: 0 0 20px rgba(0, 229, 255, 0.35);
+            box-shadow: 0 0 20px rgba(72,231,217,0.35);
             transform: translateY(-1px);
         }
 
@@ -1041,16 +1041,16 @@
             max-width: 100%;
             max-height: 340px;
             border-radius: 14px;
-            border: 1px solid rgba(0, 229, 255, 0.2);
+            border: 1px solid rgba(72,231,217,0.2);
             display: block;
             cursor: pointer;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 4px 20px rgba(5,13,12,0.4);
         }
 
         .message-image:hover {
             transform: scale(1.02);
-            box-shadow: 0 10px 40px rgba(0, 229, 255, 0.35);
+            box-shadow: 0 10px 40px rgba(72,231,217,0.35);
             border-color: var(--accent);
         }
 
@@ -1075,7 +1075,7 @@
         .page-footer {
             margin-top: 32px;
             padding-top: 22px;
-            border-top: 1px solid rgba(0, 229, 255, 0.08);
+            border-top: 1px solid rgba(72,231,217,0.08);
             text-align: center;
             color: var(--text4);
             font-size: 12.5px;
@@ -1103,7 +1103,7 @@
 
         .page-footer a:hover {
             color: var(--purple);
-            text-shadow: 0 0 12px rgba(184, 69, 255, 0.5);
+            text-shadow: 0 0 12px rgba(103,157,0,0.5);
         }
 
         .page-footer .footer-warn {
@@ -1123,7 +1123,7 @@
             bottom: 30px;
             left: 50%;
             transform: translateX(-50%) translateY(100px);
-            background: linear-gradient(135deg, #00e5ff, #b845ff, #ff2d92);
+            background: linear-gradient(135deg, #48e7d9, #679d00, #ff4547);
             background-size: 200% 200%;
             color: #fff;
             padding: 14px 26px;
@@ -1132,14 +1132,14 @@
             font-size: 13.5px;
             z-index: 99999;
             box-shadow:
-                0 10px 40px rgba(0, 229, 255, 0.5),
-                0 0 60px rgba(184, 69, 255, 0.3);
+                0 10px 40px rgba(72,231,217,0.5),
+                0 0 60px rgba(103,157,0,0.3);
             animation: toastGrad 4s ease infinite;
             font-family: var(--font-body);
             opacity: 0;
             transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
             letter-spacing: 0.3px;
-            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            text-shadow: 0 1px 3px rgba(5,13,12,0.3);
             max-width: calc(100vw - 40px);
             text-align: center;
         }
@@ -1242,7 +1242,7 @@
             body::before, body::after, .particle { animation: none !important; }
         }
     </style>
-<style id="aethrion-visual-system-v3">:root{color-scheme:dark;--ae-line:rgba(133,169,224,.2);--ae-text:#f3f6ff;--ae-cyan:#6be7ff;--ae-violet:#b59aff;--ae-radius:22px}html{scroll-behavior:smooth;background:#070b16}body{background:radial-gradient(ellipse at 12% -10%,rgba(69,107,255,.2),transparent 38%),radial-gradient(ellipse at 90% 12%,rgba(33,220,238,.11),transparent 34%),linear-gradient(160deg,#070b16,#0b1020 55%,#090d19)!important;color:var(--ae-text)!important;-webkit-font-smoothing:antialiased}h1,h2,h3{letter-spacing:-.035em;text-wrap:balance}p,li{line-height:1.72}a,button{transition:all .2s ease}a:focus-visible,button:focus-visible{outline:2px solid var(--ae-cyan);outline-offset:3px}:where(.card,.panel,.glass-card,.feature-card,article,section .card){border-color:var(--ae-line)}::selection{background:rgba(107,231,255,.28);color:white}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}</style>
+<style id="aethrion-visual-system-v3">:root{color-scheme:dark;--ae-line:rgba(97,186,170,.2);--ae-text:#edfaf6;--ae-cyan:#6decde;--ae-violet:#57c791;--ae-radius:22px}html{scroll-behavior:smooth;background:#010f0b}body{background:radial-gradient(ellipse at 12% -10%,rgba(0,146,122,.2),transparent 38%),radial-gradient(ellipse at 90% 12%,rgba(79,221,207,.11),transparent 34%),linear-gradient(160deg,#010f0b,#011510 55%,#02110d)!important;color:var(--ae-text)!important;-webkit-font-smoothing:antialiased}h1,h2,h3{letter-spacing:-.035em;text-wrap:balance}p,li{line-height:1.72}a,button{transition:all .2s ease}a:focus-visible,button:focus-visible{outline:2px solid var(--ae-cyan);outline-offset:3px}:where(.card,.panel,.glass-card,.feature-card,article,section .card){border-color:var(--ae-line)}::selection{background:rgba(109,236,222,.28);color:white}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}</style>
 <link rel="stylesheet" href="./aethrion-experience.css?v=20261022-light">
 <link rel="stylesheet" href="./aethrion-theme.css?v=20261119-r3">
 <link rel="stylesheet" href="./aethrion-premium.css?v=20261121-p13">
@@ -1268,17 +1268,17 @@
                 <svg class="logo-svg" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <linearGradient id="v27G1" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#00e5ff"/>
-                            <stop offset="50%" stop-color="#b845ff"/>
-                            <stop offset="100%" stop-color="#ff2d92"/>
+                            <stop offset="0%" stop-color="#48e7d9"/>
+                            <stop offset="50%" stop-color="#679d00"/>
+                            <stop offset="100%" stop-color="#ff4547"/>
                         </linearGradient>
                         <linearGradient id="v27G2" x1="0%" y1="100%" x2="100%" y2="0%">
-                            <stop offset="0%" stop-color="#00ff9d"/>
-                            <stop offset="100%" stop-color="#00e5ff"/>
+                            <stop offset="0%" stop-color="#2efcad"/>
+                            <stop offset="100%" stop-color="#48e7d9"/>
                         </linearGradient>
                         <radialGradient id="v27Glow">
-                            <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.7"/>
-                            <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+                            <stop offset="0%" stop-color="#48e7d9" stop-opacity="0.7"/>
+                            <stop offset="100%" stop-color="#48e7d9" stop-opacity="0"/>
                         </radialGradient>
                     </defs>
                     <circle cx="30" cy="30" r="28" fill="url(#v27Glow)"/>
@@ -1287,10 +1287,10 @@
                     <circle cx="30" cy="30" r="20" fill="rgba(10,16,32,0.78)"/>
                     <path d="M 33 15 A 15 15 0 1 0 33 45 A 12 12 0 1 1 33 15 Z" fill="url(#v27G2)" opacity="0.95"/>
                     <polygon points="42,18 43.5,23 48.5,23 44.5,26 46,31 42,28 38,31 39.5,26 35.5,23 40.5,23" fill="#ffd11a" style="filter: drop-shadow(0 0 4px #ffd11a);"/>
-                    <circle cx="12" cy="30" r="1.8" fill="#00e5ff"/>
-                    <circle cx="48" cy="30" r="1.8" fill="#00e5ff"/>
-                    <circle cx="30" cy="12" r="1.8" fill="#00ff9d"/>
-                    <circle cx="30" cy="48" r="1.8" fill="#ff2d92"/>
+                    <circle cx="12" cy="30" r="1.8" fill="#48e7d9"/>
+                    <circle cx="48" cy="30" r="1.8" fill="#48e7d9"/>
+                    <circle cx="30" cy="12" r="1.8" fill="#2efcad"/>
+                    <circle cx="30" cy="48" r="1.8" fill="#ff4547"/>
                 </svg>
                 <div class="logo-text">AETHRION</div>
             </div>
@@ -1429,7 +1429,7 @@
         <!-- ============ FOOTER ============ -->
         <footer class="page-footer">
             <p>
-                © 2026 <strong style="background:linear-gradient(135deg,#00e5ff,#b845ff);-webkit-background-clip:text;background-clip:text;color:transparent;">AETHRION</strong> ·
+                © 2026 <strong style="background:linear-gradient(135deg,#48e7d9,#679d00);-webkit-background-clip:text;background-clip:text;color:transparent;">AETHRION</strong> ·
                 <a href="https://www.aethrion.dev/gizlilik.html" target="_blank" rel="noopener noreferrer">Gizlilik Politikası</a> ·
                 <a href="https://www.aethrion.dev/kullanici-sozlesmesi.html" target="_blank" rel="noopener noreferrer">Kullanıcı Sözleşmesi</a>
             </p>
@@ -2173,16 +2173,16 @@
 
     // ---------- Console Bilgilendirme ----------
     console.log('%c🔒 AETHRION — Paylaşılan Sohbet Görüntüleyici v3.0 (v7.10.0)',
-        'color:#00e5ff;font-weight:bold;font-size:14px;');
+        'color:#48e7d9;font-weight:bold;font-size:14px;');
     console.log('%c✅ Back4App uyumlu — index.html + Cloud Code v7.10.0 ile senkron',
-        'color:#00ff9d;font-size:12px;');
+        'color:#2efcad;font-size:12px;');
     console.log('%c📌 Kurallar:', 'color:#ffd11a;font-size:12px;font-weight:bold;');
-    console.log('%c   • Şifresiz sohbetler → DİREKT AÇILIR', 'color:#8aa8d4;font-size:11px;');
-    console.log('%c   • Şifreli (V27 Koç) → şifre ekranı çıkar', 'color:#8aa8d4;font-size:11px;');
-    console.log('%c   • SAĞDA = Link sahibi (sohbet sahibi)', 'color:#8aa8d4;font-size:11px;');
-    console.log('%c   • SOLDA = AI (V27 KOÇ / VİZYON AI)', 'color:#8aa8d4;font-size:11px;');
-    console.log('%c   • 3 yanlış deneme → 5 dakika bekleme', 'color:#8aa8d4;font-size:11px;');
-    console.log('%c   • Tüm içerik XSS korumalı', 'color:#8aa8d4;font-size:11px;');
+    console.log('%c   • Şifresiz sohbetler → DİREKT AÇILIR', 'color:#71b5a8;font-size:11px;');
+    console.log('%c   • Şifreli (V27 Koç) → şifre ekranı çıkar', 'color:#71b5a8;font-size:11px;');
+    console.log('%c   • SAĞDA = Link sahibi (sohbet sahibi)', 'color:#71b5a8;font-size:11px;');
+    console.log('%c   • SOLDA = AI (V27 KOÇ / VİZYON AI)', 'color:#71b5a8;font-size:11px;');
+    console.log('%c   • 3 yanlış deneme → 5 dakika bekleme', 'color:#71b5a8;font-size:11px;');
+    console.log('%c   • Tüm içerik XSS korumalı', 'color:#71b5a8;font-size:11px;');
     </script>
 
 <script defer src="./aethrion-identity.js?v=20261022-light"></script>

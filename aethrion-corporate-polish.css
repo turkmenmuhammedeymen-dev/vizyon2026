@@ -2,9 +2,9 @@
    Additive visual consistency, keyboard focus, responsive cards and reduced-motion support.
    Existing feature-specific styles and legacy selectors are intentionally preserved. */
 :root {
-  --aethrion-polish-border: rgba(148, 163, 184, .22);
+  --aethrion-polish-border: rgba(139,169,163,.22);
   --aethrion-polish-gold: #d9b45b;
-  --aethrion-polish-surface: rgba(16, 27, 44, .94);
+  --aethrion-polish-surface: rgba(5,32,27,.94);
 }
 :where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
   outline: 2px solid var(--aethrion-polish-gold) !important;
@@ -13,14 +13,14 @@
 #mainSite :is(.feature-card, .category-card, .model-card, .tool-card, .price-card, .pricing-card, .ecosystem-card, .tech-card) {
   border: 1px solid var(--aethrion-polish-border) !important;
   border-radius: 18px !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .18) !important;
+  box-shadow: 0 10px 30px rgba(5,13,12,.18) !important;
   transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease !important;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 #mainSite :is(.feature-card, .category-card, .model-card, .tool-card, .price-card, .pricing-card, .ecosystem-card, .tech-card):hover {
   border-color: rgba(217, 180, 91, .48) !important;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, .25) !important;
+  box-shadow: 0 16px 38px rgba(5,13,12,.25) !important;
   transform: translateY(-3px);
 }
 #mainSite :is(.section-title, .feature-title, .category-title) {
@@ -41,7 +41,7 @@
   box-shadow: 0 0 0 3px rgba(217, 180, 91, .13) !important;
 }
 .aethrion-sidebar {
-  box-shadow: 18px 0 54px rgba(0, 0, 0, .28);
+  box-shadow: 18px 0 54px rgba(5,13,12,.28);
   border-right: 1px solid rgba(217, 180, 91, .18);
 }
 .aethrion-sidebar-item {
@@ -96,14 +96,14 @@
   border: 1px solid rgba(217, 180, 91, .48) !important;
   border-left: 4px solid var(--aethrion-polish-gold, #d9b45b) !important;
   border-radius: 16px !important;
-  background: rgba(8, 15, 29, .985) !important;
-  color: #f8fafc !important;
+  background: rgba(0,20,15,.985) !important;
+  color: #f1fdfa !important;
   font-size: clamp(14px, 2.4vw, 16px) !important;
   line-height: 1.55 !important;
   font-weight: 550 !important;
   overflow-wrap: anywhere !important;
   word-break: normal !important;
-  box-shadow: 0 18px 55px rgba(0, 0, 0, .58), 0 0 0 1px rgba(255,255,255,.04) !important;
+  box-shadow: 0 18px 55px rgba(5,13,12,.58), 0 0 0 1px rgba(255,255,255,.04) !important;
   backdrop-filter: blur(18px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
   transform: translate3d(-50%, -150%, 0) !important;
@@ -121,8 +121,8 @@
 }
 #notification.notification.error,
 .notification.error {
-  border-left-color: #ff6678 !important;
-  border-color: rgba(255, 102, 120, .58) !important;
+  border-left-color: #f86f70 !important;
+  border-color: rgba(248,111,112,.58) !important;
 }
 #notification.notification.warning,
 .notification.warning {
@@ -131,8 +131,8 @@
 }
 #notification.notification.success,
 .notification.success {
-  border-left-color: #45d49a !important;
-  border-color: rgba(69, 212, 154, .5) !important;
+  border-left-color: #4ed2a5 !important;
+  border-color: rgba(78,210,165,.5) !important;
 }
 @media (max-width: 640px) {
   #notification.notification, .notification {
@@ -215,11 +215,11 @@
 
 /* AETHRION Enterprise Experience — 2026-10-24 */
 :root {
-  --ae-enterprise-ink: #0a1220;
-  --ae-enterprise-surface: rgba(17, 29, 47, .94);
-  --ae-enterprise-line: rgba(169, 187, 211, .2);
+  --ae-enterprise-ink: #011712;
+  --ae-enterprise-surface: rgba(6,34,29,.94);
+  --ae-enterprise-line: rgba(158,194,187,.2);
   --ae-enterprise-gold: #dfc37b;
-  --ae-enterprise-violet: #8b83ff;
+  --ae-enterprise-violet: #00b185;
 }
 html { scroll-behavior: smooth; }
 body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
@@ -236,7 +236,7 @@ body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; 
   color-scheme: dark;
   border-radius: 12px;
 }
-:where(input, select, textarea)::placeholder { color: #94a3b8; opacity: 1; }
+:where(input, select, textarea)::placeholder { color: #8ba9a3; opacity: 1; }
 :where(.modal, .modal-content, .panel, .dropdown-menu, .navbar-avatar-menu) {
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);

@@ -29,39 +29,39 @@
   function ensurePanel() {
     if (panel && panel.isConnected) return panel;
     panel = el('section', { id: 'aethrionWorkforcePanel', 'aria-hidden': 'true' });
-    panel.style.cssText = 'position:fixed;inset:0;z-index:2147483200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,7,18,.82);backdrop-filter:blur(14px);';
+    panel.style.cssText = 'position:fixed;inset:0;z-index:2147483200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,10,7,.82);backdrop-filter:blur(14px);';
     var shell = el('div', { className: 'aew-shell' });
-    shell.style.cssText = 'width:min(1080px,100%);height:min(850px,calc(100dvh - 32px));display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(112,190,255,.25);border-radius:22px;background:linear-gradient(150deg,#101b31,#080e1c);color:#edf5ff;box-shadow:0 30px 100px #000a;font:14px/1.5 Inter,system-ui,sans-serif;';
-    var header = el('header', { style: 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid #9bbce32b' });
+    shell.style.cssText = 'width:min(1080px,100%);height:min(850px,calc(100dvh - 32px));display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(86,205,189,.25);border-radius:22px;background:linear-gradient(150deg,#06211c,#00130e);color:#ebf7f4;box-shadow:0 30px 100px #050d0caa;font:14px/1.5 Inter,system-ui,sans-serif;';
+    var header = el('header', { style: 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid #88c7bc2b' });
     var brand = el('div');
-    brand.appendChild(el('div', { style: 'font-size:10px;letter-spacing:.2em;color:#75ddff;font-weight:900' }, 'AETHRION · MULTI-AGENT SYSTEM'));
+    brand.appendChild(el('div', { style: 'font-size:10px;letter-spacing:.2em;color:#70e4d7;font-weight:900' }, 'AETHRION · MULTI-AGENT SYSTEM'));
     brand.appendChild(el('h2', { style: 'margin:3px 0;font-size:22px' }, 'AI Workforce'));
-    brand.appendChild(el('p', { style: 'margin:0;color:#9fb1ca;font-size:12px' }, 'Uzman çalışan ağı · görev başına en fazla 3 paralel uzman'));
-    var close = el('button', { type: 'button', 'aria-label': 'Kapat', style: 'width:40px;height:40px;border:1px solid #9bbce344;border-radius:12px;background:#ffffff0b;color:#fff;font-size:22px;cursor:pointer' }, '×');
+    brand.appendChild(el('p', { style: 'margin:0;color:#94b8b1;font-size:12px' }, 'Uzman çalışan ağı · görev başına en fazla 3 paralel uzman'));
+    var close = el('button', { type: 'button', 'aria-label': 'Kapat', style: 'width:40px;height:40px;border:1px solid #88c7bc44;border-radius:12px;background:#ffffff0b;color:#fff;font-size:22px;cursor:pointer' }, '×');
     close.addEventListener('click', closePanel);
     header.append(brand, close);
     var body = el('div', { className: 'aew-body', style: 'display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.5fr);gap:14px;padding:14px;min-height:0;flex:1;overflow:hidden' });
     var left = el('div', { style: 'display:flex;flex-direction:column;min-height:0;gap:10px' });
-    var search = el('input', { type: 'search', placeholder: 'Uzman ara…', style: 'width:100%;padding:11px 12px;border:1px solid #9bbce344;border-radius:11px;background:#ffffff09;color:#fff;outline:none' });
-    var hint = el('p', { style: 'margin:0;color:#9fb1ca;font-size:11px' }, 'Otomatik seçim varsayılandır. İstersen en fazla 3 uzmanı kendin seçebilirsin.');
-    var list = el('div', { style: 'overflow:auto;min-height:0;border:1px solid #9bbce322;border-radius:12px;padding:8px' });
+    var search = el('input', { type: 'search', placeholder: 'Uzman ara…', style: 'width:100%;padding:11px 12px;border:1px solid #88c7bc44;border-radius:11px;background:#ffffff09;color:#fff;outline:none' });
+    var hint = el('p', { style: 'margin:0;color:#94b8b1;font-size:11px' }, 'Otomatik seçim varsayılandır. İstersen en fazla 3 uzmanı kendin seçebilirsin.');
+    var list = el('div', { style: 'overflow:auto;min-height:0;border:1px solid #88c7bc22;border-radius:12px;padding:8px' });
     var right = el('div', { style: 'display:flex;flex-direction:column;gap:10px;min-height:0' });
-    var task = el('textarea', { placeholder: 'Yapılmasını istediğin görevi ayrıntılı yaz…', style: 'width:100%;min-height:130px;max-height:220px;resize:vertical;padding:13px;border:1px solid #9bbce344;border-radius:12px;background:#ffffff09;color:#fff;font:inherit;outline:none' });
-    var fileInput = el('input', { type: 'file', 'aria-label': 'Analiz edilecek dosya', style: 'width:100%;padding:10px;border:1px dashed #9bbce344;border-radius:10px;background:#ffffff05;color:#cbd8eb;font-size:11px' });
+    var task = el('textarea', { placeholder: 'Yapılmasını istediğin görevi ayrıntılı yaz…', style: 'width:100%;min-height:130px;max-height:220px;resize:vertical;padding:13px;border:1px solid #88c7bc44;border-radius:12px;background:#ffffff09;color:#fff;font:inherit;outline:none' });
+    var fileInput = el('input', { type: 'file', 'aria-label': 'Analiz edilecek dosya', style: 'width:100%;padding:10px;border:1px dashed #88c7bc44;border-radius:10px;background:#ffffff05;color:#c3ded8;font-size:11px' });
     fileInput.setAttribute('accept', '.pdf,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.xml,.yaml,.yml,.log,.sql,.sh,image/*,audio/*,video/*');
     fileInput.addEventListener('change', function () {
       selectedFile = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
       if (selectedFile && selectedFile.size > 8 * 1024 * 1024) { selectedFile = null; fileInput.value = ''; notify('Dosya en fazla 8 MB olabilir.'); }
     });
     var controls = el('div', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap' });
-    var auto = el('button', { type: 'button', style: 'padding:9px 12px;border:1px solid #75ddff66;border-radius:10px;background:#75ddff18;color:#c7f4ff;cursor:pointer;font-weight:700' }, 'Otomatik uzman seçimi');
+    var auto = el('button', { type: 'button', style: 'padding:9px 12px;border:1px solid #70e4d766;border-radius:10px;background:#70e4d718;color:#caf5ef;cursor:pointer;font-weight:700' }, 'Otomatik uzman seçimi');
     auto.addEventListener('click', function () { selected = []; renderWorkers(search.value); });
-    var run = el('button', { type: 'button', style: 'padding:10px 16px;border:0;border-radius:10px;background:linear-gradient(135deg,#9af3ff,#a6b3ff);color:#07101f;cursor:pointer;font-weight:900' }, 'Görevi çalıştır');
+    var run = el('button', { type: 'button', style: 'padding:10px 16px;border:0;border-radius:10px;background:linear-gradient(135deg,#c1ece6,#66d0b0);color:#001411;cursor:pointer;font-weight:900' }, 'Görevi çalıştır');
     run.addEventListener('click', function () { runTask(task, run, results, status); });
     controls.append(auto, run);
-    var status = el('div', { className: 'aew-status', style: 'padding:9px 11px;border:1px solid #9bbce322;border-radius:10px;color:#aebdd4;font-size:11px' }, 'Uzman kataloğu yükleniyor…');
-    var results = el('div', { style: 'flex:1;min-height:0;overflow:auto;border:1px solid #9bbce322;border-radius:12px;padding:12px' });
-    results.appendChild(el('p', { style: 'margin:0;color:#9fb1ca' }, 'Görev çıktıları burada gösterilecek.'));
+    var status = el('div', { className: 'aew-status', style: 'padding:9px 11px;border:1px solid #88c7bc22;border-radius:10px;color:#a3c4bd;font-size:11px' }, 'Uzman kataloğu yükleniyor…');
+    var results = el('div', { style: 'flex:1;min-height:0;overflow:auto;border:1px solid #88c7bc22;border-radius:12px;padding:12px' });
+    results.appendChild(el('p', { style: 'margin:0;color:#94b8b1' }, 'Görev çıktıları burada gösterilecek.'));
     right.append(task, fileInput, controls, status, results);
     left.append(search, hint, list);
     body.append(left, right);
@@ -86,7 +86,7 @@
     catalog.filter(function (worker) {
       return (worker.name + ' ' + worker.department + ' ' + worker.mission).toLocaleLowerCase('tr-TR').indexOf(q) >= 0;
     }).forEach(function (worker) {
-      var label = el('label', { style: 'display:flex;gap:9px;align-items:flex-start;padding:9px;border-radius:9px;border-bottom:1px solid #9bbce318;cursor:pointer' });
+      var label = el('label', { style: 'display:flex;gap:9px;align-items:flex-start;padding:9px;border-radius:9px;border-bottom:1px solid #88c7bc18;cursor:pointer' });
       var checkbox = el('input', { type: 'checkbox' });
       checkbox.checked = selected.indexOf(worker.id) >= 0;
       checkbox.addEventListener('change', function () {
@@ -96,13 +96,13 @@
         } else selected = selected.filter(function (id) { return id !== worker.id; });
       });
       var text = el('span');
-      text.appendChild(el('strong', { style: 'display:block;color:#e9f4ff;font-size:12px' }, worker.name));
-      text.appendChild(el('small', { style: 'display:block;color:#8ea4c0;font-size:10px' }, worker.department + ' · ' + worker.mission));
-      text.appendChild(el('small', { style: 'display:block;color:#75ddff;font-size:9px;margin-top:3px' }, 'Araçlar: ' + ((worker.allowedTools || []).map(function (tool) { return tool === 'web_search' ? 'Salt-okunur web araştırması' : tool === 'file_analysis' ? 'Kullanıcı dosyası analizi' : 'Araç yok'; }).join(' · ') || 'Araç yok')));
+      text.appendChild(el('strong', { style: 'display:block;color:#e6f7f4;font-size:12px' }, worker.name));
+      text.appendChild(el('small', { style: 'display:block;color:#81aca4;font-size:10px' }, worker.department + ' · ' + worker.mission));
+      text.appendChild(el('small', { style: 'display:block;color:#70e4d7;font-size:9px;margin-top:3px' }, 'Araçlar: ' + ((worker.allowedTools || []).map(function (tool) { return tool === 'web_search' ? 'Salt-okunur web araştırması' : tool === 'file_analysis' ? 'Kullanıcı dosyası analizi' : 'Araç yok'; }).join(' · ') || 'Araç yok')));
       label.append(checkbox, text);
       list.appendChild(label);
     });
-    if (!list.childNodes.length) list.appendChild(el('p', { style: 'color:#9fb1ca;font-size:12px' }, 'Eşleşen uzman bulunamadı.'));
+    if (!list.childNodes.length) list.appendChild(el('p', { style: 'color:#94b8b1;font-size:12px' }, 'Eşleşen uzman bulunamadı.'));
   }
   async function loadCatalog() {
     if (catalog.length) return;
@@ -152,10 +152,10 @@
         throw new Error('Uzman sonuç sözleşmesi geçersiz; sonuçlar güvenli biçimde gösterilmedi.');
       }
       response.workers.forEach(function (worker) {
-        var card = el('article', { style: 'padding:12px;margin-bottom:10px;border:1px solid #9bbce32b;border-radius:12px;background:#ffffff06' });
-        card.appendChild(el('div', { style: 'font-weight:900;color:#80e6ff;font-size:12px;margin-bottom:6px' }, worker.workerName + (worker.success ? ' · Tamamlandı' : ' · Yanıt alınamadı')));
-        card.appendChild(el('p', { style: 'margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dce8f7;font-size:12px;line-height:1.65' }, worker.success ? worker.reply : (worker.error || 'Uzman başarısız oldu.')));
-        if (Array.isArray(worker.usedTools) && worker.usedTools.length) card.appendChild(el('small', { style: 'display:block;color:#75ddff;margin-top:7px;font-size:10px' }, 'Kullanılan araçlar: ' + worker.usedTools.join(', ')));
+        var card = el('article', { style: 'padding:12px;margin-bottom:10px;border:1px solid #88c7bc2b;border-radius:12px;background:#ffffff06' });
+        card.appendChild(el('div', { style: 'font-weight:900;color:#80ebdf;font-size:12px;margin-bottom:6px' }, worker.workerName + (worker.success ? ' · Tamamlandı' : ' · Yanıt alınamadı')));
+        card.appendChild(el('p', { style: 'margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#d6ece8;font-size:12px;line-height:1.65' }, worker.success ? worker.reply : (worker.error || 'Uzman başarısız oldu.')));
+        if (Array.isArray(worker.usedTools) && worker.usedTools.length) card.appendChild(el('small', { style: 'display:block;color:#70e4d7;margin-top:7px;font-size:10px' }, 'Kullanılan araçlar: ' + worker.usedTools.join(', ')));
         results.appendChild(card);
       });
       var usedTools = [];

@@ -16,7 +16,7 @@
     host.replaceChildren();
     var line = document.createElement('div');
     line.textContent = text;
-    line.style.cssText = 'padding:22px;text-align:center;color:' + (isError ? '#fca5a5' : 'var(--text3, #9ca3af)');
+    line.style.cssText = 'padding:22px;text-align:center;color:' + (isError ? '#fca5a2' : 'var(--text3, #97a7a3)');
     host.appendChild(line);
     host.setAttribute('aria-live', 'polite');
   }
@@ -73,7 +73,7 @@
       if (row.email) {
         var email = document.createElement('small');
         email.textContent = row.email;
-        email.style.cssText = 'overflow-wrap:anywhere;color:var(--text3, #9ca3af)';
+        email.style.cssText = 'overflow-wrap:anywhere;color:var(--text3, #97a7a3)';
         identity.appendChild(email);
       }
       var count = document.createElement('strong');

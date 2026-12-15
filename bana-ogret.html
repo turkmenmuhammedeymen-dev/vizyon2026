@@ -18,22 +18,22 @@
 /* Aurora Tema · Back4App Uyumlu · 3 Dil                        */
 /* ============================================================ */
 :root{
-    --bg:#03050a; --bg2:#060a14; --bg3:#0a1020;
-    --surface:#0a1020; --surface2:#0e1630;
-    --border:#1a2a4a; --border2:#24365e;
-    --accent:#00e5ff; --accent2:#00ff9d; --accent3:#ff5e1a;
-    --accent4:#ff2d92; --gold:#ffd11a; --purple:#b845ff; --pink:#ff2d92;
-    --danger:#ff4757; --warning:#ffb700; --success:#00ff9d;
-    --text:#ffffff; --text2:#d4e5ff; --text3:#8aa8d4; --text4:#5a7aa8;
+    --bg:#000706; --bg2:#010d0a; --bg3:#011510;
+    --surface:#011510; --surface2:#041d17;
+    --border:#11312b; --border2:#1c3f37;
+    --accent:#48e7d9; --accent2:#2efcad; --accent3:#ff5e1a;
+    --accent4:#ff4547; --gold:#ffd11a; --purple:#679d00; --pink:#ff4547;
+    --danger:#ff4757; --warning:#ffb700; --success:#2efcad;
+    --text:#ffffff; --text2:#c8ede5; --text3:#71b5a8; --text4:#39887b;
     --font-display:'Syne',sans-serif;
     --font-code:'Fira Code',monospace;
     --font-body:'Inter',sans-serif;
 }
 [data-theme="light"]{
-    --bg:#f0f4fb; --bg2:#e6ecf7; --bg3:#dde5f4;
-    --surface:#ffffff; --surface2:#f7fafc;
-    --border:#cbd8ec; --border2:#b0c2dc;
-    --text:#0a1020; --text2:#1e2a44; --text3:#4a5d80; --text4:#6b7ea3;
+    --bg:#ebf7f4; --bg2:#e1f0ec; --bg3:#d6eae5;
+    --surface:#ffffff; --surface2:#f0fdf9;
+    --border:#c2ded8; --border2:#a4cac2;
+    --text:#011510; --text2:#11312a; --text3:#31685d; --text4:#548a7e;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth;overflow-x:hidden}
@@ -45,16 +45,16 @@ body{
 body::before{
     content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
     background:
-        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(0,229,255,0.12) 0%, transparent 55%),
-        radial-gradient(ellipse 70% 50% at 80% 10%, rgba(184,69,255,0.10) 0%, transparent 55%),
-        radial-gradient(ellipse 90% 60% at 50% 100%, rgba(255,45,146,0.08) 0%, transparent 60%);
+        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(72,231,217,0.12) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 50% at 80% 10%, rgba(103,157,0,0.10) 0%, transparent 55%),
+        radial-gradient(ellipse 90% 60% at 50% 100%, rgba(255,69,71,0.08) 0%, transparent 60%);
     animation:auroraShift 24s ease-in-out infinite alternate;
 }
 body::after{
     content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
     background-image:
-        linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+        linear-gradient(rgba(72,231,217,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(72,231,217,0.025) 1px, transparent 1px);
     background-size:60px 60px;
     mask-image:radial-gradient(ellipse 90% 80% at 50% 40%, black 30%, transparent 85%);
     -webkit-mask-image:radial-gradient(ellipse 90% 80% at 50% 40%, black 30%, transparent 85%);
@@ -71,11 +71,11 @@ nav{
     position:fixed;top:0;left:0;right:0;
     display:flex;align-items:center;justify-content:space-between;
     padding:0 48px;height:84px;
-    background:rgba(3,5,10,0.75);
+    background:rgba(0,7,6,0.75);
     backdrop-filter:blur(28px) saturate(160%);
     -webkit-backdrop-filter:blur(28px) saturate(160%);
-    border-bottom:1px solid rgba(0,229,255,0.15);
-    z-index:100;box-shadow:0 4px 30px rgba(0,0,0,0.4);
+    border-bottom:1px solid rgba(72,231,217,0.15);
+    z-index:100;box-shadow:0 4px 30px rgba(5,13,12,0.4);
 }
 nav::after{
     content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;
@@ -83,12 +83,12 @@ nav::after{
     opacity:0.6;animation:navGlow 4s ease-in-out infinite alternate;
 }
 @keyframes navGlow{0%{opacity:0.4}100%{opacity:0.9}}
-[data-theme="light"] nav{background:rgba(255,255,255,0.85);border-bottom-color:rgba(0,0,0,0.08)}
+[data-theme="light"] nav{background:rgba(255,255,255,0.85);border-bottom-color:rgba(5,13,12,0.08)}
 .nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
-.nav-logo svg{filter:drop-shadow(0 0 12px rgba(0,229,255,0.6))}
+.nav-logo svg{filter:drop-shadow(0 0 12px rgba(72,231,217,0.6))}
 .nav-logo-text{
     font-family:var(--font-display);font-size:24px;font-weight:800;
-    background:linear-gradient(45deg,#00e5ff,#00ff9d,#b845ff,#ff2d92,#ffd11a,#00e5ff);
+    background:linear-gradient(45deg,#48e7d9,#2efcad,#679d00,#ff4547,#ffd11a,#48e7d9);
     background-size:400% 400%;-webkit-background-clip:text;background-clip:text;color:transparent;
     animation:gradientMove 6s ease infinite;letter-spacing:1px;
 }
@@ -113,30 +113,30 @@ nav::after{
     display:inline-flex;align-items:center;gap:6px;
 }
 .btn-nav-outline{background:transparent;border:1.5px solid var(--accent);color:var(--accent)}
-.btn-nav-outline:hover{background:rgba(0,229,255,0.12);box-shadow:0 0 20px rgba(0,229,255,0.4);transform:translateY(-1px)}
+.btn-nav-outline:hover{background:rgba(72,231,217,0.12);box-shadow:0 0 20px rgba(72,231,217,0.4);transform:translateY(-1px)}
 .btn-nav-primary{
-    background:linear-gradient(135deg,#00e5ff,#b845ff,#ff2d92);
+    background:linear-gradient(135deg,#48e7d9,#679d00,#ff4547);
     background-size:200% 200%;color:#fff;
-    box-shadow:0 0 25px rgba(0,229,255,0.4);
+    box-shadow:0 0 25px rgba(72,231,217,0.4);
     animation:btnGradientShift 4s ease infinite;
 }
 @keyframes btnGradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-.btn-nav-primary:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 40px rgba(0,229,255,0.7)}
+.btn-nav-primary:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 40px rgba(72,231,217,0.7)}
 .nav-theme-btn{
     width:40px;height:40px;border-radius:50%;background:none;
     border:1px solid var(--border);color:var(--text);font-size:16px;cursor:pointer;
     display:flex;align-items:center;justify-content:center;transition:all 0.15s;
 }
-.nav-theme-btn:hover{border-color:var(--accent);box-shadow:0 0 20px rgba(0,229,255,0.4);transform:rotate(20deg)}
+.nav-theme-btn:hover{border-color:var(--accent);box-shadow:0 0 20px rgba(72,231,217,0.4);transform:rotate(20deg)}
 .nav-toggle{display:none;background:none;border:none;color:var(--text);font-size:24px;cursor:pointer;padding:8px}
 
 /* ============ HERO ============ */
 .guide-hero{padding:160px 24px 30px;position:relative;z-index:10;text-align:center}
 .guide-hero-badge{
     display:inline-flex;align-items:center;gap:8px;padding:8px 18px;
-    border:1px solid rgba(0,229,255,0.35);border-radius:40px;
+    border:1px solid rgba(72,231,217,0.35);border-radius:40px;
     font-size:12px;color:var(--accent);font-weight:600;letter-spacing:0.5px;
-    background:rgba(0,229,255,0.05);margin-bottom:24px;backdrop-filter:blur(12px);
+    background:rgba(72,231,217,0.05);margin-bottom:24px;backdrop-filter:blur(12px);
 }
 .guide-hero h1{
     font-family:var(--font-display);font-size:clamp(36px,5vw,56px);
@@ -163,10 +163,10 @@ nav::after{
     font-size:13px;font-family:var(--font-body);
     display:inline-flex;align-items:center;gap:8px;
 }
-.lang-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,229,255,0.06)}
+.lang-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(72,231,217,0.06)}
 .lang-btn.active{
-    border-color:var(--accent);background:linear-gradient(135deg,rgba(0,229,255,0.15),rgba(184,69,255,0.1));
-    color:var(--accent);box-shadow:0 0 20px rgba(0,229,255,0.3);
+    border-color:var(--accent);background:linear-gradient(135deg,rgba(72,231,217,0.15),rgba(103,157,0,0.1));
+    color:var(--accent);box-shadow:0 0 20px rgba(72,231,217,0.3);
 }
 
 /* ============ İÇERİK ============ */
@@ -179,10 +179,10 @@ nav::after{
 @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 
 .guide-card{
-    background:linear-gradient(135deg,rgba(10,16,32,0.92),rgba(6,10,20,0.95));
+    background:linear-gradient(135deg,rgba(1,21,16,0.92),rgba(1,13,10,0.95));
     border:1px solid var(--border2);border-radius:22px;
     padding:40px 38px;backdrop-filter:blur(8px);
-    box-shadow:0 4px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
+    box-shadow:0 4px 20px rgba(5,13,12,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
     position:relative;overflow:hidden;
 }
 [data-theme="light"] .guide-card{background:rgba(255,255,255,0.92)}
@@ -202,8 +202,8 @@ nav::after{
 .guide-content h2 .num{
     display:inline-flex;align-items:center;justify-content:center;
     width:34px;height:34px;border-radius:10px;
-    background:linear-gradient(135deg,rgba(0,229,255,0.18),rgba(184,69,255,0.12));
-    border:1px solid rgba(0,229,255,0.35);
+    background:linear-gradient(135deg,rgba(72,231,217,0.18),rgba(103,157,0,0.12));
+    border:1px solid rgba(72,231,217,0.35);
     color:var(--accent);font-size:13px;font-weight:800;font-family:var(--font-code);
     flex-shrink:0;
 }
@@ -222,20 +222,20 @@ nav::after{
 .guide-content li::marker{color:var(--accent)}
 .guide-content strong{color:var(--text);font-weight:600}
 .guide-content em{color:var(--accent2);font-style:normal;font-weight:500}
-.guide-content a.inline{color:var(--accent);text-decoration:underline;text-decoration-color:rgba(0,229,255,0.4);text-underline-offset:3px}
+.guide-content a.inline{color:var(--accent);text-decoration:underline;text-decoration-color:rgba(72,231,217,0.4);text-underline-offset:3px}
 .guide-content a.inline:hover{text-decoration-color:var(--accent)}
 .guide-content code{
-    background:rgba(0,229,255,0.1);color:var(--accent2);
+    background:rgba(72,231,217,0.1);color:var(--accent2);
     padding:2px 7px;border-radius:6px;
     font-family:var(--font-code);font-size:12.5px;
-    border:1px solid rgba(0,229,255,0.2);
+    border:1px solid rgba(72,231,217,0.2);
 }
 
 /* ============ KUTULAR ============ */
 .info-box{
     padding:16px 20px;border-radius:14px;margin:20px 0;
     border-left:4px solid var(--accent);
-    background:linear-gradient(135deg,rgba(0,229,255,0.06),rgba(184,69,255,0.03));
+    background:linear-gradient(135deg,rgba(72,231,217,0.06),rgba(103,157,0,0.03));
     font-size:13.5px;color:var(--text2);line-height:1.75;
 }
 .info-box.warning{
@@ -245,17 +245,17 @@ nav::after{
 }
 .info-box.danger{
     border-left-color:var(--danger);
-    background:linear-gradient(135deg,rgba(255,71,87,0.08),rgba(255,45,146,0.04));
-    color:#ffb0b0;
+    background:linear-gradient(135deg,rgba(255,71,87,0.08),rgba(255,69,71,0.04));
+    color:#ffb0ad;
 }
 .info-box.success{
     border-left-color:var(--success);
-    background:linear-gradient(135deg,rgba(0,255,157,0.08),rgba(0,229,255,0.04));
-    color:#a8ffd4;
+    background:linear-gradient(135deg,rgba(46,252,173,0.08),rgba(72,231,217,0.04));
+    color:#cef3e2;
 }
 .info-box.premium{
     border-left-color:var(--gold);
-    background:linear-gradient(135deg,rgba(255,209,26,0.08),rgba(255,140,0,0.04));
+    background:linear-gradient(135deg,rgba(255,209,26,0.08),rgba(246,146,44,0.04));
     color:#ffd58a;
 }
 .info-box-title{
@@ -270,14 +270,14 @@ nav::after{
 }
 .feature-item{
     padding:14px 16px;border-radius:12px;
-    background:linear-gradient(135deg,rgba(0,229,255,0.05),rgba(184,69,255,0.03));
+    background:linear-gradient(135deg,rgba(72,231,217,0.05),rgba(103,157,0,0.03));
     border:1px solid var(--border2);
     font-size:13px;color:var(--text2);line-height:1.55;
     transition:all 0.2s ease;
 }
 .feature-item:hover{
     border-color:var(--accent);
-    box-shadow:0 0 20px rgba(0,229,255,0.15);
+    box-shadow:0 0 20px rgba(72,231,217,0.15);
     transform:translateY(-2px);
 }
 .feature-item strong{
@@ -288,12 +288,12 @@ nav::after{
 /* ============ TABLO ============ */
 .guide-table{
     width:100%;border-collapse:collapse;margin:16px 0;
-    background:rgba(0,0,0,0.2);border-radius:12px;overflow:hidden;
+    background:rgba(5,13,12,0.2);border-radius:12px;overflow:hidden;
     font-size:13px;
 }
 .guide-table th{
     text-align:left;padding:12px 16px;
-    background:linear-gradient(135deg,rgba(0,229,255,0.08),rgba(184,69,255,0.05));
+    background:linear-gradient(135deg,rgba(72,231,217,0.08),rgba(103,157,0,0.05));
     color:var(--accent);font-family:var(--font-display);
     font-size:12px;letter-spacing:1px;text-transform:uppercase;
     border-bottom:1px solid var(--border2);
@@ -303,26 +303,26 @@ nav::after{
     border-bottom:1px solid rgba(255,255,255,0.04);
 }
 .guide-table tr:last-child td{border-bottom:none}
-.guide-table tr:hover td{background:rgba(0,229,255,0.03)}
+.guide-table tr:hover td{background:rgba(72,231,217,0.03)}
 .guide-table code{
-    background:rgba(0,229,255,0.1);color:var(--accent2);
+    background:rgba(72,231,217,0.1);color:var(--accent2);
     padding:2px 7px;border-radius:6px;
     font-family:var(--font-code);font-size:11.5px;
-    border:1px solid rgba(0,229,255,0.2);
+    border:1px solid rgba(72,231,217,0.2);
 }
 
 /* ============ BADGE ============ */
 .badge{
     display:inline-block;font-size:11px;font-weight:700;
     letter-spacing:0.5px;padding:4px 12px;border-radius:20px;
-    background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.3);
+    background:rgba(72,231,217,0.1);border:1px solid rgba(72,231,217,0.3);
     color:var(--accent);margin-right:6px;margin-bottom:6px;
 }
 .badge.new{
     background:linear-gradient(135deg,var(--accent),var(--purple),var(--pink));
     background-size:200% 200%;color:#fff;
     animation:btnGradientShift 3s ease infinite;
-    box-shadow:0 0 15px rgba(0,229,255,0.5);
+    box-shadow:0 0 15px rgba(72,231,217,0.5);
     border:none;
 }
 
@@ -335,14 +335,14 @@ nav::after{
     transition:all 0.2s ease;
 }
 .back-link:hover{
-    background:var(--accent);color:#03050a;
-    box-shadow:0 0 30px rgba(0,229,255,0.6);
+    background:var(--accent);color:#000706;
+    box-shadow:0 0 30px rgba(72,231,217,0.6);
     transform:translateY(-2px);
 }
 
 /* ============ FOOTER ============ */
 footer{
-    border-top:1px solid rgba(0,229,255,0.15);
+    border-top:1px solid rgba(72,231,217,0.15);
     padding:50px 24px 30px;
     background:linear-gradient(180deg,var(--bg2),var(--bg));
     position:relative;z-index:10;
@@ -378,7 +378,7 @@ footer::before{
 @media (max-width:768px){
     .nav-menu{
         display:none;position:fixed;top:72px;left:0;right:0;
-        background:rgba(3,5,10,0.98);backdrop-filter:blur(20px);
+        background:rgba(0,7,6,0.98);backdrop-filter:blur(20px);
         flex-direction:column;padding:24px;gap:20px;
         border-bottom:1px solid var(--border);
     }
@@ -415,7 +415,7 @@ footer::before{
 .guide-content[dir="rtl"]{text-align:right}
 .guide-content[dir="rtl"] ul,.guide-content[dir="rtl"] ol{margin:14px 24px 18px 0}
 </style>
-<style id="aethrion-visual-system-v3">:root{color-scheme:dark;--ae-line:rgba(133,169,224,.2);--ae-text:#f3f6ff;--ae-cyan:#6be7ff;--ae-violet:#b59aff;--ae-radius:22px}html{scroll-behavior:smooth;background:#070b16}body{background:radial-gradient(ellipse at 12% -10%,rgba(69,107,255,.2),transparent 38%),radial-gradient(ellipse at 90% 12%,rgba(33,220,238,.11),transparent 34%),linear-gradient(160deg,#070b16,#0b1020 55%,#090d19)!important;color:var(--ae-text)!important;-webkit-font-smoothing:antialiased}h1,h2,h3{letter-spacing:-.035em;text-wrap:balance}p,li{line-height:1.72}a,button{transition:all .2s ease}a:focus-visible,button:focus-visible{outline:2px solid var(--ae-cyan);outline-offset:3px}:where(.card,.panel,.glass-card,.feature-card,article,section .card){border-color:var(--ae-line)}::selection{background:rgba(107,231,255,.28);color:white}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}</style>
+<style id="aethrion-visual-system-v3">:root{color-scheme:dark;--ae-line:rgba(97,186,170,.2);--ae-text:#edfaf6;--ae-cyan:#6decde;--ae-violet:#57c791;--ae-radius:22px}html{scroll-behavior:smooth;background:#010f0b}body{background:radial-gradient(ellipse at 12% -10%,rgba(0,146,122,.2),transparent 38%),radial-gradient(ellipse at 90% 12%,rgba(79,221,207,.11),transparent 34%),linear-gradient(160deg,#010f0b,#011510 55%,#02110d)!important;color:var(--ae-text)!important;-webkit-font-smoothing:antialiased}h1,h2,h3{letter-spacing:-.035em;text-wrap:balance}p,li{line-height:1.72}a,button{transition:all .2s ease}a:focus-visible,button:focus-visible{outline:2px solid var(--ae-cyan);outline-offset:3px}:where(.card,.panel,.glass-card,.feature-card,article,section .card){border-color:var(--ae-line)}::selection{background:rgba(109,236,222,.28);color:white}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}</style>
 <link rel="stylesheet" href="./aethrion-experience.css?v=20261022-light">
 <link rel="stylesheet" href="./aethrion-corporate-polish.css?v=20261024-3">
 <link rel="stylesheet" href="./aethrion-pages-v9.css?v=20261109-pg1">
@@ -434,17 +434,17 @@ footer::before{
         <svg width="52" height="52" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#00e5ff"/>
-                    <stop offset="50%" stop-color="#b845ff"/>
-                    <stop offset="100%" stop-color="#ff2d92"/>
+                    <stop offset="0%" stop-color="#48e7d9"/>
+                    <stop offset="50%" stop-color="#679d00"/>
+                    <stop offset="100%" stop-color="#ff4547"/>
                 </linearGradient>
                 <linearGradient id="lg2" x1="0%" y1="100%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#00ff9d"/>
-                    <stop offset="100%" stop-color="#00e5ff"/>
+                    <stop offset="0%" stop-color="#2efcad"/>
+                    <stop offset="100%" stop-color="#48e7d9"/>
                 </linearGradient>
                 <radialGradient id="lgg">
-                    <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.7"/>
-                    <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+                    <stop offset="0%" stop-color="#48e7d9" stop-opacity="0.7"/>
+                    <stop offset="100%" stop-color="#48e7d9" stop-opacity="0"/>
                 </radialGradient>
             </defs>
             <circle cx="30" cy="30" r="28" fill="url(#lgg)"/>
@@ -453,10 +453,10 @@ footer::before{
             <circle cx="30" cy="30" r="20" fill="rgba(10,16,32,0.78)"/>
             <path d="M 33 15 A 15 15 0 1 0 33 45 A 12 12 0 1 1 33 15 Z" fill="url(#lg2)"/>
             <polygon points="42,18 43.5,23 48.5,23 44.5,26 46,31 42,28 38,31 39.5,26 35.5,23 40.5,23" fill="#ffd11a"/>
-            <circle cx="12" cy="30" r="1.8" fill="#00e5ff"/>
-            <circle cx="48" cy="30" r="1.8" fill="#00e5ff"/>
-            <circle cx="30" cy="12" r="1.8" fill="#00ff9d"/>
-            <circle cx="30" cy="48" r="1.8" fill="#ff2d92"/>
+            <circle cx="12" cy="30" r="1.8" fill="#48e7d9"/>
+            <circle cx="48" cy="30" r="1.8" fill="#48e7d9"/>
+            <circle cx="30" cy="12" r="1.8" fill="#2efcad"/>
+            <circle cx="30" cy="48" r="1.8" fill="#ff4547"/>
         </svg>
         <span class="nav-logo-text">AETHRION</span>
     </a>
@@ -491,12 +491,12 @@ footer::before{
 
 <!-- ============ AETHRION RESMÎ TANITIM VİDEOSU ============ -->
 <section class="guide-container" id="video-rehberi" aria-label="AETHRION resmî tanıtım videosu" style="position:relative;z-index:10;margin-top:0;margin-bottom:24px;scroll-margin-top:100px">
-  <article class="guide-card" style="border:1px solid rgba(232,198,106,.42);background:linear-gradient(135deg,rgba(232,198,106,.08),rgba(112,231,255,.04));box-shadow:0 18px 55px rgba(0,0,0,.22)">
+  <article class="guide-card" style="border:1px solid rgba(232,198,106,.42);background:linear-gradient(135deg,rgba(232,198,106,.08),rgba(113,236,222,.04));box-shadow:0 18px 55px rgba(5,13,12,.22)">
     <span class="badge new">AETHRION · RESMÎ TANITIM</span>
     <h2 style="margin-top:14px">🎬 AETHRION — Vizyon ve Ekosistem</h2>
     <p>AETHRION'un vizyonunu ve ekosistemini anlatan tanıtım filmini doğrudan bu sayfadan izleyin.</p>
-    <div style="overflow:hidden;border:1px solid rgba(232,198,106,.28);border-radius:16px;background:#05070d;aspect-ratio:16/9;margin-top:18px">
-      <video controls playsinline preload="metadata" aria-label="AETHRION — Vizyon ve Ekosistem tanıtım videosu" style="display:block;width:100%;height:100%;object-fit:contain;background:#05070d">
+    <div style="overflow:hidden;border:1px solid rgba(232,198,106,.28);border-radius:16px;background:#000a08;aspect-ratio:16/9;margin-top:18px">
+      <video controls playsinline preload="metadata" aria-label="AETHRION — Vizyon ve Ekosistem tanıtım videosu" style="display:block;width:100%;height:100%;object-fit:contain;background:#000a08">
         <source src="https://resource2.heygen.ai/aws_pacific/avatar_tmp/4f032b455b6242598697ec916ed04dd0/v5527049f30474e9eba3d86a19347df49/caption_6f1513b923194357b9c3fd85a2258573.mp4" type="video/mp4">
         Tarayıcınız HTML5 video oynatmayı desteklemiyor.
       </video>

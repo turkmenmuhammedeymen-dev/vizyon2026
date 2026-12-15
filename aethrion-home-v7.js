@@ -13,13 +13,13 @@
   function greet() { var h = new Date().getHours(); return h < 5 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar'; }
   function open(label) { if (typeof w.aethrionOpenFeature === 'function') w.aethrionOpenFeature(label); }
   var TILES = [
-    ['✦', 'AETHRION AI', 'çoklu modelli sohbet, dosya ve web aramasıyla', '#3d86ff', 'AETHRION AI', 'Eklentili'],
-    ['🧠', 'JARVIS', 'Sesli asistan: "Aktif et" ile sürekli dinler', '#8c6bff', 'JARVIS', 'Sesli'],
-    ['🖼️', 'Görsel Üretimi', 'Metinden görsel oluştur, projene kaydet', '#ec4899', 'Görsel Üretimi', ''],
-    ['🧊', '3D Studio', 'Üç boyutlu model üret, GLB indir', '#06b6d4', '3D Studio', ''],
-    ['🤝', 'AI Workforce', '74 uzman ajanla çok adımlı görev analizi', '#f59e0b', 'AETHRION AI Workforce', ''],
-    ['🔌', 'JARVIS Eklentileri', 'E-posta, takvim, GitHub, Slack, Notion…', '#10b981', 'JARVIS Eklentileri', ''],
-    ['📁', 'Projelerim', 'Favori, arşiv, çöp kutusu ve geçmiş', '#6366f1', 'Projelerim', ''],
+    ['✦', 'AETHRION AI', 'çoklu modelli sohbet, dosya ve web aramasıyla', '#00a28e', 'AETHRION AI', 'Eklentili'],
+    ['🧠', 'JARVIS', 'Sesli asistan: "Aktif et" ile sürekli dinler', '#00a473', 'JARVIS', 'Sesli'],
+    ['🖼️', 'Görsel Üretimi', 'Metinden görsel oluştur, projene kaydet', '#ee583d', 'Görsel Üretimi', ''],
+    ['🧊', '3D Studio', 'Üç boyutlu model üret, GLB indir', '#33baad', '3D Studio', ''],
+    ['🤝', 'AI Workforce', '74 uzman ajanla çok adımlı görev analizi', '#eea233', 'AETHRION AI Workforce', ''],
+    ['🔌', 'JARVIS Eklentileri', 'E-posta, takvim, GitHub, Slack, Notion…', '#25b78c', 'JARVIS Eklentileri', ''],
+    ['📁', 'Projelerim', 'Favori, arşiv, çöp kutusu ve geçmiş', '#009173', 'Projelerim', ''],
     ['🖥️', 'Masaüstü Ajanı', 'Bilgisayarını onayınla uzaktan yönet', '#ef4444', 'AETHRION Masaüstü', '']
   ];
   function featureList() { var a = w.__aethrionWorkspaceMenuFeatures; return Array.isArray(a) ? a : []; }

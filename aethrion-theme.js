@@ -12,9 +12,9 @@
     if (d.body) { d.body.classList.toggle('dark-theme', t === 'dark'); d.body.classList.remove('light-theme'); d.body.removeAttribute('data-theme'); if (t === 'dark') { d.body.style.removeProperty('background-color'); d.body.style.removeProperty('background-image'); } }
     d.querySelectorAll('.theme-toggle-btn').forEach(function (b) { b.textContent = t === 'dark' ? '☀️' : '🌙'; b.setAttribute('title', t === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç'); b.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); });
     d.querySelectorAll('#aeSettingsTheme').forEach(function (s) { if (s.value !== t) s.value = t; });
-    var m = d.querySelector('meta[name="theme-color"]'); if (m) { if (!m.getAttribute('data-ae-light')) m.setAttribute('data-ae-light', m.getAttribute('content') || ''); m.setAttribute('content', t === 'dark' ? '#000000' : m.getAttribute('data-ae-light')); }
+    var m = d.querySelector('meta[name="theme-color"]'); if (m) { if (!m.getAttribute('data-ae-light')) m.setAttribute('data-ae-light', m.getAttribute('content') || ''); m.setAttribute('content', t === 'dark' ? '#050d0c' : m.getAttribute('data-ae-light')); }
     w.setTimeout(function () { lock = false; }, 0);
-    if (t === 'dark') { w.setTimeout(function () { schedule(d.body); }, 80); w.setTimeout(function () { schedule(d.body); }, 2500); } else { unfix(); var page = (w.location.pathname || '').split('/').pop() || 'index.html'; if (d.body && (page === 'index.html' || page === 'gizlilik.html')) { d.body.style.setProperty('background-color', page === 'gizlilik.html' ? '#f3f6ff' : '#f5f7fc', 'important'); d.body.style.setProperty('background-image', 'none', 'important'); } }
+    if (t === 'dark') { w.setTimeout(function () { schedule(d.body); }, 80); w.setTimeout(function () { schedule(d.body); }, 2500); } else { unfix(); var page = (w.location.pathname || '').split('/').pop() || 'index.html'; if (d.body && (page === 'index.html' || page === 'gizlilik.html')) { d.body.style.setProperty('background-color', page === 'gizlilik.html' ? '#edfaf6' : '#eefaf7', 'important'); d.body.style.setProperty('background-image', 'none', 'important'); } }
   }
 
   // ---- Koyu temada çalışma zamanı okunabilirlik düzeltici: açık zeminli kutuları karartır, düşük kontrastlı yazıyı açar.
@@ -30,8 +30,8 @@
     if (SKIP[e.tagName] || e.closest('#aeLangModal,#aeLangBtn,#aeThemeBtn,.ae-keep')) return;
     var cs = w.getComputedStyle(e); if (cs.display === 'none') return;
     var bg = rgb(cs.backgroundColor);
-    if (bg && bg.a > .6 && lum(bg) > .42 && sat(bg) < 90) { setImp(e, 'background-color', '#000000', 'data-ae-ob'); if (cs.backgroundImage !== 'none' && String(cs.backgroundImage).indexOf('url(') === -1) setImp(e, 'background-image', 'none', 'data-ae-oi'); }
-    else if (cs.backgroundImage !== 'none' && gradLight(cs.backgroundImage)) { setImp(e, 'background-image', 'none', 'data-ae-oi'); setImp(e, 'background-color', '#000000', 'data-ae-ob'); }
+    if (bg && bg.a > .6 && lum(bg) > .42 && sat(bg) < 90) { setImp(e, 'background-color', '#050d0c', 'data-ae-ob'); if (cs.backgroundImage !== 'none' && String(cs.backgroundImage).indexOf('url(') === -1) setImp(e, 'background-image', 'none', 'data-ae-oi'); }
+    else if (cs.backgroundImage !== 'none' && gradLight(cs.backgroundImage)) { setImp(e, 'background-image', 'none', 'data-ae-oi'); setImp(e, 'background-color', '#050d0c', 'data-ae-ob'); }
   }
   function fixText(e) {
     if (SKIP[e.tagName] || e.closest('#aeLangModal,#aeLangBtn,#aeThemeBtn,.ae-keep')) return;
@@ -41,7 +41,7 @@
     var fg = rgb(cs.color); if (!fg) return;
     if (cs.backgroundImage !== 'none' && cs.backgroundImage.indexOf('url(') !== -1) return;
     var bg = bgOf(e), f = over(fg, bg), a = lum(f), b = lum(bg), ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
-    if (ratio < 3.8 && b < .35) setImp(e, 'color', e.tagName === 'A' ? '#8fb4ff' : '#e6ebf5', 'data-ae-oc');
+    if (ratio < 3.8 && b < .35) setImp(e, 'color', e.tagName === 'A' ? '#51cdb5' : '#e2eeeb', 'data-ae-oc');
     if (cs.webkitTextFillColor && cs.webkitTextFillColor !== cs.color && rgb(cs.webkitTextFillColor) && lum(over(rgb(cs.webkitTextFillColor), bg)) < .15 && b < .35) setImp(e, '-webkit-text-fill-color', 'currentColor', 'data-ae-of');
   }
   function unfix() {
@@ -82,7 +82,7 @@
     // Sayfada zaten üst menü düğmesi varsa, yüzen düğme yalnızca giriş yapılmış ekranda (menü gizliyken) görünür.
     var hasNav = !!d.querySelector('.theme-toggle-btn,.nav-theme-btn');
     var b = d.createElement('button'); b.id = 'aeThemeBtn'; b.type = 'button'; b.className = 'theme-toggle-btn notranslate' + (hasNav ? ' ae-login-only' : ''); b.setAttribute('translate', 'no'); b.onclick = toggle;
-    b.style.cssText = 'position:fixed;left:84px;bottom:12px;z-index:2147482000;width:36px;height:36px;border-radius:999px;border:1px solid rgba(120,160,210,.45);background:rgba(14,24,42,.92);color:#fff;font-size:16px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.35)';
+    b.style.cssText = 'position:fixed;left:84px;bottom:12px;z-index:2147482000;width:36px;height:36px;border-radius:999px;border:1px solid rgba(89,175,161,.45);background:rgba(3,29,24,.92);color:#fff;font-size:16px;cursor:pointer;box-shadow:0 4px 18px rgba(5,13,12,.35)';
     d.body.appendChild(b); paint(cur);
   }
   w.setTimeout(floatBtn, 600);

@@ -385,32 +385,32 @@
 <link rel="stylesheet" href="./aethrion-jarvis.css?v=20261108-memory1">
 <style>
 /* AETHRION official video guide */
-.ae-video-shell{padding:16px;border:1px solid rgba(232,197,85,.27);border-radius:26px;background:linear-gradient(135deg,rgba(20,20,31,.98),rgba(7,8,17,.98));box-shadow:0 28px 90px rgba(0,0,0,.42),0 0 70px rgba(139,107,255,.10)}
-.ae-video-frame{overflow:hidden;border-radius:17px;border:1px solid rgba(255,255,255,.13);background:#05070d;aspect-ratio:16/9}
-.ae-video-frame video{display:block;width:100%;height:100%;object-fit:contain;background:#05070d}
-.ae-video-meta{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 6px 4px;color:#f3f2f8}
+.ae-video-shell{padding:16px;border:1px solid rgba(232,197,85,.27);border-radius:26px;background:linear-gradient(135deg,rgba(11,25,19,.98),rgba(2,11,8,.98));box-shadow:0 28px 90px rgba(5,13,12,.42),0 0 70px rgba(0,163,115,.10)}
+.ae-video-frame{overflow:hidden;border-radius:17px;border:1px solid rgba(255,255,255,.13);background:#000a08;aspect-ratio:16/9}
+.ae-video-frame video{display:block;width:100%;height:100%;object-fit:contain;background:#000a08}
+.ae-video-meta{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 6px 4px;color:#eaf6f3}
 .ae-video-meta h3{font:700 clamp(18px,2vw,24px) var(--font-display,Syne,sans-serif);margin:7px 0 3px}
-.ae-video-meta p{margin:0;color:var(--text3,#a4a4b8);font-size:13px}
+.ae-video-meta p{margin:0;color:var(--text3,#96aca2);font-size:13px}
 .ae-video-open{flex-shrink:0;padding:11px 15px;border:1px solid rgba(232,197,85,.4);border-radius:12px;color:#f3d77f;text-decoration:none;font-size:12px;font-weight:700}
 .ae-video-open:hover{background:rgba(232,197,85,.1)}
 @media(max-width:650px){.ae-video-shell{padding:9px;border-radius:18px}.ae-video-meta{align-items:flex-start;flex-direction:column;padding:14px 5px 5px}.ae-video-open{width:100%;text-align:center}}
 
 /* Cinematic AETHRION splash video */
-#splashScreen.ae-video-splash{position:fixed!important;inset:0!important;z-index:999999!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:0!important;background:#03040a!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
-#splashScreen.ae-video-splash .ae-splash-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#03040a}
-#splashScreen.ae-video-splash .ae-splash-video-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,4,10,.12),transparent 48%,rgba(3,4,10,.36));pointer-events:none}
-#splashScreen.ae-video-splash .ae-splash-brand{position:absolute;top:clamp(20px,5vh,54px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;color:#f7f4e9;text-align:center;text-shadow:0 2px 24px #000;pointer-events:none}
+#splashScreen.ae-video-splash{position:fixed!important;inset:0!important;z-index:999999!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:0!important;background:#010604!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+#splashScreen.ae-video-splash .ae-splash-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#010604}
+#splashScreen.ae-video-splash .ae-splash-video-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,6,4,.12),transparent 48%,rgba(1,6,4,.36));pointer-events:none}
+#splashScreen.ae-video-splash .ae-splash-brand{position:absolute;top:clamp(20px,5vh,54px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;color:#ebf7f4;text-align:center;text-shadow:0 2px 24px #050d0c;pointer-events:none}
 #splashScreen.ae-video-splash .ae-splash-brand span{font:800 clamp(19px,3vw,30px) Syne,Inter,sans-serif;letter-spacing:.22em}
 #splashScreen.ae-video-splash .ae-splash-brand small{font:600 9px Inter,sans-serif;letter-spacing:.24em;color:#e8c555}
-#splashScreen.ae-video-splash .ae-splash-start{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:15px 24px;border:1px solid rgba(232,197,85,.7);border-radius:999px;background:rgba(7,9,17,.88);color:#f8e6a5;font:700 14px Inter,sans-serif;box-shadow:0 12px 50px #0008;cursor:pointer}
-#splashScreen.ae-video-splash .ae-splash-loading{position:absolute;left:50%;bottom:clamp(24px,7vh,64px);width:min(460px,calc(100% - 44px));padding:16px 18px;border:1px solid rgba(232,197,85,.28);border-radius:16px;background:rgba(5,7,14,.84);backdrop-filter:blur(16px);color:#f4f1e8;box-shadow:0 14px 55px #0008}
+#splashScreen.ae-video-splash .ae-splash-start{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:15px 24px;border:1px solid rgba(232,197,85,.7);border-radius:999px;background:rgba(3,12,9,.88);color:#f8e6a5;font:700 14px Inter,sans-serif;box-shadow:0 12px 50px #050d0c88;cursor:pointer}
+#splashScreen.ae-video-splash .ae-splash-loading{position:absolute;left:50%;bottom:clamp(24px,7vh,64px);width:min(460px,calc(100% - 44px));padding:16px 18px;border:1px solid rgba(232,197,85,.28);border-radius:16px;background:rgba(2,9,7,.84);backdrop-filter:blur(16px);color:#e8f4f1;box-shadow:0 14px 55px #050d0c88}
 #splashScreen.ae-video-splash .ae-splash-loading-head,#splashScreen.ae-video-splash .ae-splash-loading-foot{display:flex;justify-content:space-between;gap:12px;font:700 10px Inter,sans-serif;letter-spacing:.13em}
 #splashScreen.ae-video-splash .ae-splash-loading-head{margin-bottom:10px;color:#e8c555}
 #splashScreen.ae-video-splash .ae-splash-loading-head span:last-child{font-variant-numeric:tabular-nums}
 #splashScreen.ae-video-splash .ae-splash-loading-track{height:5px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.14)}
-#splashScreen.ae-video-splash .ae-splash-loading-track div{width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9b7cff,#e8c555,#fff0b0);box-shadow:0 0 18px #e8c555;transition:width .04s linear}
-#splashScreen.ae-video-splash .ae-splash-loading-foot{margin-top:9px;color:#aeb4c4;font-size:9px}
-#splashScreen.ae-video-splash .ae-splash-audio-note{position:absolute;left:50%;top:calc(50% + 74px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:11px 16px;border:1px solid rgba(232,197,85,.4);border-radius:999px;background:rgba(5,7,14,.88);text-align:center;color:#f4e7b4;font:600 12px Inter,sans-serif;box-shadow:0 8px 30px #0008;pointer-events:none}
+#splashScreen.ae-video-splash .ae-splash-loading-track div{width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#00b27b,#e8c555,#fff0b0);box-shadow:0 0 18px #e8c555;transition:width .04s linear}
+#splashScreen.ae-video-splash .ae-splash-loading-foot{margin-top:9px;color:#a5bab3;font-size:9px}
+#splashScreen.ae-video-splash .ae-splash-audio-note{position:absolute;left:50%;top:calc(50% + 74px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:11px 16px;border:1px solid rgba(232,197,85,.4);border-radius:999px;background:rgba(2,9,7,.88);text-align:center;color:#f4e7b4;font:600 12px Inter,sans-serif;box-shadow:0 8px 30px #050d0c88;pointer-events:none}
 @media(max-width:600px){#splashScreen.ae-video-splash .ae-splash-video{object-fit:contain}#splashScreen.ae-video-splash .ae-splash-brand{top:20px}#splashScreen.ae-video-splash .ae-splash-loading{bottom:22px}}
 </style>
     <!-- aethrion-schema.js is loaded once above with its cache-busting version. -->
@@ -554,13 +554,13 @@
     <nav>
         <div class="logo">
             <div class="logo-icon" style="background: transparent; box-shadow: none; animation: none; overflow: visible; width:58px; height:58px;">
-                <svg width="58" height="58" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 18px rgba(212,175,55,0.7)) drop-shadow(0 0 35px rgba(184,192,208,0.4));">
+                <svg width="58" height="58" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 18px rgba(212,175,55,0.7)) drop-shadow(0 0 35px rgba(176,197,192,0.4));">
                     <defs>
                         <linearGradient id="aethrionGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stop-color="#d4af37"/>
                             <stop offset="45%" stop-color="#e8c555"/>
-                            <stop offset="75%" stop-color="#b8c0d0"/>
-                            <stop offset="100%" stop-color="#7c5cff"/>
+                            <stop offset="75%" stop-color="#b0c5c0"/>
+                            <stop offset="100%" stop-color="#00976d"/>
                         </linearGradient>
                         <linearGradient id="aethrionGrad2" x1="0%" y1="100%" x2="100%" y2="0%">
                             <stop offset="0%" stop-color="#e8c555"/>
@@ -577,9 +577,9 @@
                     <path d="M 22 44 L 32 18 L 42 44" fill="none" stroke="url(#aethrionGrad2)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
                     <path d="M 26 34 L 38 34" stroke="url(#aethrionGrad2)" stroke-width="2.2" stroke-linecap="round"/>
                     <circle cx="32" cy="15" r="2.2" fill="#e8c555" style="filter: drop-shadow(0 0 6px #e8c555);"/>
-                    <circle cx="52" cy="32" r="1.5" fill="#b8c0d0" opacity="0.85" style="filter: drop-shadow(0 0 4px #b8c0d0);"/>
+                    <circle cx="52" cy="32" r="1.5" fill="#b0c5c0" opacity="0.85" style="filter: drop-shadow(0 0 4px #b0c5c0);"/>
                     <circle cx="12" cy="32" r="1.5" fill="#d4af37" opacity="0.85" style="filter: drop-shadow(0 0 4px #d4af37);"/>
-                    <circle cx="32" cy="52" r="1.2" fill="#7c5cff" opacity="0.75" style="filter: drop-shadow(0 0 4px #7c5cff);"/>
+                    <circle cx="32" cy="52" r="1.2" fill="#00976d" opacity="0.75" style="filter: drop-shadow(0 0 4px #00976d);"/>
                 </svg>
             </div>
             <div style="display:flex; flex-direction:column; line-height:1.1;">
@@ -721,9 +721,9 @@
                 <button class="vz-file-preview-remove" onclick="window.removeVizyonAlFile()" title="Dosyayı Kaldır">×</button>
             </div>
 
-            <div class="aethrion-model-picker" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid rgba(232,197,85,.16);background:rgba(8,10,18,.88);">
+            <div class="aethrion-model-picker" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid rgba(232,197,85,.16);background:rgba(4,13,10,.88);">
                 <label for="aethrionModelSelect" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#e8c555;white-space:nowrap;">YANIT MODELİ</label>
-                <select id="aethrionModelSelect" aria-label="AETHRION yanıt modeli" style="min-width:220px;max-width:100%;flex:1;padding:9px 12px;border:1px solid rgba(232,197,85,.3);border-radius:10px;background:#111522;color:#f5f6fa;font:inherit;font-size:12px;">
+                <select id="aethrionModelSelect" aria-label="AETHRION yanıt modeli" style="min-width:220px;max-width:100%;flex:1;padding:9px 12px;border:1px solid rgba(232,197,85,.3);border-radius:10px;background:#071a15;color:#edfaf6;font:inherit;font-size:12px;">
                     <option value="auto">Otomatik — AETHRION-LLM → Ollama → diğer sağlayıcılar</option>
                     <option value="aethrion-llm">AETHRION-LLM — kendi modelimiz</option>
                     <optgroup label="Ollama modelleri">
@@ -742,12 +742,12 @@
                         <option value="ollama:granite3.3:2b">Granite 3.3 · 2B</option>
                     </optgroup>
                 </select>
-                <span id="aethrionModelHint" style="font-size:10px;color:#9ba7bb;">Otomatik seçimde çalışan model yanıtın altında gösterilir.</span>
+                <span id="aethrionModelHint" style="font-size:10px;color:#91ada7;">Otomatik seçimde çalışan model yanıtın altında gösterilir.</span>
             </div>
             <div class="vizyon-al-input-area">
                 <input type="file" id="vzFileInput" style="display:none;" accept="image/*,video/*,audio/*,application/pdf,.docx,.xlsx,.xls,.txt,.md,.js,.ts,.py,.html,.css,.json,.csv,.xml,.yaml,.yml,.log,.mp3,.wav,.ogg,.m4a,.aac,.mp4,.mov,.avi,.mkv,.webm" onchange="window.handleVizyonAlFileUpload(this)" aria-label="Dosya ekle">
                 <button class="vz-mic-btn" id="vzFileBtn" onclick="document.getElementById('vzFileInput').click()" title="Dosya Yükle">📎</button>
-                <button class="vz-mic-btn" id="vzScreenReadBtn" onclick="window.startScreenReading()" title="Ekranı Oku" style="background: rgba(0, 255, 157, 0.1); border-color: rgba(0, 255, 157, 0.35); color: #00ff9d;">👁️</button>
+                <button class="vz-mic-btn" id="vzScreenReadBtn" onclick="window.startScreenReading()" title="Ekranı Oku" style="background: rgba(46,252,173,0.1); border-color: rgba(46,252,173,0.35); color: #2efcad;">👁️</button>
                 <textarea id="vzInput" placeholder="AETHRION Agents'a bir şey sor..." rows="1"
                     onkeypress="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();window.sendVizyonAlMessage();}"></textarea>
                 <button class="vz-mic-btn" id="vzMicBtn" onclick="window.startVizyonAlVoiceInput()" title="Sesli Komut">🎤</button>
@@ -1497,39 +1497,39 @@ def root():
     <!-- ============================================================ -->
     <section class="features" id="aethrion-api" style="padding-top:0;">
         <div class="section-header"><div class="section-tag">// aethrion api</div><h2 class="section-title">Kendi <span class="hl">AETHRION API'ni Al</span></h2></div>
-        <div style="max-width:960px; margin:0 auto; background:linear-gradient(135deg, rgba(212,175,55,0.1), rgba(124,92,255,0.08), rgba(184,192,208,0.06)); border:2px solid var(--accent); border-radius:26px; padding:36px; box-shadow: 0 0 60px rgba(212,175,55,0.18), 0 0 120px rgba(124,92,255,0.1);">
+        <div style="max-width:960px; margin:0 auto; background:linear-gradient(135deg, rgba(212,175,55,0.1), rgba(0,151,109,0.08), rgba(176,197,192,0.06)); border:2px solid var(--accent); border-radius:26px; padding:36px; box-shadow: 0 0 60px rgba(212,175,55,0.18), 0 0 120px rgba(0,151,109,0.1);">
             <h3 style="color:var(--accent); text-align:center; font-size:26px; margin-bottom:20px; text-shadow: 0 0 25px rgba(212,175,55,0.55);">🔑 AETHRION API Anahtarı (AETHRION)</h3>
             <p style="color:var(--text2); text-align:center; font-size:15px; line-height:1.8; margin-bottom:28px;">
                 AETHRION AI'nın (<strong style="color:var(--nvidia);">çoklu model birleşik</strong>) gücünü kendi projelerine taşı! Kendi web sitende, mobil uygulamanda, botunda veya Discord/Telegram entegrasyonunda kullan.
             </p>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:18px; margin-bottom:28px;">
-                <div style="background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(124,92,255,0.06)); border:1px solid var(--border2); border-radius:18px; padding:20px; text-align:center;">
+                <div style="background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(0,151,109,0.06)); border:1px solid var(--border2); border-radius:18px; padding:20px; text-align:center;">
                     <div style="font-size:36px; margin-bottom:12px;">👑</div>
                     <div style="font-weight:700; color:var(--gold);">Kurucu / Admin / Beta</div>
                     <div style="font-size:13px; color:var(--text2); margin-top:6px;">♾️ Sınırsız API anahtarı</div>
                 </div>
-                <div style="background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(124,92,255,0.06)); border:1px solid var(--moderator); border-radius:18px; padding:20px; text-align:center;">
+                <div style="background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(0,151,109,0.06)); border:1px solid var(--moderator); border-radius:18px; padding:20px; text-align:center;">
                     <div style="font-size:36px; margin-bottom:12px;">🎨</div>
                     <div style="font-weight:700; color:var(--moderator);">Moderatör / Tasarımcı</div>
                     <div style="font-size:13px; color:var(--text2); margin-top:6px;">♾️ Sınırsız API anahtarı</div>
                 </div>
-                <div style="background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(124,92,255,0.06)); border:1px solid var(--border2); border-radius:18px; padding:20px; text-align:center;">
+                <div style="background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(0,151,109,0.06)); border:1px solid var(--border2); border-radius:18px; padding:20px; text-align:center;">
                     <div style="font-size:36px; margin-bottom:12px;">👥</div>
                     <div style="font-weight:700; color:var(--accent);">Takım Paketi</div>
                     <div style="font-size:13px; color:var(--text2); margin-top:6px;">100 adet API anahtarı</div>
                 </div>
-                <div style="background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(124,92,255,0.06)); border:1px solid var(--border2); border-radius:18px; padding:20px; text-align:center;">
+                <div style="background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(0,151,109,0.06)); border:1px solid var(--border2); border-radius:18px; padding:20px; text-align:center;">
                     <div style="font-size:36px; margin-bottom:12px;">🌟</div>
                     <div style="font-weight:700; color:var(--purple);">Pro Paket</div>
                     <div style="font-size:13px; color:var(--text2); margin-top:6px;">20 adet API anahtarı</div>
                 </div>
-                <div style="background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(124,92,255,0.06)); border:1px solid var(--border2); border-radius:18px; padding:20px; text-align:center;">
+                <div style="background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(0,151,109,0.06)); border:1px solid var(--border2); border-radius:18px; padding:20px; text-align:center;">
                     <div style="font-size:36px; margin-bottom:12px;">🆓</div>
                     <div style="font-weight:700; color:var(--accent2);">Ücretsiz Üye</div>
                     <div style="font-size:13px; color:var(--text2); margin-top:6px;"><strong style="color:var(--accent2);">2 adet</strong> API anahtarı</div>
                 </div>
             </div>
-            <div style="background: rgba(0,0,0,0.35); border:1px dashed var(--accent); border-radius:14px; padding:18px 22px; margin-bottom:24px; font-size:13px; color:var(--text2); line-height:1.8;">
+            <div style="background: rgba(5,13,12,0.35); border:1px dashed var(--accent); border-radius:14px; padding:18px 22px; margin-bottom:24px; font-size:13px; color:var(--text2); line-height:1.8;">
                 <strong style="color:var(--accent);">⏱️ Geçerlilik Süreleri:</strong> ♾️ Süresiz · 1 Yıl · 5 Ay · 1 Ay · 1 Hafta<br>
                 <strong style="color:var(--accent);">📛 Kullanım:</strong> API isteklerinde <code style="background:rgba(212,175,55,0.15); padding:3px 8px; border-radius:6px; color:var(--accent2); font-family:var(--font-code);">X-AETHRION-Api-Key</code> başlığı olarak veya <code style="background:rgba(212,175,55,0.15); padding:3px 8px; border-radius:6px; color:var(--accent2); font-family:var(--font-code);">apiKey</code> parametresi olarak gönder.<br>
                 <strong style="color:var(--accent);">🔒 Güvenlik:</strong> Anahtarlar AES-256-GCM ile şifrelenerek saklanır. Tam değer sadece oluşturulma anında gösterilir.<br>
@@ -1699,12 +1699,12 @@ def root():
     </section>
 
     <!-- ===== BLOG ABONE ===== -->
-    <div style="max-width:800px; margin:45px auto; padding:32px; background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(124,92,255,0.05), rgba(184,192,208,0.04)); border:1.5px solid var(--accent); border-radius:24px; text-align:center; box-shadow: 0 0 50px rgba(212,175,55,0.18);">
+    <div style="max-width:800px; margin:45px auto; padding:32px; background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(0,151,109,0.05), rgba(176,197,192,0.04)); border:1.5px solid var(--accent); border-radius:24px; text-align:center; box-shadow: 0 0 50px rgba(212,175,55,0.18);">
         <h3 style="color:var(--accent); font-family:var(--font-display); text-shadow: 0 0 25px rgba(212,175,55,0.55); margin-bottom:10px;">📬 Blog Güncellemelerinden Haberdar Ol!</h3>
         <p style="color:var(--text2); line-height:1.7;">Yeni yazılar yayınlandığında e-posta ile bilgilendirilmek için ücretsiz abone ol.</p>
         <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:20px;">
-            <input type="email" id="mainSubscribeEmail" placeholder="E-posta adresiniz" style="flex:1; min-width:220px; padding:14px 22px; border-radius:40px; border:1.5px solid var(--border2); background:rgba(0,0,0,0.35); color:var(--text); font-size:16px;">
-            <button onclick="mainSubscribe()" style="padding:14px 32px; border-radius:40px; background:linear-gradient(135deg, #d4af37, #b8c0d0, #7c5cff); background-size: 200% 200%; color:#050507; border:none; font-weight:700; cursor:pointer; font-size:16px; box-shadow: 0 0 25px rgba(212,175,55,0.5); animation: btnGradientShift 5s ease infinite;">📩 Abone Ol</button>
+            <input type="email" id="mainSubscribeEmail" placeholder="E-posta adresiniz" style="flex:1; min-width:220px; padding:14px 22px; border-radius:40px; border:1.5px solid var(--border2); background:rgba(5,13,12,0.35); color:var(--text); font-size:16px;">
+            <button onclick="mainSubscribe()" style="padding:14px 32px; border-radius:40px; background:linear-gradient(135deg, #d4af37, #b0c5c0, #00976d); background-size: 200% 200%; color:#000706; border:none; font-weight:700; cursor:pointer; font-size:16px; box-shadow: 0 0 25px rgba(212,175,55,0.5); animation: btnGradientShift 5s ease infinite;">📩 Abone Ol</button>
         </div>
         <div id="mainSubscribeMessage" style="margin-top:14px; font-weight:600;"></div>
         <div style="margin-top:10px; font-size:13px; color:var(--text3);">🔔 Abonelik tamamen ücretsizdir.</div>
@@ -1713,7 +1713,7 @@ def root():
     <!-- ===== EN ÇOK DAVET EDENLER ===== -->
     <section id="mainReferralLeaderboard" style="max-width:800px; margin:45px auto; padding:22px;">
         <h3 style="color:var(--accent); font-family:var(--font-display); font-size:26px; margin-bottom:22px; text-shadow: 0 0 25px rgba(212,175,55,0.5);">🏆 En Çok Davet Edenler</h3>
-        <div id="referralLeaderboard" style="max-height:400px; overflow-y:auto; background:linear-gradient(135deg, rgba(212,175,55,0.08), rgba(124,92,255,0.05)); border-radius:14px; padding:16px; border:1px solid var(--border2);">
+        <div id="referralLeaderboard" style="max-height:400px; overflow-y:auto; background:linear-gradient(135deg, rgba(212,175,55,0.08), rgba(0,151,109,0.05)); border-radius:14px; padding:16px; border:1px solid var(--border2);">
             <div style="color:var(--text3); text-align:center; padding:22px;">📊 Yükleniyor...</div>
         </div>
     </section>
@@ -1810,8 +1810,8 @@ def root():
                 <a class="support-link" href="mailto:aethrion.official@gmail.com">📧 DESTEK & İLETİŞİM</a>
                 <a class="support-link" href="https://emsyllis.tech/" target="_blank" rel="noopener">🏢 EMSYLLIS Group</a>
                 <a class="support-link" href="mailto:emsyllis.contact@gmail.com">✉ EMSYLLIS İLETİŞİM</a>
-                <a href="https://whatsapp.com/channel/0029VbCpnvuG8l5FQVQMLy1U" target="_blank" style="display:inline-flex; align-items:center; gap:8px; padding:11px 26px; background:#25D366; border:1px solid #25D366; border-radius:40px; color:#fff; cursor:pointer; text-decoration:none; font-size:13px; font-weight:600; box-shadow: 0 0 25px rgba(37,211,102,0.4);"><i class="fab fa-whatsapp" style="font-size:18px;"></i> WhatsApp Kanalımız</a>
-                <a href="https://www.instagram.com/aethrion.official/" target="_blank" style="display:inline-flex; align-items:center; gap:8px; padding:11px 26px; background:linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); border:1px solid #dc2743; border-radius:40px; color:#fff; cursor:pointer; text-decoration:none; font-size:13px; font-weight:600; box-shadow: 0 0 25px rgba(220,39,67,0.4);"><i class="fab fa-instagram" style="font-size:18px;"></i> Instagram Hesabımız</a>
+                <a href="https://whatsapp.com/channel/0029VbCpnvuG8l5FQVQMLy1U" target="_blank" style="display:inline-flex; align-items:center; gap:8px; padding:11px 26px; background:#25D366; border:1px solid #25D366; border-radius:40px; color:#fff; cursor:pointer; text-decoration:none; font-size:13px; font-weight:600; box-shadow: 0 0 25px rgba(55,209,117,0.4);"><i class="fab fa-whatsapp" style="font-size:18px;"></i> WhatsApp Kanalımız</a>
+                <a href="https://www.instagram.com/aethrion.official/" target="_blank" style="display:inline-flex; align-items:center; gap:8px; padding:11px 26px; background:linear-gradient(45deg, #e89844, #e6683c, #d43944, #c9353f, #b14a00); border:1px solid #d43944; border-radius:40px; color:#fff; cursor:pointer; text-decoration:none; font-size:13px; font-weight:600; box-shadow: 0 0 25px rgba(212,57,68,0.4);"><i class="fab fa-instagram" style="font-size:18px;"></i> Instagram Hesabımız</a>
                 <button class="btn-secondary btn-sm" onclick="window.contactFounder()" style="font-size:12px; padding:7px 18px;">👑 Kurucu ile İletişime Geç</button>
                 <button class="btn-secondary btn-sm" onclick="window.openVizyonSupport()" style="font-size:12px; padding:7px 18px;">📢 AETHRION Destek</button>
             </div>
@@ -1923,8 +1923,8 @@ def root():
                     <defs>
                         <linearGradient id="aathSidebarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stop-color="#d4af37"/>
-                            <stop offset="50%" stop-color="#b8c0d0"/>
-                            <stop offset="100%" stop-color="#7c5cff"/>
+                            <stop offset="50%" stop-color="#b0c5c0"/>
+                            <stop offset="100%" stop-color="#00976d"/>
                         </linearGradient>
                     </defs>
                     <circle cx="32" cy="32" r="28" fill="none" stroke="url(#aathSidebarGrad)" stroke-width="1.8"/>
@@ -2166,13 +2166,13 @@ def root():
     <div class="dashboard-header">
         <div class="logo">
             <div class="logo-icon" style="background: transparent; box-shadow: none; animation: none; width:46px; height:46px; overflow: visible;">
-                <svg width="50" height="50" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 14px rgba(232,197,85,0.75)) drop-shadow(0 0 28px rgba(197,205,224,0.45));">
+                <svg width="50" height="50" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 14px rgba(232,197,85,0.75)) drop-shadow(0 0 28px rgba(187,211,204,0.45));">
                     <defs>
                         <linearGradient id="aethrionGradDash" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stop-color="#e8c555"/>
                             <stop offset="45%" stop-color="#f5d878"/>
-                            <stop offset="75%" stop-color="#c5cde0"/>
-                            <stop offset="100%" stop-color="#8b6bff"/>
+                            <stop offset="75%" stop-color="#bbd3cc"/>
+                            <stop offset="100%" stop-color="#00a373"/>
                         </linearGradient>
                         <linearGradient id="aethrionGradDash2" x1="0%" y1="100%" x2="100%" y2="0%">
                             <stop offset="0%" stop-color="#f5d878"/>
@@ -2189,9 +2189,9 @@ def root():
                     <path d="M 22 44 L 32 18 L 42 44" fill="none" stroke="url(#aethrionGradDash2)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
                     <path d="M 26 34 L 38 34" stroke="url(#aethrionGradDash2)" stroke-width="2.2" stroke-linecap="round"/>
                     <circle cx="32" cy="15" r="2.2" fill="#f5d878" style="filter: drop-shadow(0 0 6px #f5d878);"/>
-                    <circle cx="52" cy="32" r="1.5" fill="#c5cde0" opacity="0.85"/>
+                    <circle cx="52" cy="32" r="1.5" fill="#bbd3cc" opacity="0.85"/>
                     <circle cx="12" cy="32" r="1.5" fill="#e8c555" opacity="0.85"/>
-                    <circle cx="32" cy="52" r="1.2" fill="#8b6bff" opacity="0.75"/>
+                    <circle cx="32" cy="52" r="1.2" fill="#00a373" opacity="0.75"/>
                 </svg>
             </div>
             <div style="display:flex; flex-direction:column; line-height:1.1;">
@@ -2224,29 +2224,29 @@ def root():
                 <span class="koc-limit-mini" id="kocDashboardLimitMini">–</span>
             </button>
 
-            <a class="koc-assistant-btn" href="./aethrion-assistant.html" title="AETHRION Agents" style="background: linear-gradient(135deg, #8b6bff, #e8c555, #c5cde0) !important; background-size: 200% 200% !important; text-decoration: none;">
+            <a class="koc-assistant-btn" href="./aethrion-assistant.html" title="AETHRION Agents" style="background: linear-gradient(135deg, #00a373, #e8c555, #bbd3cc) !important; background-size: 200% 200% !important; text-decoration: none;">
                 <span class="koc-icon">✨</span>
                 <span class="koc-text">Agents</span>
             </a>
 
-            <button class="koc-assistant-btn" onclick="window.openJobMarket && window.openJobMarket()" title="İş İlanları Mağazası" style="background: linear-gradient(135deg, #e8c555, #f5d878, #c5cde0) !important; background-size: 200% 200% !important;">
+            <button class="koc-assistant-btn" onclick="window.openJobMarket && window.openJobMarket()" title="İş İlanları Mağazası" style="background: linear-gradient(135deg, #e8c555, #f5d878, #bbd3cc) !important; background-size: 200% 200% !important;">
                 <span class="koc-icon">💼</span>
                 <span class="koc-text">İş İlanları</span>
             </button>
 
-            <button class="koc-assistant-btn" onclick="window.openVoiceChatFullscreen()" title="Agents ile Sesli Sohbet" style="background: linear-gradient(135deg, #8b6bff, #e8c555, #6ee0ff) !important; background-size: 200% 200% !important;">
+            <button class="koc-assistant-btn" onclick="window.openVoiceChatFullscreen()" title="Agents ile Sesli Sohbet" style="background: linear-gradient(135deg, #00a373, #e8c555, #6be6d9) !important; background-size: 200% 200% !important;">
                 <span class="koc-icon">🔊</span>
                 <span class="koc-text">Sesli Sohbet</span>
             </button>
 
             <!-- 🆕 JARVIS butonu -->
-            <button class="koc-assistant-btn" onclick="window.startJarvisMode && window.startJarvisMode()" title="Jarvis Modu — Tam Ekran Sesli Asistan" style="background: linear-gradient(135deg, #6ee0ff, #e8c555, #8b6bff, #f5d878) !important; background-size: 250% 250% !important; box-shadow: 0 0 35px rgba(110,224,255,0.7) !important;">
+            <button class="koc-assistant-btn" onclick="window.startJarvisMode && window.startJarvisMode()" title="Jarvis Modu — Tam Ekran Sesli Asistan" style="background: linear-gradient(135deg, #6be6d9, #e8c555, #00a373, #f5d878) !important; background-size: 250% 250% !important; box-shadow: 0 0 35px rgba(107,230,217,0.7) !important;">
                 <span class="koc-icon">🤖</span>
                 <span class="koc-text">Jarvis</span>
             </button>
 
             <button class="nav-cta" onclick="window.toggleNotificationPanel()" style="position:relative; padding:8px 14px; background:transparent; border:1px solid var(--accent); border-radius:40px; color:var(--accent);">
-                🔔 <span id="notificationBadge" style="position:absolute; top:-5px; right:-5px; background:linear-gradient(135deg,#ff4d5e,#8b6bff); color:white; border-radius:50%; padding:2px 6px; font-size:10px; display:none;">0</span>
+                🔔 <span id="notificationBadge" style="position:absolute; top:-5px; right:-5px; background:linear-gradient(135deg,#f65a5f,#00a373); color:white; border-radius:50%; padding:2px 6px; font-size:10px; display:none;">0</span>
             </button>
 
             <button class="btn-secondary btn-sm" onclick="window.openProfileModal()" data-i18n="Profil">👤 Profil</button>
@@ -2323,7 +2323,7 @@ def root():
     <label style="font-size:12.5px;color:var(--nvidia);font-weight:700;display:flex;align-items:center;gap:6px;">
         🟢 NVIDIA NIM Model Seç:
     </label>
-    <select id="nvidiaModelSelector" class="glow-input" style="flex:1;min-width:220px;padding:10px 14px;font-size:13px;background:rgba(0,0,0,0.4);border:1.5px solid rgba(118,185,0,0.4);color:var(--text);border-radius:10px;cursor:pointer;" onchange="window.selectNvidiaModel && window.selectNvidiaModel(this.value)" aria-label="Yapay zekâ modelini seç">
+    <select id="nvidiaModelSelector" class="glow-input" style="flex:1;min-width:220px;padding:10px 14px;font-size:13px;background:rgba(5,13,12,0.4);border:1.5px solid rgba(118,185,0,0.4);color:var(--text);border-radius:10px;cursor:pointer;" onchange="window.selectNvidiaModel && window.selectNvidiaModel(this.value)" aria-label="Yapay zekâ modelini seç">
         <option value="">⚡ Otomatik (çoklu model sırayla)</option>
         <option value="meta/llama-3.3-70b-instruct">🟢 Llama-3.3-70B (Meta)</option>
         <option value="meta/llama-3.1-8b-instruct">🟢 Llama-3.1-8B (Meta)</option>
@@ -2361,7 +2361,7 @@ def root():
                     <button class="btn-secondary" onclick="window.speakLastAIResponse()" data-i18n="Sesli Oku">🔊</button>
                     <button class="ai-stop-btn" id="dashboardStopAIResponseBtn" onclick="window.stopAIResponse('dashboard')" style="display:none;" title="AI cevabını durdur">⏹️ Durdur</button>
                 </div>
-                <div id="filePreviewContainer" style="display:flex; flex-wrap:wrap; gap:10px; padding:8px 12px; background:rgba(0,0,0,0.2); min-height:0; border-top:1px solid rgba(232,197,85,0.15); margin-top:14px; border-radius:0 0 14px 14px;"></div>
+                <div id="filePreviewContainer" style="display:flex; flex-wrap:wrap; gap:10px; padding:8px 12px; background:rgba(5,13,12,0.2); min-height:0; border-top:1px solid rgba(232,197,85,0.15); margin-top:14px; border-radius:0 0 14px 14px;"></div>
 
                 <div id="conversationHistoryList" style="display:none; margin-top:14px; border-top:1px solid var(--border); padding-top:14px; max-height:220px; overflow-y:auto;">
                     <h4 style="color:var(--text3); font-size:13px;">📜 Sohbet Geçmişi</h4>
@@ -2422,12 +2422,12 @@ def root():
         <!-- AETHRION AGENTS PANELİ KARTI                                 -->
         <!-- ============================================================ -->
         <div class="dashboard-grid">
-            <div class="dashboard-card full-width nova-hover" style="background:linear-gradient(135deg, rgba(139,107,255,0.14), rgba(232,197,85,0.1)); border:2.5px solid var(--purple); box-shadow: 0 0 60px rgba(139,107,255,0.22);">
+            <div class="dashboard-card full-width nova-hover" style="background:linear-gradient(135deg, rgba(0,163,115,0.14), rgba(232,197,85,0.1)); border:2.5px solid var(--purple); box-shadow: 0 0 60px rgba(0,163,115,0.22);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-                    <h3 style="margin:0; color:var(--purple); border:none; padding:0; text-shadow: 0 0 24px rgba(139,107,255,0.6);">✨ AETHRION AGENTS PANELİ</h3>
+                    <h3 style="margin:0; color:var(--purple); border:none; padding:0; text-shadow: 0 0 24px rgba(0,163,115,0.6);">✨ AETHRION AGENTS PANELİ</h3>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                        <button class="btn-primary btn-sm" onclick="window.openVizyonAlPanel()" style="font-size:12px; background:linear-gradient(135deg,#8b6bff,#e8c555,#c5cde0) !important; background-size: 250% 250% !important;">📐 Panel Modu</button>
-                        <a class="btn-primary btn-sm" href="./aethrion-assistant.html" style="font-size:12px; background:linear-gradient(135deg,#e8c555,#8b6bff,#c5cde0) !important; background-size: 250% 250% !important; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">🚀 Tam Sayfa</a>
+                        <button class="btn-primary btn-sm" onclick="window.openVizyonAlPanel()" style="font-size:12px; background:linear-gradient(135deg,#00a373,#e8c555,#bbd3cc) !important; background-size: 250% 250% !important;">📐 Panel Modu</button>
+                        <a class="btn-primary btn-sm" href="./aethrion-assistant.html" style="font-size:12px; background:linear-gradient(135deg,#e8c555,#00a373,#bbd3cc) !important; background-size: 250% 250% !important; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">🚀 Tam Sayfa</a>
                     </div>
                 </div>
                 <p style="font-size:12.5px; color:var(--text2); margin-bottom:16px; line-height:1.8;">
@@ -2435,7 +2435,7 @@ def root():
                     Tam sayfa modu için /vizyon-al.html linkine git. <strong style="color:var(--nvidia);">çoklu model</strong> tek panelde, 4 farklı modda. <strong style="color:var(--gold);">AETHRION API anahtarı oluşturma</strong> özelliği de var.
                 </p>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px;">
-                    <div style="background:linear-gradient(135deg, rgba(110,224,255,0.14), rgba(110,224,255,0.06)); padding:16px; border-radius:14px; border-left:3.5px solid var(--ice); transition: all 0.28s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(110,224,255,0.25)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                    <div style="background:linear-gradient(135deg, rgba(107,230,217,0.14), rgba(107,230,217,0.06)); padding:16px; border-radius:14px; border-left:3.5px solid var(--ice); transition: all 0.28s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(110,224,255,0.25)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
                         <div style="font-weight:700; color:var(--ice); font-size:13px; margin-bottom:6px;">🧠 Derin Düşünme</div>
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">Uzun düşünür, internette gezer, ince mavi çizgiyle düşünme sürecini gösterir.</div>
                     </div>
@@ -2443,7 +2443,7 @@ def root():
                         <div style="font-weight:700; color:var(--gold); font-size:13px; margin-bottom:6px;">🕵️ Ajan Modu</div>
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">Her siteye girer, işlem yapar, şifre girme dahil tüm görevleri yerine getirir.</div>
                     </div>
-                    <div style="background:linear-gradient(135deg, rgba(197,205,224,0.14), rgba(197,205,224,0.06)); padding:16px; border-radius:14px; border-left:3.5px solid var(--platinum); transition: all 0.28s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(197,205,224,0.25)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                    <div style="background:linear-gradient(135deg, rgba(187,211,204,0.14), rgba(187,211,204,0.06)); padding:16px; border-radius:14px; border-left:3.5px solid var(--platinum); transition: all 0.28s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(197,205,224,0.25)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
                         <div style="font-weight:700; color:var(--platinum); font-size:13px; margin-bottom:6px;">💻 Yazılımcı</div>
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">Her türlü kodla en iyi baş etme, en iyi kod üretimi.</div>
                     </div>
@@ -2453,7 +2453,7 @@ def root():
                     </div>
                 </div>
                 <div style="margin-top:18px; display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px;">
-                    <div style="background:linear-gradient(135deg, rgba(255,77,94,0.14), rgba(255,77,94,0.06)); padding:16px; border-radius:14px; border-left:3.5px solid var(--ruby);">
+                    <div style="background:linear-gradient(135deg, rgba(246,90,95,0.14), rgba(246,90,95,0.06)); padding:16px; border-radius:14px; border-left:3.5px solid var(--ruby);">
                         <div style="font-weight:700; color:var(--ruby); font-size:13px; margin-bottom:6px;">🔊 Sesli Sohbet</div>
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">Tam ekran ChatGPT gibi sesli konuşma. Ortada AETHRION logosu + dalga animasyonu.</div>
                     </div>
@@ -2461,16 +2461,16 @@ def root():
                         <div style="font-weight:700; color:var(--gold); font-size:13px; margin-bottom:6px;">📎 Dosya Analiz</div>
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">Fotoğraf, video, PDF, Word, Excel — hepsini okur, analiz eder, sunum oluşturur.</div>
                     </div>
-                    <div style="background:linear-gradient(135deg, rgba(197,205,224,0.14), rgba(197,205,224,0.06)); padding:16px; border-radius:14px; border-left:3.5px solid var(--accent2);">
+                    <div style="background:linear-gradient(135deg, rgba(187,211,204,0.14), rgba(187,211,204,0.06)); padding:16px; border-radius:14px; border-left:3.5px solid var(--accent2);">
                         <div style="font-weight:700; color:var(--accent2); font-size:13px; margin-bottom:6px;">👁️ Ekran Okuma</div>
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">İzin verirsen ekranını görür, tek kare veya canlı mod olarak analiz eder.</div>
                     </div>
-                    <div style="background:linear-gradient(135deg, rgba(245,216,120,0.14), rgba(139,107,255,0.06)); padding:16px; border-radius:14px; border-left:3.5px solid var(--accent3);">
+                    <div style="background:linear-gradient(135deg, rgba(245,216,120,0.14), rgba(0,163,115,0.06)); padding:16px; border-radius:14px; border-left:3.5px solid var(--accent3);">
                         <div style="font-weight:700; color:var(--accent3); font-size:13px; margin-bottom:6px;">🔑 AETHRION API Key Oluştur</div>
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">Agents'a "AETHRION API anahtarı oluştur" de, senin için özel anahtar üretsin.</div>
                     </div>
                 </div>
-                <div style="margin-top:18px; padding:16px 20px; background:linear-gradient(135deg, rgba(232,197,85,0.1), rgba(139,107,255,0.06)); border:1px dashed rgba(232,197,85,0.4); border-radius:14px; font-size:12px; color:#c5cde0; line-height:1.75;">
+                <div style="margin-top:18px; padding:16px 20px; background:linear-gradient(135deg, rgba(232,197,85,0.1), rgba(0,163,115,0.06)); border:1px dashed rgba(232,197,85,0.4); border-radius:14px; font-size:12px; color:#bbd3cc; line-height:1.75;">
                     💡 <strong style="color:var(--accent);">Ekran Okuma:</strong> Agents, izin verirsen ekranını okuyabilir.
                     <strong style="color:var(--accent2);">Sesli Komut:</strong> 🎤 butonuyla sesli soru sorabilirsin.
                     <strong style="color:var(--gold);">Site Bilgisi:</strong> Sitemiz hakkında her şeyi söyleyebilir.
@@ -2483,12 +2483,12 @@ def root():
         <!-- 🆕 JARVIS MODU TANITIM KARTI                                 -->
         <!-- ============================================================ -->
         <div class="dashboard-grid">
-            <div class="dashboard-card full-width nova-hover" style="background:linear-gradient(135deg, rgba(110,224,255,0.15), rgba(232,197,85,0.1), rgba(139,107,255,0.1)); border:2.5px solid var(--ice); box-shadow: 0 0 65px rgba(110,224,255,0.25);">
+            <div class="dashboard-card full-width nova-hover" style="background:linear-gradient(135deg, rgba(107,230,217,0.15), rgba(232,197,85,0.1), rgba(0,163,115,0.1)); border:2.5px solid var(--ice); box-shadow: 0 0 65px rgba(107,230,217,0.25);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
-                    <h3 style="margin:0; color:var(--ice); border:none; padding:0; text-shadow: 0 0 28px rgba(110,224,255,0.7); display:flex; align-items:center; gap:10px;">
+                    <h3 style="margin:0; color:var(--ice); border:none; padding:0; text-shadow: 0 0 28px rgba(107,230,217,0.7); display:flex; align-items:center; gap:10px;">
                         🤖 JARVIS MODU
                     </h3>
-                    <button class="btn-primary" onclick="window.startJarvisMode && window.startJarvisMode()" style="font-size:14px; padding:12px 28px; background:linear-gradient(135deg,#6ee0ff,#e8c555,#8b6bff,#f5d878) !important; background-size: 250% 250% !important; box-shadow: 0 0 40px rgba(110,224,255,0.8) !important;">
+                    <button class="btn-primary" onclick="window.startJarvisMode && window.startJarvisMode()" style="font-size:14px; padding:12px 28px; background:linear-gradient(135deg,#6be6d9,#e8c555,#00a373,#f5d878) !important; background-size: 250% 250% !important; box-shadow: 0 0 40px rgba(107,230,217,0.8) !important;">
                         🚀 Jarvis'i Başlat
                     </button>
                 </div>
@@ -2498,7 +2498,7 @@ def root():
                     <strong style="color:var(--gold);">"Hey Jarvis"</strong> wake word ile aktive olur. Çoklu model birleşik gücüyle çalışır.
                 </p>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
-                    <div style="background:linear-gradient(135deg, rgba(110,224,255,0.18), rgba(110,224,255,0.08)); padding:16px; border-radius:14px; border-left:3.5px solid var(--ice);">
+                    <div style="background:linear-gradient(135deg, rgba(107,230,217,0.18), rgba(107,230,217,0.08)); padding:16px; border-radius:14px; border-left:3.5px solid var(--ice);">
                         <div style="font-weight:700; color:var(--ice); font-size:13px; margin-bottom:6px;">🎯 Sürekli Dinleme</div>
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">Konuşmanı bekler, duyduğu anda yanıtlar. Kesintisiz sohbet.</div>
                     </div>
@@ -2506,11 +2506,11 @@ def root():
                         <div style="font-weight:700; color:var(--accent); font-size:13px; margin-bottom:6px;">🗣️ Sesli Yanıt</div>
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">AI sesiyle sana doğal dilde cevap verir. Türkçe TTS.</div>
                     </div>
-                    <div style="background:linear-gradient(135deg, rgba(139,107,255,0.18), rgba(139,107,255,0.08)); padding:16px; border-radius:14px; border-left:3.5px solid var(--purple);">
+                    <div style="background:linear-gradient(135deg, rgba(0,163,115,0.18), rgba(0,163,115,0.08)); padding:16px; border-radius:14px; border-left:3.5px solid var(--purple);">
                         <div style="font-weight:700; color:var(--purple); font-size:13px; margin-bottom:6px;">⚡ Hızlı Komutlar</div>
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">"Hava nasıl", "Dolar kaç", "Kod yaz" gibi komutlara anında cevap.</div>
                     </div>
-                    <div style="background:linear-gradient(135deg, rgba(197,205,224,0.18), rgba(197,205,224,0.08)); padding:16px; border-radius:14px; border-left:3.5px solid var(--accent2);">
+                    <div style="background:linear-gradient(135deg, rgba(187,211,204,0.18), rgba(187,211,204,0.08)); padding:16px; border-radius:14px; border-left:3.5px solid var(--accent2);">
                         <div style="font-weight:700; color:var(--accent2); font-size:13px; margin-bottom:6px;">🎬 Görsel Efektler</div>
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">Enerji küresi, radar dalgaları, ses barları konuşurken hareket eder.</div>
                     </div>
@@ -2522,8 +2522,8 @@ def root():
         <!-- SESLİ SOHBET KARTI                                          -->
         <!-- ============================================================ -->
         <div class="dashboard-grid">
-            <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(255,77,94,0.12), rgba(139,107,255,0.1)); border: 2.5px solid var(--ruby); box-shadow: 0 0 60px rgba(255,77,94,0.22);">
-                <h3 style="color: var(--ruby); border: none; padding: 0; margin-bottom: 14px; text-shadow: 0 0 24px rgba(255,77,94,0.6);">🔊 AGENTS İLE SESLİ SOHBET</h3>
+            <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(246,90,95,0.12), rgba(0,163,115,0.1)); border: 2.5px solid var(--ruby); box-shadow: 0 0 60px rgba(246,90,95,0.22);">
+                <h3 style="color: var(--ruby); border: none; padding: 0; margin-bottom: 14px; text-shadow: 0 0 24px rgba(246,90,95,0.6);">🔊 AGENTS İLE SESLİ SOHBET</h3>
                 <p style="font-size:13.5px; color:var(--text2); margin-bottom:18px; line-height:1.8;">
                     ChatGPT gibi tam ekran sesli sohbet. Agents seninle konuşur, sen de Agents ile konuşursun. Ortada AETHRION logosu, dalga animasyonu ve geri tuşu ile kesin durdurma.
                     <strong style="color:var(--nvidia);">çoklu model</strong> ile sesli konuşma.
@@ -2545,10 +2545,10 @@ def root():
         <!-- LOGS SİSTEMİ KARTI                                          -->
         <!-- ============================================================ -->
         <div class="dashboard-grid">
-            <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(197,205,224,0.12), rgba(232,197,85,0.08)); border: 2.5px solid var(--accent2); box-shadow: 0 0 60px rgba(197,205,224,0.22);">
+            <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(187,211,204,0.12), rgba(232,197,85,0.08)); border: 2.5px solid var(--accent2); box-shadow: 0 0 60px rgba(187,211,204,0.22);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-                    <h3 style="margin:0; color: var(--accent2); border:none; padding:0; text-shadow: 0 0 24px rgba(197,205,224,0.6);">📋 SİSTEM LOGS</h3>
-                    <button class="btn-primary btn-sm" onclick="window.openLogsPanel()" style="font-size:12px; background: linear-gradient(135deg, #c5cde0, #e8c555, #8b6bff) !important; background-size: 200% 200% !important; color: #06060b !important;">📋 Logs Panelini Aç</button>
+                    <h3 style="margin:0; color: var(--accent2); border:none; padding:0; text-shadow: 0 0 24px rgba(187,211,204,0.6);">📋 SİSTEM LOGS</h3>
+                    <button class="btn-primary btn-sm" onclick="window.openLogsPanel()" style="font-size:12px; background: linear-gradient(135deg, #bbd3cc, #e8c555, #00a373) !important; background-size: 200% 200% !important; color: #000907 !important;">📋 Logs Panelini Aç</button>
                 </div>
                 <p style="font-size:13.5px; color:var(--text2); line-height:1.8;">
                     Sitedeki tüm hatalar, uyarılar, bilgiler seviye seviye. Kritik loglar kırmızı pulse animasyonlu.
@@ -2559,7 +2559,7 @@ def root():
                         <div style="font-weight:700; color: var(--accent); font-size:12.5px;">ℹ️ Info</div>
                         <div style="font-size:11px; color:var(--text3); margin-top:5px;">Bilgi mesajları</div>
                     </div>
-                    <div style="padding:13px 18px; border-radius:14px; background: linear-gradient(135deg, rgba(197,205,224,0.12), rgba(197,205,224,0.05)); border-left:3.5px solid var(--accent2);">
+                    <div style="padding:13px 18px; border-radius:14px; background: linear-gradient(135deg, rgba(187,211,204,0.12), rgba(187,211,204,0.05)); border-left:3.5px solid var(--accent2);">
                         <div style="font-weight:700; color: var(--accent2); font-size:12.5px;">✅ Success</div>
                         <div style="font-size:11px; color:var(--text3); margin-top:5px;">Başarılı işlemler</div>
                     </div>
@@ -2567,11 +2567,11 @@ def root():
                         <div style="font-weight:700; color: var(--warning); font-size:12.5px;">⚠️ Warning</div>
                         <div style="font-size:11px; color:var(--text3); margin-top:5px;">Uyarılar</div>
                     </div>
-                    <div style="padding:13px 18px; border-radius:14px; background: linear-gradient(135deg, rgba(255,77,94,0.12), rgba(255,77,94,0.05)); border-left:3.5px solid var(--danger);">
+                    <div style="padding:13px 18px; border-radius:14px; background: linear-gradient(135deg, rgba(246,90,95,0.12), rgba(246,90,95,0.05)); border-left:3.5px solid var(--danger);">
                         <div style="font-weight:700; color: var(--danger); font-size:12.5px;">❌ Error</div>
                         <div style="font-size:11px; color:var(--text3); margin-top:5px;">Hatalar</div>
                     </div>
-                    <div style="padding:13px 18px; border-radius:14px; background: linear-gradient(135deg, rgba(139,107,255,0.14), rgba(139,107,255,0.06)); border-left:3.5px solid var(--purple);">
+                    <div style="padding:13px 18px; border-radius:14px; background: linear-gradient(135deg, rgba(0,163,115,0.14), rgba(0,163,115,0.06)); border-left:3.5px solid var(--purple);">
                         <div style="font-weight:700; color: var(--purple); font-size:12.5px;">🚨 Critical</div>
                         <div style="font-size:11px; color:var(--text3); margin-top:5px;">Kritik (pulse)</div>
                     </div>
@@ -2583,20 +2583,20 @@ def root():
         <!-- VİDEO STÜDYOSU KARTI                                        -->
         <!-- ============================================================ -->
         <div class="dashboard-grid">
-            <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(255,77,94,0.12), rgba(139,107,255,0.08)); border: 2.5px solid var(--accent3); box-shadow: 0 0 60px rgba(255,77,94,0.22);">
+            <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(246,90,95,0.12), rgba(0,163,115,0.08)); border: 2.5px solid var(--accent3); box-shadow: 0 0 60px rgba(246,90,95,0.22);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-                    <h3 style="margin:0; color: var(--accent3); border:none; padding:0; text-shadow: 0 0 24px rgba(255,77,94,0.6);">🎬 VİDEO STÜDYOSU</h3>
-                    <button class="btn-primary btn-sm" onclick="window.openVideoStudio()" style="font-size:12px; background: linear-gradient(135deg, #ff4d5e, #8b6bff, #e8c555) !important; background-size: 200% 200% !important;">🎬 Stüdyoyu Aç</button>
+                    <h3 style="margin:0; color: var(--accent3); border:none; padding:0; text-shadow: 0 0 24px rgba(246,90,95,0.6);">🎬 VİDEO STÜDYOSU</h3>
+                    <button class="btn-primary btn-sm" onclick="window.openVideoStudio()" style="font-size:12px; background: linear-gradient(135deg, #f65a5f, #00a373, #e8c555) !important; background-size: 200% 200% !important;">🎬 Stüdyoyu Aç</button>
                 </div>
                 <p style="font-size:13.5px; color:var(--text2); line-height:1.8; margin-bottom:16px;">
                     Gerçek video düzenleyici! Video yükle, timeline'da kes, kırp, metin ekle, müzik ekle, altyazı ekle, filtre uygula ve indir. Ayrıca AI ile video senaryosu, sahne planı, video URL analiz ve Reels fikirleri üret.
                 </p>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px;">
-                    <div style="padding:16px; border-radius:14px; background: linear-gradient(135deg, rgba(255,77,94,0.12), rgba(255,77,94,0.05)); border-left:3.5px solid var(--accent3);">
+                    <div style="padding:16px; border-radius:14px; background: linear-gradient(135deg, rgba(246,90,95,0.12), rgba(246,90,95,0.05)); border-left:3.5px solid var(--accent3);">
                         <div style="font-weight:700; color: var(--accent3); font-size:13px; margin-bottom:6px;">🎬 Video Editör</div>
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">Timeline + trim + metin + müzik + filtre + export</div>
                     </div>
-                    <div style="padding:16px; border-radius:14px; background: linear-gradient(135deg, rgba(139,107,255,0.12), rgba(139,107,255,0.05)); border-left:3.5px solid var(--purple);">
+                    <div style="padding:16px; border-radius:14px; background: linear-gradient(135deg, rgba(0,163,115,0.12), rgba(0,163,115,0.05)); border-left:3.5px solid var(--purple);">
                         <div style="font-weight:700; color: var(--purple); font-size:13px; margin-bottom:6px;">📊 Video Analiz</div>
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">URL'den gerçek analiz (YouTube destekli)</div>
                     </div>
@@ -2604,12 +2604,12 @@ def root():
                         <div style="font-weight:700; color: var(--accent); font-size:13px; margin-bottom:6px;">🎞️ Reels Fikirleri</div>
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">Kısa video fikirleri (AI üretir)</div>
                     </div>
-                    <div style="padding:16px; border-radius:14px; background: linear-gradient(135deg, rgba(197,205,224,0.12), rgba(197,205,224,0.05)); border-left:3.5px solid var(--accent2);">
+                    <div style="padding:16px; border-radius:14px; background: linear-gradient(135deg, rgba(187,211,204,0.12), rgba(187,211,204,0.05)); border-left:3.5px solid var(--accent2);">
                         <div style="font-weight:700; color: var(--accent2); font-size:13px; margin-bottom:6px;">🎥 Video Kesit</div>
                         <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">Moderatör kesit aracı (paylaşımlı)</div>
                     </div>
                 </div>
-                <div style="margin-top:18px; padding:14px 18px; background: linear-gradient(135deg, rgba(255,77,94,0.1), rgba(139,107,255,0.08)); border: 1px dashed rgba(255,77,94,0.45); border-radius:14px; font-size:12px; color:#f0d4d8; line-height:1.7;">
+                <div style="margin-top:18px; padding:14px 18px; background: linear-gradient(135deg, rgba(246,90,95,0.1), rgba(0,163,115,0.08)); border: 1px dashed rgba(246,90,95,0.45); border-radius:14px; font-size:12px; color:#f1d4d3; line-height:1.7;">
                     🎯 <strong style="color:var(--accent3);">Plan limitleri:</strong> 🆓 Free: Video oluşturma yok · 🌟 Pro: Ayda 10 · 👥 Team+: Sınırsız
                 </div>
             </div>
@@ -2742,8 +2742,8 @@ def root():
         <!-- 9 KATEGORİ DASHBOARD KARTLARI                                 -->
         <!-- ============================================================ -->
         <div class="dashboard-grid">
-            <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(232,197,85,0.08), rgba(139,107,255,0.06)); border: 2.5px solid var(--quantum); box-shadow: 0 0 55px rgba(139,107,255,0.18);">
-                <h3 style="color: var(--quantum); border:none; padding:0; margin-bottom:16px; text-shadow: 0 0 24px rgba(139,107,255,0.6);">🎯 9 KATEGORİ · 80+ ÖZELLİK</h3>
+            <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(232,197,85,0.08), rgba(0,163,115,0.06)); border: 2.5px solid var(--quantum); box-shadow: 0 0 55px rgba(0,163,115,0.18);">
+                <h3 style="color: var(--quantum); border:none; padding:0; margin-bottom:16px; text-shadow: 0 0 24px rgba(0,163,115,0.6);">🎯 9 KATEGORİ · 80+ ÖZELLİK</h3>
                 <p style="font-size:13.5px; color:var(--text2); line-height:1.8; margin-bottom:20px;">
                     AETHRION'un 9 farklı kategorisi. Her kategori kendi içinde ayrı bir ekosistem. <strong style="color:var(--nvidia);">çoklu model</strong> desteğiyle her alanda AI gücünü kullan. Kategoriye tıklayarak ilgili aracı açabilirsin.
                 </p>
@@ -2851,7 +2851,7 @@ def root():
                     </button>
 
                 </div>
-                <div style="margin-top:18px; padding:16px 20px; background:linear-gradient(135deg, rgba(232,197,85,0.08), rgba(139,107,255,0.05)); border:1px dashed rgba(232,197,85,0.35); border-radius:14px; font-size:12px; color:#c5cde0; line-height:1.75;">
+                <div style="margin-top:18px; padding:16px 20px; background:linear-gradient(135deg, rgba(232,197,85,0.08), rgba(0,163,115,0.05)); border:1px dashed rgba(232,197,85,0.35); border-radius:14px; font-size:12px; color:#bbd3cc; line-height:1.75;">
                     💡 <strong style="color:var(--accent);">Bilgi:</strong> Her kategori plan limitlerine tabidir. Free üyeler sınırlı kullanır, Pro üyeler tam erişir, Takım üyeleri sınırsız kullanır. Detay için <strong style="color:var(--gold);" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">paket içeriklerine</strong> göz at.
                 </div>
             </div>
@@ -2861,11 +2861,11 @@ def root():
         <!-- İŞ İLANLARI MAĞAZASI DASHBOARD KARTI                          -->
         <!-- ============================================================ -->
         <div class="dashboard-grid">
-            <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(232,197,85,0.12), rgba(245,216,120,0.08), rgba(197,205,224,0.05)); border: 2.5px solid var(--gold); box-shadow: 0 0 65px rgba(232,197,85,0.25);">
+            <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(232,197,85,0.12), rgba(245,216,120,0.08), rgba(187,211,204,0.05)); border: 2.5px solid var(--gold); box-shadow: 0 0 65px rgba(232,197,85,0.25);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                     <h3 style="margin:0; color: var(--gold); border:none; padding:0; text-shadow: 0 0 24px rgba(232,197,85,0.7);">💼 AETHRION İŞ İLANLARI MAĞAZASI</h3>
                     <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                        <button class="btn-primary btn-sm" onclick="window.openJobMarket && window.openJobMarket()" style="font-size:12px; background: linear-gradient(135deg, #e8c555, #f5d878, #c5cde0) !important; background-size: 200% 200% !important; color: #06060b !important; font-weight: 800;">💼 Mağazayı Aç</button>
+                        <button class="btn-primary btn-sm" onclick="window.openJobMarket && window.openJobMarket()" style="font-size:12px; background: linear-gradient(135deg, #e8c555, #f5d878, #bbd3cc) !important; background-size: 200% 200% !important; color: #000907 !important; font-weight: 800;">💼 Mağazayı Aç</button>
                         <button class="btn-secondary btn-sm" onclick="window.openJobCreateForm && window.openJobCreateForm()" style="font-size:12px;">➕ İlan Ver</button>
                     </div>
                 </div>
@@ -2873,15 +2873,15 @@ def root():
                     Kendi iş ilanını ver, ilan türü + açıklama + <strong style="color:var(--gold);">AETHRION Puan maaş</strong> + nasıl verilecek belirle. Her ilana <strong>otomatik ilan numarası</strong> atanır. İlan kartında veren mail + adı + açıklama + tür + resim görünür. Tıkla → tam ekran detay → <strong style="color:var(--accent2);">"İşi Kabul Et"</strong> → ilan verene bildirim gönderilir.
                 </p>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
-                    <div style="padding:16px; border-radius:14px; background: linear-gradient(135deg, rgba(197,205,224,0.12), rgba(197,205,224,0.05)); border-left:3.5px solid var(--accent2);">
+                    <div style="padding:16px; border-radius:14px; background: linear-gradient(135deg, rgba(187,211,204,0.12), rgba(187,211,204,0.05)); border-left:3.5px solid var(--accent2);">
                         <div style="font-weight:700; color: var(--accent2); font-size:13px; margin-bottom:7px;">🆓 Ücretsiz Üye</div>
                         <div style="font-size:13px; color:var(--text2); font-weight:700;">1 ilan hakkı</div>
                     </div>
-                    <div style="padding:16px; border-radius:14px; background: linear-gradient(135deg, rgba(139,107,255,0.12), rgba(139,107,255,0.05)); border-left:3.5px solid var(--purple);">
+                    <div style="padding:16px; border-radius:14px; background: linear-gradient(135deg, rgba(0,163,115,0.12), rgba(0,163,115,0.05)); border-left:3.5px solid var(--purple);">
                         <div style="font-weight:700; color: var(--purple); font-size:13px; margin-bottom:7px;">🌟 Pro Paket</div>
                         <div style="font-size:13px; color:var(--text2); font-weight:700;">10 ilan hakkı</div>
                     </div>
-                    <div style="padding:16px; border-radius:14px; background: linear-gradient(135deg, rgba(232,197,85,0.12), rgba(139,107,255,0.06)); border-left:3.5px solid var(--accent);">
+                    <div style="padding:16px; border-radius:14px; background: linear-gradient(135deg, rgba(232,197,85,0.12), rgba(0,163,115,0.06)); border-left:3.5px solid var(--accent);">
                         <div style="font-weight:700; color: var(--accent); font-size:13px; margin-bottom:7px;">👥 Takım Paketi</div>
                         <div style="font-size:13px; color:var(--text2); font-weight:700;">100 ilan hakkı</div>
                     </div>
@@ -2890,7 +2890,7 @@ def root():
                         <div style="font-size:13px; color:var(--text2); font-weight:700;">♾️ Sınırsız</div>
                     </div>
                 </div>
-                <div style="margin-top:18px; padding:14px 18px; background: linear-gradient(135deg, rgba(197,205,224,0.1), rgba(232,197,85,0.06)); border: 1px dashed rgba(197,205,224,0.4); border-radius:14px; font-size:12px; color:#dbdbe8; line-height:1.7;">
+                <div style="margin-top:18px; padding:14px 18px; background: linear-gradient(135deg, rgba(187,211,204,0.1), rgba(232,197,85,0.06)); border: 1px dashed rgba(187,211,204,0.4); border-radius:14px; font-size:12px; color:#d2e0da; line-height:1.7;">
                     ✅ <strong style="color:var(--accent2);">Maaş = AETHRION Puan.</strong> İlan kabul edilince puan emanete alınır, iş tamamlanınca serbest bırakılır. İlan iptal edilirse puan iade edilir. Komisyon oranı %5.
                 </div>
                 <div id="jobMarketLimitBadgeWrap" style="margin-top:16px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
@@ -2910,10 +2910,10 @@ def root():
         <!-- 28 MODEL SHOWCASE (DASHBOARD)                                -->
         <!-- ============================================================ -->
         <div class="dashboard-grid">
-            <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(118,185,0,0.1), rgba(232,197,85,0.08), rgba(139,107,255,0.06)); border: 2.5px solid var(--nvidia); box-shadow: 0 0 65px rgba(118,185,0,0.22);">
+            <div class="dashboard-card full-width nova-hover" style="background: linear-gradient(135deg, rgba(118,185,0,0.1), rgba(232,197,85,0.08), rgba(0,163,115,0.06)); border: 2.5px solid var(--nvidia); box-shadow: 0 0 65px rgba(118,185,0,0.22);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                     <h3 style="margin:0; color: var(--nvidia); border:none; padding:0; text-shadow: 0 0 24px rgba(118,185,0,0.7);">🟢 AETHRION MODELS — 28 YAPAY ZEKA</h3>
-                    <button class="btn-primary btn-sm" onclick="window.openModelsShowcase && window.openModelsShowcase()" style="font-size:12px; background: linear-gradient(135deg, #76b900, #e8c555, #8b6bff) !important; background-size: 200% 200% !important; color: #06060b !important;">🧠 Tümünü Gör</button>
+                    <button class="btn-primary btn-sm" onclick="window.openModelsShowcase && window.openModelsShowcase()" style="font-size:12px; background: linear-gradient(135deg, #76b900, #e8c555, #00a373) !important; background-size: 200% 200% !important; color: #000907 !important;">🧠 Tümünü Gör</button>
                 </div>
                 <p style="font-size:13.5px; color:var(--text2); line-height:1.8; margin-bottom:16px;">
                     AETHRION AI, <strong style="color:var(--accent);">13 yerli Ollama modeli</strong>, <strong style="color:var(--nvidia);">7 NVIDIA NIM modeli</strong> ve <strong style="color:var(--purple);">8 bulut API modeli</strong> olmak üzere toplam <strong style="color:var(--gold);">28 farklı yapay zeka</strong> kullanır. Her soruda modeller sırayla denenir, ilk başarılı cevabı veren model kullanılır.
@@ -3185,8 +3185,8 @@ def root():
         <div class="models-showcase-overlay" id="modelsShowcaseOverlay">
             <div class="models-showcase-header">
                 <div class="job-market-title">
-                    <div class="job-market-icon" style="background: linear-gradient(135deg, #76b900, #e8c555, #8b6bff);">🟢</div>
-                    <span style="background: linear-gradient(90deg, #76b900, #e8c555, #8b6bff, #c5cde0, #76b900); background-size: 400% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: gradientMove 5.5s ease infinite;">AETHRION MODELS — 28 YAPAY ZEKA</span>
+                    <div class="job-market-icon" style="background: linear-gradient(135deg, #76b900, #e8c555, #00a373);">🟢</div>
+                    <span style="background: linear-gradient(90deg, #76b900, #e8c555, #00a373, #bbd3cc, #76b900); background-size: 400% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: gradientMove 5.5s ease infinite;">AETHRION MODELS — 28 YAPAY ZEKA</span>
                 </div>
                 <button class="job-market-close-btn" onclick="window.closeModelsShowcase && window.closeModelsShowcase()" title="Kapat">✕</button>
             </div>
@@ -3255,7 +3255,7 @@ def root():
         <!-- ============================================================ -->
         <div class="modal-overlay" id="categoryPanelModal" onclick="if(event.target===this) window.closeCategoryPanel && window.closeCategoryPanel()">
             <div class="modal" style="max-width:1100px; max-height:92vh; overflow-y:auto; padding:0; border-radius:28px;">
-                <div class="modal-header" style="padding:26px 30px 18px; border-bottom:1px solid var(--border2); position:sticky; top:0; background:linear-gradient(135deg, rgba(18,18,26,0.99), rgba(8,8,12,0.99)); z-index:10; border-radius:28px 28px 0 0;">
+                <div class="modal-header" style="padding:26px 30px 18px; border-bottom:1px solid var(--border2); position:sticky; top:0; background:linear-gradient(135deg, rgba(12,21,17,0.99), rgba(0,12,9,0.99)); z-index:10; border-radius:28px 28px 0 0;">
                     <h3 id="categoryPanelTitle" style="margin:0; font-family:var(--font-display); background:linear-gradient(135deg, var(--accent), var(--quantum), var(--purple)); -webkit-background-clip:text; background-clip:text; color:transparent;">🎯 Kategori</h3>
                     <button class="modal-close" onclick="window.closeCategoryPanel && window.closeCategoryPanel()">×</button>
                 </div>
@@ -3806,7 +3806,7 @@ def root():
 })();
 </script>
 <script>(function(){var h=location.hostname.toLowerCase(),id=null;if(h==='aethrion.dev'||h==='www.aethrion.dev')id='30079cb9f7f70b9884f18b01c9a1ab05';else if(h==='vizyon2026.vercel.app')id='4bdf262827cfa07b2e3d845f5b04e022';if(!id)return;var s=document.createElement('script');s.async=true;s.src='https://sentrix-security.vercel.app/tracker.js';s.setAttribute('data-site-id',id);document.body.appendChild(s);})();</script>
-<section aria-label="Kutsallarımıza saygı" style="max-width:520px;margin:30px auto 12px;padding:0 16px;text-align:center"><img src="https://emsyllis.tech/assets/media/kutsallarimiza-saygi.svg" alt="Kutsallarımıza saygı: İnançlara saygı, birlikte yaşamın temelidir" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;max-width:420px;margin:0 auto;border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.22)"></section>
+<section aria-label="Kutsallarımıza saygı" style="max-width:520px;margin:30px auto 12px;padding:0 16px;text-align:center"><img src="https://emsyllis.tech/assets/media/kutsallarimiza-saygi.svg" alt="Kutsallarımıza saygı: İnançlara saygı, birlikte yaşamın temelidir" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;max-width:420px;margin:0 auto;border-radius:18px;box-shadow:0 16px 44px rgba(5,13,12,.22)"></section>
 </body>
 </html>
     

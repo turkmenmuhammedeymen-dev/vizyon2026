@@ -12,17 +12,17 @@ function el(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cl
 function style(){
  if(document.getElementById('my-account-insights-style'))return;
  var s=el('style');s.id='my-account-insights-style';s.textContent=`
- #myAccountInsightsLauncher{border:1px solid rgba(120,160,220,.35);background:linear-gradient(135deg,#101c32,#172b49);color:#eef5ff;border-radius:12px;padding:10px 15px;font:600 13px/1.3 system-ui;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.22)}
- #myAccountInsightsOverlay{position:fixed;inset:0;z-index:2147483600;background:rgba(2,7,18,.78);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:16px;color:#edf4ff;font:14px/1.5 system-ui}
+ #myAccountInsightsLauncher{border:1px solid rgba(76,179,161,.35);background:linear-gradient(135deg,#06221d,#11312c);color:#ebf8f4;border-radius:12px;padding:10px 15px;font:600 13px/1.3 system-ui;cursor:pointer;box-shadow:0 8px 28px rgba(5,13,12,.22)}
+ #myAccountInsightsOverlay{position:fixed;inset:0;z-index:2147483600;background:rgba(0,10,7,.78);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:16px;color:#e8f7f4;font:14px/1.5 system-ui}
  #myAccountInsightsOverlay.open{display:flex}
- #myAccountInsightsPanel{width:min(920px,100%);max-height:90vh;overflow:auto;background:#0b1424;border:1px solid rgba(145,175,220,.24);border-radius:22px;padding:22px;box-shadow:0 24px 90px rgba(0,0,0,.48)}
+ #myAccountInsightsPanel{width:min(920px,100%);max-height:90vh;overflow:auto;background:#021914;border:1px solid rgba(119,189,175,.24);border-radius:22px;padding:22px;box-shadow:0 24px 90px rgba(5,13,12,.48)}
  #myAccountInsightsPanel h2{margin:4px 0 16px;font-size:24px}#myAccountInsightsPanel h3{font-size:15px;margin:0 0 10px}
- .mai-muted{color:#9aabc4;font-size:12px}.mai-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}
- .mai-card{background:#111f34;border:1px solid rgba(145,175,220,.16);border-radius:14px;padding:14px;min-width:0}.mai-card strong{display:block;font-size:19px;overflow-wrap:anywhere}.mai-card span{color:#9aabc4;font-size:12px}
- .mai-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid rgba(145,175,220,.12)}.mai-row span:last-child{text-align:right;color:#b8c8df}
- .mai-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.mai-close{border:1px solid #344762;background:#15243a;color:white;border-radius:10px;padding:8px 12px;cursor:pointer}
- .mai-status{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:20px;background:#123c30;color:#9ff0c8;font-size:12px}.mai-status.bad{background:#43251e;color:#ffc1a9}
- .mai-section{margin-top:18px}.mai-empty{padding:14px;border:1px dashed #40516a;border-radius:12px;color:#a8b7cb}
+ .mai-muted{color:#8eb3ab;font-size:12px}.mai-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}
+ .mai-card{background:#072420;border:1px solid rgba(119,189,175,.16);border-radius:14px;padding:14px;min-width:0}.mai-card strong{display:block;font-size:19px;overflow-wrap:anywhere}.mai-card span{color:#8eb3ab;font-size:12px}
+ .mai-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid rgba(119,189,175,.12)}.mai-row span:last-child{text-align:right;color:#aecfc8}
+ .mai-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.mai-close{border:1px solid #224f48;background:#0b2a25;color:white;border-radius:10px;padding:8px 12px;cursor:pointer}
+ .mai-status{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:20px;background:#193b33;color:#9af0ce;font-size:12px}.mai-status.bad{background:#43251e;color:#ffc1a9}
+ .mai-section{margin-top:18px}.mai-empty{padding:14px;border:1px dashed #315951;border-radius:12px;color:#9fbdb7}
  @media(max-width:600px){#myAccountInsightsPanel{padding:16px;border-radius:16px}.mai-row{display:block}.mai-row span{display:block}.mai-row span:last-child{text-align:left}}
  `;document.head.append(s);
 }

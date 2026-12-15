@@ -7,16 +7,16 @@
     if (d.getElementById('aeChStyles')) return;
     var s = d.createElement('style'); s.id = 'aeChStyles';
     s.textContent =
-      '.aech{max-width:1080px;margin:0 auto;color:#e8f1ff;font:500 14px/1.55 Inter,system-ui,sans-serif}' +
-      '.aech-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.aech-tab{border:1px solid #9bbce33a;background:#0b1424;color:#b9c9e2;border-radius:12px;padding:10px 16px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}' +
-      '.aech-tab:hover{border-color:#3d86ff88}.aech-tab.on{background:linear-gradient(135deg,#2c64d8,#3d86ff);color:#fff;border-color:transparent}' +
-      '.aech-card{background:#0b1424;border:1px solid #9bbce32b;border-radius:16px;padding:18px;margin-bottom:16px}.aech-card h3{margin:0 0 12px;color:#75ddff;font:800 16px Inter,system-ui,sans-serif}' +
-      '.aech-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.aech-tools input,.aech-tools select{background:#071020;border:1px solid #9bbce33a;border-radius:10px;color:#e8f1ff;padding:9px 12px;font:500 13px Inter,system-ui,sans-serif;min-width:180px}' +
-      '.aech-btn{border:1px solid #9bbce33a;background:#102039;color:#e8f1ff;border-radius:10px;padding:9px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}.aech-btn:hover{border-color:#3d86ff}' +
-      '#aePanelStage .aech .project-item{display:flex;align-items:center;gap:10px;background:#071020!important;border:1px solid #9bbce324!important;border-radius:12px;padding:11px 14px;margin:8px 0;color:#e8f1ff!important}' +
-      '.aech .project-actions{display:flex;gap:6px}.aech .project-actions span{cursor:pointer;padding:5px 8px;border-radius:8px;background:#ffffff0d}.aech .project-actions span:hover{background:#3d86ff44}' +
-      '.aech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.aech-tile{text-align:left;cursor:pointer;background:#071020;border:1px solid #9bbce32b;border-radius:14px;padding:14px;color:#e8f1ff;font-family:inherit;display:flex;flex-direction:column;gap:3px;transition:transform .15s,border-color .15s}' +
-      '.aech-tile:hover{transform:translateY(-2px);border-color:#3d86ff}.aech-tile b{font:800 14px Inter,system-ui,sans-serif}.aech-tile small{color:#9fb1ca}.aech-tile i{font-style:normal;font-size:22px}.aech-grp{margin:14px 0 8px;color:#9fb1ca;font:800 11px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}' +
+      '.aech{max-width:1080px;margin:0 auto;color:#e2f5f1;font:500 14px/1.55 Inter,system-ui,sans-serif}' +
+      '.aech-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.aech-tab{border:1px solid #88c7bc3a;background:#021914;color:#add1c9;border-radius:12px;padding:10px 16px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}' +
+      '.aech-tab:hover{border-color:#00a28e88}.aech-tab.on{background:linear-gradient(135deg,#007f6e,#00a28e);color:#fff;border-color:transparent}' +
+      '.aech-card{background:#021914;border:1px solid #88c7bc2b;border-radius:16px;padding:18px;margin-bottom:16px}.aech-card h3{margin:0 0 12px;color:#70e4d7;font:800 16px Inter,system-ui,sans-serif}' +
+      '.aech-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.aech-tools input,.aech-tools select{background:#001511;border:1px solid #88c7bc3a;border-radius:10px;color:#e2f5f1;padding:9px 12px;font:500 13px Inter,system-ui,sans-serif;min-width:180px}' +
+      '.aech-btn{border:1px solid #88c7bc3a;background:#082621;color:#e2f5f1;border-radius:10px;padding:9px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}.aech-btn:hover{border-color:#00a28e}' +
+      '#aePanelStage .aech .project-item{display:flex;align-items:center;gap:10px;background:#001511!important;border:1px solid #88c7bc24!important;border-radius:12px;padding:11px 14px;margin:8px 0;color:#e2f5f1!important}' +
+      '.aech .project-actions{display:flex;gap:6px}.aech .project-actions span{cursor:pointer;padding:5px 8px;border-radius:8px;background:#ffffff0d}.aech .project-actions span:hover{background:#00a28e44}' +
+      '.aech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.aech-tile{text-align:left;cursor:pointer;background:#001511;border:1px solid #88c7bc2b;border-radius:14px;padding:14px;color:#e2f5f1;font-family:inherit;display:flex;flex-direction:column;gap:3px;transition:transform .15s,border-color .15s}' +
+      '.aech-tile:hover{transform:translateY(-2px);border-color:#00a28e}.aech-tile b{font:800 14px Inter,system-ui,sans-serif}.aech-tile small{color:#94b8b1}.aech-tile i{font-style:normal;font-size:22px}.aech-grp{margin:14px 0 8px;color:#94b8b1;font:800 11px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}' +
       '.aech-count{margin-left:6px;opacity:.8;font-weight:600}';
     d.head.appendChild(s);
   }
@@ -52,7 +52,7 @@
       '<div class="aech-tabs" role="tablist"><button class="aech-tab on" data-t="projects">▤ Projelerim</button><button class="aech-tab" data-t="archive">🗄 Arşiv</button><button class="aech-tab" data-t="trash">🗑 Çöp Kutusu</button><button class="aech-tab" data-t="requests">✉ Proje Talepleri</button><button class="aech-tab" data-t="tools">🧰 Eski Araçlar</button></div>' +
       '<div class="aech-card" data-p="projects"><h3>Projelerim</h3><div class="aech-tools"><input type="search" id="aechQ" placeholder="Proje ara…" aria-label="Proje ara"><button class="aech-btn" data-new="3D">🧊 Yeni 3D</button><button class="aech-btn" data-new="code">⌨ Yeni kod projesi</button></div><div id="projectsList"><p>Yükleniyor…</p></div></div>' +
       '<div class="aech-card" data-p="archive" hidden><h3>Arşiv</h3><div id="archiveList"></div></div>' +
-      '<div class="aech-card" data-p="trash" hidden><h3>Çöp Kutusu</h3><p style="color:#9fb1ca;margin:0 0 8px">↩ geri yükler, 🔥 kalıcı siler.</p><div id="trashList"></div></div>' +
+      '<div class="aech-card" data-p="trash" hidden><h3>Çöp Kutusu</h3><p style="color:#94b8b1;margin:0 0 8px">↩ geri yükler, 🔥 kalıcı siler.</p><div id="trashList"></div></div>' +
       '<div class="aech-card" data-p="requests" hidden><h3>Proje Talepleri</h3><div id="projectRequestsList"></div></div>' +
       '<div class="aech-card" data-p="tools" hidden><h3>Eski Araçlar ve Sistemler</h3>' + tools + '</div></div>';
     var loaders = { projects: 'loadProjects', archive: 'loadArchive', trash: 'loadTrash', requests: 'loadProjectRequests' }, cur = 'projects';
