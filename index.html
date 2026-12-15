@@ -745,7 +745,7 @@
                 <span id="aethrionModelHint" style="font-size:10px;color:#9ba7bb;">Otomatik seçimde çalışan model yanıtın altında gösterilir.</span>
             </div>
             <div class="vizyon-al-input-area">
-                <input type="file" id="vzFileInput" style="display:none;" accept="image/*,video/*,audio/*,application/pdf,.docx,.xlsx,.xls,.txt,.md,.js,.ts,.py,.html,.css,.json,.csv,.xml,.yaml,.yml,.log,.mp3,.wav,.ogg,.m4a,.aac,.mp4,.mov,.avi,.mkv,.webm" onchange="window.handleVizyonAlFileUpload(this)">
+                <input type="file" id="vzFileInput" style="display:none;" accept="image/*,video/*,audio/*,application/pdf,.docx,.xlsx,.xls,.txt,.md,.js,.ts,.py,.html,.css,.json,.csv,.xml,.yaml,.yml,.log,.mp3,.wav,.ogg,.m4a,.aac,.mp4,.mov,.avi,.mkv,.webm" onchange="window.handleVizyonAlFileUpload(this)" aria-label="Dosya ekle">
                 <button class="vz-mic-btn" id="vzFileBtn" onclick="document.getElementById('vzFileInput').click()" title="Dosya Yükle">📎</button>
                 <button class="vz-mic-btn" id="vzScreenReadBtn" onclick="window.startScreenReading()" title="Ekranı Oku" style="background: rgba(0, 255, 157, 0.1); border-color: rgba(0, 255, 157, 0.35); color: #00ff9d;">👁️</button>
                 <textarea id="vzInput" placeholder="AETHRION Agents'a bir şey sor..." rows="1"
@@ -1851,11 +1851,11 @@ def root():
                 <input id="rUsername" placeholder="Kullanıcı Adı" class="form-input">
                 <div style="display:flex;align-items:center;gap:8px;">
                     <input id="rPass" type="password" placeholder="Şifre (8+)" class="form-input" style="flex:1;">
-                    <button type="button" class="password-toggle-btn" onclick="window.togglePassword('rPass', this)"><i class="fas fa-eye"></i></button>
+                    <button type="button" class="password-toggle-btn" aria-label="Şifreyi göster veya gizle" onclick="window.togglePassword('rPass', this)"><i class="fas fa-eye"></i></button>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;">
                     <input id="rPass2" type="password" placeholder="Şifre Tekrar" class="form-input" style="flex:1;">
-                    <button type="button" class="password-toggle-btn" onclick="window.togglePassword('rPass2', this)"><i class="fas fa-eye"></i></button>
+                    <button type="button" class="password-toggle-btn" aria-label="Şifreyi göster veya gizle" onclick="window.togglePassword('rPass2', this)"><i class="fas fa-eye"></i></button>
                 </div>
                 <input id="rReferralCode" placeholder="Davet Kodu (varsa)" class="form-input">
                 <label style="display:flex;align-items:flex-start;gap:10px;margin:12px 0;cursor:pointer;">
@@ -1872,7 +1872,7 @@ def root():
                 <input id="lEmail" type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="E-posta" class="form-input">
                 <div style="display:flex;align-items:center;gap:8px;">
                     <input id="lPass" type="password" placeholder="Şifre" class="form-input" style="flex:1;">
-                    <button type="button" class="password-toggle-btn" onclick="window.togglePassword('lPass', this)"><i class="fas fa-eye"></i></button>
+                    <button type="button" class="password-toggle-btn" aria-label="Şifreyi göster veya gizle" onclick="window.togglePassword('lPass', this)"><i class="fas fa-eye"></i></button>
                 </div>
                 <label style="display:flex;align-items:flex-start;gap:10px;margin:12px 0;cursor:pointer;">
                     <input type="checkbox" id="loginTermsCheck" style="width:18px;height:18px;accent-color:var(--accent);">
@@ -2323,7 +2323,7 @@ def root():
     <label style="font-size:12.5px;color:var(--nvidia);font-weight:700;display:flex;align-items:center;gap:6px;">
         🟢 NVIDIA NIM Model Seç:
     </label>
-    <select id="nvidiaModelSelector" class="glow-input" style="flex:1;min-width:220px;padding:10px 14px;font-size:13px;background:rgba(0,0,0,0.4);border:1.5px solid rgba(118,185,0,0.4);color:var(--text);border-radius:10px;cursor:pointer;" onchange="window.selectNvidiaModel && window.selectNvidiaModel(this.value)">
+    <select id="nvidiaModelSelector" class="glow-input" style="flex:1;min-width:220px;padding:10px 14px;font-size:13px;background:rgba(0,0,0,0.4);border:1.5px solid rgba(118,185,0,0.4);color:var(--text);border-radius:10px;cursor:pointer;" onchange="window.selectNvidiaModel && window.selectNvidiaModel(this.value)" aria-label="Yapay zekâ modelini seç">
         <option value="">⚡ Otomatik (çoklu model sırayla)</option>
         <option value="meta/llama-3.3-70b-instruct">🟢 Llama-3.3-70B (Meta)</option>
         <option value="meta/llama-3.1-8b-instruct">🟢 Llama-3.1-8B (Meta)</option>
@@ -2355,7 +2355,7 @@ def root():
                 <div class="ai-input-area">
                     <input type="text" id="dashboardAiInput" placeholder="AETHRION AI'ya sor... (Python kodu, React app, dolar kuru, hava durumu)" class="glow-input" style="flex:1;" onkeypress="if(event.key==='Enter') window.sendDashboardAI()">
                     <button class="btn-primary" onclick="window.sendDashboardAI()" data-i18n="Gönder">Gönder</button>
-                    <input type="file" id="dashboardFileInput" style="display:none;" accept="image/*,audio/*,video/*,.pdf,.docx,.xlsx,.xls,.txt,.md,.js,.ts,.py,.html,.css,.json,.csv,.xml,.yaml,.yml,.log,.mp3,.wav,.ogg,.m4a,.aac,.mp4,.mov,.avi,.mkv,.webm">
+                    <input type="file" id="dashboardFileInput" style="display:none;" accept="image/*,audio/*,video/*,.pdf,.docx,.xlsx,.xls,.txt,.md,.js,.ts,.py,.html,.css,.json,.csv,.xml,.yaml,.yml,.log,.mp3,.wav,.ogg,.m4a,.aac,.mp4,.mov,.avi,.mkv,.webm" aria-label="Dosya ekle">
                     <button class="btn-secondary" onclick="document.getElementById('dashboardFileInput').click()" data-i18n="Dosya Yükle">📎</button>
                     <button class="btn-secondary" onclick="window.startVoiceInput()" data-i18n="Sesli Komut">🎤</button>
                     <button class="btn-secondary" onclick="window.speakLastAIResponse()" data-i18n="Sesli Oku">🔊</button>
@@ -2636,7 +2636,7 @@ def root():
                         <div class="video-editor-placeholder">
                             <div class="placeholder-icon">🎬</div>
                             <div>Video yüklemek için tıkla veya sürükle-bırak</div>
-                            <input type="file" id="videoEditorFileInput" accept="video/*" onchange="window.handleVideoUpload && window.handleVideoUpload(this)">
+                            <input type="file" id="videoEditorFileInput" accept="video/*" onchange="window.handleVideoUpload && window.handleVideoUpload(this)" aria-label="Video dosyası seç">
                             <button class="video-editor-upload-btn" onclick="document.getElementById('videoEditorFileInput').click()">📁 Video Yükle</button>
                         </div>
                     </div>
@@ -2665,11 +2665,11 @@ def root():
                         <h4>✂️ Kes & Kırp</h4>
                         <div class="video-editor-sidebar-row">
                             <label>Başlangıç (sn)</label>
-                            <input type="number" id="videoEditorStartSec" min="0" value="0" onchange="window.updateVideoSelection && window.updateVideoSelection()">
+                            <input type="number" id="videoEditorStartSec" min="0" value="0" onchange="window.updateVideoSelection && window.updateVideoSelection()" aria-label="Başlangıç saniyesi">
                         </div>
                         <div class="video-editor-sidebar-row">
                             <label>Bitiş (sn)</label>
-                            <input type="number" id="videoEditorEndSec" min="0" value="30" onchange="window.updateVideoSelection && window.updateVideoSelection()">
+                            <input type="number" id="videoEditorEndSec" min="0" value="30" onchange="window.updateVideoSelection && window.updateVideoSelection()" aria-label="Bitiş saniyesi">
                         </div>
                     </div>
                     <div class="video-editor-sidebar-section">
@@ -2680,18 +2680,18 @@ def root():
                         </div>
                         <div class="video-editor-sidebar-row">
                             <label>Font Boyutu</label>
-                            <input type="number" id="videoEditorTextSize" min="12" max="120" value="36">
+                            <input type="number" id="videoEditorTextSize" min="12" max="120" value="36" aria-label="Yazı boyutu">
                         </div>
                         <div class="video-editor-sidebar-row">
                             <label>Renk</label>
-                            <input type="color" id="videoEditorTextColor" value="#ffffff">
+                            <input type="color" id="videoEditorTextColor" value="#ffffff" aria-label="Yazı rengi">
                         </div>
                     </div>
                     <div class="video-editor-sidebar-section">
                         <h4>🎵 Müzik</h4>
                         <div class="video-editor-sidebar-row">
                             <label>Müzik Seç</label>
-                            <select id="videoEditorMusic">
+                            <select id="videoEditorMusic" aria-label="Arka plan müziği">
                                 <option value="">Müzik Yok</option>
                                 <option value="chill">Chill Lo-Fi</option>
                                 <option value="epic">Epic Trailer</option>
@@ -2702,14 +2702,14 @@ def root():
                         </div>
                         <div class="video-editor-sidebar-row">
                             <label>Müzik Ses Seviyesi</label>
-                            <input type="range" id="videoEditorMusicVolume" min="0" max="100" value="50">
+                            <input type="range" id="videoEditorMusicVolume" min="0" max="100" value="50" aria-label="Müzik ses düzeyi">
                         </div>
                     </div>
                     <div class="video-editor-sidebar-section">
                         <h4>🎨 Filtre</h4>
                         <div class="video-editor-sidebar-row">
                             <label>Filtre Seç</label>
-                            <select id="videoEditorFilter">
+                            <select id="videoEditorFilter" aria-label="Video filtresi">
                                 <option value="none">Filtre Yok</option>
                                 <option value="cinematic">Cinematic</option>
                                 <option value="sepia">Sepia</option>
@@ -2721,7 +2721,7 @@ def root():
                         </div>
                         <div class="video-editor-sidebar-row">
                             <label>Yoğunluk</label>
-                            <input type="range" id="videoEditorFilterIntensity" min="0" max="100" value="50">
+                            <input type="range" id="videoEditorFilterIntensity" min="0" max="100" value="50" aria-label="Filtre yoğunluğu">
                         </div>
                     </div>
                     <div class="video-editor-sidebar-section">
@@ -2999,7 +2999,7 @@ def root():
             <div class="job-market-body">
                 <div class="job-market-filters">
                     <input type="text" class="job-market-search" id="jobMarketSearchInput" placeholder="🔍 İlan ara (başlık, açıklama, ilan numarası)..." oninput="window.filterJobMarket && window.filterJobMarket()">
-                    <select class="job-market-select" id="jobMarketTypeFilter" onchange="window.filterJobMarket && window.filterJobMarket()">
+                    <select class="job-market-select" id="jobMarketTypeFilter" onchange="window.filterJobMarket && window.filterJobMarket()" aria-label="İlan türü filtresi">
                         <option value="all">Tüm Türler</option>
                         <option value="Kod">💻 Kod</option>
                         <option value="Tasarım">🎨 Tasarım</option>
@@ -3010,7 +3010,7 @@ def root():
                         <option value="Müzik">🎵 Müzik</option>
                         <option value="Diğer">📦 Diğer</option>
                     </select>
-                    <select class="job-market-select" id="jobMarketStatusFilter" onchange="window.filterJobMarket && window.filterJobMarket()">
+                    <select class="job-market-select" id="jobMarketStatusFilter" onchange="window.filterJobMarket && window.filterJobMarket()" aria-label="İlan durumu filtresi">
                         <option value="all">Tüm Durumlar</option>
                         <option value="open">✅ Açık</option>
                         <option value="accepted">🤝 Kabul Edildi</option>
@@ -3038,7 +3038,7 @@ def root():
 
                 <div class="job-form-group">
                     <label class="job-form-label">İlan Türü <span class="required">*</span></label>
-                    <select class="job-form-select" id="jobCreateType">
+                    <select class="job-form-select" id="jobCreateType" aria-label="İlan türü">
                         <option value="">— Seçiniz —</option>
                         <option value="Kod">💻 Kod / Yazılım</option>
                         <option value="Tasarım">🎨 Tasarım / Grafik</option>
@@ -3081,7 +3081,7 @@ def root():
                             <strong>Resim Yükle</strong>
                             Görsele tıklayarak veya sürükle-bırak ile JPG, PNG, WEBP yükleyebilirsin (max 2MB)
                         </div>
-                        <input type="file" id="jobCreateImageInput" accept="image/jpeg,image/png,image/webp" onchange="window.handleJobCreateImage && window.handleJobCreateImage(this)">
+                        <input type="file" id="jobCreateImageInput" accept="image/jpeg,image/png,image/webp" onchange="window.handleJobCreateImage && window.handleJobCreateImage(this)" aria-label="İlan görseli yükle">
                     </div>
                 </div>
 
@@ -3110,7 +3110,7 @@ def root():
             <div class="job-detail-body">
                 <div class="job-detail-content">
                     <div class="job-detail-number-badge" id="jobDetailNumberBadge2">ILN-0000-00000</div>
-                    <h1 class="job-detail-title" id="jobDetailTitle">İlan başlığı yükleniyor...</h1>
+                    <h2 class="job-detail-title" id="jobDetailTitle">İlan başlığı yükleniyor...</h2>
 
                     <div class="job-detail-meta-grid">
                         <div class="job-detail-meta-item">
@@ -3157,7 +3157,7 @@ def root():
                         </div>
                     </div>
 
-                    <img class="job-detail-image" id="jobDetailImage" src="" alt="İlan görseli" style="display:none;">
+                    <img class="job-detail-image" id="jobDetailImage" alt="İlan görseli" style="display:none;">
 
                     <div class="job-detail-section-title">📝 Açıklama</div>
                     <div class="job-detail-description" id="jobDetailDescription">—</div>
