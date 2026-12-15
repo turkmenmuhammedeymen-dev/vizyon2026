@@ -39,7 +39,7 @@
       });
     }
     var lang=byId('aeSettingsLanguage'),theme=byId('aeSettingsTheme');
-    try{if(lang)lang.value=localStorage.getItem('aethrion_language')||'tr';if(theme)theme.value=localStorage.getItem('aethrion_theme')||'light'}catch(_){}
+    try{if(lang)lang.value=localStorage.getItem('aethrion_language')||'tr';if(theme)theme.value=localStorage.getItem('aethrion_theme')||document.documentElement.getAttribute('data-theme')||'light'}catch(_){}
     modal.style.display='flex';modal.classList.add('open');modal.setAttribute('aria-hidden','false');
     return true;
   }

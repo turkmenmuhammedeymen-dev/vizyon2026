@@ -5,7 +5,7 @@
   --b-paper:#ffffff;--b-canvas:#eefaf7;--b-wash:#eaf6f3;
   --b-navy:#0d2c26;--b-navy-2:#1b3e37;--b-royal:#006c5c;--b-blue:#008673;--b-sky:#def3ed;
   --b-gold:#b68a2b;--b-gold-soft:#f4e9c9;--b-ok:#1e9871;--b-bad:#be4146;
-  --b-serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --b-serif:var(--ax-font-display);
   --b-sans:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
   --b-r:16px;--b-r-lg:24px;
   --b-sh:0 1px 2px rgba(6,34,29,.05),0 14px 34px -20px rgba(6,34,29,.22);

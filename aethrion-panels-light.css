@@ -40,7 +40,7 @@ body.aep-panel-on #aeHomeV7,body.aep-panel-on #aeHomeV7 *{visibility:hidden!impo
 
 /* ===== marka eklemeleri ===== */
 #aePanelStage{--p-bg:#eefaf7;--p-card:#ffffff;--p-card2:#f1fdfa;--p-bd:#d5e7e3;--p-tx:#06221d;--p-mu:#2c6c5f;--p-ac:#006c5c}
-#aePanelStage .aep-head .aep-title,#aePanelStage .aep-card h2,#aePanelStage .aep-card h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif!important;color:#0d2c26!important;letter-spacing:-.01em}
+#aePanelStage .aep-head .aep-title,#aePanelStage .aep-card h2,#aePanelStage .aep-card h3{font-family:var(--ax-font-display)!important;color:#0d2c26!important;letter-spacing:-.01em}
 #aePanelStage .aep-card,#aePanelStage .aep-body>.dashboard-card{background:#fff!important;box-shadow:0 1px 2px rgba(6,34,29,.05),0 14px 34px -22px rgba(6,34,29,.22)!important}
 #aePanelStage .aep-card p,#aePanelStage .aep-card li,#aePanelStage .aep-card label{color:#004d41!important}
 #aePanelStage .aep-card a{color:#006c5c!important}
@@ -53,7 +53,7 @@ body.aep-panel-on #aeHomeV7,body.aep-panel-on #aeHomeV7 *{visibility:hidden!impo
 
 /* ===== AETHRION Suite panelleri (.aes-*) ===== */
 #aePanelStage .aes{color:#004d41!important}
-#aePanelStage .aes h3{color:#0d2c26!important;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+#aePanelStage .aes h3{color:#0d2c26!important;font-family:var(--ax-font-display)}
 #aePanelStage .aes p{color:#2c6c5f!important}
 #aePanelStage .aes-card{background:#fff!important;border:1px solid #d5e7e3!important;box-shadow:0 1px 2px rgba(6,34,29,.05),0 14px 34px -22px rgba(6,34,29,.22)}
 #aePanelStage .aes :is(input,textarea,select){background:#fff!important;color:#06221d!important;border:1px solid #bfdad4!important}

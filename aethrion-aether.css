@@ -1,0 +1,386 @@
+/* ==========================================================================
+   AETHRION · AETHER tasarım sistemi (açık "Gün" / koyu "Gece")
+   Yüklenme sırası: en son. Renkler yalnızca belirteçlerden gelir (--ax-*).
+   Üretici: gen_aether.py — elle düzenlenebilir; belirteçler tek yerde.
+   ========================================================================== */
+:root{
+  --ax-font-display:"Sora","DM Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ax-font-body:"Inter","DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ax-font-mono:"Fira Code","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --ax-r1:10px; --ax-r2:14px; --ax-r3:20px; --ax-r4:28px;
+  --ax-ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-color-scheme: dark){ html:root:not([data-theme]){ 
+  color-scheme: dark;
+  --ax-bg:#06100e; --ax-bg2:#0a1815; --ax-surface:#0d1c19; --ax-surface2:#112623; --ax-surface3:#16302c;
+  --ax-line:#1e3a35; --ax-line-soft:#16302b; --ax-line2:#2b4f47;
+  --ax-ink:#e8f3f0; --ax-ink2:#c4d9d4; --ax-muted:#93b0aa; --ax-faint:#5f827b;
+  --ax-primary:#3dd6c3; --ax-primary-hi:#6ae6d6; --ax-primary-deep:#1fa595; --ax-primary-ink:#03201c; --ax-primary-soft:#0f3a35;
+  --ax-accent:#f2b441; --ax-accent-hi:#f8cf7a; --ax-accent-ink:#2a1a00; --ax-accent-text:#f2b441; --ax-accent-soft:#3a2c0b;
+  --ax-ok:#5ee39a; --ax-warn:#f2b441; --ax-danger:#ff7a64; --ax-info:#6ae6d6;
+  --ax-deep:#08130f; --ax-deep2:#0d1f1b; --ax-on-deep:#e8f3f0; --ax-on-deep-muted:#a9c6bf;
+  --ax-glow:rgba(61,214,195,.20); --ax-glow-strong:rgba(61,214,195,.42); --ax-glass:rgba(13,28,25,.72);
+  --ax-shadow:0 1px 2px rgba(0,0,0,.4),0 14px 34px -16px rgba(0,0,0,.6);
+  --ax-shadow-lg:0 2px 4px rgba(0,0,0,.4),0 30px 60px -24px rgba(0,0,0,.7);
+  --ax-nav:rgba(6,16,14,.82); --ax-amber-glow:rgba(242,180,65,.09);
+  --ax-primary-text:#6ae6d6; --ax-hero-grad:linear-gradient(100deg,#ffffff 0%,#c4f5ee 34%,#6ae6d6 66%,#f2b441 100%);
+  --ax-hero-bg:radial-gradient(900px 420px at 12% 0%,rgba(61,214,195,.16),transparent 62%),radial-gradient(700px 380px at 92% 10%,rgba(242,180,65,.10),transparent 60%);
+ } }
+html:root:not([data-theme]), html:root[data-theme="light"]{ 
+  color-scheme: light;
+  --ax-bg:#f2f7f5; --ax-bg2:#e8f0ed; --ax-surface:#ffffff; --ax-surface2:#f6faf8; --ax-surface3:#ebf2ef;
+  --ax-line:#d4e1dc; --ax-line-soft:#e4eeea; --ax-line2:#b9cec7;
+  --ax-ink:#0a1816; --ax-ink2:#244039; --ax-muted:#4b645e; --ax-faint:#7a918b;
+  --ax-primary:#0a6b66; --ax-primary-hi:#0d8a83; --ax-primary-deep:#064b47; --ax-primary-ink:#ffffff; --ax-primary-soft:#d9efea;
+  --ax-accent:#e9a40f; --ax-accent-hi:#f5c451; --ax-accent-ink:#2a1a00; --ax-accent-text:#8f5800; --ax-accent-soft:#fbefcf;
+  --ax-ok:#157a49; --ax-warn:#9a5b00; --ax-danger:#c2381f; --ax-info:#0a6b66;
+  --ax-deep:#0c2a26; --ax-deep2:#12403a; --ax-on-deep:#e8f3f0; --ax-on-deep-muted:#a9c6bf;
+  --ax-glow:rgba(13,138,131,.16); --ax-glow-strong:rgba(10,107,102,.45); --ax-glass:rgba(255,255,255,.72);
+  --ax-shadow:0 1px 2px rgba(8,40,36,.06),0 10px 28px -14px rgba(8,40,36,.18);
+  --ax-shadow-lg:0 2px 4px rgba(8,40,36,.06),0 28px 56px -26px rgba(8,60,54,.34);
+  --ax-nav:rgba(242,247,245,.84); --ax-amber-glow:rgba(233,164,15,.13);
+  --ax-primary-text:#064b47; --ax-hero-grad:linear-gradient(100deg,#064b47 0%,#0a6b66 38%,#0d8a83 68%,#c98a00 100%);
+  --ax-hero-bg:radial-gradient(900px 420px at 12% 0%,rgba(13,138,131,.14),transparent 62%),radial-gradient(700px 380px at 92% 10%,rgba(233,164,15,.12),transparent 60%);
+ }
+html:root[data-theme="dark"]{ 
+  color-scheme: dark;
+  --ax-bg:#06100e; --ax-bg2:#0a1815; --ax-surface:#0d1c19; --ax-surface2:#112623; --ax-surface3:#16302c;
+  --ax-line:#1e3a35; --ax-line-soft:#16302b; --ax-line2:#2b4f47;
+  --ax-ink:#e8f3f0; --ax-ink2:#c4d9d4; --ax-muted:#93b0aa; --ax-faint:#5f827b;
+  --ax-primary:#3dd6c3; --ax-primary-hi:#6ae6d6; --ax-primary-deep:#1fa595; --ax-primary-ink:#03201c; --ax-primary-soft:#0f3a35;
+  --ax-accent:#f2b441; --ax-accent-hi:#f8cf7a; --ax-accent-ink:#2a1a00; --ax-accent-text:#f2b441; --ax-accent-soft:#3a2c0b;
+  --ax-ok:#5ee39a; --ax-warn:#f2b441; --ax-danger:#ff7a64; --ax-info:#6ae6d6;
+  --ax-deep:#08130f; --ax-deep2:#0d1f1b; --ax-on-deep:#e8f3f0; --ax-on-deep-muted:#a9c6bf;
+  --ax-glow:rgba(61,214,195,.20); --ax-glow-strong:rgba(61,214,195,.42); --ax-glass:rgba(13,28,25,.72);
+  --ax-shadow:0 1px 2px rgba(0,0,0,.4),0 14px 34px -16px rgba(0,0,0,.6);
+  --ax-shadow-lg:0 2px 4px rgba(0,0,0,.4),0 30px 60px -24px rgba(0,0,0,.7);
+  --ax-nav:rgba(6,16,14,.82); --ax-amber-glow:rgba(242,180,65,.09);
+  --ax-primary-text:#6ae6d6; --ax-hero-grad:linear-gradient(100deg,#ffffff 0%,#c4f5ee 34%,#6ae6d6 66%,#f2b441 100%);
+  --ax-hero-bg:radial-gradient(900px 420px at 12% 0%,rgba(61,214,195,.16),transparent 62%),radial-gradient(700px 380px at 92% 10%,rgba(242,180,65,.10),transparent 60%);
+ }
+/* eski değişken ailelerini yeni belirteçlere bağla */
+html:root[data-theme="light"],html:root[data-theme="dark"],html:root:not([data-theme]){
+  --bg:var(--ax-bg);
+  --bg2:var(--ax-bg2);
+  --bg3:var(--ax-bg2);
+  --surface:var(--ax-surface);
+  --surface2:var(--ax-surface2);
+  --surface3:var(--ax-surface3);
+  --surface4:var(--ax-surface3);
+  --border:var(--ax-line);
+  --border2:var(--ax-line2);
+  --border3:var(--ax-line2);
+  --text:var(--ax-ink);
+  --text2:var(--ax-ink2);
+  --text3:var(--ax-muted);
+  --text4:var(--ax-faint);
+  --text5:var(--ax-faint);
+  --accent:var(--ax-accent);
+  --accent-hover:var(--ax-accent-hi);
+  --accent2:var(--ax-muted);
+  --accent3:var(--ax-primary);
+  --accent4:var(--ax-primary-hi);
+  --gold:var(--ax-accent);
+  --gold-soft:var(--ax-accent-hi);
+  --purple:var(--ax-primary);
+  --purple-hover:var(--ax-primary-hi);
+  --quantum:var(--ax-primary);
+  --ice:var(--ax-primary-hi);
+  --platinum:var(--ax-muted);
+  --success:var(--ax-ok);
+  --warning:var(--ax-warn);
+  --danger:var(--ax-danger);
+  --info:var(--ax-info);
+  --moderator:var(--ax-accent);
+  --b-ink:var(--ax-ink);
+  --b-ink-2:var(--ax-ink2);
+  --b-mute:var(--ax-muted);
+  --b-line:var(--ax-line);
+  --b-line-2:var(--ax-line-soft);
+  --b-paper:var(--ax-surface);
+  --b-canvas:var(--ax-bg);
+  --b-wash:var(--ax-bg2);
+  --b-navy:var(--ax-deep);
+  --b-navy-2:var(--ax-deep2);
+  --b-royal:var(--ax-primary-deep);
+  --b-blue:var(--ax-primary);
+  --b-sky:var(--ax-primary-soft);
+  --b-gold:var(--ax-accent-text);
+  --b-gold-soft:var(--ax-accent-soft);
+  --b-ok:var(--ax-ok);
+  --b-bad:var(--ax-danger);
+  --b-sh:var(--ax-shadow);
+  --b-sh-up:var(--ax-shadow-lg);
+  --ae-bg:var(--ax-bg);
+  --ae-canvas:var(--ax-bg);
+  --ae-canvas-2:var(--ax-bg2);
+  --ae-copy:var(--ax-ink2);
+  --ae-ink:var(--ax-ink);
+  --ae-text:var(--ax-ink);
+  --ae-muted:var(--ax-muted);
+  --ae-line:var(--ax-line);
+  --ae-line-strong:var(--ax-line2);
+  --ae-border:var(--ax-line);
+  --ae-border-cool:var(--ax-line);
+  --ae-panel:var(--ax-surface);
+  --ae-paper:var(--ax-surface);
+  --ae-surface:var(--ax-surface);
+  --ae-surface-raised:var(--ax-surface2);
+  --ae-brand:var(--ax-primary-deep);
+  --ae-brand-2:var(--ax-primary);
+  --ae-blue:var(--ax-primary);
+  --ae-blue-light:var(--ax-primary-hi);
+  --ae-gold:var(--ax-accent);
+  --ae-gold-light:var(--ax-accent-text);
+  --ae-shadow:var(--ax-shadow);
+  --ae-focus:var(--ax-glow);
+  --ae-ws-bg:var(--ax-bg);
+  --ae-ws-blue:var(--ax-primary);
+  --ae-ws-cyan:var(--ax-primary-hi);
+  --ae-ws-ink:var(--ax-ink);
+  --ae-ws-line:var(--ax-line);
+  --ae-ws-muted:var(--ax-muted);
+  --ae-ws-paper:var(--ax-surface);
+  --ae-v6-blue:var(--ax-primary);
+  --ae-v6-blue-deep:var(--ax-primary-deep);
+  --ae-v6-cyan:var(--ax-primary-hi);
+  --ae-v6-ink:var(--ax-ink);
+  --ae-v6-line:var(--ax-line);
+  --ae-v6-muted:var(--ax-muted);
+  --ae-v6-paper:var(--ax-surface);
+  --ae-v6-shadow:var(--ax-shadow);
+  --ae-v6-shadow-hover:var(--ax-shadow-lg);
+  --a6-bg:var(--ax-bg);
+  --a6-blue:var(--ax-primary);
+  --a6-ink:var(--ax-ink);
+  --a6-line:var(--ax-line);
+  --a6-muted:var(--ax-muted);
+  --aews-bg:var(--ax-bg);
+  --aews-ink:var(--ax-ink);
+  --aews-line:var(--ax-line);
+  --aews-muted:var(--ax-muted);
+  --cf-bg:var(--ax-bg);
+  --cf-brand:var(--ax-primary);
+  --cf-brand-2:var(--ax-primary-hi);
+  --cf-brand-soft:var(--ax-primary-soft);
+  --cf-card:var(--ax-surface);
+  --cf-ink:var(--ax-ink);
+  --cf-ink-2:var(--ax-ink2);
+  --cf-line:var(--ax-line);
+  --cf-line-2:var(--ax-line2);
+  --cf-mute:var(--ax-muted);
+  --cf-ok:var(--ax-ok);
+  --cf-bad:var(--ax-danger);
+  --cf-warn:var(--ax-warn);
+  --cf-shadow:var(--ax-shadow);
+  --cf-shadow-hover:var(--ax-shadow-lg);
+  --nx-bg:var(--ax-bg);
+  --nx-ink:var(--ax-ink);
+  --nx-mute:var(--ax-muted);
+  --nx-line:var(--ax-line);
+  --nx-glass:var(--ax-glass);
+  --nx-glass-solid:var(--ax-surface);
+  --nx-nav:var(--ax-nav);
+  --nx-shadow:var(--ax-shadow);
+  --p-bg:var(--ax-bg);
+  --p-card:var(--ax-surface);
+  --p-card2:var(--ax-surface2);
+  --p-ink:var(--ax-ink);
+  --p-tx:var(--ax-ink);
+  --p-mu:var(--ax-muted);
+  --p-line:var(--ax-line);
+  --p-bd:var(--ax-line);
+  --p-ac:var(--ax-primary);
+  --p-ac2:var(--ax-primary-hi);
+  --af-bg:var(--ax-bg);
+  --af-panel:var(--ax-surface);
+  --af-panel2:var(--ax-surface2);
+  --af-text:var(--ax-ink);
+  --af-muted:var(--ax-muted);
+  --af-line:var(--ax-line);
+  --af-gold:var(--ax-accent);
+  --ao-bg:var(--ax-bg);
+  --ao-panel:var(--ax-surface);
+  --ao-text:var(--ax-ink);
+  --ao-muted:var(--ax-muted);
+  --ao-line:var(--ax-line);
+  --ao-gold:var(--ax-accent);
+  --a-ac:var(--ax-primary);
+  --a-bd:var(--ax-line);
+  --a-bg:var(--ax-bg);
+  --a-mu:var(--ax-muted);
+  --a-tx:var(--ax-ink);
+  --aethrion-ink:var(--ax-ink);
+  --aethrion-line:var(--ax-line);
+  --aethrion-muted:var(--ax-muted);
+  --aethrion-panel:var(--ax-surface);
+  --aethrion-panel-2:var(--ax-surface2);
+  --aethrion-polish-border:var(--ax-line);
+  --aethrion-polish-gold:var(--ax-accent);
+  --aethrion-polish-surface:var(--ax-surface);
+  --aethrion-gold:var(--ax-accent);
+}
+
+/* ===== 1. Temel ===== */
+html:root{scroll-behavior:smooth;background:var(--ax-bg)!important;scrollbar-width:thin;scrollbar-color:var(--ax-line2) transparent}
+html:root body:not(#_){
+  background-color:var(--ax-bg)!important;
+  background-image:radial-gradient(900px 460px at 6% -4%,var(--ax-glow),transparent 62%),radial-gradient(760px 420px at 98% 0%,var(--ax-amber-glow),transparent 60%)!important;
+  background-repeat:no-repeat!important;background-attachment:scroll!important;
+  color:var(--ax-ink);font-family:var(--ax-font-body);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+html:root body:not(#_) :is(h1,h2,h3,h4,.section-title,.hero-title,.price-amount,.stat-num,.category-title,.feature-title,.nav-logo-text,.legal-hero-title){font-family:var(--ax-font-display)!important}
+html:root body:not(#_) :is(h1,h2,.section-title){letter-spacing:-.025em}
+html:root ::selection{background:var(--ax-primary);color:var(--ax-primary-ink)}
+html:root *::-webkit-scrollbar{width:10px;height:10px}
+html:root *::-webkit-scrollbar-track{background:transparent}
+html:root *::-webkit-scrollbar-thumb{background:var(--ax-line2);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+html:root *::-webkit-scrollbar-thumb:hover{background:var(--ax-faint);background-clip:padding-box}
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--ax-primary);outline-offset:2px}
+
+/* ===== 2. Düzen hataları ===== */
+/* eski sabit 48px üst çubuk kalıntısı: nav'ın üstünde boş bant bırakıyordu */
+html:root body:not(#_){padding-top:0!important}
+html:root body:not(#_) #mainSite{padding-top:0!important}
+html:root body:not(#_) nav{top:0!important}
+/* giriş sonrası: ana ekran yan menünün altında kalmasın */
+@media (min-width:1001px){
+  html:root body.ae-shell-on.logged-in-user:not(#_) #dashboardArea#dashboardArea{left:var(--a6-sidebar,286px)!important;right:0!important;width:auto!important;max-width:none!important}
+}
+
+/* ===== 3. Üst gezinme ===== */
+html:root body:not(#_) nav{
+  background:var(--ax-nav)!important;border-bottom:1px solid var(--ax-line)!important;box-shadow:none!important;
+  -webkit-backdrop-filter:saturate(1.4) blur(16px)!important;backdrop-filter:saturate(1.4) blur(16px)!important;
+}
+html:root body:not(#_) nav .logo-text{font-family:var(--ax-font-display)!important;font-weight:700!important;letter-spacing:.24em!important;color:var(--ax-ink)!important;background:none!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
+html:root body:not(#_) nav .nav-links a{color:var(--ax-ink2)!important;font-weight:600!important;letter-spacing:.07em!important;transition:color .2s var(--ax-ease)}
+html:root body:not(#_) nav .nav-links a:hover{color:var(--ax-primary)!important}
+
+/* ===== 4. Düğmeler ===== */
+html:root body:not(#_) :is(.btn-primary,.nav-cta,.btn-price,.btn-nav-primary,.aeh-btn:not(.sec)){
+  background:linear-gradient(135deg,var(--ax-primary-hi),var(--ax-primary))!important;color:var(--ax-primary-ink)!important;
+  border:0!important;border-radius:var(--ax-r2)!important;font-weight:700!important;letter-spacing:.01em;
+  box-shadow:0 10px 22px -12px var(--ax-glow-strong)!important;transition:transform .2s var(--ax-ease),box-shadow .2s var(--ax-ease),filter .2s;
+}
+html:root body:not(#_) :is(.btn-primary,.nav-cta,.btn-price,.btn-nav-primary,.aeh-btn:not(.sec)):hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 16px 28px -12px var(--ax-glow-strong)!important}
+html:root body:not(#_) :is(.btn-secondary,.btn-nav-outline,.aeh-btn.sec){
+  background:var(--ax-surface)!important;color:var(--ax-ink)!important;border:1px solid var(--ax-line2)!important;border-radius:var(--ax-r2)!important;font-weight:600!important;
+  box-shadow:none!important;transition:border-color .2s,background .2s,transform .2s var(--ax-ease);
+}
+html:root body:not(#_) :is(.btn-secondary,.btn-nav-outline,.aeh-btn.sec):hover{border-color:var(--ax-primary)!important;background:var(--ax-primary-soft)!important;transform:translateY(-1px)}
+
+/* ===== 5. Kartlar ===== */
+html:root body:not(#_) :is(.feature-card,.category-card,.price-card,.model-mini-card,.model-tile,.tech-item,.dashboard-card,.endpoint-card,.model-card,.pricing-card,.special-card,.info-box,.feature-mini,.faq-item,.aeh-tile,.aeh-card){
+  background:var(--ax-surface)!important;background-image:none!important;color:var(--ax-ink);
+  border:1px solid var(--ax-line)!important;border-radius:var(--ax-r3)!important;box-shadow:var(--ax-shadow)!important;
+  transition:transform .25s var(--ax-ease),border-color .25s,box-shadow .25s;
+}
+html:root body:not(#_) :is(.feature-card,.category-card,.model-mini-card,.model-tile,.tech-item,.endpoint-card,.model-card,.special-card,.aeh-tile):hover{
+  transform:translateY(-3px);border-color:var(--ax-primary)!important;box-shadow:var(--ax-shadow-lg)!important;
+}
+html:root body:not(#_) :is(.feature-card,.category-card,.price-card,.model-mini-card,.model-tile,.endpoint-card,.model-card,.special-card,.pricing-card) :is(.feature-title,.category-title,.model-mini-name,.model-tile-name,.name,.sp-title,.plan-name){color:var(--ax-ink)!important;-webkit-text-fill-color:currentColor!important}
+html:root body:not(#_) :is(.feature-card,.category-card,.price-card,.model-mini-card,.model-tile,.endpoint-card,.model-card,.special-card,.pricing-card) :is(.feature-desc,.category-desc,.model-mini-provider,.model-tile-provider,.desc,.sp-desc){color:var(--ax-muted)!important;-webkit-text-fill-color:currentColor!important}
+html:root body:not(#_) :is(.feature-icon,.category-icon,.model-mini-icon,.model-tile-icon,.sp-icon){background:linear-gradient(135deg,var(--ax-primary-hi),var(--ax-primary))!important;color:var(--ax-primary-ink)!important;border-radius:14px!important;box-shadow:none!important}
+html:root body:not(#_) :is(.category-feature-chip,.model-pill,.mbadge){background:var(--ax-primary-soft)!important;color:var(--ax-primary-deep)!important;border:1px solid var(--ax-line)!important;border-radius:99px!important}
+html[data-theme="dark"]:root body:not(#_) :is(.category-feature-chip,.model-pill,.mbadge){color:var(--ax-primary-hi)!important}
+html:root body:not(#_) .price-card.featured,html:root body:not(#_) .price-card.popular,html:root body:not(#_) .pricing-card.featured{border-color:var(--ax-accent)!important;box-shadow:0 0 0 1px var(--ax-accent),var(--ax-shadow-lg)!important}
+
+/* ===== 6. Bölüm başlıkları ===== */
+html:root body:not(#_) .section-tag{color:var(--ax-primary)!important;background:var(--ax-primary-soft)!important;border:1px solid var(--ax-line)!important;border-radius:99px!important;padding:5px 12px!important;font-weight:700!important;letter-spacing:.14em!important;-webkit-text-fill-color:currentColor!important}
+html:root body:not(#_) :is(.section-title,.section-header h2){color:var(--ax-ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+html:root body:not(#_) :is(.section-sub,.section-desc,.section-header p){color:var(--ax-muted)!important}
+
+/* ===== 7. Form alanları ===== */
+html:root body:not(#_) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea):not(.aeh-search input){
+  background:var(--ax-surface)!important;color:var(--ax-ink)!important;border:1px solid var(--ax-line2)!important;border-radius:var(--ax-r2)!important;
+}
+html:root body:not(#_) :is(input,select,textarea)::placeholder{color:var(--ax-faint)!important;opacity:1}
+html:root body:not(#_) :is(input,select,textarea):focus{border-color:var(--ax-primary)!important;box-shadow:0 0 0 3px var(--ax-glow)!important;outline:none}
+
+/* ===== 8. Kod blokları ===== */
+html:root body:not(#_) :is(.code,.code-block,.editor-wrapper){background:var(--ax-deep)!important;color:var(--ax-on-deep)!important;border:1px solid var(--ax-line)!important;border-radius:var(--ax-r3)!important;font-family:var(--ax-font-mono)}
+
+/* ===== 9. Alt bilgi ===== */
+html:root body:not(#_) footer{background:var(--ax-deep)!important;color:var(--ax-on-deep-muted)!important;border-top:1px solid var(--ax-line)!important}
+html:root body:not(#_) footer :is(h3,h4,.footer-title){color:var(--ax-on-deep)!important}
+html:root body:not(#_) footer a{color:var(--ax-on-deep-muted)!important}
+html:root body:not(#_) footer a:hover{color:var(--ax-accent-hi)!important}
+
+/* ===== 10. Giriş sonrası ana ekran (Komuta Merkezi) ===== */
+html:root body:not(#_) #aeHomeV7{color:var(--ax-ink)}
+html:root body:not(#_) .aeh-sec{color:var(--ax-muted)!important}
+html:root body:not(#_) .aeh-tile .d,html:root body:not(#_) .aeh-card p,html:root body:not(#_) .aeh-card li{color:var(--ax-muted)!important}
+html:root body:not(#_) .aeh-tile strong,html:root body:not(#_) .aeh-card h3,html:root body:not(#_) .aeh-out{color:var(--ax-ink)!important}
+html:root body:not(#_) .aeh-ico{background:var(--ax-primary-soft)!important;color:var(--ax-primary)!important}
+html:root body:not(#_) .aeh-tag{background:var(--ax-accent-soft)!important;color:var(--ax-accent-text)!important}
+html:root body:not(#_) .aeh-hero{background:radial-gradient(900px 340px at 85% -20%,var(--ax-glow-strong),transparent 60%),radial-gradient(700px 300px at 0% 120%,var(--ax-amber-glow),transparent 60%),linear-gradient(135deg,var(--ax-deep),var(--ax-deep2))!important;color:var(--ax-on-deep)!important;border:1px solid var(--ax-line)}
+html:root body:not(#_) .aeh-hello{color:var(--ax-on-deep)!important}
+html:root body:not(#_) .aeh-hello em{background:linear-gradient(90deg,#9ff3e6,#f6c95e)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+html:root body:not(#_) .aeh-sub{color:var(--ax-on-deep-muted)!important}
+html:root body:not(#_) .aeh-eyebrow{color:#8fe9db!important}
+
+/* ===== 11. Video rehberi bölümü (stil dosyası eksikti) ===== */
+
+
+/* ===== 13. Kahraman (hero) ===== */
+html:root body:not(#_) .hero-title .line1{font-size:clamp(44px,6.6vw,92px)!important;letter-spacing:.02em!important;line-height:1!important}
+html:root body:not(#_) .hero-title .line2{font-size:clamp(20px,2.4vw,32px)!important;font-weight:600!important;letter-spacing:-.01em!important;line-height:1.2!important}
+html:root body:not(#_) .hero-title .line3{font-family:var(--ax-font-mono)!important;letter-spacing:.16em!important}
+
+/* ===== 14. Yüzen düğmeler ===== */
+html:root body:not(#_) :is(#aethrionAlTrigger,#aethrionInboxLauncher,#aeLangBtn,.eh-org-direct,#emsyllis-hub-launcher){
+  background:var(--ax-surface)!important;color:var(--ax-ink)!important;border:1px solid var(--ax-line2)!important;box-shadow:var(--ax-shadow)!important;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+html:root body:not(#_) #aethrionAlTrigger{border-radius:50%!important;filter:none!important}
+html:root body:not(#_) #aethrionAlTrigger *{color:var(--ax-ink)!important}
+html:root body:not(#_) .ae-jv-launcher{background:linear-gradient(135deg,var(--ax-deep),var(--ax-deep2))!important;color:var(--ax-on-deep)!important;border:1px solid var(--ax-line2)!important;border-radius:99px!important;box-shadow:var(--ax-shadow-lg)!important}
+html:root body:not(#_) :is(#aethrionAlTrigger,#aethrionInboxLauncher,#aeLangBtn,.eh-org-direct,#emsyllis-hub-launcher,.ae-jv-launcher):hover{border-color:var(--ax-primary)!important}
+html:root body:not(#_) :is(nav,.nav-actions,.nav-links) :is(.theme-toggle-btn,.nav-theme-btn){display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%!important;background:var(--ax-surface)!important;color:var(--ax-ink)!important;border:1px solid var(--ax-line2)!important;padding:0!important;cursor:pointer;line-height:1}
+html:root body:not(#_) :is(.theme-toggle-btn,.nav-theme-btn) svg{width:18px;height:18px}
+
+
+/* ===== 15. Ana sayfa kahramanı: iki temada da aynı kurgu (jeton tabanlı) ===== */
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero{background:var(--ax-hero-bg)!important;color:var(--ax-ink)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-badge{background:var(--ax-surface)!important;border:1px solid var(--ax-line2)!important;color:var(--ax-primary-text)!important;box-shadow:var(--ax-shadow)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-badge span:last-child{color:var(--ax-primary-text)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-title .line1{background:var(--ax-hero-grad)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-title .line2{color:var(--ax-ink)!important;-webkit-text-fill-color:currentColor!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-title .line3{color:var(--ax-accent-text)!important;-webkit-text-fill-color:currentColor!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-sub{color:var(--ax-ink2)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-actions .btn-primary{background:linear-gradient(135deg,var(--ax-accent-hi),var(--ax-accent))!important;color:var(--ax-accent-ink)!important;border:0!important;box-shadow:0 12px 26px -12px var(--ax-amber-glow),0 8px 18px -10px rgba(0,0,0,.35)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-actions .btn-secondary{background:var(--ax-surface)!important;color:var(--ax-ink)!important;border:1px solid var(--ax-line2)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-actions .btn-secondary:hover{background:var(--ax-primary-soft)!important;border-color:var(--ax-primary)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .stats-bar{background:var(--ax-glass)!important;border:1px solid var(--ax-line)!important;border-radius:var(--ax-r3)!important;box-shadow:var(--ax-shadow)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .stat-num{color:var(--ax-accent-text)!important;-webkit-text-fill-color:currentColor!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .stat-label{color:var(--ax-muted)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-secondary,html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-secondary span{color:var(--ax-muted)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-secondary a{color:var(--ax-primary-text)!important;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ax-line2)}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-visual{background:var(--ax-glass)!important;border:1px solid var(--ax-line)!important;box-shadow:var(--ax-shadow-lg)!important;color:var(--ax-ink)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-visual strong{color:var(--ax-ink)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-visual small,html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-visual p,html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-visual-intro p{color:var(--ax-muted)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-visual-card,html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-visual-intro{background:var(--ax-surface)!important;border:1px solid var(--ax-line)!important;color:var(--ax-ink)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-visual-icon{background:linear-gradient(135deg,var(--ax-primary-hi),var(--ax-primary))!important;color:var(--ax-primary-ink)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-visual-orb{background:linear-gradient(135deg,var(--ax-accent-hi),var(--ax-accent))!important;color:var(--ax-accent-ink)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-visual-pills span{background:var(--ax-primary-soft)!important;color:var(--ax-primary-text)!important;border:1px solid var(--ax-line)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-visual-footer strong{color:var(--ax-accent-text)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-visual-index{color:var(--ax-faint)!important}
+
+
+/* ===== 16. İç sayfalar (ae9): gezinme çubuğu ve sayfa başlığı ===== */
+html:root body.ae9:not(#_):not(#__) .ae9-bar{background:var(--ax-surface2)!important;border-bottom:1px solid var(--ax-line)!important;box-shadow:none!important}
+html:root body.ae9:not(#_):not(#__) .ae9-bar a{color:var(--ax-ink2)!important;font-weight:600!important;-webkit-text-fill-color:currentColor!important}
+html:root body.ae9:not(#_):not(#__) .ae9-bar a:hover,html:root body.ae9:not(#_):not(#__) .ae9-bar a.active{color:var(--ax-primary)!important}
+html:root body.ae9:not(#_):not(#__):not(#___):not(#____) section[class*="-hero"]:not(.hero){background:var(--ax-hero-bg),var(--ax-surface)!important;border:1px solid var(--ax-line)!important;color:var(--ax-ink)!important;border-radius:var(--ax-r4)!important;box-shadow:var(--ax-shadow)!important}
+html:root body.ae9:not(#_):not(#__):not(#___):not(#____) section[class*="-hero"]:not(.hero) h1{background:var(--ax-hero-grad)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+html:root body.ae9:not(#_):not(#__):not(#___):not(#____) section[class*="-hero"]:not(.hero) :is(p,li){color:var(--ax-ink2)!important;-webkit-text-fill-color:currentColor!important}
+html:root body.ae9:not(#_):not(#__):not(#___):not(#____) section[class*="-hero"]:not(.hero) :is(p,li) :is(strong,b){color:var(--ax-accent-text)!important;-webkit-text-fill-color:currentColor!important}
+html:root body.ae9:not(#_):not(#__):not(#___):not(#____) section[class*="-hero"]:not(.hero) [class*="-badge"]{background:var(--ax-surface)!important;border:1px solid var(--ax-line2)!important;color:var(--ax-primary-text)!important;-webkit-text-fill-color:currentColor!important}
+html:root body.ae9:not(#_):not(#__):not(#___):not(#____) section[class*="-hero"]:not(.hero) [class*="-meta"] > *{background:var(--ax-surface)!important;border:1px solid var(--ax-line)!important;color:var(--ax-ink2)!important;-webkit-text-fill-color:currentColor!important}
+
+html:root body.ae9:not(#_):not(#__):not(#___):not(#____) section[class*="-hero"]:not(.hero) p{margin-left:auto!important;margin-right:auto!important;text-align:center!important;max-width:780px}
+
+/* ===== 12. Hareket azaltma ===== */
+@media (prefers-reduced-motion:reduce){html:root{scroll-behavior:auto}html:root *{transition-duration:.01ms!important;animation-duration:.01ms!important}}

@@ -202,12 +202,12 @@ body{-webkit-font-smoothing:antialiased}
 *{text-shadow:none!important}
 
 /* ===== marka eklemeleri ===== */
-html body.ae9:not(#_) :is(h1,h2,h3){font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif!important;color:#0d2c26!important;letter-spacing:-.015em!important}
+html body.ae9:not(#_) :is(h1,h2,h3){font-family:var(--ax-font-display)!important;color:#0d2c26!important;letter-spacing:-.015em!important}
 html body.ae9:not(#_) a{color:#006c5c!important}
 html body.ae9:not(#_) :is(.section-tag,.hero-badge,.eyebrow){color:#8a6a1c!important}
 html body.ae9:not(#_) :is(.card,.feature-card,.endpoint-card,.doc-feature,.blog-post,.job-card,.team-card,.price-card,.category-card,.tool-card){box-shadow:0 1px 2px rgba(6,34,29,.05),0 14px 34px -22px rgba(6,34,29,.25)!important}
 html body.ae9:not(#_) .btn-primary,html body.ae9:not(#_) nav #navbarRegisterBtn{background:linear-gradient(180deg,#008673,#006c5c)!important;color:#fff!important;border:0!important}
-html body.ae9:not(#_) nav .logo-text{font-family:"Iowan Old Style",Palatino,Georgia,serif!important;letter-spacing:.14em!important}
+html body.ae9:not(#_) nav .logo-text{font-family:var(--ax-font-display)!important;letter-spacing:.14em!important}
 
 /* ===== yüzey hiyerarşisi: sayfa soluk, kartlar beyaz ===== */
 html:root{--bg:#eefaf7!important;--bg2:#eaf6f3!important;--bg3:#def3ed!important;--surface:#ffffff!important;--surface2:#f1fdfa!important;--surface3:#eaf6f3!important;--surface4:#def3ed!important;--border:#d5e7e3!important;--border2:#bfdad4!important;--border3:#9fc8bf!important;--accent:#006c5c!important;--accent-hover:#005548!important;--accent2:#00776d!important;--text:#06221d!important;--text2:#004d41!important;--text3:#2c6c5f!important;--text4:#498174!important}
@@ -218,7 +218,7 @@ html body.ae9:not(#_) :is(p,li,dd,td,th){color:#004d41!important}
 html body.ae9:not(#_) :is(strong,b){color:#06221d!important}
 html body.ae9:not(#_) :is(h1,h2,h3,h4,h5,h6){color:#0d2c26!important}
 html body.ae9:not(#_) :is(.hero-sub,.section-subtitle,.section-header p,.stat-label){color:#2c6c5f!important}
-html body.ae9:not(#_) .stat-num,html body.ae9:not(#_) .number{color:#006c5c!important;font-family:"Iowan Old Style",Palatino,Georgia,serif!important}
+html body.ae9:not(#_) .stat-num,html body.ae9:not(#_) .number{color:#006c5c!important;font-family:var(--ax-font-display)!important}
 html body.ae9:not(#_) nav,html body.ae9:not(#_) .navbar,html body.ae9:not(#_) .top-nav{background:rgba(255,255,255,.88)!important;border-bottom:1px solid #d5e7e3!important}
 html body.ae9:not(#_) nav .logo-text,html body.ae9:not(#_) .logo-text{color:#0d2c26!important}
 html body.ae9:not(#_) .nav-links a{color:#004d41!important}
@@ -440,11 +440,11 @@ html body.ae9:not(#_) .hero-title .highlight{color:#006c5c!important}
 
 /* ===== araç sayfaları: durum, denetim, geliştirici, ekipler ===== */
 .ae-tool-page{background:radial-gradient(900px 400px at 85% -10%,rgba(0,134,115,.12),transparent 60%),radial-gradient(700px 360px at 0 0,rgba(182,138,43,.10),transparent 60%),#eefaf7!important;color:#004d41!important}
-.ae-tool-page .ae-tool-brand{color:#0d2c26!important;font-family:"Iowan Old Style",Palatino,Georgia,serif}
+.ae-tool-page .ae-tool-brand{color:#0d2c26!important;font-family:var(--ax-font-display)}
 .ae-tool-page .ae-tool-brand span{color:#b68a2b!important}
 .ae-tool-page .ae-tool-top{border-bottom-color:#d5e7e3!important}
 .ae-tool-page .ae-tool-eyebrow{color:#b68a2b!important}
-.ae-tool-page .ae-tool-hero h1{font-family:"Iowan Old Style",Palatino,Georgia,serif;color:#0d2c26!important;font-weight:700}
+.ae-tool-page .ae-tool-hero h1{font-family:var(--ax-font-display);color:#0d2c26!important;font-weight:700}
 .ae-tool-page :is(.ae-tool-hero p,.ae-tool-card p,.ae-tool-status,.ae-tool-muted,.ae-tool-table th,.ae-tool-foot){color:#2c6c5f!important}
 .ae-tool-page :is(.ae-tool-panel,.ae-tool-card){background:#fff!important;border:1px solid #d5e7e3!important;color:#004d41!important;box-shadow:0 1px 2px rgba(6,34,29,.05),0 14px 34px -22px rgba(6,34,29,.22)}
 .ae-tool-page :is(.ae-tool-panel h2,.ae-tool-card h3){color:#0d2c26!important}
