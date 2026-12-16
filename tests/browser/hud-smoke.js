@@ -26,7 +26,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   await p.evaluate(() => AethrionHud.run('video aç https://evil.example/x')); await t(() => document.querySelectorAll('.ah-win iframe').length === 1, 'kötü adres iframe açmaz');
   await p.evaluate(() => AethrionHud.run('youtube aç')); await t(() => window.__opened === 'https://www.youtube.com/', 'site açma komutu');
   await p.evaluate(() => AethrionHud.run('bana bir şiir yaz')); await t(() => window.__sent.includes('bana bir şiir yaz'), 'bilinmeyen komut asistana (LLM) gider');
-  await p.evaluate(() => AethrionHud.close()); await p.evaluate(() => { AethrionHud.open(); }); 
+  await p.evaluate(() => AethrionHud.close()); await p.evaluate(() => { AethrionHud.open(); });
   await p.setViewportSize({ width: 380, height: 700 }); await t(() => !!document.querySelector('.ah'), 'mobil görünüm açık');
   await p.keyboard.press('Escape'); await t(() => !document.querySelector('.ah'), 'Esc ile kapanır');
   if (errs.length) { console.log('FAIL', errs); process.exitCode = 1; }
