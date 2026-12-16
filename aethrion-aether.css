@@ -578,3 +578,12 @@ html:root body:not(#_) :not(pre):not(.code):not(.code-block)>code{background:var
 
 /* ===== 12. Hareket azaltma ===== */
 @media (prefers-reduced-motion:reduce){html:root{scroll-behavior:auto}html:root *{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* ===== 18. Girişli çalışma alanı: karşılama sayfası bölümleri ana ekranın üstüne binmesin ===== */
+html body.ae-shell-on #aethrion-video-guide,
+html body.ae-shell-on #aeLaunch,
+html body.logged-in-user #aethrion-video-guide{display:none!important}
+html body.ae-shell-on.logged-in-user > section,
+html body.ae-shell-on.logged-in-user > footer,
+html body.ae-shell-on.logged-in-user > .tech-section,
+html body.ae-shell-on.logged-in-user > div:not([id]):not([class]){display:none!important}

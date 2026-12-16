@@ -25,3 +25,8 @@ Testler: `node tests/social-server.test.js`, `node tests/browser/social-smoke.js
 
 `back4app/aethrion-hud.js` dosyasını `main.js` ile birlikte Back4App'e yükle (`aeHudNews`: beyaz listeli RSS kaynaklarından haber, 5 dk önbellek, hız sınırlı). İstemci: `aethrion-jarvis-hud.js` (özellik listesi → "JARVIS Komuta Merkezi"). Testler: `node tests/hud-server.test.js`, `node tests/browser/hud-smoke.js`.
 Sınırlar: tarayıcı yerel uygulamaları açamaz (web sürümlerini yeni sekmede açar); cihaz kontrolü kullanıcının kendi HTTPS webhook'larıyla yapılır; WhatsApp mesajı yalnızca hazırlanır, kullanıcı onaylar.
+
+## JARVIS · MARK II (aeHudNews / aeHudMarkets)
+- `back4app/aethrion-hud.js` iki işlev tanımlar: `aeHudNews` (27 beyaz listeli RSS kaynağı; yanıt `sources: {reachable,total}` ile ulaşılabilir kaynak sayısını dürüstçe bildirir; kategori `genel|dunya|teknoloji|hepsi`) ve `aeHudMarkets` (TCMB today.xml + önceki iş günü; USD/EUR/GBP ve değişim %).
+- Yeni ortam değişkeni gerekmez. Kullanıcıdan URL kabul edilmez. Back4App'e `main.js` + `aethrion-hud.js` elle yüklenip Deploy edilmelidir.
+- Videoda/müzikte yalnızca doğrulanmış 11 karakterli YouTube kimliği iframe olur; radyo yalnızca https.

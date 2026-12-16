@@ -62,6 +62,7 @@
 
   /* ---------- hava, haber, sistem ---------- */
   var WX = { 0: 'açık', 1: 'çoğunlukla açık', 2: 'parçalı bulutlu', 3: 'kapalı', 45: 'sisli', 48: 'sisli', 51: 'çiseleyen yağmur', 61: 'hafif yağmur', 63: 'yağmurlu', 65: 'şiddetli yağmur', 71: 'hafif kar', 73: 'karlı', 75: 'yoğun kar', 80: 'sağanak', 95: 'gök gürültülü fırtına' };
+  var CITIES = [[41.0, 29.0], [51.5, -0.1], [40.7, -74.0], [35.7, 139.7], [-33.9, 151.2], [-23.5, -46.6], [30.0, 31.2], [55.7, 37.6], [28.6, 77.2], [39.9, 116.4], [37.8, -122.4], [-1.3, 36.8]];
   function wxText(code) { return WX[code] || 'değişken'; }
   function fetchJson(u) { return fetch(u, { credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
   function wxAt(lat, lon, label) {
@@ -75,17 +76,23 @@
     if (city) { return fetchJson('https://geocoding-api.open-meteo.com/v1/search?count=1&language=tr&name=' + encodeURIComponent(city)).then(function (g) { var p = g.results && g.results[0]; if (!p) throw new Error('şehir yok'); return wxAt(p.latitude, p.longitude, p.name); }).then(function (r) { say(r.label + ' için hava ' + r.t + ' derece, ' + wxText(r.code) + '.'); }).catch(function () { say('Bu şehir için hava durumunu bulamadım.'); }); }
     return new Promise(function (res, rej) { if (!navigator.geolocation) return rej(); navigator.geolocation.getCurrentPosition(function (p) { res(p.coords); }, rej, { timeout: 8000 }); }).then(function (c) { return wxAt(c.latitude.toFixed(2), c.longitude.toFixed(2), 'Konumun'); }).then(function (r) { say('Hava ' + r.t + ' derece, ' + wxText(r.code) + '.'); }).catch(function () { say('Konum izni olmadan hava durumu veremem. “İstanbul hava durumu” gibi bir şehir söyleyebilirsin.'); });
   }
+  function tok(t) { return String(t).toLocaleLowerCase('tr-TR').replace(/[^a-z0-9çğıöşüâî ]/g, ' ').split(/\s+/).filter(function (x) { return x.length > 3; }); }
+  function jac(a, b) { var A = {}, n = 0, u; a.forEach(function (x) { A[x] = 1; }); u = Object.keys(A).length; b.forEach(function (x) { if (A[x]) { n++; } else { u++; } }); return u ? n / u : 0; }
+  function cluster(items) { var cl = []; items.forEach(function (it) { var t = tok(it.title), hit = null; cl.forEach(function (c) { if (!hit && jac(c.t, t) >= 0.34) hit = c; }); if (hit) { if (hit.s.indexOf(it.source) < 0) { hit.s.push(it.source); hit.items.push(it); } } else cl.push({ t: t, s: [it.source], items: [it] }); }); return cl.filter(function (c) { return c.s.length > 1; }).sort(function (a, b) { return b.s.length - a.s.length; }).slice(0, 4); }
   function news(cat) {
     if (!user()) { say('Haberler için önce giriş yapmalısın.'); return Promise.resolve(); }
     setOrb('thinking');
     return Parse.Cloud.run('aeHudNews', { category: cat || 'genel' }).then(function (r) {
-      st.news = r.items || []; renderNews(); setOrb('idle'); var top = st.news.slice(0, 3).map(function (n) { return n.title; });
-      say(top.length ? 'İşte güncel başlıklar. ' + top.join('. ') : 'Şu an haber bulamadım.');
+      st.news = r.items || []; st.src = r.sources || null; renderNews(); setOrb('idle'); var top = st.news.slice(0, 3).map(function (n) { return n.title; });
+      say(top.length ? 'İşte güncel başlıklar. ' + top.join('. ') : 'Şu an haber bulamadım.'); return r;
     }).catch(function (e) { setOrb('idle'); say('Haberleri alamadım: ' + String(e && e.message || e).slice(0, 80)); });
   }
   function renderNews() {
     if (!root) return; var box = root.querySelector('.ah-news'); box.replaceChildren();
+    var sc = root.querySelector('.ah-src'); if (sc) sc.textContent = st.src ? 'KAYNAKLAR ' + st.src.reachable + '/' + st.src.total + ' ulaşılabilir' : '';
     if (!st.news.length) { box.append(h('div', null, 'Haber için “haberleri getir” de.')); return; }
+    var cl = cluster(st.news);
+    if (cl.length) { var cc = h('div', 'ah-cmp'); cc.append(h('small', null, 'KAYNAK KARŞILAŞTIRMASI — aynı konuyu birden çok kaynak veriyor (başlık benzerliğine göre)')); cl.forEach(function (c) { var r = h('div', null, '• ' + c.items[0].title); r.append(h('small', null, c.s.join(' · '))); cc.append(r); }); box.append(cc); }
     st.news.forEach(function (n) { var a = h('a'); a.href = n.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.append(h('small', null, n.source + (n.at ? ' · ' + new Date(n.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '')), d.createTextNode(n.title)); box.append(a); });
   }
   var fps = 60, lastT = 0;
@@ -107,7 +114,7 @@
     if (l && l.getAttribute('aria-expanded') !== 'true') l.click();
     input.value = text; try { form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); } catch (_) {} say('Asistana ilettim; yanıt asistan panelinde.');
   }
-  function run(raw) {
+  function runBase(raw) {
     var text = String(raw || '').trim(); if (!text) return; var low = text.toLocaleLowerCase('tr-TR').replace(/[.!?]+$/, '');
     var nm = String(cfg.name || 'Jarvis').toLocaleLowerCase('tr-TR'); low = low.replace(new RegExp('^(hey |hey,? |merhaba )?' + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[ ,]*'), '').trim();
     if (!low) { say('Dinliyorum, efendim.'); return; }
@@ -156,7 +163,7 @@
 
   /* ---------- ayarlar / otomasyon ---------- */
   function applyTheme() { if (root) { root.style.setProperty('--c', cfg.color); root.querySelectorAll('.ah-name').forEach(function (n) { n.textContent = String(cfg.name).toUpperCase(); }); } Object.keys(st.wins).forEach(function (k) { st.wins[k].style.setProperty('--c', cfg.color); }); }
-  function openSettings() {
+  function openSettingsBase() {
     forceWin('set', '⚙ KİŞİSELLEŞTİR', function (wn) {
       var n = d.createElement('input'); n.maxLength = 20; n.value = cfg.name; n.addEventListener('change', function () { cfg.name = n.value.trim().slice(0, 20) || 'Jarvis'; save(); applyTheme(); });
       var cw = h('div'); cw.style.cssText = 'display:flex;gap:8px'; COLORS.forEach(function (c) { var b = h('button', 'ah-sw' + (c === cfg.color ? ' on' : '')); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', 'Renk ' + c); b.addEventListener('click', function () { cfg.color = c; save(); applyTheme(); cw.querySelectorAll('.ah-sw').forEach(function (x) { x.classList.toggle('on', x === b); }); }); cw.append(b); });
@@ -193,14 +200,14 @@
     var gl = root.querySelector('.ah-globe'), q = gl.getContext('2d'), R = gl.width / 2; q.clearRect(0, 0, gl.width, gl.height); q.strokeStyle = col; q.fillStyle = col; q.globalAlpha = .6; q.lineWidth = 1; q.beginPath(); q.arc(R, R, R - 2, 0, 7); q.stroke();
     var rot = t / 4000; for (var la = -60; la <= 60; la += 30) { q.beginPath(); var y = Math.sin(la * Math.PI / 180) * (R - 3); var rx = Math.cos(la * Math.PI / 180) * (R - 3); q.ellipse(R, R - y, rx, rx * .25, 0, 0, 7); q.stroke(); }
     for (var lo = 0; lo < 6; lo++) { q.beginPath(); q.ellipse(R, R, Math.abs(Math.cos(rot + lo * Math.PI / 6)) * (R - 3), R - 3, 0, 0, 7); q.stroke(); }
-    q.globalAlpha = 1; for (var k = 0; k < 40; k++) { var th = k * 2.399 + rot * 2, ph2 = Math.acos(1 - 2 * ((k + .5) / 40)), x = Math.sin(ph2) * Math.cos(th), z = Math.sin(ph2) * Math.sin(th); if (z > 0) { q.fillRect(R + x * (R - 6), R + Math.cos(ph2) * (R - 6), 2, 2); } }
+    q.globalAlpha = 1; CITIES.forEach(function (c) { var th = (c[1] + 90) * Math.PI / 180 - rot * 2, la2 = c[0] * Math.PI / 180, x = Math.cos(la2) * Math.cos(th), z = Math.cos(la2) * Math.sin(th), y = Math.sin(la2); if (z > 0) { q.fillRect(R + x * (R - 6) - 1.5, R - y * (R - 6) - 1.5, 3, 3); } });
   }
   function tick() { if (!root) return; var n = new Date(); root.querySelector('.ah-clock').textContent = n.toLocaleTimeString('tr-TR'); root.querySelector('.ah-date').textContent = n.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase(); }
 
   /* ---------- açma / kapama ---------- */
-  function open() {
+  function openBase() {
     if (root) return; var s = d.getElementById('aeHudCss'); if (!s) { s = h('style'); s.id = 'aeHudCss'; s.textContent = CSS; d.head.appendChild(s); }
-    root = h('div', 'ah'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'JARVIS Komuta Merkezi'); root.style.setProperty('--c', cfg.color);
+    root = h('div', 'ah'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'JARVIS · MARK II'); root.style.setProperty('--c', cfg.color);
     var L = h('div', 'ah-col'), M = h('div', 'ah-col ah-mid'), R = h('div', 'ah-col');
     var c1 = h('div', 'ah-card'); c1.append(h('h4', null, '◉ ' + String(cfg.name).toUpperCase() + ' · ZAMAN'), h('div', 'ah-clock'), h('div', 'ah-date')); c1.querySelector('h4').className = 'ah-name-h'; c1.querySelector('h4').innerHTML = ''; var hn = h('span', 'ah-name', String(cfg.name).toUpperCase()); c1.querySelector('h4').append(d.createTextNode('◉ '), hn, d.createTextNode(' · ZAMAN'));
     var c2 = h('div', 'ah-card'); c2.append(h('h4', 'ah-wxl', 'HAVA'), h('div', 'ah-wx', 'Hava için “hava durumu” de.'), btn('↻ Konumumun havası', 'ah-b', function () { weather(''); }));
@@ -219,5 +226,103 @@
   }
   function esc(e) { if (e.key === 'Escape' && !Object.keys(st.wins).length) close(); else if (e.key === 'Escape') { var k = Object.keys(st.wins).pop(); closeWin(k); e.stopPropagation(); } }
   function close() { if (!root) return; stopMic(); try { w.speechSynthesis && w.speechSynthesis.cancel(); } catch (_) {} Object.keys(st.wins).forEach(closeWin); w.cancelAnimationFrame(st.raf); w.clearInterval(st.t1); w.clearInterval(st.t2); d.removeEventListener('keydown', esc, true); root.remove(); root = null; d.documentElement.style.overflow = ''; }
-  w.openAethrionJarvisHud = open; w.AethrionHud = { open: open, close: close, run: function (t) { if (!root) open(); run(t); }, parseYoutube: ytId };
+
+  /* ================= MARK II uzantıları ================= */
+  var NOTE_KEY = 'aethrion_hud_notes', timers = [];
+  var memNotes = [];
+  function notes() { try { var a = JSON.parse(w.localStorage.getItem(NOTE_KEY) || '[]'); return Array.isArray(a) ? a.slice(0, 50) : []; } catch (_) { return memNotes.slice(); } }
+  function saveNotes(a) { memNotes = a.slice(-50); try { w.localStorage.setItem(NOTE_KEY, JSON.stringify(a.slice(-50))); } catch (_) {} }
+  /* güvenli aritmetik: eval yok; yalnızca sayı + - * / ( ) */
+  function calc(src) {
+    var t = String(src).replace(/,/g, '.').replace(/[x×]/gi, '*').replace(/÷/g, '/').replace(/\s+/g, ''); if (!/^[0-9.+\-*/()]+$/.test(t) || t.length > 80) return null; var i = 0;
+    function num() { var m = /^\d*\.?\d+/.exec(t.slice(i)); if (!m) throw 0; i += m[0].length; return parseFloat(m[0]); }
+    function atom() { if (t[i] === '(') { i++; var v = expr(); if (t[i] !== ')') throw 0; i++; return v; } if (t[i] === '-') { i++; return -atom(); } return num(); }
+    function term() { var v = atom(); while (t[i] === '*' || t[i] === '/') { var o = t[i++], r = atom(); v = o === '*' ? v * r : v / r; } return v; }
+    function expr() { var v = term(); while (t[i] === '+' || t[i] === '-') { var o = t[i++], r = term(); v = o === '+' ? v + r : v - r; } return v; }
+    try { var v = expr(); if (i !== t.length || !isFinite(v)) return null; return v; } catch (_) { return null; }
+  }
+  function setTimer(n, unit) {
+    var ms = n * (/^sa/.test(unit) ? 3600000 : /^dak/.test(unit) ? 60000 : 1000); if (!(ms >= 1000) || ms > 86400000) { say('Sayaç 1 saniye ile 24 saat arasında olmalı.'); return; }
+    if (timers.length >= 10) { say('En fazla 10 sayaç kurabilirim.'); return; }
+    var id = w.setTimeout(function () { timers = timers.filter(function (x) { return x !== id; }); say('Sayaç doldu, efendim: ' + n + ' ' + unit + '.'); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (_) {} }, ms); timers.push(id); say(n + ' ' + unit + ' için sayaç kuruldu. Sekme açık kaldığı sürece çalışır.');
+  }
+  function markets() {
+    if (!user()) { say('Piyasa verisi için önce giriş yapmalısın.'); return Promise.resolve(null); }
+    return Parse.Cloud.run('aeHudMarkets', {}).then(function (r) { st.mkt = r; renderMkt(); return r; }).catch(function (e) { say('Piyasa verisini alamadım: ' + String(e && e.message || e).slice(0, 80)); return null; });
+  }
+  function renderMkt() {
+    if (!root) return; var b = root.querySelector('.ah-mkt'); if (!b) return; b.replaceChildren(); var r = st.mkt; if (!r) { b.append(h('div', null, 'Piyasa için “döviz” de.')); return; }
+    r.rows.forEach(function (x) { var row = h('div', 'ah-fx'); var ch = x.changePct == null ? '' : (x.changePct >= 0 ? '▲ ' : '▼ ') + Math.abs(x.changePct).toFixed(2) + '%'; var c = h('span', x.changePct == null ? '' : x.changePct >= 0 ? 'up' : 'dn', ch); row.append(h('b', null, x.code + '/TRY'), h('span', null, x.rate.toFixed(4)), c); b.append(row); });
+    b.append(h('small', null, 'PİYASA · TCMB · ' + r.date));
+  }
+  function dailyBrief() {
+    say('Günün özetini hazırlıyorum.'); setOrb('thinking');
+    Promise.allSettled([weather(''), markets(), news('genel')]).then(function (rs) {
+      var parts = [], wx = rs[0].value, mk = rs[1].value, nw = rs[2].value;
+      if (wx) parts.push('Hava ' + wx.t + ' derece, ' + wxText(wx.code) + '.'); if (mk && mk.rows) parts.push(mk.rows.map(function (x) { return x.code + ' ' + x.rate.toFixed(2) + ' lira'; }).join(', ') + '.');
+      if (nw && nw.items && nw.items.length) parts.push('Başlıklar: ' + nw.items.slice(0, 3).map(function (n) { return n.title; }).join('. ') + '.');
+      setOrb('idle'); say(parts.length ? parts.join(' ') : 'Özet için veri alamadım; konum izni, giriş ve bağlantını kontrol et.');
+    });
+  }
+  function snap() {
+    function grab(v) { try { var c = d.createElement('canvas'); c.width = v.videoWidth || 640; c.height = v.videoHeight || 480; c.getContext('2d').drawImage(v, 0, 0); c.toBlob(function (b) { if (!b) { say('Fotoğraf alınamadı.'); return; } var a = d.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'aethrion-foto-' + Date.now() + '.png'; d.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); say('Fotoğraf çekildi ve cihazına indirildi; sunucuya gönderilmedi.'); }, 'image/png'); } catch (_) { say('Fotoğraf alınamadı.'); } }
+    function cur() { var wn = st.wins.cam, v = wn && wn.querySelector('video'); return v && v.readyState >= 2 ? v : null; }
+    var v = cur(); if (v) { grab(v); return; } openCamera(); var n = 0, iv = w.setInterval(function () { var x = cur(); if (x) { w.clearInterval(iv); w.setTimeout(function () { grab(x); }, 600); } else if (++n > 25) { w.clearInterval(iv); say('Kamera açılamadı.'); } }, 400);
+  }
+  /* el sallama: kare farkı hareket algılama (el tanıma DEĞİL; dürüst etiket) */
+  function motion() {
+    if (st.wins.motion) { closeWin('motion'); say('Hareket algılama kapatıldı.'); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('Bu tarayıcı kamerayı desteklemiyor.'); return; }
+    var wn = forceWin('motion', '✋ HAREKET ALGILAMA (kamera cihazda kalır)', function (wn) { wn.append(h('small', null, 'Kameranın önünde elini sağa-sola salla; ardışık yön değişimi algılanınca video/radyo duraklar. Bu, kare farkına dayalı hareket algılamadır; el tanıma değildir.')); });
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 320 }, audio: false }).then(function (s) {
+      if (!st.wins.motion) { s.getTracks().forEach(function (k) { k.stop(); }); return; } var v = d.createElement('video'); v.autoplay = true; v.muted = true; v.playsInline = true; v.srcObject = s; v.style.cssText = 'width:100%;border-radius:8px;transform:scaleX(-1)'; wn.append(v);
+      var c = d.createElement('canvas'); c.width = 64; c.height = 48; var g = c.getContext('2d', { willReadFrequently: true }), prev = null, xs = [], last = 0;
+      var iv = w.setInterval(function () { if (!st.wins.motion) { w.clearInterval(iv); return; } if (v.readyState < 2) return; g.drawImage(v, 0, 0, 64, 48); var im = g.getImageData(0, 0, 64, 48).data, sx = 0, sw = 0;
+        if (prev) { for (var y = 0; y < 48; y++) for (var x = 0; x < 64; x++) { var k = (y * 64 + x) * 4, df = Math.abs(im[k] - prev[k]) + Math.abs(im[k + 1] - prev[k + 1]); if (df > 70) { sx += x; sw++; } } }
+        prev = new Uint8ClampedArray(im); var now = Date.now(); if (sw > 60) { xs.push({ x: sx / sw, t: now }); } xs = xs.filter(function (p) { return now - p.t < 1800; });
+        var ch = 0, dir = 0; for (var i = 1; i < xs.length; i++) { var dd = xs[i].x - xs[i - 1].x; if (Math.abs(dd) > 2) { var nd = dd > 0 ? 1 : -1; if (dir && nd !== dir) ch++; dir = nd; } }
+        if (ch >= 3 && now - last > 3000) { last = now; xs = []; var m = d.querySelector('.ah-win audio'); if (m) { m.paused ? m.play() : m.pause(); } say('El hareketi algılandı' + (m ? '; radyo durum değiştirdi.' : '.')); if (st.wins.video) closeWin('video'); }
+      }, 120);
+    }).catch(function () { closeWin('motion'); say('Kamera izni verilmedi.'); });
+  }
+  var LOFI = 'jfKfPfyJRdk';
+  function setTheme(want) { var cur = d.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; if (cur !== want && typeof w.toggleTheme === 'function') w.toggleTheme(); say(want === 'dark' ? 'Gece teması açıldı.' : 'Gün teması açıldı.'); }
+  function ext(text) {
+    var low = text.toLocaleLowerCase('tr-TR').replace(/[.!?]+$/, ''), nm = String(cfg.name || 'Jarvis').toLocaleLowerCase('tr-TR'); if (low.indexOf(nm) === 0) low = low.slice(nm.length).replace(/^[ ,]+/, ''); var m;
+    if (/(günün özeti|gün özeti|bir günün özeti|günlük özet)/.test(low)) { dailyBrief(); return true; }
+    if (/(döviz|dolar|euro|sterlin|piyasa|kurlar)\b/.test(low) && !/haber/.test(low)) { markets().then(function (r) { if (r) say(r.rows.map(function (x) { return x.code + ' ' + x.rate.toFixed(2) + (x.changePct == null ? '' : (x.changePct >= 0 ? ' yüzde ' + x.changePct + ' artışta' : ' yüzde ' + Math.abs(x.changePct) + ' düşüşte')); }).join('. ') + '. Kaynak TCMB.'); }); return true; }
+    if (/(tüm|hepsi|bütün).*haber|haber.*(tüm kaynak|hepsi)/.test(low)) { news('hepsi'); return true; }
+    if (/(çalışma müziği|lofi|lo-fi|odaklanma müziği)/.test(low)) { openVideo(LOFI); say('Çalışma müziği açıldı: lofi yayını.'); return true; }
+    if ((m = /^(.+?)\s+(?:fragmanını|fragmanı)\s*(?:aç|ac|izle)?$/.exec(low))) { say(m[1] + ' fragmanı için YouTube’da arıyorum.'); openUrl('https://www.youtube.com/results?search_query=' + encodeURIComponent(m[1] + ' fragman')); return true; }
+    if ((m = /(\d{1,4})\s*(saniye|dakika|dk|saat)\s*(?:için\s*)?(?:sayaç|zamanlayıcı|alarm)/.exec(low)) || (m = /(?:sayaç|zamanlayıcı)\s*(?:kur)?\s*(\d{1,4})\s*(saniye|dakika|dk|saat)/.exec(low))) { setTimer(Number(m[1]), m[2] === 'dk' ? 'dakika' : m[2]); return true; }
+    if ((m = /^not al[: ]+(.+)$/.exec(text.toLocaleLowerCase('tr-TR').replace(new RegExp('^' + nm + '[ ,]+'), '')))) { var a = notes(); a.push({ t: m[1].slice(0, 300), at: new Date().toISOString() }); saveNotes(a); say('Not alındı: ' + m[1].slice(0, 80)); return true; }
+    if (/notlarım|notları (oku|göster)/.test(low)) { var n = notes(); say(n.length ? 'Notların: ' + n.slice(-5).map(function (x, i) { return (i + 1) + ', ' + x.t; }).join('. ') : 'Kayıtlı notun yok.'); return true; }
+    if (/notları sil/.test(low)) { saveNotes([]); say('Notların silindi.'); return true; }
+    if ((m = /^(?:hesapla\s+)?([0-9.,+\-*/()x×÷ ]{3,})\s*(?:kaç|kaçtır|eşittir)?$/.exec(low)) && /[0-9]\s*[+\-*/x×÷]\s*[0-9(]/.test(m[1])) { var v = calc(m[1]); if (v != null) { say(m[1].trim() + ' = ' + (Math.round(v * 1e6) / 1e6)); return true; } }
+    if (/fotoğraf(ı)? çek|foto çek|selfie/.test(low)) { snap(); return true; }
+    if (/el (salla|hareket)|hareket algıla/.test(low)) { motion(); return true; }
+    if (/kamera ile konuş/.test(low)) { openCamera(); if (!st.listening) toggleMic(); return true; }
+    if (/(durdur|duraklat)/.test(low) && !/radyo|sayaç/.test(low)) { var au = d.querySelector('.ah-win audio'); if (au) au.pause(); if (st.wins.video) closeWin('video'); try { w.speechSynthesis.cancel(); } catch (_) {} say('Durdurdum.'); return true; }
+    if (/(atla|ileri)$/.test(low)) { if (st.wins.video) { openVideo(LOFI); say('Lofi yayınına geçtim.'); } else say('Atlanacak bir oynatma yok.'); return true; }
+    if (/(koyu|gece) tema|karanlık mod/.test(low)) { setTheme('dark'); return true; }
+    if (/(açık|gün) tema|aydınlık mod/.test(low)) { setTheme('light'); return true; }
+    return false;
+  }
+  function run(raw) { var t = String(raw || '').trim(); if (!t) return; var ok = false; try { ok = ext(t); } catch (e) { ok = false; } if (!ok) runBase(t); }
+  var PERSONAS = [['MARK II', '#4bdcce'], ['Kızıl', '#f75b60'], ['Altın', '#f8b658'], ['Zümrüt', '#3cc281'], ['Beyaz', '#ffffff']];
+  function openSettings() {
+    openSettingsBase(); var wn = st.wins.set; if (!wn) return; var row = h('div'); row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';
+    wn.append(h('label', null, 'Hazır görünümler (genel adlar)')); PERSONAS.forEach(function (p) { row.append(btn(p[0], 'ah-b', function () { cfg.color = p[1]; if (p[0] !== 'MARK II') cfg.name = cfg.name || 'Jarvis'; save(); applyTheme(); })); }); wn.append(row);
+  }
+  function openExtras() {
+    if (!root) return; var L = root.querySelector('.ah-col'), c = h('div', 'ah-card'); c.append(h('h4', null, '◈ PİYASA'), h('div', 'ah-mkt', 'Piyasa için “döviz” de.')); L.insertBefore(c, L.children[2] || null);
+    var hd = root.querySelector('.ah-state'); if (hd) hd.before(h('div', 'ah-mk2', 'JARVIS · MARK II'));
+    var nw = root.querySelector('.ah-news'); if (nw) nw.parentNode.insertBefore(h('small', 'ah-src', ''), nw);
+    var dock = root.querySelector('.ah-dock'), cl = dock.lastChild;
+    [['📸 Fotoğraf', snap], ['✋ El', motion], ['💱 Piyasa', function () { run('döviz'); }], ['🎧 Müzik', function () { run('çalışma müziği aç'); }], ['📋 Özet', dailyBrief], ['⏹ Durdur', function () { run('durdur'); }], ['🎙 Kamera ile konuş', function () { run('kamera ile konuş'); }], ['🌓 Tema', function () { setTheme(d.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }]].forEach(function (x) { dock.insertBefore(btn(x[0], 'ah-b', x[1]), cl); });
+    if (user()) markets();
+    var s = d.getElementById('aeHudCss2'); if (!s) { s = h('style'); s.id = 'aeHudCss2'; s.textContent = '.ah-mk2{font-size:11px;letter-spacing:.35em;color:var(--c);opacity:.85}.ah-fx{display:flex;gap:10px;justify-content:space-between;padding:3px 0;border-bottom:1px solid #004d46}.ah-fx .up{color:#84fd7e}.ah-fx .dn{color:#f75b60}.ah-src{display:block;color:var(--c);letter-spacing:.12em;margin-bottom:6px}.ah-cmp{border:1px dashed var(--c);border-radius:8px;padding:6px 8px;margin-bottom:8px}.ah-cmp div{padding:4px 0}.ah-cmp small{display:block;color:var(--c)}@media(max-width:860px){.ah-mic{width:84px;height:84px;border-radius:50%;font-size:30px}.ah-dock{position:sticky;bottom:0;background:#000d0a;padding:8px}}'; d.head.appendChild(s); }
+  }
+  function open() { openBase(); openExtras(); }
+  w.openAethrionJarvisHud = open; w.AethrionHud = { open: open, close: close, run: function (t) { if (!root) open(); run(t); }, parseYoutube: ytId, calc: calc };
 })(window, document);

@@ -72,12 +72,12 @@
     s.textContent = [
       /* Yan menü yazıları: beyaz zemin üzerinde beyaz yazı olmasın */
       'body.ae-shell-on #aeWorkspaceSidebar #aewsNav{background:transparent!important;box-shadow:none!important;border:0!important}',
-      'body.ae-shell-on #aeWorkspaceSidebar .aews-link{color:#e6f2ef!important}',
-      'body.ae-shell-on #aeWorkspaceSidebar .aews-link span:last-child{color:#e6f2ef!important}',
-      'body.ae-shell-on #aeWorkspaceSidebar .aews-link:hover{background:rgba(255,255,255,.09)!important}',
+      'body.ae-shell-on #aeWorkspaceSidebar .aews-link{color:var(--ax-ink,#e6f2ef)!important}',
+      'body.ae-shell-on #aeWorkspaceSidebar .aews-link span:last-child{color:var(--ax-ink,#e6f2ef)!important}',
+      'body.ae-shell-on #aeWorkspaceSidebar .aews-link:hover{background:color-mix(in srgb,var(--ax-primary,#14b8a6) 12%,transparent)!important}',
       'body.ae-shell-on #aeWorkspaceSidebar .aews-link.is-active{background:linear-gradient(135deg,#007f6e,#00a28e)!important;color:#fff!important}',
       'body.ae-shell-on #aeWorkspaceSidebar .aews-link.is-active span:last-child{color:#fff!important}',
-      'body.ae-shell-on #aeWorkspaceSidebar .aews-section{color:#94bdb5!important}',
+      'body.ae-shell-on #aeWorkspaceSidebar .aews-section{color:var(--ax-muted,#94bdb5)!important}',
       'body.aep-panel-on #aethrionExperienceWelcome{visibility:hidden!important;height:0!important;min-height:0!important;max-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important}',
       'body.aep-panel-on{overflow:hidden!important}',
       'body.aep-panel-on #dashboardArea,body.aep-panel-on #dashboardArea *{pointer-events:none!important}body.aep-panel-on #dashboardArea{visibility:hidden!important;z-index:0!important}',
