@@ -8,10 +8,10 @@
   /* ===================== AVATAR ===================== */
   var SPEC = { bg: 8, skin: 6, face: 3, hairStyle: 9, hairColor: 8, eyes: 6, brows: 4, mouth: 6, beard: 4, outfit: 5, outfitColor: 8, accessory: 6, blush: 2 };
   var PAL = {
-    bg: ['#1f6feb', '#7c3aed', '#0ea5a4', '#f59e0b', '#e11d48', '#16a34a', '#334155', '#f97316'],
-    skin: ['#fde3cf', '#f6c9a4', '#e0a679', '#c68642', '#8d5524', '#5c3a21'],
-    hair: ['#16110d', '#4a2c17', '#8b5a2b', '#d4a017', '#c1440e', '#9ca3af', '#e5e7eb', '#3b82f6'],
-    outfit: ['#1d4ed8', '#9333ea', '#059669', '#d97706', '#dc2626', '#0f172a', '#e5e7eb', '#db2777']
+    bg: ['#008a79', '#008458', '#1ca69a', '#eea233', '#d93542', '#26a156', '#274741', '#f17a2f'],
+    skin: ['#fce3cf', '#f5caa3', '#dfa778', '#c58740', '#8c5622', '#5c3a20'],
+    hair: ['#031613', '#452f1e', '#8a5b2a', '#d4a017', '#c1440e', '#97a7a3', '#deeae7', '#009d89'],
+    outfit: ['#00705f', '#008a50', '#199472', '#d27c26', '#dc2626', '#041d17', '#deeae7', '#da3a45']
   };
   var LABEL = {
     face: ['Oval', 'Yuvarlak', 'Köşeli'], hairStyle: ['Kel', 'Kısa', 'Kazıtılmış', 'Uzun', 'Topuz', 'Kıvırcık', 'Yandan', 'Mohikan', 'At kuyruğu'],
@@ -47,7 +47,7 @@
     P.push(shirt);
     if (c.outfit === 0) P.push('<path d="M46 90 C52 100 68 100 74 90" fill="none" stroke="' + shade(out, 0.7) + '" stroke-width="3"/>');
     if (c.outfit === 1) P.push('<path d="M34 94 C44 106 76 106 86 94 C80 90 70 92 60 92 C50 92 40 90 34 94Z" fill="' + shade(out, 0.8) + '"/><path d="M52 98 L52 114 M68 98 L68 114" stroke="#fff" stroke-width="2" opacity=".7"/>');
-    if (c.outfit === 2) P.push('<path d="M46 90 L60 112 L74 90Z" fill="#f8fafc"/><path d="M57 96 L63 96 L65 118 L60 122 L55 118Z" fill="#b91c1c"/><path d="M46 90 L60 104 L50 120 L30 108Z M74 90 L60 104 L70 120 L90 108Z" fill="' + shade(out, 0.8) + '"/>');
+    if (c.outfit === 2) P.push('<path d="M46 90 L60 112 L74 90Z" fill="#f1fdfa"/><path d="M57 96 L63 96 L65 118 L60 122 L55 118Z" fill="#b91c1c"/><path d="M46 90 L60 104 L50 120 L30 108Z M74 90 L60 104 L70 120 L90 108Z" fill="' + shade(out, 0.8) + '"/>');
     if (c.outfit === 3) P.push('<rect x="46" y="82" width="28" height="14" rx="6" fill="' + shade(out, 1.12) + '"/>');
     if (c.outfit === 4) P.push('<path d="M60 92 L44 124 M60 92 L76 124" stroke="' + shade(out, 0.7) + '" stroke-width="3" fill="none"/><path d="M60 92 L46 100 L54 112Z M60 92 L74 100 L66 112Z" fill="' + shade(out, 0.85) + '"/>');
     /* kulak + yüz */
@@ -55,7 +55,7 @@
     if (c.face === 0) P.push('<ellipse cx="60" cy="58" rx="26" ry="30" fill="' + skin + '"/>');
     if (c.face === 1) P.push('<circle cx="60" cy="58" r="28" fill="' + skin + '"/>');
     if (c.face === 2) P.push('<rect x="33" y="30" width="54" height="60" rx="20" fill="' + skin + '"/>');
-    if (c.blush === 1) P.push('<ellipse cx="44" cy="68" rx="6" ry="3.5" fill="#f43f5e" opacity=".28"/><ellipse cx="76" cy="68" rx="6" ry="3.5" fill="#f43f5e" opacity=".28"/>');
+    if (c.blush === 1) P.push('<ellipse cx="44" cy="68" rx="6" ry="3.5" fill="#ec4e55" opacity=".28"/><ellipse cx="76" cy="68" rx="6" ry="3.5" fill="#ec4e55" opacity=".28"/>');
     /* sakal */
     if (c.beard === 1) P.push('<path d="M36 66 C40 88 80 88 84 66 C76 78 44 78 36 66Z" fill="' + hair + '" opacity=".38"/>');
     if (c.beard === 2) P.push('<path d="M52 78 C54 90 66 90 68 78 C64 82 56 82 52 78Z" fill="' + hair + '"/>');
@@ -67,16 +67,16 @@
     if (c.mouth === 2) P.push('<path d="M52 77 L68 77" stroke="#7f1d1d" stroke-width="2.6" stroke-linecap="round"/>');
     if (c.mouth === 3) P.push('<ellipse cx="' + mx + '" cy="78" rx="5" ry="6" fill="#7f1d1d"/>');
     if (c.mouth === 4) P.push('<path d="M52 78 Q62 80 70 72" fill="none" stroke="#7f1d1d" stroke-width="2.6" stroke-linecap="round"/>');
-    if (c.mouth === 5) P.push('<path d="M48 74 Q60 88 72 74Z" fill="#7f1d1d"/><path d="M55 80 Q60 90 65 80Z" fill="#fb7185"/>');
+    if (c.mouth === 5) P.push('<path d="M48 74 Q60 88 72 74Z" fill="#7f1d1d"/><path d="M55 80 Q60 90 65 80Z" fill="#f57978"/>');
     /* gözler */
     var L = 47, R = 73, ey = 56;
     [L, R].forEach(function (x, i) {
-      if (c.eyes === 0) P.push('<circle cx="' + x + '" cy="' + ey + '" r="3.4" fill="#111827"/>');
-      if (c.eyes === 1) P.push('<ellipse cx="' + x + '" cy="' + ey + '" rx="5.6" ry="6" fill="#fff"/><circle cx="' + x + '" cy="' + (ey + 0.6) + '" r="3.2" fill="#111827"/><circle cx="' + (x + 1) + '" cy="' + (ey - 1) + '" r="1" fill="#fff"/>');
-      if (c.eyes === 2) P.push('<path d="M' + (x - 5) + ' ' + (ey + 2) + ' Q' + x + ' ' + (ey - 5) + ' ' + (x + 5) + ' ' + (ey + 2) + '" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>');
-      if (c.eyes === 3) P.push('<path d="M' + (x - 5) + ' ' + ey + ' L' + (x + 5) + ' ' + ey + '" stroke="#111827" stroke-width="2.8" stroke-linecap="round"/>');
-      if (c.eyes === 4) P.push('<circle cx="' + x + '" cy="' + ey + '" r="3.4" fill="#111827"/><path d="M' + (x - 5) + ' ' + (ey - 3) + ' L' + (x - 7) + ' ' + (ey - 6) + ' M' + (x + 5) + ' ' + (ey - 3) + ' L' + (x + 7) + ' ' + (ey - 6) + ' M' + x + ' ' + (ey - 5) + ' L' + x + ' ' + (ey - 8) + '" stroke="#111827" stroke-width="1.6" stroke-linecap="round"/>');
-      if (c.eyes === 5) P.push(i === 0 ? '<circle cx="' + x + '" cy="' + ey + '" r="3.4" fill="#111827"/>' : '<path d="M' + (x - 5) + ' ' + (ey + 1) + ' Q' + x + ' ' + (ey - 5) + ' ' + (x + 5) + ' ' + (ey + 1) + '" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>');
+      if (c.eyes === 0) P.push('<circle cx="' + x + '" cy="' + ey + '" r="3.4" fill="#051d18"/>');
+      if (c.eyes === 1) P.push('<ellipse cx="' + x + '" cy="' + ey + '" rx="5.6" ry="6" fill="#fff"/><circle cx="' + x + '" cy="' + (ey + 0.6) + '" r="3.2" fill="#051d18"/><circle cx="' + (x + 1) + '" cy="' + (ey - 1) + '" r="1" fill="#fff"/>');
+      if (c.eyes === 2) P.push('<path d="M' + (x - 5) + ' ' + (ey + 2) + ' Q' + x + ' ' + (ey - 5) + ' ' + (x + 5) + ' ' + (ey + 2) + '" fill="none" stroke="#051d18" stroke-width="2.6" stroke-linecap="round"/>');
+      if (c.eyes === 3) P.push('<path d="M' + (x - 5) + ' ' + ey + ' L' + (x + 5) + ' ' + ey + '" stroke="#051d18" stroke-width="2.8" stroke-linecap="round"/>');
+      if (c.eyes === 4) P.push('<circle cx="' + x + '" cy="' + ey + '" r="3.4" fill="#051d18"/><path d="M' + (x - 5) + ' ' + (ey - 3) + ' L' + (x - 7) + ' ' + (ey - 6) + ' M' + (x + 5) + ' ' + (ey - 3) + ' L' + (x + 7) + ' ' + (ey - 6) + ' M' + x + ' ' + (ey - 5) + ' L' + x + ' ' + (ey - 8) + '" stroke="#051d18" stroke-width="1.6" stroke-linecap="round"/>');
+      if (c.eyes === 5) P.push(i === 0 ? '<circle cx="' + x + '" cy="' + ey + '" r="3.4" fill="#051d18"/>' : '<path d="M' + (x - 5) + ' ' + (ey + 1) + ' Q' + x + ' ' + (ey - 5) + ' ' + (x + 5) + ' ' + (ey + 1) + '" fill="none" stroke="#051d18" stroke-width="2.6" stroke-linecap="round"/>');
     });
     if (c.brows === 1) P.push('<path d="M40 47 L54 47 M66 47 L80 47" stroke="' + hair + '" stroke-width="2.8" stroke-linecap="round"/>');
     if (c.brows === 2) P.push('<path d="M40 49 Q47 43 54 48 M66 48 Q73 43 80 49" fill="none" stroke="' + hair + '" stroke-width="2.8" stroke-linecap="round"/>');
@@ -93,10 +93,10 @@
     if (hs === 8) P.push('<path d="M32 50 C32 28 50 22 60 22 C74 22 88 28 88 50 C80 38 70 34 60 34 C50 34 40 38 32 50Z" fill="' + hair + '"/>');
     /* aksesuar */
     var a = c.accessory;
-    if (a === 1) P.push('<g fill="none" stroke="#111827" stroke-width="2.4"><circle cx="47" cy="56" r="9"/><circle cx="73" cy="56" r="9"/><path d="M56 56 L64 56"/></g>');
-    if (a === 2) P.push('<g fill="#0b1220"><rect x="36" y="49" width="22" height="13" rx="5"/><rect x="62" y="49" width="22" height="13" rx="5"/><rect x="56" y="53" width="8" height="3"/></g>');
+    if (a === 1) P.push('<g fill="none" stroke="#051d18" stroke-width="2.4"><circle cx="47" cy="56" r="9"/><circle cx="73" cy="56" r="9"/><path d="M56 56 L64 56"/></g>');
+    if (a === 2) P.push('<g fill="#021712"><rect x="36" y="49" width="22" height="13" rx="5"/><rect x="62" y="49" width="22" height="13" rx="5"/><rect x="56" y="53" width="8" height="3"/></g>');
     if (a === 3) P.push('<path d="M30 42 C30 22 44 14 60 14 C76 14 90 22 90 42 Z" fill="' + shade(out, 0.9) + '"/><rect x="26" y="40" width="68" height="7" rx="3.5" fill="' + shade(out, 0.7) + '"/>');
-    if (a === 4) P.push('<path d="M30 58 C28 24 92 24 90 58" fill="none" stroke="#111827" stroke-width="5"/><rect x="24" y="54" width="10" height="20" rx="5" fill="#111827"/><rect x="86" y="54" width="10" height="20" rx="5" fill="#111827"/>');
+    if (a === 4) P.push('<path d="M30 58 C28 24 92 24 90 58" fill="none" stroke="#051d18" stroke-width="5"/><rect x="24" y="54" width="10" height="20" rx="5" fill="#051d18"/><rect x="86" y="54" width="10" height="20" rx="5" fill="#051d18"/>');
     if (a === 5) P.push('<circle cx="31" cy="70" r="3.4" fill="#fbbf24"/><circle cx="89" cy="70" r="3.4" fill="#fbbf24"/>');
     P.push('</g>');
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="' + s + '" height="' + s + '" role="img" aria-label="Avatar">' + P.join('') + '</svg>';
@@ -121,20 +121,20 @@
     if (s < 60) return 'şimdi'; if (s < 3600) return Math.floor(s / 60) + ' dk'; if (s < 86400) return Math.floor(s / 3600) + ' sa';
     if (s < 604800) return Math.floor(s / 86400) + ' gün'; return new Date(t).toLocaleDateString('tr-TR');
   }
-  var CSS = '.aso-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(3,7,18,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px}' +
-    '.aso-box{background:#0f1524;color:#e8edf7;border:1px solid rgba(148,163,184,.28);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.55);width:min(560px,100%);max-height:min(88vh,860px);display:flex;flex-direction:column;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}' +
-    '.aso-box.wide{width:min(980px,100%);height:min(86vh,720px)}.aso-hd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(148,163,184,.2)}.aso-hd h3{margin:0;font-size:16px;flex:1}' +
-    '.aso-x{background:transparent;border:0;color:#9fb0cc;font-size:20px;cursor:pointer;border-radius:8px;padding:2px 8px}.aso-x:hover{background:rgba(148,163,184,.18)}.aso-bd{padding:16px;overflow:auto;flex:1;min-height:0}' +
-    '.aso-box button,.aso-box input,.aso-box textarea,.aso-box select{font:inherit;color:inherit}.aso-b{background:#1b2740;border:1px solid rgba(148,163,184,.35);border-radius:10px;padding:8px 12px;cursor:pointer}.aso-b:hover:not(:disabled){background:#243455}.aso-b:disabled{opacity:.5;cursor:not-allowed}' +
-    '.aso-pri{background:#2f6bff;border-color:#2f6bff;color:#fff}.aso-pri:hover:not(:disabled){background:#4a7fff}.aso-bad{border-color:#e5484d;color:#ff8a8f}.aso-in{width:100%;background:#0a1020;border:1px solid rgba(148,163,184,.35);border-radius:10px;padding:9px 11px}' +
-    '.aso-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.aso-grow{flex:1 1 160px;min-width:0}.aso-muted{color:#93a4c2;font-size:12.5px}.aso-av{display:inline-block;border-radius:50%;overflow:hidden;flex:0 0 auto;line-height:0;background:#1b2740}.aso-av svg{display:block}' +
-    '.aso-card{border:1px solid rgba(148,163,184,.22);border-radius:14px;padding:12px;background:rgba(148,163,184,.06);margin:10px 0}.aso-item{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;cursor:pointer}.aso-item:hover{background:rgba(148,163,184,.12)}' +
+  var CSS = '.aso-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(0,10,7,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px}' +
+    '.aso-box{background:#031a15;color:#e4f0ed;border:1px solid rgba(139,169,163,.28);border-radius:18px;box-shadow:0 24px 80px rgba(5,13,12,.55);width:min(560px,100%);max-height:min(88vh,860px);display:flex;flex-direction:column;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}' +
+    '.aso-box.wide{width:min(980px,100%);height:min(86vh,720px)}.aso-hd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(139,169,163,.2)}.aso-hd h3{margin:0;font-size:16px;flex:1}' +
+    '.aso-x{background:transparent;border:0;color:#91b9b0;font-size:20px;cursor:pointer;border-radius:8px;padding:2px 8px}.aso-x:hover{background:rgba(139,169,163,.18)}.aso-bd{padding:16px;overflow:auto;flex:1;min-height:0}' +
+    '.aso-box button,.aso-box input,.aso-box textarea,.aso-box select{font:inherit;color:inherit}.aso-b{background:#0f2e28;border:1px solid rgba(139,169,163,.35);border-radius:10px;padding:8px 12px;cursor:pointer}.aso-b:hover:not(:disabled){background:#193c35}.aso-b:disabled{opacity:.5;cursor:not-allowed}' +
+    '.aso-pri{background:#008f7a;border-color:#008f7a;color:#fff}.aso-pri:hover:not(:disabled){background:#009f88}.aso-bad{border-color:#e5484d;color:#f9908d}.aso-in{width:100%;background:#011510;border:1px solid rgba(139,169,163,.35);border-radius:10px;padding:9px 11px}' +
+    '.aso-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.aso-grow{flex:1 1 160px;min-width:0}.aso-muted{color:#83aea4;font-size:12.5px}.aso-av{display:inline-block;border-radius:50%;overflow:hidden;flex:0 0 auto;line-height:0;background:#0f2e28}.aso-av svg{display:block}' +
+    '.aso-card{border:1px solid rgba(139,169,163,.22);border-radius:14px;padding:12px;background:rgba(139,169,163,.06);margin:10px 0}.aso-item{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;cursor:pointer}.aso-item:hover{background:rgba(139,169,163,.12)}' +
     '.aso-item .nm{font-weight:600}.aso-badge{background:#e5484d;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:700}.aso-stats{display:flex;gap:18px}.aso-stats b{display:block;font-size:18px}.aso-stats button{background:none;border:0;cursor:pointer;text-align:left;padding:0}' +
-    '.aso-ac{display:grid;grid-template-columns:200px 1fr;gap:16px}.aso-pv{display:flex;flex-direction:column;align-items:center;gap:10px}.aso-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.aso-tab{background:#1b2740;border:1px solid transparent;border-radius:99px;padding:5px 12px;cursor:pointer}.aso-tab.on{background:#2f6bff}' +
-    '.aso-opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.aso-opt{border:2px solid transparent;border-radius:12px;background:#0a1020;padding:3px;cursor:pointer;line-height:0}.aso-opt.on{border-color:#4a7fff}.aso-sw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0}.aso-sw.on{outline:3px solid #4a7fff;outline-offset:2px}' +
-    '.aso-dm{display:grid;grid-template-columns:300px 1fr;height:100%;min-height:0}.aso-dm>div{min-height:0;display:flex;flex-direction:column}.aso-dm .lst{border-right:1px solid rgba(148,163,184,.2)}.aso-scroll{overflow:auto;flex:1;min-height:0;padding:8px}' +
-    '.aso-msgs{display:flex;flex-direction:column;gap:6px;padding:12px;overflow:auto;flex:1;min-height:0}.aso-m{max-width:78%;padding:8px 12px;border-radius:14px;background:#1b2740;white-space:pre-wrap;word-break:break-word;align-self:flex-start;position:relative}.aso-m.me{align-self:flex-end;background:#2f6bff}.aso-m small{display:block;opacity:.65;font-size:11px;margin-top:2px}.aso-m.del{font-style:italic;opacity:.6}' +
-    '.aso-comp{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(148,163,184,.2)}.aso-comp textarea{flex:1;resize:none;height:44px;background:#0a1020;border:1px solid rgba(148,163,184,.35);border-radius:12px;padding:10px}.aso-back{display:none}' +
+    '.aso-ac{display:grid;grid-template-columns:200px 1fr;gap:16px}.aso-pv{display:flex;flex-direction:column;align-items:center;gap:10px}.aso-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.aso-tab{background:#0f2e28;border:1px solid transparent;border-radius:99px;padding:5px 12px;cursor:pointer}.aso-tab.on{background:#008f7a}' +
+    '.aso-opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.aso-opt{border:2px solid transparent;border-radius:12px;background:#011510;padding:3px;cursor:pointer;line-height:0}.aso-opt.on{border-color:#009f88}.aso-sw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0}.aso-sw.on{outline:3px solid #009f88;outline-offset:2px}' +
+    '.aso-dm{display:grid;grid-template-columns:300px 1fr;height:100%;min-height:0}.aso-dm>div{min-height:0;display:flex;flex-direction:column}.aso-dm .lst{border-right:1px solid rgba(139,169,163,.2)}.aso-scroll{overflow:auto;flex:1;min-height:0;padding:8px}' +
+    '.aso-msgs{display:flex;flex-direction:column;gap:6px;padding:12px;overflow:auto;flex:1;min-height:0}.aso-m{max-width:78%;padding:8px 12px;border-radius:14px;background:#0f2e28;white-space:pre-wrap;word-break:break-word;align-self:flex-start;position:relative}.aso-m.me{align-self:flex-end;background:#008f7a}.aso-m small{display:block;opacity:.65;font-size:11px;margin-top:2px}.aso-m.del{font-style:italic;opacity:.6}' +
+    '.aso-comp{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(139,169,163,.2)}.aso-comp textarea{flex:1;resize:none;height:44px;background:#011510;border:1px solid rgba(139,169,163,.35);border-radius:12px;padding:10px}.aso-back{display:none}' +
     '@media(max-width:720px){.aso-ac{grid-template-columns:1fr}.aso-dm{grid-template-columns:1fr}.aso-dm .thr{display:none}.aso-dm.open .thr{display:flex}.aso-dm.open .lst{display:none}.aso-back{display:inline-block}.aso-box.wide{height:92vh}}' +
     '.aso-navb{position:absolute;top:-4px;right:-4px;background:#e5484d;color:#fff;border-radius:99px;font-size:10px;line-height:1;padding:3px 5px;font-weight:700;pointer-events:none}';
   function styles() { if (d.getElementById('aso-style')) return; var s = h('style'); s.id = 'aso-style'; s.textContent = CSS; d.head.appendChild(s); }
@@ -335,7 +335,7 @@
       st.convs.forEach(function (c) {
         var row = h('div', 'aso-item'), info = h('div', 'aso-grow'); info.append(h('div', 'nm', c.user.name), h('div', 'aso-muted', (c.lastMessage || '—').slice(0, 40) + (c.lastTime ? ' · ' + timeAgo(c.lastTime) : '')));
         row.append(avatarEl(c.user, 40), info); if (c.unread) row.append(h('span', 'aso-badge', String(c.unread)));
-        if (st.cur === c.id) row.style.background = 'rgba(47,107,255,.2)'; row.addEventListener('click', function () { openConv(c.id); }); list.append(row);
+        if (st.cur === c.id) row.style.background = 'rgba(0,143,122,.2)'; row.addEventListener('click', function () { openConv(c.id); }); list.append(row);
       });
     }
     function loadList() {
@@ -362,7 +362,7 @@
         if (!r.messages.length) log.append(h('p', 'aso-muted', 'Henüz mesaj yok. İlk mesajı sen yaz 👋'));
         r.messages.forEach(function (x) {
           var b = h('div', 'aso-m' + (x.mine ? ' me' : '') + (x.deleted ? ' del' : ''), x.deleted ? 'Bu mesaj silindi' : x.text); b.append(h('small', null, timeAgo(x.createdAt) + (x.mine && x.read && !x.deleted ? ' · ✓ okundu' : '')));
-          if (x.mine && !x.deleted) { var del = btn('🗑', 'aso-x', function () { if (!w.confirm('Mesaj silinsin mi?')) return; run('aeSocialDeleteMessage', { messageId: x.id }).then(function () { renderThread(true); }).catch(function (e) { toast(errMsg(e), 'error'); }); }, 'Sil'); del.style.cssText = 'position:absolute;top:-6px;right:-6px;font-size:11px;padding:0 5px;background:#1b2740'; b.append(del); }
+          if (x.mine && !x.deleted) { var del = btn('🗑', 'aso-x', function () { if (!w.confirm('Mesaj silinsin mi?')) return; run('aeSocialDeleteMessage', { messageId: x.id }).then(function () { renderThread(true); }).catch(function (e) { toast(errMsg(e), 'error'); }); }, 'Sil'); del.style.cssText = 'position:absolute;top:-6px;right:-6px;font-size:11px;padding:0 5px;background:#0f2e28'; b.append(del); }
           log.append(b);
         });
         var comp = h('div', 'aso-comp'), ta = h('textarea'), send = btn('Gönder', 'aso-b aso-pri'); ta.placeholder = 'Mesajını yaz…'; ta.maxLength = 2000; ta.value = draft; ta.setAttribute('aria-label', 'Mesaj'); comp.append(ta, send);

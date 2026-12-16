@@ -7,10 +7,10 @@
   'use strict';
   var P = null, CSS_ID = 'aeopCss';
   var DEPT_COLOR = {
-    'Yönetim': '#e2be5b', 'Hata Tespiti ve Kalite': '#ff7a8a', 'Altyapı ve Sunucu': '#4d94ff', 'Güvenlik': '#ff9b6b',
-    'İletişim ve Mail': '#75ddff', 'Muhasebe ve Finans': '#3fd6a0', 'Müşteri Destek': '#9a8cff', 'Pazarlama ve Büyüme': '#ff8ad8',
-    'Ürün ve Tasarım': '#c79bff', 'Veri ve Analiz': '#5fd0c4', 'Hukuk ve Uyum': '#b9c6d8', 'Operasyon ve Süreç': '#f0b955',
-    'Entegrasyon ve Otomasyon': '#79b0ff', 'GitHub Arka Plan Ekibi': '#9ad15a'
+    'Yönetim': '#e2be5b', 'Hata Tespiti ve Kalite': '#f98180', 'Altyapı ve Sunucu': '#00ae99', 'Güvenlik': '#f89f72',
+    'İletişim ve Mail': '#70e4d7', 'Muhasebe ve Finans': '#49d4ab', 'Müşteri Destek': '#01bb88', 'Pazarlama ve Büyüme': '#ff9d5c',
+    'Ürün ve Tasarım': '#67cc8e', 'Veri ve Analiz': '#62d0c0', 'Hukuk ve Uyum': '#b1cbc6', 'Operasyon ve Süreç': '#f0b955',
+    'Entegrasyon ve Otomasyon': '#45c6b2', 'GitHub Arka Plan Ekibi': '#9ad15a'
   };
   var STATE_TR = { active: 'Aktif', disabled: 'Devre dışı', stopped: 'Kapalı' };
   var LVL_TR = { ok: 'Temiz', warn: 'Uyarı', fail: 'Hata' };
@@ -18,38 +18,38 @@
   function css() {
     if (d.getElementById(CSS_ID)) return; var s = d.createElement('style'); s.id = CSS_ID;
     s.textContent = [
-      '.aeop{display:grid;gap:16px;color:#c3d2ea}.aeop h3{margin:0 0 6px;color:#f4f8ff;font-size:17px}.aeop p{margin:0;color:#9fb1ca}',
-      '.aeop-card{background:#0d182d;border:1px solid #1c2d4a;border-radius:16px;padding:16px 18px;display:grid;gap:12px}',
-      '.aeop-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.aeop-stat{background:#0b1424;border:1px solid #1c2d4a;border-radius:12px;padding:12px}.aeop-stat b{display:block;font-size:24px;color:#75ddff}.aeop-stat small{color:#9fb1ca}',
-      '.aeop textarea,.aeop input[type=search],.aeop select{width:100%;box-sizing:border-box;background:#07101f;color:#e8f1ff;border:1px solid #27405f;border-radius:12px;padding:11px 12px;font:15px Inter,system-ui,sans-serif}.aeop textarea{min-height:90px;resize:vertical}',
-      '.aeop-btn{border:1px solid #27405f;background:#102039;color:#e8f1ff;border-radius:11px;padding:9px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}.aeop-btn:hover{border-color:#4d94ff}.aeop-btn.pri{background:linear-gradient(135deg,#2c64d8,#3d86ff);border-color:transparent}.aeop-btn.dng{border-color:#6b2431;color:#ffc4cc}.aeop-btn.ok{border-color:#1f6b52;color:#b8f3dc}.aeop-btn:disabled{opacity:.5;cursor:default}',
+      '.aeop{display:grid;gap:16px;color:#b8d9d2}.aeop h3{margin:0 0 6px;color:#effbf8;font-size:17px}.aeop p{margin:0;color:#94b8b1}',
+      '.aeop-card{background:#041e19;border:1px solid #13342e;border-radius:16px;padding:16px 18px;display:grid;gap:12px}',
+      '.aeop-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.aeop-stat{background:#021914;border:1px solid #13342e;border-radius:12px;padding:12px}.aeop-stat b{display:block;font-size:24px;color:#70e4d7}.aeop-stat small{color:#94b8b1}',
+      '.aeop textarea,.aeop input[type=search],.aeop select{width:100%;box-sizing:border-box;background:#001411;color:#e2f5f1;border:1px solid #084941;border-radius:12px;padding:11px 12px;font:15px Inter,system-ui,sans-serif}.aeop textarea{min-height:90px;resize:vertical}',
+      '.aeop-btn{border:1px solid #084941;background:#082621;color:#e2f5f1;border-radius:11px;padding:9px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}.aeop-btn:hover{border-color:#00ae99}.aeop-btn.pri{background:linear-gradient(135deg,#007f6e,#00a28e);border-color:transparent}.aeop-btn.dng{border-color:#6c2527;color:#ffc5c2}.aeop-btn.ok{border-color:#166b57;color:#c6eee2}.aeop-btn:disabled{opacity:.5;cursor:default}',
       '.aeop-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.aeop-row>.grow{flex:1 1 220px;min-width:0}',
-      '.aeop-note{font-size:12px;color:#7f91ad}.aeop-ok{color:#3fd6a0}.aeop-bad{color:#ff7a8a}.aeop-warn{color:#f0b955}',
+      '.aeop-note{font-size:12px;color:#719a91}.aeop-ok{color:#49d4ab}.aeop-bad{color:#f98180}.aeop-warn{color:#f0b955}',
       /* ofis */
       '.aeop-office{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}',
-      '.aeop-room{background:linear-gradient(180deg,#0f1d36,#0b1424);border:1px solid #1c2d4a;border-radius:14px;overflow:hidden}',
-      '.aeop-room-h{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#0a1322;border-bottom:1px solid #1c2d4a;font:800 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aeop-room-h i{width:9px;height:9px;border-radius:2px;display:inline-block}.aeop-room-h span{margin-left:auto;color:#7f91ad;letter-spacing:0;text-transform:none;font-weight:600}',
-      '.aeop-floor{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px 6px;align-items:start;padding:12px;background:repeating-linear-gradient(0deg,#0e1a2f 0 31px,#0c172a 31px 32px),#0e1a2f}',
+      '.aeop-room{background:linear-gradient(180deg,#07231e,#021914);border:1px solid #13342e;border-radius:14px;overflow:hidden}',
+      '.aeop-room-h{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#011813;border-bottom:1px solid #13342e;font:800 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aeop-room-h i{width:9px;height:9px;border-radius:2px;display:inline-block}.aeop-room-h span{margin-left:auto;color:#719a91;letter-spacing:0;text-transform:none;font-weight:600}',
+      '.aeop-floor{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px 6px;align-items:start;padding:12px;background:repeating-linear-gradient(0deg,#051f1b 0 31px,#031c18 31px 32px),#051f1b}',
       '.aeop-desk{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;gap:2px;padding:4px 2px 6px;border-radius:10px;position:relative;text-align:center}',
-      '.aeop-desk:focus-visible,.aeop-desk:hover{background:#ffffff10;outline:1px solid #4d94ff}.aeop-desk.sel{background:#2c64d826;outline:1px solid #4d94ff}',
+      '.aeop-desk:focus-visible,.aeop-desk:hover{background:#ffffff10;outline:1px solid #00ae99}.aeop-desk.sel{background:#007f6e26;outline:1px solid #00ae99}',
       '.aeop-av{width:44px;height:58px;image-rendering:pixelated;shape-rendering:crispEdges}',
-      '.aeop-mon{width:30px;height:12px;border-radius:2px;background:#1a2c4b;border:1px solid #3a5a86;margin-top:-6px;position:relative}.aeop-mon:after{content:"";position:absolute;inset:2px;background:var(--c,#4d94ff);opacity:.75;border-radius:1px}',
-      '.aeop-tag{font:700 9.5px/1.2 ui-monospace,Menlo,monospace;color:#b8f3dc;background:#0a2a22;border:1px solid #1f6b52;border-radius:3px;padding:2px 4px;max-width:104px;white-space:normal;word-break:break-word;text-align:center}',
-      '.aeop-dot{position:absolute;top:3px;right:8px;width:12px;height:12px;border-radius:50%;border:2px solid #0b1424;background:#3fd6a0}',
-      '.aeop-desk.disabled .aeop-av,.aeop-desk.stopped .aeop-av{filter:grayscale(1) brightness(.6)}.aeop-desk.disabled .aeop-tag,.aeop-desk.stopped .aeop-tag{color:#7f91ad;background:#121b2b;border-color:#27405f}',
-      '.aeop-desk.disabled .aeop-dot{background:#7f91ad}.aeop-desk.stopped .aeop-dot{background:#ff7a8a}.aeop-desk.warn .aeop-dot{background:#f0b955}.aeop-desk.fail .aeop-dot{background:#ff7a8a}',
-      '.aeop-desk.running .aeop-av{animation:aeopBob .5s steps(2) infinite}.aeop-desk.running .aeop-dot{background:#75ddff;animation:aeopPulse 1s infinite}',
+      '.aeop-mon{width:30px;height:12px;border-radius:2px;background:#12332d;border:1px solid #07685c;margin-top:-6px;position:relative}.aeop-mon:after{content:"";position:absolute;inset:2px;background:var(--c,#00ae99);opacity:.75;border-radius:1px}',
+      '.aeop-tag{font:700 9.5px/1.2 ui-monospace,Menlo,monospace;color:#c6eee2;background:#0c2a23;border:1px solid #166b57;border-radius:3px;padding:2px 4px;max-width:104px;white-space:normal;word-break:break-word;text-align:center}',
+      '.aeop-dot{position:absolute;top:3px;right:8px;width:12px;height:12px;border-radius:50%;border:2px solid #021914;background:#49d4ab}',
+      '.aeop-desk.disabled .aeop-av,.aeop-desk.stopped .aeop-av{filter:grayscale(1) brightness(.6)}.aeop-desk.disabled .aeop-tag,.aeop-desk.stopped .aeop-tag{color:#719a91;background:#05201b;border-color:#084941}',
+      '.aeop-desk.disabled .aeop-dot{background:#719a91}.aeop-desk.stopped .aeop-dot{background:#f98180}.aeop-desk.warn .aeop-dot{background:#f0b955}.aeop-desk.fail .aeop-dot{background:#f98180}',
+      '.aeop-desk.running .aeop-av{animation:aeopBob .5s steps(2) infinite}.aeop-desk.running .aeop-dot{background:#70e4d7;animation:aeopPulse 1s infinite}',
       '@keyframes aeopBob{50%{transform:translateY(-2px)}}@keyframes aeopPulse{50%{opacity:.35}}',
-      '.aeop-boss{border-color:#6b5920;background:linear-gradient(180deg,#2a2410,#0b1424)}.aeop-boss .aeop-floor{background:#15130b;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.aeop-boss .aeop-av{width:56px;height:74px}.aeop-boss .aeop-tag{max-width:120px;color:#f6e3a7;background:#2a2410;border-color:#6b5920}',
+      '.aeop-boss{border-color:#6b5920;background:linear-gradient(180deg,#2a2410,#021914)}.aeop-boss .aeop-floor{background:#041714;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.aeop-boss .aeop-av{width:56px;height:74px}.aeop-boss .aeop-tag{max-width:120px;color:#f6e3a7;background:#2a2410;border-color:#6b5920}',
       /* ayrıntı */
-      '.aeop-detail{border-color:#27405f}.aeop-detail h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
-      '.aeop-chip{display:inline-block;border-radius:999px;padding:3px 10px;font:700 11px Inter,system-ui,sans-serif;border:1px solid #27405f;background:#0b1424;color:#cfe0fb}.aeop-chip.active{color:#b8f3dc;border-color:#1f6b52;background:#0a2a22}.aeop-chip.disabled{color:#c3cede}.aeop-chip.stopped{color:#ffc4cc;border-color:#6b2431;background:#2b1218}',
-      '.aeop-out{white-space:pre-wrap;line-height:1.65;background:#0b1424;border:1px solid #1c2d4a;border-radius:12px;padding:12px 14px;color:#d6e4fb;font-size:14px;max-height:380px;overflow:auto}',
-      '.aeop-term{background:#04100c;border:1px solid #14402f;border-radius:12px;padding:10px 12px;font:12px/1.6 ui-monospace,Menlo,monospace;color:#8fe3a6;max-height:210px;overflow:auto}.aeop-term div.w{color:#f0d78f}.aeop-term div.f{color:#ff9aa6}.aeop-term time{color:#4c8a6a;margin-right:8px}',
-      '.aeop-find{display:grid;gap:6px}.aeop-find div{background:#0b1424;border:1px solid #1c2d4a;border-radius:10px;padding:8px 10px;font-size:13px}.aeop-find b{margin-right:6px}',
-      '.aeop-tbl{width:100%;border-collapse:collapse;font-size:13px}.aeop-tbl td,.aeop-tbl th{padding:7px 8px;border-bottom:1px solid #1c2d4a;text-align:left;color:#b4c4dd}',
-      '.aeop details{background:#0b1424;border:1px solid #1c2d4a;border-radius:12px;padding:10px 14px}.aeop summary{cursor:pointer;font-weight:700;color:#e8f1ff}',
-      '#aePanelStage .aeop table,#aePanelStage .aeop tr,#aePanelStage .aeop td,#aePanelStage .aeop th,#aePanelStage .aeop tbody{background:transparent!important;color:#b4c4dd!important;box-shadow:none!important}#aePanelStage .aeop button{font-family:Inter,system-ui,sans-serif}',
+      '.aeop-detail{border-color:#084941}.aeop-detail h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
+      '.aeop-chip{display:inline-block;border-radius:999px;padding:3px 10px;font:700 11px Inter,system-ui,sans-serif;border:1px solid #084941;background:#021914;color:#c2e8e0}.aeop-chip.active{color:#c6eee2;border-color:#166b57;background:#0c2a23}.aeop-chip.disabled{color:#bcd3ce}.aeop-chip.stopped{color:#ffc5c2;border-color:#6c2527;background:#291414}',
+      '.aeop-out{white-space:pre-wrap;line-height:1.65;background:#021914;border:1px solid #13342e;border-radius:12px;padding:12px 14px;color:#cbebe4;font-size:14px;max-height:380px;overflow:auto}',
+      '.aeop-term{background:#04100d;border:1px solid #1e3e33;border-radius:12px;padding:10px 12px;font:12px/1.6 ui-monospace,Menlo,monospace;color:#8be4aa;max-height:210px;overflow:auto}.aeop-term div.w{color:#f0d78f}.aeop-term div.f{color:#fa9f9c}.aeop-term time{color:#488a6e;margin-right:8px}',
+      '.aeop-find{display:grid;gap:6px}.aeop-find div{background:#021914;border:1px solid #13342e;border-radius:10px;padding:8px 10px;font-size:13px}.aeop-find b{margin-right:6px}',
+      '.aeop-tbl{width:100%;border-collapse:collapse;font-size:13px}.aeop-tbl td,.aeop-tbl th{padding:7px 8px;border-bottom:1px solid #13342e;text-align:left;color:#a8ccc4}',
+      '.aeop details{background:#021914;border:1px solid #13342e;border-radius:12px;padding:10px 14px}.aeop summary{cursor:pointer;font-weight:700;color:#e2f5f1}',
+      '#aePanelStage .aeop table,#aePanelStage .aeop tr,#aePanelStage .aeop td,#aePanelStage .aeop th,#aePanelStage .aeop tbody{background:transparent!important;color:#a8ccc4!important;box-shadow:none!important}#aePanelStage .aeop button{font-family:Inter,system-ui,sans-serif}',
       '@media (prefers-reduced-motion:reduce){.aeop-desk.running .aeop-av,.aeop-desk.running .aeop-dot{animation:none}}'
     ].join('\n');
     d.head.appendChild(s);
@@ -65,19 +65,19 @@
   }
   /* Piksel çalışan: kimlikten üretilir (aynı çalışan hep aynı görünür). 12x16 ızgara. */
   function avatar(x, big) {
-    var h = hash(x.id), skins = ['#f2c9a0', '#e0a979', '#c68a5c', '#8d5a3b', '#f6d7b8'], hairs = ['#2b1d12', '#5a3a1e', '#111', '#b5651d', '#d9b34a', '#7a7a86'];
-    var skin = skins[h % 5], hair = hairs[(h >> 3) % 6], shirt = DEPT_COLOR[x.department] || '#4d94ff', pants = '#22304d';
+    var h = hash(x.id), skins = ['#f1c99f', '#dfaa78', '#c58b5b', '#8d5a3a', '#f5d7b8'], hairs = ['#2b1d12', '#593a1d', '#031512', '#af692b', '#d9b34a', '#727f79'];
+    var skin = skins[h % 5], hair = hairs[(h >> 3) % 6], shirt = DEPT_COLOR[x.department] || '#00ae99', pants = '#163831';
     var long = ((h >> 7) % 3) === 0, glasses = ((h >> 9) % 4) === 0, boss = x.id === 'ops_director';
     var r = [];
     function px(cx, cy, cw, ch, f) { r.push('<rect x="' + cx + '" y="' + cy + '" width="' + cw + '" height="' + ch + '" fill="' + f + '"/>'); }
     px(3, 0, 6, 2, hair); px(2, 2, 1, long ? 6 : 2, hair); px(9, 2, 1, long ? 6 : 2, hair);
     px(3, 2, 6, 5, skin); px(3, 2, 6, 1, hair);
-    px(4, 4, 1, 1, '#111'); px(7, 4, 1, 1, '#111');
-    if (glasses) { px(3, 4, 3, 1, '#9ad1ff'); px(6, 4, 3, 1, '#9ad1ff'); px(4, 4, 1, 1, '#111'); px(7, 4, 1, 1, '#111'); }
+    px(4, 4, 1, 1, '#031512'); px(7, 4, 1, 1, '#031512');
+    if (glasses) { px(3, 4, 3, 1, '#87ddd0'); px(6, 4, 3, 1, '#87ddd0'); px(4, 4, 1, 1, '#031512'); px(7, 4, 1, 1, '#031512'); }
     px(5, 6, 2, 1, '#a55');
     px(2, 7, 8, 5, shirt); px(1, 8, 1, 4, shirt); px(10, 8, 1, 4, shirt); px(1, 12, 1, 1, skin); px(10, 12, 1, 1, skin);
     if (boss) { px(5, 7, 2, 4, '#f6e3a7'); px(5, 7, 2, 1, '#c33'); }
-    px(3, 12, 3, 3, pants); px(6, 12, 3, 3, pants); px(3, 15, 3, 1, '#111'); px(6, 15, 3, 1, '#111');
+    px(3, 12, 3, 3, pants); px(6, 12, 3, 3, pants); px(3, 15, 3, 1, '#031512'); px(6, 15, 3, 1, '#031512');
     return '<svg class="aeop-av" viewBox="0 0 12 16" aria-hidden="true">' + r.join('') + '</svg>';
   }
 
@@ -115,7 +115,7 @@
   function desk(x) {
     var f = findingsOf(x.id), lvl = f.some(function (z) { return z.level === 'fail'; }) ? 'fail' : (f.some(function (z) { return z.level === 'warn'; }) ? 'warn' : '');
     var cls = 'aeop-desk ' + x.state + (lvl && x.state === 'active' ? ' ' + lvl : '') + (S.running && S.running[x.id] ? ' running' : '') + (S.sel === x.id ? ' sel' : '');
-    return '<button type="button" class="' + cls + '" data-id="' + esc(x.id) + '" style="--c:' + (DEPT_COLOR[x.department] || '#4d94ff') + '" title="' + esc(x.name + ' — ' + STATE_TR[x.state]) + '">'
+    return '<button type="button" class="' + cls + '" data-id="' + esc(x.id) + '" style="--c:' + (DEPT_COLOR[x.department] || '#00ae99') + '" title="' + esc(x.name + ' — ' + STATE_TR[x.state]) + '">'
       + '<span class="aeop-dot"></span>' + avatar(x) + '<span class="aeop-mon"></span><span class="aeop-tag">' + esc(x.name) + '</span></button>';
   }
 
@@ -129,7 +129,7 @@
     Object.keys(depts).forEach(function (dn) {
       var l = depts[dn].filter(match); if (!l.length) return;
       var on = l.filter(function (x) { return x.state === 'active'; }).length;
-      rooms += '<div class="aeop-room"><div class="aeop-room-h" style="color:' + (DEPT_COLOR[dn] || '#cfe0fb') + '"><i style="background:' + (DEPT_COLOR[dn] || '#4d94ff') + '"></i>' + esc(dn) + '<span>' + on + '/' + l.length + ' aktif</span></div><div class="aeop-floor">' + l.map(desk).join('') + '</div></div>';
+      rooms += '<div class="aeop-room"><div class="aeop-room-h" style="color:' + (DEPT_COLOR[dn] || '#c2e8e0') + '"><i style="background:' + (DEPT_COLOR[dn] || '#00ae99') + '"></i>' + esc(dn) + '<span>' + on + '/' + l.length + ' aktif</span></div><div class="aeop-floor">' + l.map(desk).join('') + '</div></div>';
     });
     var lastTour = rep ? ago(rep.checkedAt) : 'henüz yok';
     var audits = act && Array.isArray(act.audits) ? act.audits : [];
@@ -299,7 +299,7 @@
         if (r.brief) h += '<h3>Yönetmen özeti</h3><div class="aeop-out">' + esc(r.brief) + '</div>';
         if (r.directorError) h += '<p class="aeop-warn">Yönetmen raporları birleştiremedi: ' + esc(r.directorError) + '</p>';
         if (r.success === false) h += '<p class="aeop-bad">Hiçbir çalışan başarılı yanıt üretemedi. Aşağıdaki hata kodlarını kontrol edin.</p>';
-        h += '<h3>Çalışan raporları</h3>' + r.workers.map(function (x) { return '<details' + (x.success && r.workers.length === 1 ? ' open' : '') + '><summary>' + esc(x.workerName) + ' <small style="color:#7f91ad">· ' + esc(x.department) + (x.success ? '' : ' · yanıt yok') + '</small></summary>' + (x.success ? '<div class="aeop-out">' + esc(x.reply) + '</div>' : '<p class="aeop-bad">' + esc(x.error) + '</p>') + '</details>'; }).join('');
+        h += '<h3>Çalışan raporları</h3>' + r.workers.map(function (x) { return '<details' + (x.success && r.workers.length === 1 ? ' open' : '') + '><summary>' + esc(x.workerName) + ' <small style="color:#719a91">· ' + esc(x.department) + (x.success ? '' : ' · yanıt yok') + '</small></summary>' + (x.success ? '<div class="aeop-out">' + esc(x.reply) + '</div>' : '<p class="aeop-bad">' + esc(x.error) + '</p>') + '</details>'; }).join('');
         out.innerHTML = h; logLine('', 'Görev tamamlandı: ' + esc(r.taskState) + ' (' + r.workers.length + ' çalışan).');
         r.workers.forEach(function (x) { var wk = byId(x.workerId); if (wk) { wk.lastRunAt = new Date().toISOString(); wk.lastStatus = x.success ? 'ok' : 'fail'; wk.runs = (wk.runs || 0) + 1; wk.lastSummary = task.slice(0, 60); } });
       } catch (er) { out.innerHTML = '<p class="aeop-bad">' + esc(msg(er)) + '</p>'; logLine('f', msg(er)); }

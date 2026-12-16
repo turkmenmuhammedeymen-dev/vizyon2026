@@ -14,11 +14,11 @@
   /* ---------- Ebeveyn Kontrolü ---------- */
   function css() {
     if (d.getElementById('aeParCss')) return; var s = d.createElement('style'); s.id = 'aeParCss';
-    s.textContent = '.aepar{max-width:900px;margin:0 auto;color:#e8f1ff;font:500 14px/1.55 Inter,system-ui,sans-serif}.aepar h2{font-size:16px;margin:0 0 8px;color:#75ddff}.aepar p{color:#9fb1ca;margin:4px 0}' +
-      '.aepar .c{background:#0b1424;border:1px solid #9bbce32b;border-radius:14px;padding:16px;margin-bottom:14px}.aepar .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}' +
-      '.aepar button{margin:6px 6px 0 0;padding:9px 14px;border-radius:10px;border:0;cursor:pointer;background:linear-gradient(135deg,#2c64d8,#3d86ff);color:#fff;font:800 13px Inter,system-ui,sans-serif}.aepar button.s{background:#1b2a45}.aepar button.r{background:#a8344a}.aepar button.on{outline:2px solid #75ddff}' +
-      '.aepar input,.aepar select{box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #9bbce340;background:#06101f;color:#e8f1ff;font:inherit;margin:4px 6px 0 0;max-width:100%}.aepar .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #9bbce31a}' +
-      '.aepar .pill{padding:2px 9px;border-radius:99px;font:800 11px sans-serif;background:#17c48a22;color:#5be3a8}.aepar .pill.off{background:#a8344a33;color:#ff8a9b}.aepar .w{border-color:#e2be5b66;background:#2a2410}';
+    s.textContent = '.aepar{max-width:900px;margin:0 auto;color:#e2f5f1;font:500 14px/1.55 Inter,system-ui,sans-serif}.aepar h2{font-size:16px;margin:0 0 8px;color:#70e4d7}.aepar p{color:#94b8b1;margin:4px 0}' +
+      '.aepar .c{background:#021914;border:1px solid #88c7bc2b;border-radius:14px;padding:16px;margin-bottom:14px}.aepar .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}' +
+      '.aepar button{margin:6px 6px 0 0;padding:9px 14px;border-radius:10px;border:0;cursor:pointer;background:linear-gradient(135deg,#007f6e,#00a28e);color:#fff;font:800 13px Inter,system-ui,sans-serif}.aepar button.s{background:#11312b}.aepar button.r{background:#a33d3f}.aepar button.on{outline:2px solid #70e4d7}' +
+      '.aepar input,.aepar select{box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #88c7bc40;background:#001411;color:#e2f5f1;font:inherit;margin:4px 6px 0 0;max-width:100%}.aepar .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #88c7bc1a}' +
+      '.aepar .pill{padding:2px 9px;border-radius:99px;font:800 11px sans-serif;background:#2bc29522;color:#62e1b3}.aepar .pill.off{background:#a33d3f33;color:#fa908e}.aepar .w{border-color:#e2be5b66;background:#2a2410}';
     d.head.appendChild(s);
   }
   function openPanel() {
@@ -123,13 +123,13 @@
   function publishProject(id) {
     if (!user()) return note('Önce giriş yap.', 'warning');
     var old = d.getElementById('aePubModal'); if (old) old.remove();
-    var m = d.createElement('div'); m.id = 'aePubModal'; m.style.cssText = 'position:fixed;inset:0;z-index:2147483200;background:rgba(2,6,16,.7);display:flex;align-items:center;justify-content:center;padding:16px';
-    m.innerHTML = '<div style="width:min(440px,96vw);background:#0b1424;color:#e8f1ff;border:1px solid #9bbce340;border-radius:16px;padding:18px;font:500 14px Inter,system-ui,sans-serif"><h3 style="margin:0 0 10px">🛒 Mağazada yayınla</h3>' +
-      '<label>Fiyat (1–10000)<input id="aePubPrice" type="number" min="1" max="10000" value="50" style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid #9bbce340;background:#06101f;color:#e8f1ff"></label>' +
-      '<label>Tür<select id="aePubType" style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid #9bbce340;background:#06101f;color:#e8f1ff"><option>Kod</option><option>3D</option><option>Görsel</option></select></label>' +
-      '<label>Açıklama<textarea id="aePubDesc" rows="3" maxlength="500" style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid #9bbce340;background:#06101f;color:#e8f1ff"></textarea></label>' +
-      '<label>Kapak görseli adresi (isteğe bağlı)<input id="aePubImg" type="url" placeholder="https://" style="width:100%;box-sizing:border-box;margin:4px 0 12px;padding:9px;border-radius:10px;border:1px solid #9bbce340;background:#06101f;color:#e8f1ff"></label>' +
-      '<button id="aePubGo" style="padding:10px 16px;border:0;border-radius:10px;background:#2c64d8;color:#fff;font-weight:800;cursor:pointer">Yayınla</button> <button id="aePubX" style="padding:10px 16px;border:0;border-radius:10px;background:#1b2a45;color:#fff;cursor:pointer">Vazgeç</button></div>';
+    var m = d.createElement('div'); m.id = 'aePubModal'; m.style.cssText = 'position:fixed;inset:0;z-index:2147483200;background:rgba(0,8,6,.7);display:flex;align-items:center;justify-content:center;padding:16px';
+    m.innerHTML = '<div style="width:min(440px,96vw);background:#021914;color:#e2f5f1;border:1px solid #88c7bc40;border-radius:16px;padding:18px;font:500 14px Inter,system-ui,sans-serif"><h3 style="margin:0 0 10px">🛒 Mağazada yayınla</h3>' +
+      '<label>Fiyat (1–10000)<input id="aePubPrice" type="number" min="1" max="10000" value="50" style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid #88c7bc40;background:#001411;color:#e2f5f1"></label>' +
+      '<label>Tür<select id="aePubType" style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid #88c7bc40;background:#001411;color:#e2f5f1"><option>Kod</option><option>3D</option><option>Görsel</option></select></label>' +
+      '<label>Açıklama<textarea id="aePubDesc" rows="3" maxlength="500" style="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid #88c7bc40;background:#001411;color:#e2f5f1"></textarea></label>' +
+      '<label>Kapak görseli adresi (isteğe bağlı)<input id="aePubImg" type="url" placeholder="https://" style="width:100%;box-sizing:border-box;margin:4px 0 12px;padding:9px;border-radius:10px;border:1px solid #88c7bc40;background:#001411;color:#e2f5f1"></label>' +
+      '<button id="aePubGo" style="padding:10px 16px;border:0;border-radius:10px;background:#007f6e;color:#fff;font-weight:800;cursor:pointer">Yayınla</button> <button id="aePubX" style="padding:10px 16px;border:0;border-radius:10px;background:#11312b;color:#fff;cursor:pointer">Vazgeç</button></div>';
     d.body.appendChild(m);
     m.querySelector('#aePubX').onclick = function () { m.remove(); };
     m.querySelector('#aePubGo').onclick = function () {
@@ -145,20 +145,20 @@
 
 
   /* ---------- Asistan: hatırlatıcılar, ayarlar, günlük özet (core.js'teki yönlendirme taslaklarının yerine) ---------- */
-  var MS = 'width:min(460px,96vw);max-height:86vh;overflow:auto;background:#0b1424;color:#e8f1ff;border:1px solid #9bbce340;border-radius:16px;padding:18px;font:500 14px Inter,system-ui,sans-serif';
-  var IS = 'width:100%;box-sizing:border-box;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid #9bbce340;background:#06101f;color:#e8f1ff';
-  var BS = 'padding:10px 16px;border:0;border-radius:10px;background:#2c64d8;color:#fff;font-weight:800;cursor:pointer;margin:4px 6px 0 0';
+  var MS = 'width:min(460px,96vw);max-height:86vh;overflow:auto;background:#021914;color:#e2f5f1;border:1px solid #88c7bc40;border-radius:16px;padding:18px;font:500 14px Inter,system-ui,sans-serif';
+  var IS = 'width:100%;box-sizing:border-box;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid #88c7bc40;background:#001411;color:#e2f5f1';
+  var BS = 'padding:10px 16px;border:0;border-radius:10px;background:#007f6e;color:#fff;font-weight:800;cursor:pointer;margin:4px 6px 0 0';
   function modal(id, html) {
     var o = d.getElementById(id); if (o) o.remove();
-    var m = d.createElement('div'); m.id = id; m.style.cssText = 'position:fixed;inset:0;z-index:2147483200;background:rgba(2,6,16,.7);display:flex;align-items:center;justify-content:center;padding:16px';
+    var m = d.createElement('div'); m.id = id; m.style.cssText = 'position:fixed;inset:0;z-index:2147483200;background:rgba(0,8,6,.7);display:flex;align-items:center;justify-content:center;padding:16px';
     m.innerHTML = '<div style="' + MS + '">' + html + '</div>'; m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('[data-x]')) m.remove(); }); d.body.appendChild(m); return m;
   }
   function reminders() {
     if (!user()) return note('Önce giriş yap.', 'warning');
     var today = new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
     var m = modal('aeRemModal', '<h3 style="margin:0 0 10px">⏰ Akıllı Hatırlatıcı</h3><label>Ne için?<input id="aeRemT" maxlength="200" style="' + IS + '"></label><label>Tarih<input id="aeRemD" type="date" value="' + today + '" style="' + IS + '"></label><label>Saat (Türkiye saati)<input id="aeRemH" type="time" value="09:00" style="' + IS + '"></label>' +
-      '<button id="aeRemGo" style="' + BS + '">Ekle</button><button data-x style="' + BS + 'background:#1b2a45">Kapat</button><h4 style="margin:14px 0 6px">Son hatırlatıcılar</h4><div id="aeRemL">Yükleniyor…</div>');
-    function list() { run('getReminders').then(function (r) { var l = (r && r.reminders) || []; m.querySelector('#aeRemL').innerHTML = l.length ? l.slice(0, 15).map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #9bbce31a"><span>' + esc(x.title) + '</span><span style="color:#9fb1ca">' + esc(x.date) + ' ' + esc(x.time) + (x.is_sent ? ' ✓' : '') + '</span></div>'; }).join('') : '<p style="color:#9fb1ca">Henüz hatırlatıcı yok.</p>'; }).catch(function () { m.querySelector('#aeRemL').textContent = 'Liste alınamadı.'; }); }
+      '<button id="aeRemGo" style="' + BS + '">Ekle</button><button data-x style="' + BS + 'background:#11312b">Kapat</button><h4 style="margin:14px 0 6px">Son hatırlatıcılar</h4><div id="aeRemL">Yükleniyor…</div>');
+    function list() { run('getReminders').then(function (r) { var l = (r && r.reminders) || []; m.querySelector('#aeRemL').innerHTML = l.length ? l.slice(0, 15).map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #88c7bc1a"><span>' + esc(x.title) + '</span><span style="color:#94b8b1">' + esc(x.date) + ' ' + esc(x.time) + (x.is_sent ? ' ✓' : '') + '</span></div>'; }).join('') : '<p style="color:#94b8b1">Henüz hatırlatıcı yok.</p>'; }).catch(function () { m.querySelector('#aeRemL').textContent = 'Liste alınamadı.'; }); }
     list();
     m.querySelector('#aeRemGo').onclick = function () {
       var t = m.querySelector('#aeRemT').value.trim(), dt = m.querySelector('#aeRemD').value, h = m.querySelector('#aeRemH').value;
@@ -169,13 +169,13 @@
   function assistantSettings() {
     if (!user()) return note('Önce giriş yap.', 'warning');
     var rows = [['assistantLiveTracking', '🟢 Canlı takip'], ['assistantWeeklyReport', '📊 Haftalık analiz'], ['assistantNotifications', '🔔 Bildirimler'], ['assistantVoiceResponse', '🎤 Sesli yanıt']];
-    var m = modal('assistantSettingsModal', '<h3 style="margin:0 0 10px">⚙️ Asistan Ayarları</h3>' + rows.map(function (r) { return '<label style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #9bbce31a">' + r[1] + '<input type="checkbox" id="' + r[0] + '" checked></label>'; }).join('') + '<button id="aeAsSave" style="' + BS + '">💾 Kaydet</button><button data-x style="' + BS + 'background:#1b2a45">Kapat</button>');
+    var m = modal('assistantSettingsModal', '<h3 style="margin:0 0 10px">⚙️ Asistan Ayarları</h3>' + rows.map(function (r) { return '<label style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #88c7bc1a">' + r[1] + '<input type="checkbox" id="' + r[0] + '" checked></label>'; }).join('') + '<button id="aeAsSave" style="' + BS + '">💾 Kaydet</button><button data-x style="' + BS + 'background:#11312b">Kapat</button>');
     run('getAssistantSettings').then(function (s) { rows.forEach(function (r) { var e = m.querySelector('#' + r[0]); if (e) e.checked = s[TG[r[0]]] !== false; }); }).catch(function () { });
     m.querySelector('#aeAsSave').onclick = function () { var p = {}; rows.forEach(function (r) { p[TG[r[0]]] = !!m.querySelector('#' + r[0]).checked; }); run('saveAssistantSettings', p).then(function (r) { note((r && r.message) || 'Kaydedildi', 'success'); m.remove(); }).catch(function (e) { note(e && e.message || 'Kaydedilemedi', 'error'); }); };
   }
   function summary() {
     var u = user(); if (!u) return note('Önce giriş yap.', 'warning');
-    var m = modal('aeSumModal', '<h3 style="margin:0 0 10px">📊 Bugünkü Özet</h3><div id="aeSumB">Hazırlanıyor…</div><button data-x style="' + BS + 'background:#1b2a45">Kapat</button>');
+    var m = modal('aeSumModal', '<h3 style="margin:0 0 10px">📊 Bugünkü Özet</h3><div id="aeSumB">Hazırlanıyor…</div><button data-x style="' + BS + 'background:#11312b">Kapat</button>');
     var today = new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
     Promise.all([run('getReminders').catch(function () { return { reminders: [] }; }), run('getNotifications').catch(function () { return []; }), run('getUserPoints').catch(function () { return {}; })]).then(function (a) {
       var rem = (a[0].reminders || []).filter(function (x) { return x.date === today; }), un = (a[1] || []).filter(function (n) { return !n.is_read; }), pt = a[2] || {}, nm = (u.get && (u.get('name') || u.get('username'))) || '';

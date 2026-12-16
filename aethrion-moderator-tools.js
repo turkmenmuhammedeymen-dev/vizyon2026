@@ -32,9 +32,9 @@
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-labelledby', 'moderatorVideoToolTitle');
-    modal.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,8,18,.82);backdrop-filter:blur(10px);overflow:auto';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,11,8,.82);backdrop-filter:blur(10px);overflow:auto';
     var panel = node('section', 'modal');
-    panel.style.cssText = 'width:min(900px,100%);max-height:calc(100dvh - 36px);overflow:auto;padding:24px;border:1px solid rgba(128,164,205,.3);border-radius:20px;background:#101827;color:#e9f1fb;box-shadow:0 28px 90px rgba(0,0,0,.5)';
+    panel.style.cssText = 'width:min(900px,100%);max-height:calc(100dvh - 36px);overflow:auto;padding:24px;border:1px solid rgba(107,176,164,.3);border-radius:20px;background:#051d18;color:#e7f3f0;box-shadow:0 28px 90px rgba(5,13,12,.5)';
     var header = node('div', '');
     header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px';
     var title = node('h2', '', '🎬 Moderatör · Video Kesit Aracı');
@@ -45,13 +45,13 @@
     close.addEventListener('click', w.closeModeratorVideoTool);
     header.append(title, close);
     var intro = node('p', '', 'Video bağlantısını, başlangıç/bitiş saniyelerini ve analiz notunu kaydet. Sunucu rol yetkisini ayrıca doğrular.');
-    intro.style.cssText = 'margin:0 0 18px;color:#9fb2ca;line-height:1.7;font-size:13px';
+    intro.style.cssText = 'margin:0 0 18px;color:#95b9b2;line-height:1.7;font-size:13px';
     var form = node('form', '');
     form.id = 'moderatorVideoClipForm';
     form.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px';
     function field(labelText, id, type, placeholder, required) {
       var wrap = node('label', '');
-      wrap.style.cssText = 'display:grid;gap:7px;color:#b8c8da;font-size:12px;font-weight:700';
+      wrap.style.cssText = 'display:grid;gap:7px;color:#b1cdc8;font-size:12px;font-weight:700';
       wrap.appendChild(node('span', '', labelText));
       var input = type === 'textarea' ? node('textarea', '') : node('input', '');
       input.id = id;
@@ -59,7 +59,7 @@
       if (type !== 'textarea') input.type = type;
       input.placeholder = placeholder || '';
       input.required = !!required;
-      input.style.cssText = 'width:100%;box-sizing:border-box;min-height:' + (type === 'textarea' ? '92px' : '42px') + ';padding:11px 12px;border:1px solid rgba(148,170,200,.25);border-radius:10px;background:#0b1320;color:#eef5ff;font:500 13px/1.5 inherit;outline:none';
+      input.style.cssText = 'width:100%;box-sizing:border-box;min-height:' + (type === 'textarea' ? '92px' : '42px') + ';padding:11px 12px;border:1px solid rgba(134,179,170,.25);border-radius:10px;background:#031713;color:#ebf8f4;font:500 13px/1.5 inherit;outline:none';
       wrap.appendChild(input);
       return wrap;
     }
@@ -78,10 +78,10 @@
     var status = node('p', '');
     status.id = 'moderatorClipStatus';
     status.setAttribute('role', 'status');
-    status.style.cssText = 'grid-column:1 / -1;margin:0;color:#91a8c4;font-size:12px';
+    status.style.cssText = 'grid-column:1 / -1;margin:0;color:#84b0a8;font-size:12px';
     form.append(url, start, end, note, analysis, submit, status);
     var divider = node('div', '');
-    divider.style.cssText = 'height:1px;background:rgba(148,170,200,.18);margin:22px 0';
+    divider.style.cssText = 'height:1px;background:rgba(134,179,170,.18);margin:22px 0';
     var listTitle = node('h3', '', 'Son paylaşılan kesit kayıtları');
     listTitle.style.cssText = 'margin:0 0 12px;font-size:15px';
     var list = node('div', '');
@@ -104,16 +104,16 @@
     }
     clips.forEach(function (clip) {
       var card = node('article', '');
-      card.style.cssText = 'padding:13px;border:1px solid rgba(148,170,200,.18);border-radius:12px;background:rgba(255,255,255,.035)';
+      card.style.cssText = 'padding:13px;border:1px solid rgba(134,179,170,.18);border-radius:12px;background:rgba(255,255,255,.035)';
       var top = node('div', '', (clip.moderator_name || 'Moderatör') + ' · ' + String(clip.start_time) + '–' + String(clip.end_time) + ' sn');
-      top.style.cssText = 'font-size:12px;font-weight:800;color:#dce9f8';
+      top.style.cssText = 'font-size:12px;font-weight:800;color:#d6ede9';
       var note = node('p', '', clip.note || '');
-      note.style.cssText = 'margin:8px 0;color:#aebfd3;font-size:12px;line-height:1.6';
+      note.style.cssText = 'margin:8px 0;color:#a6c5bf;font-size:12px;line-height:1.6';
       var link = node('a', '', 'Kaynak videoyu aç ↗');
       link.href = clip.video_url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.style.cssText = 'color:#8ec8ff;font-size:12px;font-weight:700';
+      link.style.cssText = 'color:#71d7c8;font-size:12px;font-weight:700';
       card.append(top, note, link);
       if (clip.analysis) card.appendChild(node('p', '', 'Analiz: ' + clip.analysis));
       list.appendChild(card);

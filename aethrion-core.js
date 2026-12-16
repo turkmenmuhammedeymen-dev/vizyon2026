@@ -24,7 +24,7 @@
       modal.setAttribute('role', 'dialog');
       modal.setAttribute('aria-modal', 'true');
       modal.setAttribute('aria-labelledby', 'aeSettingsTitle');
-      modal.innerHTML = '<div class="modal-content" style="width:min(760px,94vw);max-height:88vh;overflow:auto;background:var(--card,#111827);color:var(--text,#f4f6fb);border:1px solid var(--border,#334155);border-radius:20px;padding:24px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><small style="letter-spacing:.16em;color:var(--accent2,#d8bd6a)">AETHRION ACCOUNT</small><h2 id="aeSettingsTitle" style="margin:6px 0">Ayarlar</h2><p style="margin:0;color:var(--text3,#9ca3af)">Hesap ve uygulama tercihleri</p></div><button type="button" data-ae-settings-close aria-label="Kapat">✕</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px"><label>Görünüm<select id="aeSettingsTheme" style="display:block;width:100%;padding:12px;margin-top:7px"><option value="dark">Koyu tema</option><option value="light">Açık tema</option></select></label></div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px"><button type="button" data-ae-settings-save class="btn-primary">Tercihleri kaydet</button><button type="button" data-ae-settings-security class="btn-secondary">Hesap ve oturum güvenliği</button><button type="button" data-ae-settings-logs class="btn-secondary">Sistem kayıtları</button></div><p style="font-size:12px;color:var(--text3,#9ca3af);margin-top:16px">Değişiklikler bu tarayıcıda saklanır. Hesap ve sunucu güvenliği ayarları ilgili yetkili servisler üzerinden yönetilir.</p></div>';
+      modal.innerHTML = '<div class="modal-content" style="width:min(760px,94vw);max-height:88vh;overflow:auto;background:var(--card,#051d18);color:var(--text,#edf9f6);border:1px solid var(--border,#274741);border-radius:20px;padding:24px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><small style="letter-spacing:.16em;color:var(--accent2,#d8bd6a)">AETHRION ACCOUNT</small><h2 id="aeSettingsTitle" style="margin:6px 0">Ayarlar</h2><p style="margin:0;color:var(--text3,#97a7a3)">Hesap ve uygulama tercihleri</p></div><button type="button" data-ae-settings-close aria-label="Kapat">✕</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px"><label>Görünüm<select id="aeSettingsTheme" style="display:block;width:100%;padding:12px;margin-top:7px"><option value="dark">Koyu tema</option><option value="light">Açık tema</option></select></label></div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px"><button type="button" data-ae-settings-save class="btn-primary">Tercihleri kaydet</button><button type="button" data-ae-settings-security class="btn-secondary">Hesap ve oturum güvenliği</button><button type="button" data-ae-settings-logs class="btn-secondary">Sistem kayıtları</button></div><p style="font-size:12px;color:var(--text3,#97a7a3);margin-top:16px">Değişiklikler bu tarayıcıda saklanır. Hesap ve sunucu güvenliği ayarları ilgili yetkili servisler üzerinden yönetilir.</p></div>';
       d.body.appendChild(modal);
       modal.addEventListener('click', function(e) {
         if (e.target === modal || e.target.closest('[data-ae-settings-close]')) { modal.style.display='none'; modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); }
@@ -39,7 +39,7 @@
       });
     }
     var lang=byId('aeSettingsLanguage'),theme=byId('aeSettingsTheme');
-    try{if(lang)lang.value=localStorage.getItem('aethrion_language')||'tr';if(theme)theme.value=localStorage.getItem('aethrion_theme')||'light'}catch(_){}
+    try{if(lang)lang.value=localStorage.getItem('aethrion_language')||'tr';if(theme)theme.value=localStorage.getItem('aethrion_theme')||document.documentElement.getAttribute('data-theme')||'light'}catch(_){}
     modal.style.display='flex';modal.classList.add('open');modal.setAttribute('aria-hidden','false');
     return true;
   }
@@ -94,8 +94,8 @@
     if (!modal) {
       modal = d.createElement('section'); modal.id = 'aethrionAccountProfileModal'; modal.className = 'modal-overlay';
       modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-labelledby', 'aeAccountProfileTitle');
-      modal.style.cssText = 'position:fixed;inset:0;z-index:2147483200;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,6,16,.78);backdrop-filter:blur(12px)';
-      modal.innerHTML = '<div style="width:min(680px,96vw);max-height:88vh;overflow:auto;padding:24px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:22px;background:var(--card,#111827);color:var(--text,#f4f6fb);box-shadow:0 24px 90px rgba(0,0,0,.45)"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><small style="letter-spacing:.15em;color:var(--accent2,#d8bd6a)">AETHRION ACCOUNT</small><h2 id="aeAccountProfileTitle" style="margin:7px 0">Hesap bilgilerim</h2></div><button type="button" data-ae-account-close aria-label="Kapat">✕</button></div><div id="aeAccountProfileDetails" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:20px 0"></div><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" class="btn-secondary" data-ae-account-settings>Ayarlar</button><button type="button" class="btn-secondary" data-ae-account-security>Güvenlik</button><button type="button" class="btn-primary" data-ae-account-close>Paneli kapat</button></div></div>';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:2147483200;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,8,6,.78);backdrop-filter:blur(12px)';
+      modal.innerHTML = '<div style="width:min(680px,96vw);max-height:88vh;overflow:auto;padding:24px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:22px;background:var(--card,#051d18);color:var(--text,#edf9f6);box-shadow:0 24px 90px rgba(5,13,12,.45)"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><small style="letter-spacing:.15em;color:var(--accent2,#d8bd6a)">AETHRION ACCOUNT</small><h2 id="aeAccountProfileTitle" style="margin:7px 0">Hesap bilgilerim</h2></div><button type="button" data-ae-account-close aria-label="Kapat">✕</button></div><div id="aeAccountProfileDetails" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:20px 0"></div><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" class="btn-secondary" data-ae-account-settings>Ayarlar</button><button type="button" class="btn-secondary" data-ae-account-security>Güvenlik</button><button type="button" class="btn-primary" data-ae-account-close>Paneli kapat</button></div></div>';
       modal.addEventListener('click', function (e) {
         if (e.target === modal || e.target.closest('[data-ae-account-close]')) { modal.style.display = 'none'; modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); }
         if (e.target.closest('[data-ae-account-settings]')) w.openSettingsModal();
@@ -118,7 +118,7 @@
       details.innerHTML = '';
       fields.forEach(function (field) {
         var card = d.createElement('div'); card.style.cssText = 'padding:14px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:13px;background:rgba(255,255,255,.025)';
-        var label = d.createElement('small'); label.textContent = field[0]; label.style.cssText = 'display:block;color:var(--text3,#9ca3af);margin-bottom:7px';
+        var label = d.createElement('small'); label.textContent = field[0]; label.style.cssText = 'display:block;color:var(--text3,#97a7a3);margin-bottom:7px';
         var value = d.createElement('strong'); value.textContent = String(field[1]); value.style.cssText = 'overflow-wrap:anywhere';
         card.appendChild(label); card.appendChild(value); details.appendChild(card);
       });
@@ -169,16 +169,16 @@
       return action && action !== 'openCategoryPanel' && group !== 'KATEGORİLER' && matcher.test(name + ' ' + group);
     });
     if (!items.length) {
-      var empty = d.createElement('p'); empty.textContent = 'Bu kategori için şu anda etkin bir çalışma alanı tanımlı değil.'; empty.style.cssText = 'padding:20px;color:var(--text3,#9ca3af);text-align:center';
+      var empty = d.createElement('p'); empty.textContent = 'Bu kategori için şu anda etkin bir çalışma alanı tanımlı değil.'; empty.style.cssText = 'padding:20px;color:var(--text3,#97a7a3);text-align:center';
       body.appendChild(empty);
     } else {
       var grid = d.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px';
       items.forEach(function (item) {
         var button = d.createElement('button'); button.type = 'button';
-        button.style.cssText = 'display:flex;align-items:flex-start;gap:12px;text-align:left;padding:15px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:14px;background:rgba(255,255,255,.025);color:var(--text,#f4f6fb);cursor:pointer';
+        button.style.cssText = 'display:flex;align-items:flex-start;gap:12px;text-align:left;padding:15px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:14px;background:rgba(255,255,255,.025);color:var(--text,#edf9f6);cursor:pointer';
         var icon = d.createElement('span'); icon.textContent = item[1] || '✦'; icon.style.fontSize = '22px';
         var copy = d.createElement('span'); var name = d.createElement('strong'); name.textContent = item[2];
-        var desc = d.createElement('small'); desc.textContent = item[3] || ''; desc.style.cssText = 'display:block;margin-top:5px;color:var(--text3,#9ca3af);line-height:1.5';
+        var desc = d.createElement('small'); desc.textContent = item[3] || ''; desc.style.cssText = 'display:block;margin-top:5px;color:var(--text3,#97a7a3);line-height:1.5';
         copy.appendChild(name); copy.appendChild(desc); button.appendChild(icon); button.appendChild(copy);
         button.addEventListener('click', function () {
           if (modal) { modal.style.display = 'none'; modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); }
@@ -305,7 +305,7 @@
     var history = byId('aeVizyonAIHistory');
     if (!history) {
       history = d.createElement('section'); history.id = 'aeVizyonAIHistory';
-      history.style.cssText = 'display:none;flex:0 0 auto;max-height:42vh;overflow:auto;padding:12px 16px;border-bottom:1px solid var(--border,rgba(255,255,255,.12));background:var(--card,#111827)';
+      history.style.cssText = 'display:none;flex:0 0 auto;max-height:42vh;overflow:auto;padding:12px 16px;border-bottom:1px solid var(--border,rgba(255,255,255,.12));background:var(--card,#051d18)';
       history.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px"><strong style="color:var(--text,#fff)">Sohbet geçmişi</strong><button type="button" id="aeVizyonAIHistoryClose" aria-label="Geçmişi kapat">✕</button></div><div id="aeVizyonAIHistoryItems"></div>';
       var main = byId('vzMainArea') || panel; main.insertBefore(history, main.firstChild);
       byId('aeVizyonAIHistoryClose').addEventListener('click', function () { history.style.display = 'none'; });
@@ -340,14 +340,14 @@
       conversations = (Array.isArray(conversations) ? conversations : []).filter(function (c) { return String(c.customName || '').indexOf('AETHRION AI | ') === 0; });
       list.innerHTML = '';
       if (!conversations.length) {
-        var empty = d.createElement('p'); empty.textContent = 'Henüz kayıtlı sohbetin yok. Yeni Sohbet düğmesiyle bir tane oluşturabilirsin.'; empty.style.cssText = 'padding:12px;color:var(--text3,#9ca3af)';
+        var empty = d.createElement('p'); empty.textContent = 'Henüz kayıtlı sohbetin yok. Yeni Sohbet düğmesiyle bir tane oluşturabilirsin.'; empty.style.cssText = 'padding:12px;color:var(--text3,#97a7a3)';
         list.appendChild(empty); return true;
       }
       conversations.forEach(function (item) {
         var row = d.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--border,rgba(255,255,255,.08))';
         var open = d.createElement('button'); open.type = 'button'; open.style.cssText = 'flex:1 1 180px;min-width:0;text-align:left;padding:10px 12px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px;background:transparent;color:var(--text,#fff);cursor:pointer';
         var name = d.createElement('strong'); name.textContent = String(item.customName || '').replace(/^AETHRION AI \\| /, '') || (item.lastMessage ? String(item.lastMessage).slice(0,52) : 'Yeni sohbet'); name.style.display = 'block';
-        var date = d.createElement('small'); date.textContent = item.lastMessageTime ? new Date(item.lastMessageTime).toLocaleString('tr-TR') : 'Henüz mesaj yok'; date.style.cssText = 'display:block;margin-top:4px;color:var(--text3,#9ca3af)';
+        var date = d.createElement('small'); date.textContent = item.lastMessageTime ? new Date(item.lastMessageTime).toLocaleString('tr-TR') : 'Henüz mesaj yok'; date.style.cssText = 'display:block;margin-top:4px;color:var(--text3,#97a7a3)';
         open.appendChild(name); open.appendChild(date); open.addEventListener('click', function () { aiOpenConversation(item.id).catch(function (e) { w.showNotification && w.showNotification(e.message || 'Sohbet açılamadı.', 'error'); }); });
         var rename = d.createElement('button'); rename.type = 'button'; rename.textContent = 'Adlandır'; rename.title = 'Sohbeti yeniden adlandır';
         var share = d.createElement('button'); share.type = 'button'; share.textContent = 'Paylaş'; share.title = 'Paylaşım bağlantısını kopyala';
@@ -524,13 +524,13 @@
     var notify = function (m, t) { if (w.showNotification) w.showNotification(m, t || 'info'); };
     var overlay = d.createElement('div'); overlay.id = 'aethrionResetModal';
     overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Şifre sıfırlama');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(5,13,12,.65);display:flex;align-items:center;justify-content:center;padding:16px';
     var box = d.createElement('div');
-    box.style.cssText = 'width:100%;max-width:400px;background:var(--bg2,#10182b);color:var(--text,#eaf0fb);border:1px solid var(--border,rgba(255,255,255,.15));border-radius:16px;padding:22px;font-family:inherit';
+    box.style.cssText = 'width:100%;max-width:400px;background:var(--bg2,#041e18);color:var(--text,#e5f4f0);border:1px solid var(--border,rgba(255,255,255,.15));border-radius:16px;padding:22px;font-family:inherit';
     var title = d.createElement('h3'); title.textContent = 'Şifre sıfırlama'; title.style.margin = '0 0 12px';
     var info = d.createElement('p'); info.style.cssText = 'margin:0 0 12px;font-size:13px;opacity:.85'; info.textContent = 'E-posta adresinize 6 haneli bir kod göndereceğiz.';
     function field(type, ph, ac) { var i = d.createElement('input'); i.type = type; i.placeholder = ph; i.autocomplete = ac; i.style.cssText = 'width:100%;box-sizing:border-box;margin:0 0 10px;padding:11px 12px;border-radius:10px;border:1px solid var(--border,rgba(255,255,255,.2));background:rgba(255,255,255,.06);color:inherit;font-size:15px'; return i; }
-    function btn(label, primary) { var b = d.createElement('button'); b.type = 'button'; b.textContent = label; b.style.cssText = 'width:100%;margin:0 0 8px;padding:11px;border-radius:10px;border:' + (primary ? '0' : '1px solid var(--border,rgba(255,255,255,.2))') + ';background:' + (primary ? 'var(--accent,#d4af37)' : 'transparent') + ';color:' + (primary ? '#111' : 'inherit') + ';font-weight:700;cursor:pointer'; return b; }
+    function btn(label, primary) { var b = d.createElement('button'); b.type = 'button'; b.textContent = label; b.style.cssText = 'width:100%;margin:0 0 8px;padding:11px;border-radius:10px;border:' + (primary ? '0' : '1px solid var(--border,rgba(255,255,255,.2))') + ';background:' + (primary ? 'var(--accent,#d4af37)' : 'transparent') + ';color:' + (primary ? '#031512' : 'inherit') + ';font-weight:700;cursor:pointer'; return b; }
     var email = field('email', 'E-posta', 'email'); email.value = prefill || '';
     var code = field('text', '6 haneli kod', 'one-time-code'); code.inputMode = 'numeric'; code.maxLength = 6;
     var pass1 = field('password', 'Yeni şifre (en az 8 karakter)', 'new-password');
@@ -591,10 +591,10 @@
         if (!items.length) { list.textContent = 'Henüz bildirimin yok.'; return items; }
         items.forEach(function (item) {
           var button = d.createElement('button'); button.type = 'button';
-          button.style.cssText = 'display:block;width:100%;text-align:left;padding:13px;margin:7px 0;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:12px;background:' + (item.is_read ? 'transparent' : 'rgba(212,175,55,.08)') + ';color:var(--text,#f4f6fb);cursor:pointer';
+          button.style.cssText = 'display:block;width:100%;text-align:left;padding:13px;margin:7px 0;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:12px;background:' + (item.is_read ? 'transparent' : 'rgba(212,175,55,.08)') + ';color:var(--text,#edf9f6);cursor:pointer';
           var title = d.createElement('strong'); title.textContent = item.type || 'Bildirim'; title.style.display = 'block';
           var message = d.createElement('span'); message.textContent = item.message || ''; message.style.cssText = 'display:block;margin-top:5px;white-space:pre-wrap';
-          var date = d.createElement('small'); date.textContent = item.createdAt ? new Date(item.createdAt).toLocaleString('tr-TR') : ''; date.style.cssText = 'display:block;margin-top:7px;color:var(--text3,#9ca3af)';
+          var date = d.createElement('small'); date.textContent = item.createdAt ? new Date(item.createdAt).toLocaleString('tr-TR') : ''; date.style.cssText = 'display:block;margin-top:7px;color:var(--text3,#97a7a3)';
           button.appendChild(title); button.appendChild(message); button.appendChild(date);
           button.addEventListener('click', function () {
             if (!item.is_read) aiCloud('markNotificationRead', { notificationId: item.id }).then(loadAethrionNotifications).catch(function (e) { w.showNotification && w.showNotification(e.message || 'Bildirim güncellenemedi.', 'error'); });
@@ -612,8 +612,8 @@
     var panel = byId('aethrionNotificationPanel');
     if (!panel) {
       panel = d.createElement('section'); panel.id = 'aethrionNotificationPanel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true');
-      panel.style.cssText = 'position:fixed;inset:0;z-index:2147483100;display:none;align-items:flex-start;justify-content:flex-end;padding:16px;background:rgba(2,6,16,.55);backdrop-filter:blur(7px)';
-      panel.innerHTML = '<div style="width:min(440px,96vw);max-height:88vh;overflow:auto;padding:18px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:18px;background:var(--card,#111827);color:var(--text,#f4f6fb)"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 style="margin:0">Bildirimler</h3><div><button type="button" id="aethrionNotificationRefresh">↻</button> <button type="button" id="aethrionNotificationClose" aria-label="Kapat">✕</button></div></div><div id="aethrionNotificationList" style="margin-top:12px"></div></div>';
+      panel.style.cssText = 'position:fixed;inset:0;z-index:2147483100;display:none;align-items:flex-start;justify-content:flex-end;padding:16px;background:rgba(0,8,6,.55);backdrop-filter:blur(7px)';
+      panel.innerHTML = '<div style="width:min(440px,96vw);max-height:88vh;overflow:auto;padding:18px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:18px;background:var(--card,#051d18);color:var(--text,#edf9f6)"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 style="margin:0">Bildirimler</h3><div><button type="button" id="aethrionNotificationRefresh">↻</button> <button type="button" id="aethrionNotificationClose" aria-label="Kapat">✕</button></div></div><div id="aethrionNotificationList" style="margin-top:12px"></div></div>';
       panel.addEventListener('click', function (e) { if (e.target === panel || e.target.closest('#aethrionNotificationClose')) panel.style.display = 'none'; if (e.target.closest('#aethrionNotificationRefresh')) loadAethrionNotifications(); });
       d.body.appendChild(panel);
     }
@@ -627,7 +627,7 @@
   function voiceStatus(text) { var status = d.querySelector('#aaVoiceFullscreen .aa-voice-status'); if (status) status.textContent = text; }
   function voiceLine(text, role) {
     var transcript = byId('aaVoiceTranscript'); if (!transcript) return;
-    var line = d.createElement('div'); line.style.cssText = 'margin:9px 0;padding:9px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:' + (role === 'user' ? 'rgba(124,92,255,.15)' : 'rgba(255,255,255,.06)');
+    var line = d.createElement('div'); line.style.cssText = 'margin:9px 0;padding:9px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:' + (role === 'user' ? 'rgba(0,151,109,.15)' : 'rgba(255,255,255,.06)');
     var tag = d.createElement('strong'); tag.textContent = role === 'user' ? 'SİZ' : 'AETHRION AI'; tag.style.display = 'block'; tag.style.fontSize = '10px'; tag.style.opacity = '.7';
     var body = d.createElement('span'); body.textContent = String(text || '');
     line.appendChild(tag); line.appendChild(body); transcript.appendChild(line); transcript.scrollTop = transcript.scrollHeight;
@@ -789,7 +789,7 @@
       var button = d.createElement('button');
       button.type = 'button';
       button.className = 'category-feature-launch';
-      button.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:14px 16px;border:1px solid var(--border2);border-radius:13px;background:var(--card-bg,rgba(120,140,170,.08));color:var(--text);text-align:left;cursor:pointer';
+      button.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:14px 16px;border:1px solid var(--border2);border-radius:13px;background:var(--card-bg,rgba(104,149,140,.08));color:var(--text);text-align:left;cursor:pointer';
       var label = d.createElement('span');
       label.textContent = item;
       label.style.cssText = 'font-weight:700';
@@ -868,7 +868,7 @@
   function jarvisWrite(text, who) {
     var p = byId('jarvisTranscript'); if (!p) return;
     var line = d.createElement('div');
-    line.style.cssText = 'padding:9px 12px;margin:7px 0;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:' + (who === 'user' ? 'rgba(124,92,255,.14)' : 'rgba(255,255,255,.055)') + ';color:var(--text,#f4f6fb)';
+    line.style.cssText = 'padding:9px 12px;margin:7px 0;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:' + (who === 'user' ? 'rgba(0,151,109,.14)' : 'rgba(255,255,255,.055)') + ';color:var(--text,#edf9f6)';
     var label = d.createElement('strong'); label.textContent = who === 'user' ? 'SİZ' : 'JARVIS'; label.style.display = 'block'; label.style.fontSize = '10px'; label.style.letterSpacing = '.12em'; label.style.opacity = '.7';
     var body = d.createElement('span'); body.textContent = String(text || '');
     line.appendChild(label); line.appendChild(body); p.appendChild(line); p.scrollTop = p.scrollHeight;
@@ -1039,7 +1039,7 @@
  function close(){
   var modal=byId('gifPickerModal');if(modal){modal.classList.remove('open');modal.style.setProperty('display','none','important');modal.setAttribute('aria-hidden','true')}
  }
- function renderMessage(container,message){container.textContent=message;container.style.cssText='grid-column:1/-1;text-align:center;padding:22px;color:var(--text3,#aab3c4)'}
+ function renderMessage(container,message){container.textContent=message;container.style.cssText='grid-column:1/-1;text-align:center;padding:22px;color:var(--text3,#a2b8b3)'}
  w.openGifPicker=function(){
   var modal=byId('gifPickerModal');
   if(!modal){

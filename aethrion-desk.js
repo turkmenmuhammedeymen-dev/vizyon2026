@@ -12,13 +12,13 @@
   function css() {
     if (d.getElementById('aeDeskCss')) return;
     var s = d.createElement('style'); s.id = 'aeDeskCss';
-    s.textContent = '.aeds{max-width:980px;margin:0 auto;color:#e8f1ff;font:500 14px/1.55 Inter,system-ui,sans-serif}.aeds h2{font-size:16px;margin:0 0 8px;color:#75ddff}.aeds p{color:#9fb1ca;margin:4px 0}' +
-      '.aeds .c{background:#0b1424;border:1px solid #9bbce32b;border-radius:14px;padding:16px;margin-bottom:14px}.aeds .c.w{border-color:#e2be5b66;background:#2a2410}.aeds .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}' +
-      '.aeds button,.aeds a.b{display:inline-block;margin:6px 6px 0 0;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;background:linear-gradient(135deg,#2c64d8,#3d86ff);color:#fff;font:800 13px Inter,system-ui,sans-serif;text-decoration:none}' +
-      '.aeds button.s{background:#1b2a45}.aeds button.r{background:#a8344a}.aeds button:disabled{opacity:.5;cursor:default}.aeds input,.aeds textarea,.aeds select{width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:10px;border:1px solid #9bbce340;background:#06101f;color:#e8f1ff;font:inherit}' +
-      '.aeds .dev{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #9bbce31a}.aeds .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8a97b1;margin-right:6px}.aeds .dot.on{background:#17c48a}' +
-      '.aeds .feed{max-height:340px;overflow:auto;background:#06101f;border-radius:10px;padding:10px;font:12.5px/1.5 ui-monospace,Menlo,monospace}.aeds .feed div{padding:2px 0;border-bottom:1px solid #ffffff0d;word-break:break-word}' +
-      '.aeds .t-err{color:#ff8a9b}.aeds .t-ok{color:#5be3a8}.aeds .t-ask{color:#e2be5b}.aeds .t-user,.aeds .t-task{color:#75ddff}.aeds video{width:100%;max-height:260px;border-radius:10px;background:#000;margin-top:8px}.aeds ul{padding-left:18px;color:#9fb1ca;margin:6px 0}.aeds code{background:#ffffff12;border-radius:6px;padding:1px 6px;color:#c7f4ff}';
+    s.textContent = '.aeds{max-width:980px;margin:0 auto;color:#e2f5f1;font:500 14px/1.55 Inter,system-ui,sans-serif}.aeds h2{font-size:16px;margin:0 0 8px;color:#70e4d7}.aeds p{color:#94b8b1;margin:4px 0}' +
+      '.aeds .c{background:#021914;border:1px solid #88c7bc2b;border-radius:14px;padding:16px;margin-bottom:14px}.aeds .c.w{border-color:#e2be5b66;background:#2a2410}.aeds .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}' +
+      '.aeds button,.aeds a.b{display:inline-block;margin:6px 6px 0 0;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;background:linear-gradient(135deg,#007f6e,#00a28e);color:#fff;font:800 13px Inter,system-ui,sans-serif;text-decoration:none}' +
+      '.aeds button.s{background:#11312b}.aeds button.r{background:#a33d3f}.aeds button:disabled{opacity:.5;cursor:default}.aeds input,.aeds textarea,.aeds select{width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:10px;border:1px solid #88c7bc40;background:#001411;color:#e2f5f1;font:inherit}' +
+      '.aeds .dev{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #88c7bc1a}.aeds .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7ca096;margin-right:6px}.aeds .dot.on{background:#2bc295}' +
+      '.aeds .feed{max-height:340px;overflow:auto;background:#001411;border-radius:10px;padding:10px;font:12.5px/1.5 ui-monospace,Menlo,monospace}.aeds .feed div{padding:2px 0;border-bottom:1px solid #ffffff0d;word-break:break-word}' +
+      '.aeds .t-err{color:#fa908e}.aeds .t-ok{color:#62e1b3}.aeds .t-ask{color:#e2be5b}.aeds .t-user,.aeds .t-task{color:#70e4d7}.aeds video{width:100%;max-height:260px;border-radius:10px;background:#050d0c;margin-top:8px}.aeds ul{padding-left:18px;color:#94b8b1;margin:6px 0}.aeds code{background:#ffffff12;border-radius:6px;padding:1px 6px;color:#caf5ef}';
     d.head.appendChild(s);
   }
   function stopCam() { scanning = false; if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } }

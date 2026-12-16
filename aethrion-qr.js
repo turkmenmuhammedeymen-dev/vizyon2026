@@ -89,11 +89,11 @@
   function svg(text, px) {
     var g = build(text), n = g.length, q = 4, s = n + q * 2, d = '';
     g.forEach(function (row, r) { row.forEach(function (on, c) { if (on) d += 'M' + (c + q) + ' ' + (r + q) + 'h1v1h-1z'; }); });
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + s + ' ' + s + '" width="' + (px || 220) + '" height="' + (px || 220) + '" shape-rendering="crispEdges" role="img" aria-label="QR kod"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + s + ' ' + s + '" width="' + (px || 220) + '" height="' + (px || 220) + '" shape-rendering="crispEdges" role="img" aria-label="QR kod"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#050d0c"/></svg>';
   }
   function draw(canvas, text, px) {
     var g = build(text), n = g.length, q = 4, s = n + q * 2, k = Math.max(1, Math.floor((px || 220) / s));
-    canvas.width = canvas.height = s * k; var x = canvas.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, canvas.width, canvas.height); x.fillStyle = '#000';
+    canvas.width = canvas.height = s * k; var x = canvas.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, canvas.width, canvas.height); x.fillStyle = '#050d0c';
     g.forEach(function (row, r) { row.forEach(function (on, c) { if (on) x.fillRect((c + q) * k, (r + q) * k, k, k); }); });
   }
   w.AethrionQR = { matrix: build, svg: svg, draw: draw };

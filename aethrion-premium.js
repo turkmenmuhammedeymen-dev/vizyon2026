@@ -31,7 +31,7 @@
         if (!run) return; ctx.clearRect(0, 0, W, Hh);
         for (var i = 0; i < pts.length; i++) {
           var p = pts[i]; p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > Hh) p.vy *= -1;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fillStyle = p.g ? 'rgba(241,210,122,.95)' : 'rgba(180,205,255,.8)'; ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fillStyle = p.g ? 'rgba(241,210,122,.95)' : 'rgba(150,221,204,.8)'; ctx.fill();
           for (var j = i + 1; j < pts.length; j++) { var q = pts[j], dx = p.x - q.x, dy = p.y - q.y, dd = dx * dx + dy * dy; if (dd < 14400) { ctx.strokeStyle = 'rgba(150,185,255,' + (0.22 * (1 - dd / 14400)).toFixed(3) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); } }
           var mdx = p.x - mx, mdy = p.y - my, md = mdx * mdx + mdy * mdy; if (md < 19600) { ctx.strokeStyle = 'rgba(241,210,122,' + (0.5 * (1 - md / 19600)).toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mx, my); ctx.stroke(); }
         }
@@ -40,7 +40,7 @@
       if (ctx) {
         size(); w.addEventListener('resize', size, { passive: true });
         if (!still) { if ('IntersectionObserver' in w) new IntersectionObserver(function (es) { var v = es[0].isIntersecting; if (v && !run) { run = true; frame(); } run = v; }, { threshold: 0 }).observe(hero); frame(); }
-        else { run = false; for (var k = 0; k < pts.length; k++) { ctx.beginPath(); ctx.arc(pts[k].x, pts[k].y, pts[k].r, 0, 6.283); ctx.fillStyle = 'rgba(180,205,255,.7)'; ctx.fill(); } }
+        else { run = false; for (var k = 0; k < pts.length; k++) { ctx.beginPath(); ctx.arc(pts[k].x, pts[k].y, pts[k].r, 0, 6.283); ctx.fillStyle = 'rgba(150,221,204,.7)'; ctx.fill(); } }
       }
       hero.addEventListener('mousemove', function (e) { var r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top;
         var v = hero.querySelector('.hero-visual'); if (v && !still && w.innerWidth > 900) { var vr = v.getBoundingClientRect(), cx = (e.clientX - vr.left) / vr.width - .5, cy = (e.clientY - vr.top) / vr.height - .5; if (Math.abs(cx) < 1.2 && Math.abs(cy) < 1.2) v.style.transform = 'perspective(1100px) rotateY(' + (cx * 9).toFixed(2) + 'deg) rotateX(' + (-cy * 9).toFixed(2) + 'deg)'; } }, { passive: true });

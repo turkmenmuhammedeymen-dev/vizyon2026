@@ -72,8 +72,8 @@ if(chatForm)chatForm.addEventListener('submit',async function(event){
 
 function openTeamGifPicker(){
  var modal=document.getElementById('teamGifPicker');if(modal){modal.style.display='flex';return}
- modal=el('div','ae-team-gif-modal');modal.id='teamGifPicker';modal.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(3,8,18,.82);display:flex;align-items:center;justify-content:center;padding:18px';
- var panel=el('section','ae-tool-panel');panel.style.cssText='width:min(720px,96vw);max-height:85vh;overflow:auto;background:#0b1424;border:1px solid rgba(212,175,55,.35);border-radius:18px;padding:18px';
+ modal=el('div','ae-team-gif-modal');modal.id='teamGifPicker';modal.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,11,8,.82);display:flex;align-items:center;justify-content:center;padding:18px';
+ var panel=el('section','ae-tool-panel');panel.style.cssText='width:min(720px,96vw);max-height:85vh;overflow:auto;background:#021914;border:1px solid rgba(212,175,55,.35);border-radius:18px;padding:18px';
  var head=el('div','');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px';
  head.append(el('h2','',"Takım sohbetine GIF ekle"));var close=el('button','ae-tool-button','Kapat');close.type='button';close.onclick=function(){modal.style.display='none'};head.append(close);
  var row=el('div','');row.style.cssText='display:flex;gap:8px;margin:12px 0';

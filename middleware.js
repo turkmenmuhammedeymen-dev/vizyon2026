@@ -183,13 +183,13 @@ function blockedPage(host) {
 <title>Geçici erişim engeli · SENTRIX</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#07111f;color:#edf4ff;font:16px system-ui}
-main{width:min(92vw,470px);padding:32px;border:1px solid #26364d;border-radius:22px;background:#0d1a2b;text-align:center;box-shadow:0 24px 80px #0008}
-.brand{font-weight:800;letter-spacing:.18em;color:#8ab4ff}p{color:#aebbd0;line-height:1.6}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#001512;color:#e8f7f4;font:16px system-ui}
+main{width:min(92vw,470px);padding:32px;border:1px solid #193d36;border-radius:22px;background:#041f1b;text-align:center;box-shadow:0 24px 80px #050d0c88}
+.brand{font-weight:800;letter-spacing:.18em;color:#4cccb5}p{color:#a4c2bb;line-height:1.6}
 input,button{width:100%;padding:13px;border-radius:10px;margin-top:10px;font:inherit}
-input{background:#07111f;border:1px solid #31445f;color:white}
-button{border:0;background:#6ea8ff;color:#061326;font-weight:700;cursor:pointer}
-small{color:#8b9bb1}
+input{background:#001512;border:1px solid #1e4c45;color:white}
+button{border:0;background:#1fc1ab;color:#011814;font-weight:700;cursor:pointer}
+small{color:#81a29b}
 </style>
 </head>
 <body>
@@ -222,23 +222,23 @@ function blockedIpPage(host) {
   const safeHost = escapeHtml(host);
   const html = `<!doctype html><html lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#07111d">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#011511">
 <title>Erişim engellendi · SENTRIX</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#153d5b 0,transparent 48%),linear-gradient(145deg,#050b16,#091827 55%,#07111d);color:#eef8ff;font:16px/1.65 Inter,ui-sans-serif,system-ui,Segoe UI,sans-serif}
-main{position:relative;isolation:isolate;overflow:hidden;width:min(100%,620px);padding:clamp(28px,6vw,54px);border:1px solid #31516d;border-radius:28px;background:linear-gradient(145deg,#102438f2,#0a1726f5);text-align:center;box-shadow:0 30px 100px #0009,0 0 70px #238cff18}
-main:before{content:"";position:absolute;z-index:-1;width:360px;height:360px;left:50%;top:-280px;transform:translateX(-50%);border-radius:50%;background:#36c9ed22;filter:blur(28px)}
-.logo{width:104px;height:104px;display:block;margin:0 auto 18px;filter:drop-shadow(0 0 24px #438dff55)}
-.brand{font-size:13px;font-weight:900;letter-spacing:.34em;color:#b8dfff}
-.tag{display:inline-flex;align-items:center;gap:8px;margin:22px auto 8px;padding:7px 12px;border:1px solid #78414c;border-radius:999px;background:#381c2a;color:#ffb6c0;font-size:11px;font-weight:800;letter-spacing:.14em}
-.dot{width:7px;height:7px;border-radius:50%;background:#ff7487;box-shadow:0 0 12px #ff7487}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#1c413c 0,transparent 48%),linear-gradient(145deg,#000e0b,#021c18 55%,#011511);color:#edfaf6;font:16px/1.65 Inter,ui-sans-serif,system-ui,Segoe UI,sans-serif}
+main{position:relative;isolation:isolate;overflow:hidden;width:min(100%,620px);padding:clamp(28px,6vw,54px);border:1px solid #205951;border-radius:28px;background:linear-gradient(145deg,#092824f2,#021b17f5);text-align:center;box-shadow:0 30px 100px #050d0c99,0 0 70px #00a49318}
+main:before{content:"";position:absolute;z-index:-1;width:360px;height:360px;left:50%;top:-280px;transform:translateX(-50%);border-radius:50%;background:#4acec122;filter:blur(28px)}
+.logo{width:104px;height:104px;display:block;margin:0 auto 18px;filter:drop-shadow(0 0 24px #00a89355)}
+.brand{font-size:13px;font-weight:900;letter-spacing:.34em;color:#ade7de}
+.tag{display:inline-flex;align-items:center;gap:8px;margin:22px auto 8px;padding:7px 12px;border:1px solid #794241;border-radius:999px;background:#372018;color:#ffb8b4;font-size:11px;font-weight:800;letter-spacing:.14em}
+.dot{width:7px;height:7px;border-radius:50%;background:#f97c7b;box-shadow:0 0 12px #f97c7b}
 h1{margin:12px 0;font-size:clamp(30px,6vw,44px);line-height:1.12;letter-spacing:-.04em}
-p{margin:12px auto;color:#b5c7d9;max-width:470px}
-.host{display:inline-block;margin:12px auto 2px;padding:9px 14px;border:1px solid #29465f;border-radius:10px;background:#071522;color:#9fe6ff;font:600 13px ui-monospace,monospace;overflow-wrap:anywhere}
-.rule{height:1px;margin:26px 0;background:linear-gradient(90deg,transparent,#34516a,transparent)}
-.note{font-size:13px;color:#8fa8bd}
-.foot{margin-top:24px;font-size:11px;font-weight:800;letter-spacing:.22em;color:#7894ae}
+p{margin:12px auto;color:#afccc6;max-width:470px}
+.host{display:inline-block;margin:12px auto 2px;padding:9px 14px;border:1px solid #194d46;border-radius:10px;background:#011815;color:#9debe1;font:600 13px ui-monospace,monospace;overflow-wrap:anywhere}
+.rule{height:1px;margin:26px 0;background:linear-gradient(90deg,transparent,#275851,transparent)}
+.note{font-size:13px;color:#88ada7}
+.foot{margin-top:24px;font-size:11px;font-weight:800;letter-spacing:.22em;color:#6e9b93}
 </style></head><body><main>
 <img class="logo" alt="SENTRIX shield logo" src="data:image/svg+xml,${encodeURIComponent(logo)}">
 <div class="brand">SENTRIX SECURITY</div>

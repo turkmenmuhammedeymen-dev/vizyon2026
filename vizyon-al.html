@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head>
+<head><script>(function(){try{var t=localStorage.getItem('aethrion_theme');if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}var r=document.documentElement;r.setAttribute('data-theme',t);r.setAttribute('data-ae-theme',t);r.style.colorScheme=t}catch(e){}})();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#03050a">
@@ -17,42 +17,42 @@
     <link rel="apple-touch-icon" href="https://www.aethrion.dev/logo.png" />
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Syne:wght@400;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Sora:wght@500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
 
     <style>
         /* ============================================================ */
         /* ROOT DEĞİŞKENLER — EFSANE PALET (index.html v7.10.0 ile aynı) */
         /* ============================================================ */
         :root {
-            --bg: #03050a;
-            --bg2: #060a14;
-            --bg3: #0a1020;
-            --surface: #0a1020;
-            --surface2: #0e1630;
-            --surface3: #141e40;
-            --border: #1a2a4a;
-            --border2: #24365e;
+            --bg: #000706;
+            --bg2: #010d0a;
+            --bg3: #011510;
+            --surface: #011510;
+            --surface2: #041d17;
+            --surface3: #0a2720;
+            --border: #11312b;
+            --border2: #1c3f37;
 
-            --accent: #00e5ff;
-            --accent-hover: #4df0ff;
-            --accent2: #00ff9d;
+            --accent: #48e7d9;
+            --accent-hover: #6bf1e3;
+            --accent2: #2efcad;
             --accent3: #ff5e1a;
-            --accent4: #ff2d92;
+            --accent4: #ff4547;
             --gold: #ffd11a;
-            --purple: #b845ff;
-            --pink: #ff2d92;
-            --deep-blue: #0049ff;
+            --purple: #679d00;
+            --pink: #ff4547;
+            --deep-blue: #007967;
 
             --text: #ffffff;
-            --text2: #d4e5ff;
-            --text3: #8aa8d4;
-            --text4: #5a7aa8;
+            --text2: #c8ede5;
+            --text3: #71b5a8;
+            --text4: #39887b;
 
             --danger: #ff4757;
-            --success: #00ff9d;
+            --success: #2efcad;
             --warning: #ffb700;
 
-            --font-display: 'Syne', sans-serif;
+            --font-display: 'Sora', sans-serif;
             --font-code: 'Fira Code', monospace;
             --font-body: 'Inter', sans-serif;
 
@@ -86,10 +86,10 @@
             z-index: 0;
             pointer-events: none;
             background:
-                radial-gradient(ellipse 80% 50% at 20% 0%, rgba(0, 229, 255, 0.12) 0%, transparent 55%),
-                radial-gradient(ellipse 70% 50% at 80% 10%, rgba(184, 69, 255, 0.10) 0%, transparent 55%),
-                radial-gradient(ellipse 90% 60% at 50% 100%, rgba(255, 45, 146, 0.08) 0%, transparent 60%),
-                radial-gradient(ellipse 60% 40% at 10% 60%, rgba(0, 255, 157, 0.06) 0%, transparent 60%);
+                radial-gradient(ellipse 80% 50% at 20% 0%, rgba(72,231,217,0.12) 0%, transparent 55%),
+                radial-gradient(ellipse 70% 50% at 80% 10%, rgba(103,157,0,0.10) 0%, transparent 55%),
+                radial-gradient(ellipse 90% 60% at 50% 100%, rgba(255,69,71,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 10% 60%, rgba(46,252,173,0.06) 0%, transparent 60%);
             animation: auroraShift 24s ease-in-out infinite alternate;
         }
 
@@ -106,8 +106,8 @@
             z-index: 0;
             pointer-events: none;
             background-image:
-                linear-gradient(rgba(0, 229, 255, 0.025) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 229, 255, 0.025) 1px, transparent 1px);
+                linear-gradient(rgba(72,231,217,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(72,231,217,0.025) 1px, transparent 1px);
             background-size: 60px 60px;
             mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, black 30%, transparent 85%);
             -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, black 30%, transparent 85%);
@@ -170,11 +170,11 @@
             justify-content: space-between;
             padding: 0 32px;
             height: 76px;
-            background: rgba(3, 5, 10, 0.75);
+            background: rgba(0,7,6,0.75);
             backdrop-filter: blur(28px) saturate(160%);
             -webkit-backdrop-filter: blur(28px) saturate(160%);
-            border-bottom: 1px solid rgba(0, 229, 255, 0.15);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+            border-bottom: 1px solid rgba(72,231,217,0.15);
+            box-shadow: 0 4px 30px rgba(5,13,12,0.4);
         }
 
         nav.top-nav::after {
@@ -211,14 +211,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.5));
+            filter: drop-shadow(0 0 12px rgba(72,231,217,0.5));
         }
 
         .nav-logo-text {
             font-family: var(--font-display);
             font-size: 22px;
             font-weight: 800;
-            background: linear-gradient(45deg, #00e5ff, #00ff9d, #b845ff, #ff2d92, #ffd11a, #00e5ff);
+            background: linear-gradient(45deg, #48e7d9, #2efcad, #679d00, #ff4547, #ffd11a, #48e7d9);
             background-size: 400% 400%;
             -webkit-background-clip: text;
             background-clip: text;
@@ -238,14 +238,14 @@
             align-items: center;
             gap: 6px;
             padding: 5px 14px;
-            background: linear-gradient(135deg, rgba(184, 69, 255, 0.2), rgba(0, 229, 255, 0.15));
-            border: 1px solid rgba(184, 69, 255, 0.5);
+            background: linear-gradient(135deg, rgba(103,157,0,0.2), rgba(72,231,217,0.15));
+            border: 1px solid rgba(103,157,0,0.5);
             border-radius: 20px;
             font-size: 11px;
             font-weight: 700;
             color: var(--purple);
             letter-spacing: 0.5px;
-            box-shadow: 0 0 15px rgba(184, 69, 255, 0.3);
+            box-shadow: 0 0 15px rgba(103,157,0,0.3);
         }
 
         .nav-right {
@@ -256,7 +256,7 @@
 
         /* Dil seçici (navbar) */
         .nav-lang-select {
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.06), rgba(184, 69, 255, 0.03));
+            background: linear-gradient(135deg, rgba(72,231,217,0.06), rgba(103,157,0,0.03));
             color: var(--text2);
             border: 1.5px solid var(--border2);
             border-radius: 20px;
@@ -270,7 +270,7 @@
         .nav-lang-select:hover {
             border-color: var(--accent);
             color: var(--accent);
-            box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+            box-shadow: 0 0 15px rgba(72,231,217,0.3);
         }
 
         .nav-lang-select option {
@@ -284,7 +284,7 @@
             gap: 8px;
             padding: 10px 20px;
             background: transparent;
-            border: 1.5px solid rgba(0, 229, 255, 0.4);
+            border: 1.5px solid rgba(72,231,217,0.4);
             color: var(--accent);
             border-radius: 30px;
             font-size: 13px;
@@ -296,9 +296,9 @@
         }
 
         .nav-back-btn:hover {
-            background: rgba(0, 229, 255, 0.12);
+            background: rgba(72,231,217,0.12);
             border-color: var(--accent);
-            box-shadow: 0 0 25px rgba(0, 229, 255, 0.4);
+            box-shadow: 0 0 25px rgba(72,231,217,0.4);
             transform: translateY(-1px);
         }
 
@@ -307,7 +307,7 @@
             align-items: center;
             gap: 8px;
             padding: 10px 22px;
-            background: linear-gradient(135deg, #00e5ff, #b845ff, #ff2d92);
+            background: linear-gradient(135deg, #48e7d9, #679d00, #ff4547);
             background-size: 200% 200%;
             color: #fff;
             border: none;
@@ -316,7 +316,7 @@
             font-weight: 700;
             cursor: pointer;
             font-family: var(--font-body);
-            box-shadow: 0 0 25px rgba(0, 229, 255, 0.5), inset 0 0 15px rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 25px rgba(72,231,217,0.5), inset 0 0 15px rgba(255, 255, 255, 0.1);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
             animation: btnGradientShift 4s ease infinite;
             text-decoration: none;
@@ -329,7 +329,7 @@
 
         .nav-start-btn:hover {
             transform: translateY(-2px) scale(1.03);
-            box-shadow: 0 0 45px rgba(0, 229, 255, 0.85), 0 0 80px rgba(184, 69, 255, 0.5);
+            box-shadow: 0 0 45px rgba(72,231,217,0.85), 0 0 80px rgba(103,157,0,0.5);
         }
 
         /* ============================================================ */
@@ -373,7 +373,7 @@
             position: absolute;
             inset: -10px;
             border-radius: 50%;
-            background: conic-gradient(from 0deg, #00e5ff, #00ff9d, #ffd11a, #ff2d92, #b845ff, #00e5ff);
+            background: conic-gradient(from 0deg, #48e7d9, #2efcad, #ffd11a, #ff4547, #679d00, #48e7d9);
             animation: orbSpin 6s linear infinite;
             filter: blur(8px);
             opacity: 0.8;
@@ -384,7 +384,7 @@
             position: absolute;
             inset: 4px;
             border-radius: 50%;
-            background: #050812;
+            background: #010b08;
             z-index: 1;
         }
 
@@ -396,7 +396,7 @@
             position: relative;
             z-index: 2;
             font-size: 76px;
-            filter: drop-shadow(0 0 30px rgba(0, 229, 255, 0.8));
+            filter: drop-shadow(0 0 30px rgba(72,231,217,0.8));
             animation: orbFloat 3s ease-in-out infinite;
         }
 
@@ -410,15 +410,15 @@
             align-items: center;
             gap: 10px;
             padding: 9px 22px;
-            border: 1px solid rgba(184, 69, 255, 0.5);
+            border: 1px solid rgba(103,157,0,0.5);
             border-radius: 40px;
             font-size: 12px;
             color: var(--purple);
             margin-bottom: 24px;
-            background: rgba(184, 69, 255, 0.08);
+            background: rgba(103,157,0,0.08);
             font-weight: 600;
             letter-spacing: 0.5px;
-            box-shadow: 0 0 25px rgba(184, 69, 255, 0.2);
+            box-shadow: 0 0 25px rgba(103,157,0,0.2);
         }
 
         .hero-tag .dot {
@@ -447,18 +447,18 @@
         .hero-title .line1 {
             display: block;
             color: var(--text);
-            text-shadow: 0 0 40px rgba(0, 229, 255, 0.5), 0 0 80px rgba(0, 229, 255, 0.25);
+            text-shadow: 0 0 40px rgba(72,231,217,0.5), 0 0 80px rgba(72,231,217,0.25);
         }
 
         .hero-title .line2 {
             display: block;
-            background: linear-gradient(90deg, #00e5ff, #00ff9d, #b845ff, #ff2d92, #00e5ff);
+            background: linear-gradient(90deg, #48e7d9, #2efcad, #679d00, #ff4547, #48e7d9);
             background-size: 300% 100%;
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
             animation: gradientMove 4s ease infinite;
-            text-shadow: 0 0 60px rgba(184, 69, 255, 0.5);
+            text-shadow: 0 0 60px rgba(103,157,0,0.5);
         }
 
         .hero-sub {
@@ -498,17 +498,17 @@
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #00e5ff, #b845ff, #ff2d92);
+            background: linear-gradient(135deg, #48e7d9, #679d00, #ff4547);
             background-size: 200% 200%;
             color: #fff;
             animation: btnGradientShift 4s ease infinite;
-            box-shadow: 0 0 30px rgba(0, 229, 255, 0.5), inset 0 0 15px rgba(255, 255, 255, 0.1);
-            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 30px rgba(72,231,217,0.5), inset 0 0 15px rgba(255, 255, 255, 0.1);
+            text-shadow: 0 1px 3px rgba(5,13,12,0.4);
         }
 
         .btn-primary:hover {
             transform: translateY(-3px) scale(1.03);
-            box-shadow: 0 0 50px rgba(0, 229, 255, 0.9), 0 0 100px rgba(184, 69, 255, 0.5);
+            box-shadow: 0 0 50px rgba(72,231,217,0.9), 0 0 100px rgba(103,157,0,0.5);
         }
 
         .btn-secondary {
@@ -518,8 +518,8 @@
         }
 
         .btn-secondary:hover {
-            background: rgba(0, 229, 255, 0.12);
-            box-shadow: 0 0 30px rgba(0, 229, 255, 0.5);
+            background: rgba(72,231,217,0.12);
+            box-shadow: 0 0 30px rgba(72,231,217,0.5);
             transform: translateY(-3px);
         }
 
@@ -548,7 +548,7 @@
             margin-bottom: 16px;
             font-weight: 700;
             font-family: var(--font-code);
-            text-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+            text-shadow: 0 0 20px rgba(72,231,217,0.5);
         }
 
         .section-title {
@@ -588,9 +588,9 @@
             max-width: 900px;
             margin: 0 auto;
             border-radius: 24px;
-            background: linear-gradient(135deg, rgba(10, 16, 32, 0.85), rgba(6, 10, 20, 0.9));
+            background: linear-gradient(135deg, rgba(1,21,16,0.85), rgba(1,13,10,0.9));
             border: 1px solid var(--border2);
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 40px rgba(0, 229, 255, 0.08);
+            box-shadow: 0 20px 60px rgba(5,13,12,0.4), 0 0 40px rgba(72,231,217,0.08);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
         }
@@ -636,7 +636,7 @@
             position: relative;
             padding: 32px 28px;
             border-radius: 24px;
-            background: linear-gradient(135deg, rgba(10, 16, 32, 0.92), rgba(6, 10, 20, 0.95));
+            background: linear-gradient(135deg, rgba(1,21,16,0.92), rgba(1,13,10,0.95));
             border: 1.5px solid var(--border2);
             overflow: hidden;
             transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
@@ -660,14 +660,14 @@
             transform: translateY(-6px);
             border-color: var(--mc-accent, var(--accent));
             box-shadow:
-                0 20px 40px rgba(0, 0, 0, 0.5),
-                0 0 40px var(--mc-glow, rgba(0, 229, 255, 0.3));
+                0 20px 40px rgba(5,13,12,0.5),
+                0 0 40px var(--mc-glow, rgba(72,231,217,0.3));
         }
 
-        .mode-card.normal    { --mc-accent: #00e5ff; --mc-glow: rgba(0, 229, 255, 0.4); }
-        .mode-card.deep      { --mc-accent: #0096ff; --mc-glow: rgba(0, 150, 255, 0.4); }
+        .mode-card.normal    { --mc-accent: #48e7d9; --mc-glow: rgba(72,231,217,0.4); }
+        .mode-card.deep      { --mc-accent: #00aa99; --mc-glow: rgba(0,170,153,0.4); }
         .mode-card.agent     { --mc-accent: #ff6b35; --mc-glow: rgba(255, 107, 53, 0.4); }
-        .mode-card.developer { --mc-accent: #00ff9d; --mc-glow: rgba(0, 255, 157, 0.4); }
+        .mode-card.developer { --mc-accent: #2efcad; --mc-glow: rgba(46,252,173,0.4); }
 
         .mode-icon {
             width: 62px;
@@ -678,7 +678,7 @@
             justify-content: center;
             font-size: 28px;
             margin-bottom: 20px;
-            background: linear-gradient(135deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.3));
+            background: linear-gradient(135deg, rgba(5,13,12,0.5), rgba(5,13,12,0.3));
             border: 1.5px solid var(--mc-accent);
             box-shadow: 0 0 25px var(--mc-glow), inset 0 0 15px var(--mc-glow);
         }
@@ -734,7 +734,7 @@
         .feature-card {
             padding: 28px 26px;
             border-radius: 20px;
-            background: linear-gradient(135deg, rgba(10, 16, 32, 0.85), rgba(6, 10, 20, 0.9));
+            background: linear-gradient(135deg, rgba(1,21,16,0.85), rgba(1,13,10,0.9));
             border: 1.5px solid var(--border2);
             transition: all 0.3s ease;
             position: relative;
@@ -750,7 +750,7 @@
             left: -50%;
             width: 200%;
             height: 200%;
-            background: radial-gradient(circle, rgba(0, 229, 255, 0.08) 0%, transparent 40%);
+            background: radial-gradient(circle, rgba(72,231,217,0.08) 0%, transparent 40%);
             opacity: 0;
             transition: opacity 0.5s;
             pointer-events: none;
@@ -761,7 +761,7 @@
         .feature-card:hover {
             transform: translateY(-4px);
             border-color: var(--accent);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 229, 255, 0.15);
+            box-shadow: 0 15px 40px rgba(5,13,12,0.5), 0 0 30px rgba(72,231,217,0.15);
         }
 
         .feature-icon {
@@ -774,15 +774,15 @@
             font-size: 24px;
             margin-bottom: 16px;
             border: 1.5px solid var(--border2);
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.08), rgba(184, 69, 255, 0.05));
-            box-shadow: 0 0 20px rgba(0, 229, 255, 0.15), inset 0 0 15px rgba(0, 229, 255, 0.05);
+            background: linear-gradient(135deg, rgba(72,231,217,0.08), rgba(103,157,0,0.05));
+            box-shadow: 0 0 20px rgba(72,231,217,0.15), inset 0 0 15px rgba(72,231,217,0.05);
             transition: all 0.3s ease;
         }
 
         .feature-card:hover .feature-icon {
             transform: scale(1.08) rotate(-3deg);
             border-color: var(--accent);
-            box-shadow: 0 0 30px rgba(0, 229, 255, 0.5), inset 0 0 20px rgba(0, 229, 255, 0.15);
+            box-shadow: 0 0 30px rgba(72,231,217,0.5), inset 0 0 20px rgba(72,231,217,0.15);
         }
 
         .feature-title {
@@ -807,14 +807,14 @@
             font-size: 9.5px;
             padding: 3px 9px;
             border-radius: 10px;
-            background: linear-gradient(135deg, #00e5ff, #b845ff, #ff2d92);
+            background: linear-gradient(135deg, #48e7d9, #679d00, #ff4547);
             background-size: 200% 200%;
             color: #fff;
             font-weight: 800;
             letter-spacing: 0.8px;
             text-transform: uppercase;
             animation: btnGradientShift 3s ease infinite;
-            box-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
+            box-shadow: 0 0 12px rgba(72,231,217,0.6);
             position: relative;
             overflow: hidden;
         }
@@ -857,36 +857,36 @@
         }
 
         .special-card.v27api {
-            background: linear-gradient(135deg, rgba(255, 209, 26, 0.10), rgba(255, 140, 0, 0.05));
+            background: linear-gradient(135deg, rgba(255, 209, 26, 0.10), rgba(246,146,44,0.05));
             border-color: var(--gold);
             box-shadow: 0 0 30px rgba(255, 209, 26, 0.15);
         }
         .special-card.v27api:hover {
             border-color: #ffcc00;
             transform: translateY(-5px);
-            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5), 0 0 50px rgba(255, 209, 26, 0.4);
+            box-shadow: 0 15px 50px rgba(5,13,12,0.5), 0 0 50px rgba(255, 209, 26, 0.4);
         }
 
         .special-card.koc {
-            background: linear-gradient(135deg, rgba(255, 45, 146, 0.10), rgba(184, 69, 255, 0.05));
+            background: linear-gradient(135deg, rgba(255,69,71,0.10), rgba(103,157,0,0.05));
             border-color: var(--pink);
-            box-shadow: 0 0 30px rgba(255, 45, 146, 0.15);
+            box-shadow: 0 0 30px rgba(255,69,71,0.15);
         }
         .special-card.koc:hover {
             border-color: var(--pink);
             transform: translateY(-5px);
-            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5), 0 0 50px rgba(255, 45, 146, 0.4);
+            box-shadow: 0 15px 50px rgba(5,13,12,0.5), 0 0 50px rgba(255,69,71,0.4);
         }
 
         .special-card.moderator {
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.10), rgba(0, 212, 255, 0.05));
+            background: linear-gradient(135deg, rgba(72,231,217,0.10), rgba(52,218,204,0.05));
             border-color: var(--accent);
-            box-shadow: 0 0 30px rgba(0, 229, 255, 0.15);
+            box-shadow: 0 0 30px rgba(72,231,217,0.15);
         }
         .special-card.moderator:hover {
             border-color: var(--accent);
             transform: translateY(-5px);
-            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5), 0 0 50px rgba(0, 229, 255, 0.4);
+            box-shadow: 0 15px 50px rgba(5,13,12,0.5), 0 0 50px rgba(72,231,217,0.4);
         }
 
         .special-card .sp-icon {
@@ -940,14 +940,14 @@
             margin: 0 auto;
             border-radius: 26px;
             padding: 2px;
-            background: linear-gradient(135deg, #00e5ff, #b845ff, #ff2d92, #00e5ff);
+            background: linear-gradient(135deg, #48e7d9, #679d00, #ff4547, #48e7d9);
             background-size: 300% 300%;
             animation: gradientMove 6s ease infinite;
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 80px rgba(0, 229, 255, 0.25);
+            box-shadow: 0 30px 80px rgba(5,13,12,0.6), 0 0 80px rgba(72,231,217,0.25);
         }
 
         .preview-inner {
-            background: linear-gradient(135deg, #0a1020, #050812);
+            background: linear-gradient(135deg, #011510, #010b08);
             border-radius: 24px;
             overflow: hidden;
         }
@@ -957,8 +957,8 @@
             align-items: center;
             justify-content: space-between;
             padding: 18px 24px;
-            border-bottom: 1px solid rgba(0, 229, 255, 0.15);
-            background: linear-gradient(90deg, rgba(0, 229, 255, 0.06), rgba(184, 69, 255, 0.04));
+            border-bottom: 1px solid rgba(72,231,217,0.15);
+            background: linear-gradient(90deg, rgba(72,231,217,0.06), rgba(103,157,0,0.04));
         }
 
         .preview-dots {
@@ -974,7 +974,7 @@
 
         .preview-dot.red    { background: #ff5f56; box-shadow: 0 0 8px rgba(255, 95, 86, 0.6); }
         .preview-dot.yellow { background: #ffbd2e; box-shadow: 0 0 8px rgba(255, 189, 46, 0.6); }
-        .preview-dot.green  { background: #27c93f; box-shadow: 0 0 8px rgba(39, 201, 63, 0.6); }
+        .preview-dot.green  { background: #38c754; box-shadow: 0 0 8px rgba(56,199,84,0.6); }
 
         .preview-title-bar {
             display: flex;
@@ -990,20 +990,20 @@
             width: 28px;
             height: 28px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #00e5ff, #b845ff, #ff2d92);
+            background: linear-gradient(135deg, #48e7d9, #679d00, #ff4547);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 14px;
-            box-shadow: 0 0 15px rgba(0, 229, 255, 0.6);
+            box-shadow: 0 0 15px rgba(72,231,217,0.6);
         }
 
         .preview-modes {
             display: flex;
             gap: 8px;
             padding: 14px 24px;
-            background: rgba(0, 0, 0, 0.3);
-            border-bottom: 1px solid rgba(0, 229, 255, 0.1);
+            background: rgba(5,13,12,0.3);
+            border-bottom: 1px solid rgba(72,231,217,0.1);
             flex-wrap: wrap;
         }
 
@@ -1018,10 +1018,10 @@
         }
 
         .preview-mode-pill.active {
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.25), rgba(184, 69, 255, 0.25));
+            background: linear-gradient(135deg, rgba(72,231,217,0.25), rgba(103,157,0,0.25));
             border-color: var(--accent);
             color: #fff;
-            box-shadow: 0 0 15px rgba(0, 229, 255, 0.5);
+            box-shadow: 0 0 15px rgba(72,231,217,0.5);
         }
 
         .preview-chat {
@@ -1042,17 +1042,17 @@
 
         .preview-msg.user {
             align-self: flex-end;
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(184, 69, 255, 0.15));
-            border: 1px solid rgba(0, 229, 255, 0.3);
+            background: linear-gradient(135deg, rgba(72,231,217,0.2), rgba(103,157,0,0.15));
+            border: 1px solid rgba(72,231,217,0.3);
             color: #fff;
         }
 
         .preview-msg.bot {
             align-self: flex-start;
-            background: linear-gradient(135deg, rgba(0, 255, 157, 0.1), rgba(0, 229, 255, 0.08));
-            border: 1px solid rgba(0, 255, 157, 0.2);
+            background: linear-gradient(135deg, rgba(46,252,173,0.1), rgba(72,231,217,0.08));
+            border: 1px solid rgba(46,252,173,0.2);
             border-left: 3px solid var(--accent2);
-            color: #e8f0f8;
+            color: #e6f2ef;
         }
 
         .preview-msg .role {
@@ -1070,15 +1070,15 @@
             display: flex;
             gap: 10px;
             padding: 18px 24px;
-            border-top: 1px solid rgba(0, 229, 255, 0.15);
-            background: rgba(0, 0, 0, 0.35);
+            border-top: 1px solid rgba(72,231,217,0.15);
+            background: rgba(5,13,12,0.35);
             align-items: center;
         }
 
         .preview-input {
             flex: 1;
             padding: 12px 18px;
-            background: rgba(0, 229, 255, 0.04);
+            background: rgba(72,231,217,0.04);
             border: 1.5px solid var(--border2);
             border-radius: 25px;
             color: var(--text3);
@@ -1091,13 +1091,13 @@
             height: 42px;
             border-radius: 50%;
             border: none;
-            background: linear-gradient(135deg, #00e5ff, #b845ff, #ff2d92);
+            background: linear-gradient(135deg, #48e7d9, #679d00, #ff4547);
             color: #fff;
             font-size: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+            box-shadow: 0 0 20px rgba(72,231,217,0.5);
             flex-shrink: 0;
         }
 
@@ -1113,8 +1113,8 @@
         }
 
         .faq-item {
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.04), rgba(184, 69, 255, 0.02));
-            border: 1px solid rgba(0, 229, 255, 0.15);
+            background: linear-gradient(135deg, rgba(72,231,217,0.04), rgba(103,157,0,0.02));
+            border: 1px solid rgba(72,231,217,0.15);
             border-radius: 16px;
             padding: 18px 22px;
             transition: all var(--transition-normal);
@@ -1123,10 +1123,10 @@
         }
 
         .faq-item:hover {
-            border-color: rgba(0, 229, 255, 0.35);
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.08), rgba(184, 69, 255, 0.04));
+            border-color: rgba(72,231,217,0.35);
+            background: linear-gradient(135deg, rgba(72,231,217,0.08), rgba(103,157,0,0.04));
             transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 10px 30px rgba(5,13,12,0.3);
         }
 
         .faq-item .faq-q {
@@ -1153,7 +1153,7 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+            box-shadow: 0 0 12px rgba(72,231,217,0.5);
         }
 
         .faq-item .faq-a {
@@ -1172,9 +1172,9 @@
             margin: 0 auto;
             padding: 54px 42px;
             border-radius: 32px;
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.08), rgba(184, 69, 255, 0.08), rgba(255, 45, 146, 0.06));
+            background: linear-gradient(135deg, rgba(72,231,217,0.08), rgba(103,157,0,0.08), rgba(255,69,71,0.06));
             border: 2px solid var(--accent);
-            box-shadow: 0 0 60px rgba(0, 229, 255, 0.2), inset 0 0 60px rgba(0, 229, 255, 0.04);
+            box-shadow: 0 0 60px rgba(72,231,217,0.2), inset 0 0 60px rgba(72,231,217,0.04);
             text-align: center;
             overflow: hidden;
         }
@@ -1244,8 +1244,8 @@
             z-index: 2;
             margin-top: 80px;
             padding: 44px 32px 32px;
-            border-top: 1px solid rgba(0, 229, 255, 0.15);
-            background: linear-gradient(180deg, rgba(6, 10, 20, 0.95), var(--bg));
+            border-top: 1px solid rgba(72,231,217,0.15);
+            background: linear-gradient(180deg, rgba(1,13,10,0.95), var(--bg));
             text-align: center;
         }
 
@@ -1388,15 +1388,15 @@
             body::before, body::after, .particle { animation: none !important; }
         }
     </style>
-<style id="aethrion-visual-system-v3">:root{color-scheme:dark;--ae-line:rgba(133,169,224,.2);--ae-text:#f3f6ff;--ae-cyan:#6be7ff;--ae-violet:#b59aff;--ae-radius:22px}html{scroll-behavior:smooth;background:#070b16}body{background:radial-gradient(ellipse at 12% -10%,rgba(69,107,255,.2),transparent 38%),radial-gradient(ellipse at 90% 12%,rgba(33,220,238,.11),transparent 34%),linear-gradient(160deg,#070b16,#0b1020 55%,#090d19)!important;color:var(--ae-text)!important;-webkit-font-smoothing:antialiased}h1,h2,h3{letter-spacing:-.035em;text-wrap:balance}p,li{line-height:1.72}a,button{transition:all .2s ease}a:focus-visible,button:focus-visible{outline:2px solid var(--ae-cyan);outline-offset:3px}:where(.card,.panel,.glass-card,.feature-card,article,section .card){border-color:var(--ae-line)}::selection{background:rgba(107,231,255,.28);color:white}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}</style>
+<style id="aethrion-visual-system-v3">:root{color-scheme:dark;--ae-line:rgba(97,186,170,.2);--ae-text:#edfaf6;--ae-cyan:#6decde;--ae-violet:#57c791;--ae-radius:22px}html{scroll-behavior:smooth;background:#010f0b}body{background:radial-gradient(ellipse at 12% -10%,rgba(0,146,122,.2),transparent 38%),radial-gradient(ellipse at 90% 12%,rgba(79,221,207,.11),transparent 34%),linear-gradient(160deg,#010f0b,#011510 55%,#02110d)!important;color:var(--ae-text)!important;-webkit-font-smoothing:antialiased}h1,h2,h3{letter-spacing:-.035em;text-wrap:balance}p,li{line-height:1.72}a,button{transition:all .2s ease}a:focus-visible,button:focus-visible{outline:2px solid var(--ae-cyan);outline-offset:3px}:where(.card,.panel,.glass-card,.feature-card,article,section .card){border-color:var(--ae-line)}::selection{background:rgba(109,236,222,.28);color:white}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}</style>
 <link rel="stylesheet" href="./aethrion-experience.css?v=20261022-light">
 <link rel="stylesheet" href="./aethrion-theme.css?v=20261119-r3">
 <link rel="stylesheet" href="./aethrion-premium.css?v=20261121-p13">
 <script src="./aethrion-theme.js?v=20261119-r3"></script>
 <link rel="stylesheet" href="./aethrion-experience-refresh.css?v=20261201-r1">
-<link rel="stylesheet" href="./aethrion-responsive-fix.css?v=20261214"></head>
-<body    <link rel="stylesheet" href="./aethrion-corporate-polish.css?v=20261024-3">
->
+<link rel="stylesheet" href="./aethrion-responsive-fix.css?v=20261214"><link rel="stylesheet" href="./aethrion-aether.css?v=20261215-a1"></head>
+<body class="ae9">
+<link rel="stylesheet" href="./aethrion-corporate-polish.css?v=20261024-3">
 
     <!-- ============ PARÇACIKLAR ============ -->
     <div class="particles" id="particles"></div>
@@ -1409,17 +1409,17 @@
                     <svg width="46" height="46" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <linearGradient id="vzLogoGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#00e5ff"/>
-                                <stop offset="50%" stop-color="#b845ff"/>
-                                <stop offset="100%" stop-color="#ff2d92"/>
+                                <stop offset="0%" stop-color="#48e7d9"/>
+                                <stop offset="50%" stop-color="#679d00"/>
+                                <stop offset="100%" stop-color="#ff4547"/>
                             </linearGradient>
                             <linearGradient id="vzLogoGrad2" x1="0%" y1="100%" x2="100%" y2="0%">
-                                <stop offset="0%" stop-color="#00ff9d"/>
-                                <stop offset="100%" stop-color="#00e5ff"/>
+                                <stop offset="0%" stop-color="#2efcad"/>
+                                <stop offset="100%" stop-color="#48e7d9"/>
                             </linearGradient>
                             <radialGradient id="vzLogoGlow">
-                                <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.7"/>
-                                <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+                                <stop offset="0%" stop-color="#48e7d9" stop-opacity="0.7"/>
+                                <stop offset="100%" stop-color="#48e7d9" stop-opacity="0"/>
                             </radialGradient>
                         </defs>
                         <circle cx="30" cy="30" r="28" fill="url(#vzLogoGlow)"/>
@@ -1428,12 +1428,12 @@
                         <circle cx="30" cy="30" r="20" fill="rgba(10,16,32,0.78)"/>
                         <path d="M 33 15 A 15 15 0 1 0 33 45 A 12 12 0 1 1 33 15 Z" fill="url(#vzLogoGrad2)" opacity="0.95"/>
                         <polygon points="42,18 43.5,23 48.5,23 44.5,26 46,31 42,28 38,31 39.5,26 35.5,23 40.5,23" fill="#ffd11a"/>
-                        <path d="M 15 30 L 12 30 M 48 30 L 45 30 M 30 15 L 30 12 M 30 48 L 30 45" stroke="#00e5ff" stroke-width="1.2" opacity="0.75"/>
-                        <circle cx="12" cy="30" r="1.8" fill="#00e5ff"/>
-                        <circle cx="48" cy="30" r="1.8" fill="#00e5ff"/>
-                        <circle cx="30" cy="12" r="1.8" fill="#00ff9d"/>
-                        <circle cx="30" cy="48" r="1.8" fill="#ff2d92"/>
-                        <circle cx="30" cy="30" r="1.8" fill="#00e5ff"/>
+                        <path d="M 15 30 L 12 30 M 48 30 L 45 30 M 30 15 L 30 12 M 30 48 L 30 45" stroke="#48e7d9" stroke-width="1.2" opacity="0.75"/>
+                        <circle cx="12" cy="30" r="1.8" fill="#48e7d9"/>
+                        <circle cx="48" cy="30" r="1.8" fill="#48e7d9"/>
+                        <circle cx="30" cy="12" r="1.8" fill="#2efcad"/>
+                        <circle cx="30" cy="48" r="1.8" fill="#ff4547"/>
+                        <circle cx="30" cy="30" r="1.8" fill="#48e7d9"/>
                     </svg>
                 </div>
                 <div class="nav-logo-text">AETHRION</div>
@@ -1585,7 +1585,7 @@
 
             <div class="features-grid">
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#00ff9d;color:#00ff9d;box-shadow:0 0 25px rgba(0,255,157,0.3);">👁️</div>
+                    <div class="feature-icon" style="border-color:#2efcad;color:#2efcad;box-shadow:0 0 25px rgba(46,252,173,0.3);">👁️</div>
                     <h3 class="feature-title">Ekran Okuma <span class="badge-new">YENİ</span></h3>
                     <p class="feature-desc">
                         İzin verirsen ekranını görebilir. Tek kare (👁️) veya canlı mod (🟢) olarak analiz eder.
@@ -1594,7 +1594,7 @@
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#ff2d92;color:#ff2d92;box-shadow:0 0 25px rgba(255,45,146,0.3);">🔊</div>
+                    <div class="feature-icon" style="border-color:#ff4547;color:#ff4547;box-shadow:0 0 25px rgba(255,69,71,0.3);">🔊</div>
                     <h3 class="feature-title">Sesli Sohbet <span class="badge-new">YENİ</span></h3>
                     <p class="feature-desc">
                         Tam ekran ChatGPT gibi sesli sohbet. Al konuşur, sen konuşursun.
@@ -1612,7 +1612,7 @@
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#b845ff;color:#b845ff;box-shadow:0 0 25px rgba(184,69,255,0.3);">📥</div>
+                    <div class="feature-icon" style="border-color:#679d00;color:#679d00;box-shadow:0 0 25px rgba(103,157,0,0.3);">📥</div>
                     <h3 class="feature-title">Sunum + İndirme <span class="badge-new">YENİ</span></h3>
                     <p class="feature-desc">
                         Dosyanı analiz ettikten sonra AI, sunum/dosya oluşturur ve sana <strong style="color:var(--accent2);">indirme butonu</strong> verir.
@@ -1621,7 +1621,7 @@
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#00e5ff;color:#00e5ff;box-shadow:0 0 25px rgba(0,229,255,0.3);">🎤</div>
+                    <div class="feature-icon" style="border-color:#48e7d9;color:#48e7d9;box-shadow:0 0 25px rgba(72,231,217,0.3);">🎤</div>
                     <h3 class="feature-title">Sesli Komut</h3>
                     <p class="feature-desc">
                         🎤 butonuyla sesli soru sor. Söylediklerin otomatik olarak yazıya dökülür ve AI'ya gönderilir.
@@ -1629,7 +1629,7 @@
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#0096ff;color:#0096ff;box-shadow:0 0 25px rgba(0,150,255,0.3);">🧠</div>
+                    <div class="feature-icon" style="border-color:#00aa99;color:#00aa99;box-shadow:0 0 25px rgba(0,170,153,0.3);">🧠</div>
                     <h3 class="feature-title">Deep Think</h3>
                     <p class="feature-desc">
                         Derin düşünme modunda "DÜŞÜNÜYORUM:" başlığı altında düşünme sürecini gösterir.
@@ -1647,7 +1647,7 @@
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#00ff9d;color:#00ff9d;box-shadow:0 0 25px rgba(0,255,157,0.3);">⚡</div>
+                    <div class="feature-icon" style="border-color:#2efcad;color:#2efcad;box-shadow:0 0 25px rgba(46,252,173,0.3);">⚡</div>
                     <h3 class="feature-title">Anında Hazır</h3>
                     <p class="feature-desc">
                         Kurulum yok. 3-çizgi menüye tıkla veya /vizyon-al.html sayfasına git.
@@ -1770,7 +1770,7 @@
                         <div class="preview-btn">📎</div>
                         <input type="text" class="preview-input" placeholder="AETHRION AI'a bir şey sor..." readonly>
                         <div class="preview-btn">🎤</div>
-                        <div class="preview-btn" style="background:linear-gradient(135deg,#ff2d92,#b845ff);">🔊</div>
+                        <div class="preview-btn" style="background:linear-gradient(135deg,#ff4547,#679d00);">🔊</div>
                         <div class="preview-btn" style="width:auto;padding:0 22px;border-radius:25px;font-size:13px;font-weight:700;">⚡ Gönder</div>
                     </div>
                 </div>
@@ -1905,12 +1905,12 @@
             </div>
             <div class="features-grid">
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#00ff9d;color:#00ff9d;">👁️</div>
+                    <div class="feature-icon" style="border-color:#2efcad;color:#2efcad;">👁️</div>
                     <h3 class="feature-title">Screen Reading <span class="badge-new">NEW</span></h3>
                     <p class="feature-desc">If you permit, it can see your screen. Analyzes in single frame or live mode. Reads text, identifies buttons.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#ff2d92;color:#ff2d92;">🔊</div>
+                    <div class="feature-icon" style="border-color:#ff4547;color:#ff4547;">🔊</div>
                     <h3 class="feature-title">Voice Chat <span class="badge-new">NEW</span></h3>
                     <p class="feature-desc">Full-screen ChatGPT-style voice chat. Al speaks, you speak. Center logo + wave animation.</p>
                 </div>
@@ -1920,17 +1920,17 @@
                     <p class="feature-desc">Upload photos, videos, PDF, Word, Excel, code files. Preview box appears above the input.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#b845ff;color:#b845ff;">📥</div>
+                    <div class="feature-icon" style="border-color:#679d00;color:#679d00;">📥</div>
                     <h3 class="feature-title">Presentation + Download <span class="badge-new">NEW</span></h3>
                     <p class="feature-desc">After analysis, AI creates presentation/file and gives you a download button. PDF, HTML, MD or TXT.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#00e5ff;color:#00e5ff;">🎤</div>
+                    <div class="feature-icon" style="border-color:#48e7d9;color:#48e7d9;">🎤</div>
                     <h3 class="feature-title">Voice Command</h3>
                     <p class="feature-desc">Ask by voice with 🎤 button. Your words are transcribed and sent to AI automatically.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#0096ff;color:#0096ff;">🧠</div>
+                    <div class="feature-icon" style="border-color:#00aa99;color:#00aa99;">🧠</div>
                     <h3 class="feature-title">Deep Think</h3>
                     <p class="feature-desc">In deep thinking mode, shows the process under "THINKING:" heading, then gives a comprehensive answer.</p>
                 </div>
@@ -2012,7 +2012,7 @@
                         <div class="preview-btn">📎</div>
                         <input type="text" class="preview-input" placeholder="Ask AETHRION AI something..." readonly>
                         <div class="preview-btn">🎤</div>
-                        <div class="preview-btn" style="background:linear-gradient(135deg,#ff2d92,#b845ff);">🔊</div>
+                        <div class="preview-btn" style="background:linear-gradient(135deg,#ff4547,#679d00);">🔊</div>
                         <div class="preview-btn" style="width:auto;padding:0 22px;border-radius:25px;font-size:13px;font-weight:700;">⚡ Send</div>
                     </div>
                 </div>
@@ -2129,12 +2129,12 @@
             </div>
             <div class="features-grid">
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#00ff9d;color:#00ff9d;">👁️</div>
+                    <div class="feature-icon" style="border-color:#2efcad;color:#2efcad;">👁️</div>
                     <h3 class="feature-title">قراءة الشاشة <span class="badge-new">جديد</span></h3>
                     <p class="feature-desc">إذا سمحت، يمكنه رؤية شاشتك. يُحلل في وضع الإطار الواحد أو الوضع المباشر.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#ff2d92;color:#ff2d92;">🔊</div>
+                    <div class="feature-icon" style="border-color:#ff4547;color:#ff4547;">🔊</div>
                     <h3 class="feature-title">الدردشة الصوتية <span class="badge-new">جديد</span></h3>
                     <p class="feature-desc">دردشة صوتية بملء الشاشة على غرار ChatGPT. آل يتحدث، أنت تتحدث.</p>
                 </div>
@@ -2144,17 +2144,17 @@
                     <p class="feature-desc">حمّل الصور ومقاطع الفيديو و PDF و Word و Excel والأكواد. يظهر صندوق المعاينة فوق الإدخال.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#b845ff;color:#b845ff;">📥</div>
+                    <div class="feature-icon" style="border-color:#679d00;color:#679d00;">📥</div>
                     <h3 class="feature-title">العرض + التنزيل <span class="badge-new">جديد</span></h3>
                     <p class="feature-desc">بعد التحليل، ينشئ الذكاء الاصطناعي عرضًا/ملفًا ويمنحك زر التنزيل. PDF أو HTML أو MD أو TXT.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#00e5ff;color:#00e5ff;">🎤</div>
+                    <div class="feature-icon" style="border-color:#48e7d9;color:#48e7d9;">🎤</div>
                     <h3 class="feature-title">الأمر الصوتي</h3>
                     <p class="feature-desc">اسأل بصوتك عبر زر 🎤. يتم نسخ كلماتك تلقائيًا وإرسالها إلى الذكاء الاصطناعي.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="border-color:#0096ff;color:#0096ff;">🧠</div>
+                    <div class="feature-icon" style="border-color:#00aa99;color:#00aa99;">🧠</div>
                     <h3 class="feature-title">التفكير العميق</h3>
                     <p class="feature-desc">في وضع التفكير العميق، يُظهر العملية تحت عنوان "أفكر:"، ثم يقدم إجابة شاملة.</p>
                 </div>
@@ -2236,7 +2236,7 @@
                         <div class="preview-btn">📎</div>
                         <input type="text" class="preview-input" placeholder="اسأل فيجن آل شيئًا..." readonly>
                         <div class="preview-btn">🎤</div>
-                        <div class="preview-btn" style="background:linear-gradient(135deg,#ff2d92,#b845ff);">🔊</div>
+                        <div class="preview-btn" style="background:linear-gradient(135deg,#ff4547,#679d00);">🔊</div>
                         <div class="preview-btn" style="width:auto;padding:0 22px;border-radius:25px;font-size:13px;font-weight:700;">⚡ إرسال</div>
                     </div>
                 </div>
@@ -2380,14 +2380,14 @@ function changeLanguage(lang) {
 
             // Console bilgilendirme
             console.log('%c✨ AETHRION — AETHRION AI Sayfası v3.0 (v7.10.0)',
-                'color:#b845ff;font-weight:bold;font-size:14px;');
+                'color:#679d00;font-weight:bold;font-size:14px;');
             console.log('%c✅ Back4App uyumlu — index.html + Cloud Code v7.10.0 ile senkron',
-                'color:#00ff9d;font-size:12px;');
-            console.log('%c🎯 AETHRION AI Özellikleri:', 'color:#00e5ff;font-size:12px;font-weight:bold;');
-            console.log('%c   → çoklu model (13 Ollama + 8 Cloud API)', 'color:#8aa8d4;font-size:11px;');
-            console.log('%c   → 4 mod: Normal, Derin Düşünme, Ajan, Yazılımcı', 'color:#8aa8d4;font-size:11px;');
-            console.log('%c   → Ekran Okuma + Sesli Sohbet + Dosya Analiz', 'color:#8aa8d4;font-size:11px;');
-            console.log('%c   → Sunum + İndirilebilir Dosya', 'color:#8aa8d4;font-size:11px;');
+                'color:#2efcad;font-size:12px;');
+            console.log('%c🎯 AETHRION AI Özellikleri:', 'color:#48e7d9;font-size:12px;font-weight:bold;');
+            console.log('%c   → çoklu model (13 Ollama + 8 Cloud API)', 'color:#71b5a8;font-size:11px;');
+            console.log('%c   → 4 mod: Normal, Derin Düşünme, Ajan, Yazılımcı', 'color:#71b5a8;font-size:11px;');
+            console.log('%c   → Ekran Okuma + Sesli Sohbet + Dosya Analiz', 'color:#71b5a8;font-size:11px;');
+            console.log('%c   → Sunum + İndirilebilir Dosya', 'color:#71b5a8;font-size:11px;');
             console.log('%c⌨️ Klavye kısayolları: Ctrl+1/2/3 ile dil değiştir', 'color:#ffd11a;font-size:11px;');
         });
 

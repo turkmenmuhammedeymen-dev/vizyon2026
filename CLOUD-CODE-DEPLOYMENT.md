@@ -20,3 +20,13 @@ GitHub Actions syntax checks do not prove the Back4App runtime, authentication p
 
 Back4App Cloud Code'a `back4app/main.js` ile birlikte yeni `back4app/aethrion-social.js` dosyası da yüklenmelidir (aynı klasörde). `aeSocial*` işlevleri, `AeFollow`, `AeBlock`, `AeReport` sınıflarını ve `_User` korumalı alan denetimini (`role`, `plan`, `isVerified`, `isBanned`, `isFounder` istemciden değiştirilemez) kaydeder. Yüklenmezse site eski davranışa düşmez: avatar ve DM panelleri hata gösterir.
 Testler: `node tests/social-server.test.js`, `node tests/browser/social-smoke.js`.
+
+## AETHRION JARVIS Komuta Merkezi
+
+`back4app/aethrion-hud.js` dosyasını `main.js` ile birlikte Back4App'e yükle (`aeHudNews`: beyaz listeli RSS kaynaklarından haber, 5 dk önbellek, hız sınırlı). İstemci: `aethrion-jarvis-hud.js` (özellik listesi → "JARVIS Komuta Merkezi"). Testler: `node tests/hud-server.test.js`, `node tests/browser/hud-smoke.js`.
+Sınırlar: tarayıcı yerel uygulamaları açamaz (web sürümlerini yeni sekmede açar); cihaz kontrolü kullanıcının kendi HTTPS webhook'larıyla yapılır; WhatsApp mesajı yalnızca hazırlanır, kullanıcı onaylar.
+
+## JARVIS · MARK II (aeHudNews / aeHudMarkets)
+- `back4app/aethrion-hud.js` iki işlev tanımlar: `aeHudNews` (27 beyaz listeli RSS kaynağı; yanıt `sources: {reachable,total}` ile ulaşılabilir kaynak sayısını dürüstçe bildirir; kategori `genel|dunya|teknoloji|hepsi`) ve `aeHudMarkets` (TCMB today.xml + önceki iş günü; USD/EUR/GBP ve değişim %).
+- Yeni ortam değişkeni gerekmez. Kullanıcıdan URL kabul edilmez. Back4App'e `main.js` + `aethrion-hud.js` elle yüklenip Deploy edilmelidir.
+- Videoda/müzikte yalnızca doğrulanmış 11 karakterli YouTube kimliği iframe olur; radyo yalnızca https.

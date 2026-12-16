@@ -52,18 +52,18 @@
     if (modal && modal.isConnected) return modal;
     modal = document.createElement('div');
     modal.id = 'aethrionSocialConsent';
-    modal.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(3,8,18,.82);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Inter,system-ui,sans-serif;';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(0,11,8,.82);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Inter,system-ui,sans-serif;';
     modal.innerHTML =
-      '<section style="width:min(460px,100%);background:#0b1220;color:#f8fafc;border:1px solid rgba(212,175,55,.4);border-radius:22px;padding:24px;box-shadow:0 25px 80px #0008">' +
-      '<button type="button" data-close style="float:right;background:transparent;color:#cbd5e1;border:0;font-size:25px">×</button>' +
+      '<section style="width:min(460px,100%);background:#021712;color:#f1fdfa;border:1px solid rgba(212,175,55,.4);border-radius:22px;padding:24px;box-shadow:0 25px 80px #050d0c88">' +
+      '<button type="button" data-close style="float:right;background:transparent;color:#c7d8d5;border:0;font-size:25px">×</button>' +
       '<p style="color:#d4af37;letter-spacing:.16em;font-size:11px;font-weight:800">AETHRION ACCOUNT</p>' +
       '<h2 style="margin:8px 0 10px;font-size:23px">Güvenli sosyal giriş</h2>' +
-      '<p style="color:#b9c4d5;font-size:13px;line-height:1.6">Devam etmeden önce kullanıcı sözleşmesini ve gizlilik politikasını kabul et. Kimlik doğrulaması sunucuda kontrol edilir.</p>' +
+      '<p style="color:#b1c9c4;font-size:13px;line-height:1.6">Devam etmeden önce kullanıcı sözleşmesini ve gizlilik politikasını kabul et. Kimlik doğrulaması sunucuda kontrol edilir.</p>' +
       '<label style="display:flex;gap:10px;align-items:flex-start;margin:15px 0;font-size:13px"><input id="aeSocialTerms" type="checkbox" style="margin-top:3px"><span><a href="./kullanici-sozlesmesi.html" target="_blank" style="color:#e4ca83">Kullanıcı Sözleşmesi</a>ni kabul ediyorum.</span></label>' +
       '<label style="display:flex;gap:10px;align-items:flex-start;margin:15px 0;font-size:13px"><input id="aeSocialPrivacy" type="checkbox" style="margin-top:3px"><span><a href="./gizlilik.html" target="_blank" style="color:#e4ca83">Gizlilik Politikası</a>nı kabul ediyorum.</span></label>' +
-      '<p id="aeSocialError" role="status" style="display:none;color:#fca5a5;font-size:12px;line-height:1.5"></p>' +
-      '<button type="button" data-continue style="width:100%;border:0;border-radius:12px;padding:13px;background:linear-gradient(110deg,#d4af37,#f3df9a);color:#101827;font-weight:800">Devam Et</button>' +
-      '<button type="button" data-cancel style="width:100%;margin-top:9px;border:1px solid #334155;border-radius:12px;padding:11px;background:transparent;color:#cbd5e1">İptal</button>' +
+      '<p id="aeSocialError" role="status" style="display:none;color:#fca5a2;font-size:12px;line-height:1.5"></p>' +
+      '<button type="button" data-continue style="width:100%;border:0;border-radius:12px;padding:13px;background:linear-gradient(110deg,#d4af37,#f3df9a);color:#051d18;font-weight:800">Devam Et</button>' +
+      '<button type="button" data-cancel style="width:100%;margin-top:9px;border:1px solid #274741;border-radius:12px;padding:11px;background:transparent;color:#c7d8d5">İptal</button>' +
       '<div id="aeSocialProviderMount" style="margin-top:14px"></div></section>';
     document.body.appendChild(modal);
     modal.querySelector('[data-close]').onclick = closeModal;
@@ -99,7 +99,7 @@
       showError('Google hizmeti yüklenemedi. İnternet bağlantısını ve izinli alan adı ayarlarını kontrol edin.');
       return;
     }
-    mount.innerHTML = '<p style="text-align:center;color:#b9c4d5;font-size:12px;margin-bottom:8px">Google hesabını seçmek için aşağıdaki düğmeye dokun.</p><div id="aeGoogleGISButton" style="display:flex;justify-content:center"></div>';
+    mount.innerHTML = '<p style="text-align:center;color:#b1c9c4;font-size:12px;margin-bottom:8px">Google hesabını seçmek için aşağıdaki düğmeye dokun.</p><div id="aeGoogleGISButton" style="display:flex;justify-content:center"></div>';
     try {
       window.google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,

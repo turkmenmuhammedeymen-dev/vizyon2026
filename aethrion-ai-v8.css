@@ -1,27 +1,27 @@
 /* AETHRION AI paneli v8 — yalnızca görünüm; sohbet işlevlerine dokunulmaz */
-.aep-body .dashboard-card:has(#dashboardAiMessages){--a-bg:#0b1424;--a-bd:#9bbce32b;--a-tx:#e8f1ff;--a-mu:#9fb1ca;--a-ac:#3d86ff;background:linear-gradient(180deg,#0c172b,#0a1222)!important;border:1px solid var(--a-bd)!important;border-radius:22px!important;color:var(--a-tx)!important;padding:20px!important;box-shadow:0 24px 60px #02061488!important}
+.aep-body .dashboard-card:has(#dashboardAiMessages){--a-bg:#021914;--a-bd:#88c7bc2b;--a-tx:#e2f5f1;--a-mu:#94b8b1;--a-ac:#00a28e;background:linear-gradient(180deg,#031c18,#011712)!important;border:1px solid var(--a-bd)!important;border-radius:22px!important;color:var(--a-tx)!important;padding:20px!important;box-shadow:0 24px 60px #00090788!important}
 .aep-body .dashboard-card:has(#dashboardAiMessages) h3{color:var(--a-tx)!important;font-size:19px!important;letter-spacing:.01em}
 .aep-body .dashboard-card:has(#dashboardAiMessages) .btn-secondary{background:#ffffff0d!important;color:var(--a-tx)!important;border:1px solid var(--a-bd)!important;border-radius:11px!important;font-weight:600!important;padding:7px 12px!important;transition:background .15s,transform .15s}
 .aep-body .dashboard-card:has(#dashboardAiMessages) .btn-secondary:hover{background:#ffffff1c!important;transform:translateY(-1px)}
-.aep-body .dashboard-card:has(#dashboardAiMessages) .btn-primary{background:linear-gradient(135deg,#2c64d8,#3d86ff)!important;border:0!important;border-radius:12px!important;color:#fff!important;font-weight:700!important;padding:12px 20px!important}
-.aep-body .dashboard-card:has(#dashboardAiMessages) select,.aep-body .dashboard-card:has(#dashboardAiMessages) .glow-input{background:#07101f!important;color:var(--a-tx)!important;border:1px solid var(--a-bd)!important;border-radius:12px!important}
-.aep-body .dashboard-card:has(#dashboardAiMessages) .glow-input::placeholder{color:#7d8fab!important}
-.aep-body .dashboard-card:has(#dashboardAiMessages) label{color:#9ae6c0!important}
-.aep-body .dashboard-card:has(#dashboardAiMessages) #apiModeToggle{background:#07101f!important;border:1px solid var(--a-bd)!important;border-radius:14px!important;padding:4px!important;box-shadow:none!important}
-.aep-body .dashboard-card:has(#dashboardAiMessages) #apiModeToggle button{color:#b6c6de!important;background:transparent!important;border-radius:11px!important;font-weight:700!important;text-shadow:none!important}
-.aep-body .dashboard-card:has(#dashboardAiMessages) #apiModeToggle button.active{background:linear-gradient(135deg,#2c64d8,#6f4cff)!important;color:#fff!important}
-.aep-body .dashboard-card:has(#dashboardAiMessages) #apiModeStatus,.aep-body .dashboard-card:has(#dashboardAiMessages) #apiModeStatus *{color:#9fb1ca!important}
-#dashboardAiMessages{background:#08111f!important;border:1px solid var(--a-bd,#9bbce32b)!important;border-radius:18px!important;padding:14px!important;min-height:320px}
+.aep-body .dashboard-card:has(#dashboardAiMessages) .btn-primary{background:linear-gradient(135deg,#007f6e,#00a28e)!important;border:0!important;border-radius:12px!important;color:#fff!important;font-weight:700!important;padding:12px 20px!important}
+.aep-body .dashboard-card:has(#dashboardAiMessages) select,.aep-body .dashboard-card:has(#dashboardAiMessages) .glow-input{background:#001411!important;color:var(--a-tx)!important;border:1px solid var(--a-bd)!important;border-radius:12px!important}
+.aep-body .dashboard-card:has(#dashboardAiMessages) .glow-input::placeholder{color:#6f988f!important}
+.aep-body .dashboard-card:has(#dashboardAiMessages) label{color:#96e6c5!important}
+.aep-body .dashboard-card:has(#dashboardAiMessages) #apiModeToggle{background:#001411!important;border:1px solid var(--a-bd)!important;border-radius:14px!important;padding:4px!important;box-shadow:none!important}
+.aep-body .dashboard-card:has(#dashboardAiMessages) #apiModeToggle button{color:#abcdc6!important;background:transparent!important;border-radius:11px!important;font-weight:700!important;text-shadow:none!important}
+.aep-body .dashboard-card:has(#dashboardAiMessages) #apiModeToggle button.active{background:linear-gradient(135deg,#007f6e,#008b67)!important;color:#fff!important}
+.aep-body .dashboard-card:has(#dashboardAiMessages) #apiModeStatus,.aep-body .dashboard-card:has(#dashboardAiMessages) #apiModeStatus *{color:#94b8b1!important}
+#dashboardAiMessages{background:#001511!important;border:1px solid var(--a-bd,#88c7bc2b)!important;border-radius:18px!important;padding:14px!important;min-height:320px}
 #dashboardAiMessages .ai-message{border-radius:16px!important;padding:12px 15px!important;margin:10px 0!important;max-width:88%;line-height:1.65;font-size:14.5px}
-#dashboardAiMessages .ai-message.bot{background:#101d34!important;color:#e8f1ff!important;border:1px solid #9bbce31f!important}
-#dashboardAiMessages .ai-message.user{background:linear-gradient(135deg,#2c64d8,#4a7dff)!important;color:#fff!important;margin-left:auto!important;border:0!important}
-#dashboardAiMessages .ai-message .role{font-size:11px;letter-spacing:.08em;color:#8fa6c7!important;margin-bottom:4px;font-weight:700}
-#dashboardAiMessages .ai-message.user .role{color:#dbe7ff!important}
-#dashboardAiMessages .ai-message strong{color:#9af3ff!important}
-#dashboardAiMessages .ai-message pre,#dashboardAiMessages .ai-message code{background:#050b16!important;color:#cfe4ff!important;border-radius:10px}
+#dashboardAiMessages .ai-message.bot{background:#06231e!important;color:#e2f5f1!important;border:1px solid #88c7bc1f!important}
+#dashboardAiMessages .ai-message.user{background:linear-gradient(135deg,#007f6e,#009e87)!important;color:#fff!important;margin-left:auto!important;border:0!important}
+#dashboardAiMessages .ai-message .role{font-size:11px;letter-spacing:.08em;color:#7eb0a6!important;margin-bottom:4px;font-weight:700}
+#dashboardAiMessages .ai-message.user .role{color:#cfefe6!important}
+#dashboardAiMessages .ai-message strong{color:#c1ece6!important}
+#dashboardAiMessages .ai-message pre,#dashboardAiMessages .ai-message code{background:#000e0b!important;color:#c3ece4!important;border-radius:10px}
 #dashboardAiMessages .ae-conn-body ul{padding-left:18px;margin:6px 0}
 .ae-ai-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
-.ae-ai-chips button{font:600 12.5px Inter,system-ui,sans-serif;border-radius:999px;border:1px solid #9bbce344;background:#ffffff0a;color:#cfe0f7;padding:7px 13px;cursor:pointer;transition:background .15s,border-color .15s}
-.ae-ai-chips button:hover{background:#3d86ff26;border-color:#3d86ff}
-.ae-ai-chips button:focus-visible{outline:3px solid #3d86ff88;outline-offset:2px}
+.ae-ai-chips button{font:600 12.5px Inter,system-ui,sans-serif;border-radius:999px;border:1px solid #88c7bc44;background:#ffffff0a;color:#c5e7e0;padding:7px 13px;cursor:pointer;transition:background .15s,border-color .15s}
+.ae-ai-chips button:hover{background:#00a28e26;border-color:#00a28e}
+.ae-ai-chips button:focus-visible{outline:3px solid #00a28e88;outline-offset:2px}
 @media(max-width:640px){#dashboardAiMessages .ai-message{max-width:96%}.aep-body .dashboard-card:has(#dashboardAiMessages){padding:14px!important}}
