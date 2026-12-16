@@ -75,8 +75,8 @@ html:root[data-theme="light"],html:root[data-theme="dark"],html:root:not([data-t
   --text3:var(--ax-muted);
   --text4:var(--ax-faint);
   --text5:var(--ax-faint);
-  --accent:var(--ax-accent);
-  --accent-hover:var(--ax-accent-hi);
+  --accent:var(--ax-accent-text);
+  --accent-hover:var(--ax-accent-text);
   --accent2:var(--ax-muted);
   --accent3:var(--ax-primary);
   --accent4:var(--ax-primary-hi);
@@ -91,7 +91,195 @@ html:root[data-theme="light"],html:root[data-theme="dark"],html:root:not([data-t
   --warning:var(--ax-warn);
   --danger:var(--ax-danger);
   --info:var(--ax-info);
-  --moderator:var(--ax-accent);
+  --moderator:var(--ax-accent-text);
+  --b-ink:var(--ax-ink);
+  --b-ink-2:var(--ax-ink2);
+  --b-mute:var(--ax-muted);
+  --b-line:var(--ax-line);
+  --b-line-2:var(--ax-line-soft);
+  --b-paper:var(--ax-surface);
+  --b-canvas:var(--ax-bg);
+  --b-wash:var(--ax-bg2);
+  --b-navy:var(--ax-deep);
+  --b-navy-2:var(--ax-deep2);
+  --b-royal:var(--ax-primary-deep);
+  --b-blue:var(--ax-primary);
+  --b-sky:var(--ax-primary-soft);
+  --b-gold:var(--ax-accent-text);
+  --b-gold-soft:var(--ax-accent-soft);
+  --b-ok:var(--ax-ok);
+  --b-bad:var(--ax-danger);
+  --b-sh:var(--ax-shadow);
+  --b-sh-up:var(--ax-shadow-lg);
+  --ae-bg:var(--ax-bg);
+  --ae-canvas:var(--ax-bg);
+  --ae-canvas-2:var(--ax-bg2);
+  --ae-copy:var(--ax-ink2);
+  --ae-ink:var(--ax-ink);
+  --ae-text:var(--ax-ink);
+  --ae-muted:var(--ax-muted);
+  --ae-line:var(--ax-line);
+  --ae-line-strong:var(--ax-line2);
+  --ae-border:var(--ax-line);
+  --ae-border-cool:var(--ax-line);
+  --ae-panel:var(--ax-surface);
+  --ae-paper:var(--ax-surface);
+  --ae-surface:var(--ax-surface);
+  --ae-surface-raised:var(--ax-surface2);
+  --ae-brand:var(--ax-primary-deep);
+  --ae-brand-2:var(--ax-primary);
+  --ae-blue:var(--ax-primary);
+  --ae-blue-light:var(--ax-primary-hi);
+  --ae-gold:var(--ax-accent);
+  --ae-gold-light:var(--ax-accent-text);
+  --ae-shadow:var(--ax-shadow);
+  --ae-focus:var(--ax-glow);
+  --ae-ws-bg:var(--ax-bg);
+  --ae-ws-blue:var(--ax-primary);
+  --ae-ws-cyan:var(--ax-primary-hi);
+  --ae-ws-ink:var(--ax-ink);
+  --ae-ws-line:var(--ax-line);
+  --ae-ws-muted:var(--ax-muted);
+  --ae-ws-paper:var(--ax-surface);
+  --ae-v6-blue:var(--ax-primary);
+  --ae-v6-blue-deep:var(--ax-primary-deep);
+  --ae-v6-cyan:var(--ax-primary-hi);
+  --ae-v6-ink:var(--ax-ink);
+  --ae-v6-line:var(--ax-line);
+  --ae-v6-muted:var(--ax-muted);
+  --ae-v6-paper:var(--ax-surface);
+  --ae-v6-shadow:var(--ax-shadow);
+  --ae-v6-shadow-hover:var(--ax-shadow-lg);
+  --a6-bg:var(--ax-bg);
+  --a6-blue:var(--ax-primary);
+  --a6-ink:var(--ax-ink);
+  --a6-line:var(--ax-line);
+  --a6-muted:var(--ax-muted);
+  --aews-bg:var(--ax-bg);
+  --aews-ink:var(--ax-ink);
+  --aews-line:var(--ax-line);
+  --aews-muted:var(--ax-muted);
+  --cf-bg:var(--ax-bg);
+  --cf-brand:var(--ax-primary);
+  --cf-brand-2:var(--ax-primary-hi);
+  --cf-brand-soft:var(--ax-primary-soft);
+  --cf-card:var(--ax-surface);
+  --cf-ink:var(--ax-ink);
+  --cf-ink-2:var(--ax-ink2);
+  --cf-line:var(--ax-line);
+  --cf-line-2:var(--ax-line2);
+  --cf-mute:var(--ax-muted);
+  --cf-ok:var(--ax-ok);
+  --cf-bad:var(--ax-danger);
+  --cf-warn:var(--ax-warn);
+  --cf-shadow:var(--ax-shadow);
+  --cf-shadow-hover:var(--ax-shadow-lg);
+  --nx-bg:var(--ax-bg);
+  --nx-ink:var(--ax-ink);
+  --nx-mute:var(--ax-muted);
+  --nx-line:var(--ax-line);
+  --nx-glass:var(--ax-glass);
+  --nx-glass-solid:var(--ax-surface);
+  --nx-nav:var(--ax-nav);
+  --nx-shadow:var(--ax-shadow);
+  --p-bg:var(--ax-bg);
+  --p-card:var(--ax-surface);
+  --p-card2:var(--ax-surface2);
+  --p-ink:var(--ax-ink);
+  --p-tx:var(--ax-ink);
+  --p-mu:var(--ax-muted);
+  --p-line:var(--ax-line);
+  --p-bd:var(--ax-line);
+  --p-ac:var(--ax-primary);
+  --p-ac2:var(--ax-primary-hi);
+  --af-bg:var(--ax-bg);
+  --af-panel:var(--ax-surface);
+  --af-panel2:var(--ax-surface2);
+  --af-text:var(--ax-ink);
+  --af-muted:var(--ax-muted);
+  --af-line:var(--ax-line);
+  --af-gold:var(--ax-accent);
+  --ao-bg:var(--ax-bg);
+  --ao-panel:var(--ax-surface);
+  --ao-text:var(--ax-ink);
+  --ao-muted:var(--ax-muted);
+  --ao-line:var(--ax-line);
+  --ao-gold:var(--ax-accent);
+  --a-ac:var(--ax-primary);
+  --a-bd:var(--ax-line);
+  --a-bg:var(--ax-bg);
+  --a-mu:var(--ax-muted);
+  --a-tx:var(--ax-ink);
+  --aethrion-ink:var(--ax-ink);
+  --aethrion-line:var(--ax-line);
+  --aethrion-muted:var(--ax-muted);
+  --aethrion-panel:var(--ax-surface);
+  --aethrion-panel-2:var(--ax-surface2);
+  --aethrion-polish-border:var(--ax-line);
+  --aethrion-polish-gold:var(--ax-accent);
+  --aethrion-polish-surface:var(--ax-surface);
+  --aethrion-gold:var(--ax-accent);
+}
+/* her zaman koyu paneller: açık temada bile koyu belirteçler (eşleme yerelde yeniden çözülsün) */
+html:root[data-theme="light"] #aeLaunch,
+html:root[data-theme="light"] .ae-video-shell,
+html:root[data-theme="light"] footer,
+html:root[data-theme="light"] .code,
+html:root[data-theme="light"] .code-block,
+html:root[data-theme="light"] .editor-wrapper,
+html:root[data-theme="light"] .ax-dark,
+html:root:not([data-theme]) #aeLaunch,
+html:root:not([data-theme]) .ae-video-shell,
+html:root:not([data-theme]) footer,
+html:root:not([data-theme]) .code,
+html:root:not([data-theme]) .code-block,
+html:root:not([data-theme]) .editor-wrapper,
+html:root:not([data-theme]) .ax-dark{
+  --ax-bg:#06100e; --ax-bg2:#0a1815; --ax-surface:#0d1c19; --ax-surface2:#112623; --ax-surface3:#16302c;
+  --ax-line:#1e3a35; --ax-line-soft:#16302b; --ax-line2:#2b4f47;
+  --ax-ink:#e8f3f0; --ax-ink2:#c4d9d4; --ax-muted:#93b0aa; --ax-faint:#5f827b;
+  --ax-primary:#3dd6c3; --ax-primary-hi:#6ae6d6; --ax-primary-deep:#1fa595; --ax-primary-ink:#03201c; --ax-primary-soft:#0f3a35;
+  --ax-accent:#f2b441; --ax-accent-hi:#f8cf7a; --ax-accent-ink:#2a1a00; --ax-accent-text:#f2b441; --ax-accent-soft:#3a2c0b;
+  --ax-ok:#5ee39a; --ax-warn:#f2b441; --ax-danger:#ff7a64; --ax-info:#6ae6d6;
+  --ax-deep:#08130f; --ax-deep2:#0d1f1b; --ax-on-deep:#e8f3f0; --ax-on-deep-muted:#a9c6bf;
+  --ax-glow:rgba(61,214,195,.20); --ax-glow-strong:rgba(61,214,195,.42); --ax-glass:rgba(13,28,25,.72);
+  --ax-shadow:0 1px 2px rgba(0,0,0,.4),0 14px 34px -16px rgba(0,0,0,.6);
+  --ax-shadow-lg:0 2px 4px rgba(0,0,0,.4),0 30px 60px -24px rgba(0,0,0,.7);
+  --ax-nav:rgba(6,16,14,.82); --ax-amber-glow:rgba(242,180,65,.09);
+  --ax-primary-text:#6ae6d6; --ax-hero-grad:linear-gradient(100deg,#ffffff 0%,#c4f5ee 34%,#6ae6d6 66%,#f2b441 100%);
+  --ax-hero-bg:radial-gradient(900px 420px at 12% 0%,rgba(61,214,195,.16),transparent 62%),radial-gradient(700px 380px at 92% 10%,rgba(242,180,65,.10),transparent 60%);
+  --bg:var(--ax-bg);
+  --bg2:var(--ax-bg2);
+  --bg3:var(--ax-bg2);
+  --surface:var(--ax-surface);
+  --surface2:var(--ax-surface2);
+  --surface3:var(--ax-surface3);
+  --surface4:var(--ax-surface3);
+  --border:var(--ax-line);
+  --border2:var(--ax-line2);
+  --border3:var(--ax-line2);
+  --text:var(--ax-ink);
+  --text2:var(--ax-ink2);
+  --text3:var(--ax-muted);
+  --text4:var(--ax-faint);
+  --text5:var(--ax-faint);
+  --accent:var(--ax-accent-text);
+  --accent-hover:var(--ax-accent-text);
+  --accent2:var(--ax-muted);
+  --accent3:var(--ax-primary);
+  --accent4:var(--ax-primary-hi);
+  --gold:var(--ax-accent);
+  --gold-soft:var(--ax-accent-hi);
+  --purple:var(--ax-primary);
+  --purple-hover:var(--ax-primary-hi);
+  --quantum:var(--ax-primary);
+  --ice:var(--ax-primary-hi);
+  --platinum:var(--ax-muted);
+  --success:var(--ax-ok);
+  --warning:var(--ax-warn);
+  --danger:var(--ax-danger);
+  --info:var(--ax-info);
+  --moderator:var(--ax-accent-text);
   --b-ink:var(--ax-ink);
   --b-ink-2:var(--ax-ink2);
   --b-mute:var(--ax-muted);
@@ -381,6 +569,12 @@ html:root body.ae9:not(#_):not(#__):not(#___):not(#____) section[class*="-hero"]
 html:root body.ae9:not(#_):not(#__):not(#___):not(#____) section[class*="-hero"]:not(.hero) [class*="-meta"] > *{background:var(--ax-surface)!important;border:1px solid var(--ax-line)!important;color:var(--ax-ink2)!important;-webkit-text-fill-color:currentColor!important}
 
 html:root body.ae9:not(#_):not(#__):not(#___):not(#____) section[class*="-hero"]:not(.hero) p{margin-left:auto!important;margin-right:auto!important;text-align:center!important;max-width:780px}
+
+
+/* ===== 17. Ayrıntılar ===== */
+html:root body:not(#_) .api-stat-num{color:var(--ax-primary)!important;-webkit-text-fill-color:currentColor!important}
+html:root body:not(#_) .api-stat-label,html:root body:not(#_) .api-stat small{color:var(--ax-muted)!important}
+html:root body:not(#_) :not(pre):not(.code):not(.code-block)>code{background:var(--ax-primary-soft)!important;color:var(--ax-primary-text)!important;border:1px solid var(--ax-line)!important;border-radius:6px;padding:.08em .4em;font-family:var(--ax-font-mono)}
 
 /* ===== 12. Hareket azaltma ===== */
 @media (prefers-reduced-motion:reduce){html:root{scroll-behavior:auto}html:root *{transition-duration:.01ms!important;animation-duration:.01ms!important}}
