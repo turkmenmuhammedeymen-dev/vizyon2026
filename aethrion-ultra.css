@@ -116,3 +116,7 @@ html:root[data-design="ultra"] body:not(#_):not(#__):not(#___):not(#____):not(#_
 html:root[data-design="ultra"] body:not(#_):not(#__):not(#___):not(#____):not(#_____) #aeHomeV7 button.aeh-tile .d{color:var(--ax-muted)!important}
 html:root[data-design="ultra"] body:not(#_):not(#__):not(#___):not(#____):not(#_____) #aeHomeV7 .aeh-hello,html:root[data-design="ultra"] body:not(#_):not(#__):not(#___):not(#____):not(#_____) #aeHomeV7 .aeh-hello *{color:var(--ax-ink)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important}
 html:root[data-design="ultra"] body:not(#_):not(#__):not(#___):not(#____):not(#_____) #aeHomeV7 .aeh-hello [data-aeh-name]{color:var(--ax-primary-hi)!important}
+
+/* ===== Resmî açılış sayacı (sahne içi kompakt) ===== */
+.aeu-sticky .aeu-launch.lc{position:absolute;top:92px;left:clamp(18px,4vw,64px);margin:0;z-index:4;pointer-events:auto;max-width:min(560px,calc(100% - 36px))}
+@media(max-width:700px){.aeu-sticky .aeu-launch.lc{top:70px;left:12px;right:12px;max-width:none}.aeu-count{display:none}}

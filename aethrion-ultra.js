@@ -115,7 +115,8 @@
     var ct = d.createElement('div'); ct.className = 'aeu-count'; ct.setAttribute('aria-hidden', 'true'); ct.innerHTML = '<b>01</b> / 03';
     var ly = d.createElement('div'); ly.className = 'aeu-layers'; ly.setAttribute('aria-hidden', 'true'); ly.innerHTML = '<i></i><i></i><i></i>';
     var cue = d.createElement('div'); cue.className = 'aeu-cue'; cue.setAttribute('aria-hidden', 'true'); cue.textContent = 'KAYDIR';
-    st.append(ct, ly, cue); s.appendChild(st); var ms = d.getElementById('mainSite'); ms.insertBefore(s, ms.firstChild); stage = s; html.classList.add('aeu-has-stage');
+    var lc = d.createElement('div'); lc.className = 'aeu-launch'; lc.setAttribute('data-launch-countdown', ''); lc.setAttribute('data-variant', 'bar'); lc.setAttribute('data-brand', 'AETHRION'); lc.setAttribute('data-accent', '#19e6c9');
+    st.append(ct, ly, cue, lc); s.appendChild(st); if (w.AethrionLaunch) w.AethrionLaunch.mount(lc); var ms = d.getElementById('mainSite'); ms.insertBefore(s, ms.firstChild); stage = s; html.classList.add('aeu-has-stage');
   }
   function destroyStage() { if (stage) { stage.remove(); stage = null; acts = []; actNow = -1; html.classList.remove('aeu-has-stage'); } }
   function guest() { var b = d.body; return !!b && !b.classList.contains('logged-in-user') && !b.classList.contains('ae-shell-on'); }
