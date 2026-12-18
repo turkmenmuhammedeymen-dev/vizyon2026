@@ -6,7 +6,7 @@
   var U = w.ULTRA_CFG || {}, KEY = U.key || 'aethrion_design', PREV = U.key ? KEY + '_theme_prev' : 'aethrion_theme_prev', THEME = U.theme !== false, html = d.documentElement, loaded = false;
   var ENGINE = U.engine || './aethrion-ultra.js?v=20261218-u2';
   var INLINE = U.inline || ['section.hero', '#aeHomeV7 .aeh-hero'];
-  var NAVS = U.nav || ['nav .button-group', 'nav .nav-actions', 'nav .nav-right'];
+  var NAVS = U.nav || [];
   function get() { try { return w.localStorage.getItem(KEY) === 'ultra' ? 'ultra' : 'classic'; } catch (_) { return html.getAttribute('data-design') === 'ultra' ? 'ultra' : 'classic'; } }
   function store(k, v) { try { if (v == null) w.localStorage.removeItem(k); else w.localStorage.setItem(k, v); } catch (_) {} }
   function readStore(k) { try { return w.localStorage.getItem(k); } catch (_) { return null; } }
@@ -48,6 +48,12 @@
     });
     return g;
   }
+  function fit() {
+    var ok = false, n = d.querySelector('.ae-ds-nav');
+    if (n) { var r = n.getBoundingClientRect(); ok = r.width > 20 && r.height > 10 && r.left >= 0 && r.right <= (w.innerWidth || 9999) - 2 && r.top >= 0 && r.bottom < 140; }
+    html.classList.toggle('ae-ds-has-nav', ok);
+  }
+  w.addEventListener('resize', function () { w.clearTimeout(fit.t); fit.t = w.setTimeout(fit, 150); });
   function mount() {
     if (!d.body) return;
     if (!d.getElementById('aeDesignSwitch')) { var f = make('ae-ds-fixed'); f.id = 'aeDesignSwitch'; d.body.appendChild(f); }
@@ -57,8 +63,9 @@
     });
     NAVS.forEach(function (sel) {
       var end = /!end$/.test(sel), host = d.querySelector(sel.replace(/!end$/, ''));
-      if (host && !host.querySelector('.ae-ds-nav')) { var n = make('ae-ds-nav'); if (end) host.appendChild(n); else host.insertBefore(n, host.firstChild); html.classList.add('ae-ds-has-nav'); }
+      if (host && !host.querySelector('.ae-ds-nav')) { var n = make('ae-ds-nav'); if (end) host.appendChild(n); else host.insertBefore(n, host.firstChild); }
     });
+    fit();
     sync();
   }
   w.AethrionDesign = { get: get, set: function (m) { apply(m, true); }, mount: mount };
