@@ -120,3 +120,17 @@ html:root[data-design="ultra"] body:not(#_):not(#__):not(#___):not(#____):not(#_
 /* ===== Resmî açılış sayacı (sahne içi kompakt) ===== */
 .aeu-sticky .aeu-launch.lc{position:absolute;top:92px;left:clamp(18px,4vw,64px);margin:0;z-index:4;pointer-events:auto;max-width:min(560px,calc(100% - 36px))}
 @media(max-width:700px){.aeu-sticky .aeu-launch.lc{top:70px;left:12px;right:12px;max-width:none}.aeu-count{display:none}}
+
+/* ===== ULTRA v2: koyu menü, okunaklı sahne metinleri, kaydırma ipucu ===== */
+html:root[data-design="ultra"] body:not(#_):not(#__) nav,html:root[data-design="ultra"] body.ae9:not(#_) nav{background:linear-gradient(180deg,rgba(1,6,5,.9),rgba(1,6,5,.55))!important;border-bottom:1px solid var(--ax-line2)!important;box-shadow:0 10px 40px -20px var(--ax-glow-strong)!important;color:#e8f3f0!important}
+html:root[data-design="ultra"] body:not(#_):not(#__) nav a:not(.btn-primary):not(.btn-hero){color:#e8f3f0!important}
+html:root[data-design="ultra"] body:not(#_):not(#__) nav .nav-links a{background:rgba(2,12,10,.55)!important;color:#e8f3f0!important;border:1px solid var(--ax-line2)!important}
+html:root[data-design="ultra"] body:not(#_):not(#__) nav .logo,html:root[data-design="ultra"] body:not(#_):not(#__) nav .logo span{color:#fff!important}
+.aeu-hidden{display:none!important}
+html:root[data-design="ultra"] body:not(#_) .aeu-h,html:root[data-design="ultra"] body:not(#_) .aeu-h span:not(.o){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 0 46px rgba(0,0,0,.65),0 0 24px var(--ax-glow-strong)}
+html:root[data-design="ultra"] body:not(#_) .aeu-h span.o{-webkit-text-fill-color:transparent!important;-webkit-text-stroke:clamp(1.5px,.2vw,2.5px) var(--ax-primary-hi,#7bf5e3)!important;filter:drop-shadow(0 0 14px var(--ax-glow-strong))}
+html:root[data-design="ultra"] body:not(#_) .aeu-kick{color:var(--ax-primary-hi,#7bf5e3)!important;text-shadow:0 0 14px rgba(0,0,0,.9)}
+html:root[data-design="ultra"] body:not(#_) .aeu-p{color:#e4f1ee!important;background:linear-gradient(90deg,rgba(1,8,7,.6),transparent);text-shadow:0 1px 12px rgba(0,0,0,.9)}
+.aeu-cue{display:flex;flex-direction:column;align-items:center;gap:8px;color:#d8ece8!important}
+.aeu-cue i{display:block;width:1px;height:34px;background:linear-gradient(var(--ax-primary-hi,#7bf5e3),transparent)}
+html:root[data-design="ultra"] body:not(#_) .aeu-h span.o{text-shadow:none!important}
