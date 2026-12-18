@@ -90,7 +90,8 @@ html[data-design="ultra"] #aeLaunch,html[data-design="ultra"] section.pricing,ht
 html:root[data-design="ultra"] body:not(#_):not(#__) #aeUltraStage,html:root[data-design="ultra"] body:not(#_):not(#__) section:not(#aeLaunch):not(.pricing):not(#features){background:transparent!important}
 
 /* ===== Menü ULTRA'da sabit (gövde taşma ayarı yapışkan menüyü bozuyordu) ===== */
-html:root[data-design="ultra"] body:not(#_) nav{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:10050!important}
+html:root[data-design="ultra"] body:not(#_) nav:not(.aews-nav):not(.tdev-primary-nav){position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:10050!important}
+html:root[data-design="ultra"] body:not(#_) #aeWorkspaceSidebar nav{position:sticky!important;top:auto!important;left:auto!important;right:auto!important;height:auto!important;z-index:auto!important}
 html:root[data-design="ultra"]:not(.aeu-has-stage) body:not(.ae-shell-on){padding-top:86px!important}
 @media(max-width:900px){html:root[data-design="ultra"]:not(.aeu-has-stage) body:not(.ae-shell-on){padding-top:70px!important}}
 .aeu-count{bottom:clamp(92px,13vh,120px)!important}
