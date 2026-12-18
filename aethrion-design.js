@@ -6,6 +6,7 @@
   var U = w.ULTRA_CFG || {}, KEY = U.key || 'aethrion_design', PREV = U.key ? KEY + '_theme_prev' : 'aethrion_theme_prev', THEME = U.theme !== false, html = d.documentElement, loaded = false;
   var ENGINE = U.engine || './aethrion-ultra.js?v=20261218-u2';
   var INLINE = U.inline || ['section.hero', '#aeHomeV7 .aeh-hero'];
+  var NAVS = U.nav || ['nav .button-group', 'nav .nav-actions', 'nav .nav-right'];
   function get() { try { return w.localStorage.getItem(KEY) === 'ultra' ? 'ultra' : 'classic'; } catch (_) { return html.getAttribute('data-design') === 'ultra' ? 'ultra' : 'classic'; } }
   function store(k, v) { try { if (v == null) w.localStorage.removeItem(k); else w.localStorage.setItem(k, v); } catch (_) {} }
   function readStore(k) { try { return w.localStorage.getItem(k); } catch (_) { return null; } }
@@ -53,6 +54,10 @@
     INLINE.forEach(function (sel, i) {
       var host = d.querySelector(sel);
       if (host && !host.querySelector('.ae-ds-inline')) { var a = make('ae-ds-inline'); a.setAttribute('data-where', i ? 'home' : 'landing'); (host.querySelector('.hero-content') || host).appendChild(a); }
+    });
+    NAVS.forEach(function (sel) {
+      var end = /!end$/.test(sel), host = d.querySelector(sel.replace(/!end$/, ''));
+      if (host && !host.querySelector('.ae-ds-nav')) { var n = make('ae-ds-nav'); if (end) host.appendChild(n); else host.insertBefore(n, host.firstChild); html.classList.add('ae-ds-has-nav'); }
     });
     sync();
   }
