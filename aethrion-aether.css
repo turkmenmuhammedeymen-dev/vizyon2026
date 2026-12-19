@@ -583,7 +583,13 @@ html:root body:not(#_) :not(pre):not(.code):not(.code-block)>code{background:var
 html body.ae-shell-on #aethrion-video-guide,
 html body.ae-shell-on #aeLaunch,
 html body.logged-in-user #aethrion-video-guide{display:none!important}
-html body.ae-shell-on.logged-in-user > section,
+html body.ae-shell-on.logged-in-user > section:is(.features,.category-section,.ai-section,.pricing,#mainCommentsSection,#mainReferralLeaderboard,#aeLaunchCountdown,#aethrion-video-guide),
 html body.ae-shell-on.logged-in-user > footer,
 html body.ae-shell-on.logged-in-user > .tech-section,
 html body.ae-shell-on.logged-in-user > div:not([id]):not([class]){display:none!important}
+
+/* ===== 19. Tam ekran paneller açıkken sağ üstteki AI/JARVIS çubuğu kapatma (✕) düğmesini örtmesin ===== */
+html:has(.models-showcase-overlay.open,.job-market-overlay.open,.job-create-overlay.open,.job-detail-overlay.open,.video-editor-overlay.open,.download-modal-overlay.active,.modal-overlay.active,.modal-overlay.open) #aeDockBar{display:none!important}
+
+/* ===== 20. Çalışma alanı paneli opak olsun (arkadaki ana ekran yazıları sızmasın) ===== */
+html body #aePanelStage{background-color:#021712!important;isolation:isolate}
