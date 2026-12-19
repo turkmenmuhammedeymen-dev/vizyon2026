@@ -58,22 +58,51 @@
     paintTotp(); paintSess();
     return true;
   }
-  // Giriş sonrası: 2FA açık hesapta bu oturum doğrulanmadıysa tam ekran kod kapısı.
+  // Giriş/yenileme sonrası: 2FA açık hesapta bu oturum doğrulanmadıysa tam ekran kod kapısı.
+  // Kapı sayfa açılır açılmaz (durum sorgusundan ÖNCE) opak bir perde olarak gelir; arkadaki ekran görünmez ve kaydırılamaz.
+  function lockCss() {
+    if (d.getElementById('aeTotpLockCss')) return;
+    var s = d.createElement('style'); s.id = 'aeTotpLockCss';
+    s.textContent = 'html.ae-totp-lock,html.ae-totp-lock body{overflow:hidden!important;height:100%!important;touch-action:none!important;overscroll-behavior:none!important}html.ae-totp-lock body>*:not(#aeTotpGate):not(script):not(style){visibility:hidden!important}#aeTotpGate{position:fixed;inset:0;z-index:2147483600;background:#011712;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif;color:#e2f5f1;overscroll-behavior:contain}#aeTotpGate h2{font:800 20px/1.25 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;margin:0 0 8px!important;color:#e2f5f1!important}';
+    (d.head || d.documentElement).appendChild(s);
+  }
+  function cover() {
+    var o = d.getElementById('aeTotpGate'); if (o) return o;
+    lockCss(); css();
+    o = d.createElement('div'); o.id = 'aeTotpGate'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Güvenlik denetimi');
+    o.innerHTML = '<div class="aesc" style="max-width:380px;width:100%"><div class="c"><h2>🔐 Güvenlik denetimi</h2><p>Oturumun doğrulanıyor…</p></div></div>';
+    (d.body || d.documentElement).appendChild(o);
+    d.documentElement.classList.add('ae-totp-lock');
+    ['wheel', 'touchmove'].forEach(function (t) { o.addEventListener(t, function (e) { if (!e.target.closest || !e.target.closest('input,button')) e.preventDefault(); }, { passive: false }); });
+    return o;
+  }
+  function uncover() {
+    var o = d.getElementById('aeTotpGate'); if (o && o.parentNode) o.parentNode.removeChild(o);
+    d.documentElement.classList.remove('ae-totp-lock'); gateShown = false;
+  }
+  function announce() {
+    var u = me();
+    try { w.dispatchEvent(new CustomEvent('aethrion:authenticated', { detail: { user: u, totp: true } })); } catch (e) {}
+    try { w.dispatchEvent(new CustomEvent('emsyllis:auth-state', { detail: { app: 'aethrion', authenticated: !!u, user: u } })); } catch (e) {}
+    try { w.dispatchEvent(new CustomEvent('aethrion:totp-verified')); } catch (e) {}
+  }
   function gate() {
     var u = me(); if (!u || gateShown || Date.now() < nextTry || u.id === lastUid) return; lastUid = u.id;
+    var o = cover();
     run('aethrionTotpStatus').then(function (s) {
-      if (!s || !s.enabled || s.verified) return;
-      gateShown = true; css();
-      var o = d.createElement('div'); o.id = 'aeTotpGate'; o.style.cssText = 'position:fixed;inset:0;z-index:2147483100;background:rgba(0,12,8,.96);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif';
-      o.innerHTML = '<div class="aesc" style="max-width:380px;width:100%"><div class="c"><h2>🔐 Doğrulama kodu</h2><p>Hesabında iki adımlı doğrulama açık. Uygulamandaki 6 haneli kodu veya bir yedek kodu gir.</p><input id="aeTotpIn" autocomplete="one-time-code" maxlength="12" placeholder="Kod"><button id="aeTotpGo">Doğrula</button><button class="s" id="aeTotpOut">Çıkış yap</button><div class="msg"></div></div></div>';
-      d.body.appendChild(o);
+      if (!s || !s.enabled || s.verified) { uncover(); return; }
+      gateShown = true;
+      o.innerHTML = '<div class="aesc" style="max-width:380px;width:100%"><div class="c"><h2>🔐 Doğrulama kodu</h2><p>Hesabında iki adımlı doğrulama açık. Uygulamandaki 6 haneli kodu veya bir yedek kodu gir.</p><input id="aeTotpIn" autocomplete="one-time-code" inputmode="numeric" maxlength="12" placeholder="Kod"><button id="aeTotpGo">Doğrula</button><button class="s" id="aeTotpOut">Çıkış yap</button><div class="msg"></div></div></div>';
       var go = o.querySelector('#aeTotpGo'), inp = o.querySelector('#aeTotpIn');
-      function submit() { go.disabled = true; run('aethrionTotpVerify', { code: inp.value }).then(function () { o.remove(); gateShown = false; w.location.reload(); }, function (e) { msg(o, e.message || 'Kod hatalı', false); go.disabled = false; }); }
+      function submit() { if (!inp.value) return; go.disabled = true; run('aethrionTotpVerify', { code: inp.value }).then(function () { uncover(); announce(); }, function (e) { msg(o, e.message || 'Kod hatalı', false); go.disabled = false; }); }
       go.onclick = submit; inp.onkeydown = function (e) { if (e.key === 'Enter') submit(); };
-      o.querySelector('#aeTotpOut').onclick = function () { if (typeof w.aethrionSoftLogout === 'function') { var g = o; w.aethrionSoftLogout().then(function () { if (g.parentNode) g.parentNode.removeChild(g); }); return; } var f = function () { w.location.reload(); }; try { w.Parse.User.logOut().then(f, f); } catch (e) { f(); } };
+      o.querySelector('#aeTotpOut').onclick = function () { if (typeof w.aethrionSoftLogout === 'function') { w.aethrionSoftLogout().then(uncover, uncover); return; } var f = function () { w.location.reload(); }; try { w.Parse.User.logOut().then(f, f); } catch (e) { f(); } };
       inp.focus();
-    }).catch(function () { lastUid = ''; nextTry = Date.now() + 60000; });
+    }).catch(function () { uncover(); lastUid = ''; nextTry = Date.now() + 60000; });
   }
+  w.addEventListener('aethrion:authenticated', function () { if (!gateShown) { lastUid = ''; gate(); } });
+  w.addEventListener('aethrion:logout', uncover);
+  (function early(n) { if (me()) { gate(); return; } if (n < 40) w.setTimeout(function () { early(n + 1); }, 100); })(0);
   w.setInterval(function () { if (!me()) { lastUid = ''; return; } gate(); }, 3000);
   (function reg(n) { P = w.__aethrionPanels; if (P && P.builtin) P.builtin['Güvenlik ve Oturumlar'] = build; else if (n < 60) w.setTimeout(function () { reg(n + 1); }, 250); })(0);
 })(window, document);
