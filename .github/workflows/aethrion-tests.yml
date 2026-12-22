@@ -57,6 +57,8 @@ jobs:
         run: node tests/browser/social-smoke.js
       - name: JARVIS HUD smoke test
         run: node tests/browser/hud-smoke.js
+      - name: JARVIS tek arayüz + ajanda + yerel model testi
+        run: node tests/browser/jarvis-agent-smoke.js
       - name: API key entry smoke test
         run: node tests/browser/apikeys-smoke.js
       - name: Public announcements and polls smoke test

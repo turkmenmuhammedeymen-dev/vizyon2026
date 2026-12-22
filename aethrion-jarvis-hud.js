@@ -15,12 +15,13 @@
   var CSS = '.ah{position:fixed;inset:0;z-index:2147482500;background:radial-gradient(ellipse at 50% 40%,#082622 0,#000d0a 70%);color:#cdf2ed;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;display:grid;grid-template-columns:minmax(220px,1fr) minmax(300px,1.6fr) minmax(240px,1.2fr);grid-template-rows:1fr auto;gap:12px;padding:14px;--c:#4bdcce;overflow:hidden}' +
     '.ah *{box-sizing:border-box}.ah-col{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}.ah-card{border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:10px;background:rgba(1,26,22,.72);padding:10px 12px;box-shadow:0 0 18px color-mix(in srgb,var(--c) 14%,transparent) inset;min-height:0}' +
     '.ah-card h4{margin:0 0 6px;font-size:11px;letter-spacing:.16em;color:var(--c)}.ah-clock{font-size:38px;color:#fff;letter-spacing:.06em}.ah-mid{align-items:center;justify-content:center;gap:10px}.ah-orb{width:min(46vh,100%);aspect-ratio:1;max-width:420px}.ah-orb canvas{width:100%;height:100%;display:block}' +
-    '.ah-state{font-size:15px;letter-spacing:.3em;color:var(--c)}.ah-say{min-height:44px;text-align:center;max-width:90%;color:#fff}.ah-row{display:flex;gap:8px;width:100%;max-width:560px}.ah-in{flex:1;background:#001613;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:8px;color:#fff;padding:9px 11px;font:inherit}' +
+    '.ah-state{font-size:15px;letter-spacing:.3em;color:var(--c)}.ah-say{max-height:28vh;overflow:auto;white-space:pre-wrap;min-height:44px;text-align:center;max-width:90%;color:#fff}.ah-row{display:flex;gap:8px;width:100%;max-width:560px}.ah-in{flex:1;background:#001613;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:8px;color:#fff;padding:9px 11px;font:inherit}' +
     '.ah-b{background:rgba(12,44,40,.9);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);color:#def8f4;border-radius:8px;padding:8px 11px;cursor:pointer;font:inherit}.ah-b:hover{background:color-mix(in srgb,var(--c) 28%,#001613)}.ah-b.on{background:var(--c);color:#001512}' +
     '.ah-news{overflow:auto;flex:1}.ah-news a{display:block;color:#cdf2ed;text-decoration:none;padding:6px 0;border-bottom:1px solid #004d46}.ah-news a:hover{color:#fff}.ah-news small{color:var(--c);display:block}' +
     '.ah-dock{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.ah-win{position:fixed;z-index:2147482600;right:18px;bottom:76px;width:min(420px,calc(100vw - 36px));border:1px solid var(--c);border-radius:12px;background:#001512;box-shadow:0 12px 50px #050d0c;padding:10px;max-height:70vh;overflow:auto;--c:#4bdcce}.ah-win h4{margin:0 0 8px;color:var(--c);display:flex;justify-content:space-between}' +
     '.ah-win iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px}.ah-win video{width:100%;border-radius:8px;background:#050d0c}.ah-sw{width:26px;height:26px;border-radius:50%;border:2px solid #fff3;cursor:pointer;padding:0}.ah-sw.on{outline:2px solid #fff;outline-offset:2px}.ah-win label{display:block;margin:8px 0 3px;color:#89cfc6}.ah-win input,.ah-win select{width:100%;background:#001613;border:1px solid #077369;color:#fff;border-radius:6px;padding:7px;font:inherit}' +
     '@media(max-width:860px){.ah{grid-template-columns:1fr;grid-template-rows:auto;overflow:auto}.ah-orb{width:60vw}}';
+  var hooks = { cmds: [], dock: [], open: [], assistant: null };
   var root = null, st = { listening: false, rec: null, orb: 'idle', raf: 0, level: 0, wins: {}, news: [], lastSay: '' };
 
   /* ---------- konuşma ---------- */
@@ -108,16 +109,27 @@
   /* ---------- komutlar ---------- */
   var SITES = { youtube: 'https://www.youtube.com/', spotify: 'https://open.spotify.com/', whatsapp: 'https://web.whatsapp.com/', gmail: 'https://mail.google.com/', google: 'https://www.google.com/', harita: 'https://maps.google.com/', github: 'https://github.com/', instagram: 'https://www.instagram.com/', linkedin: 'https://www.linkedin.com/', netflix: 'https://www.netflix.com/', x: 'https://x.com/', twitter: 'https://x.com/' };
   function openUrl(u) { var p = w.open(u, '_blank', 'noopener,noreferrer'); if (!p) say('Tarayıcı açılır pencereyi engelledi; izin ver.'); return !!p; }
-  function toAssistant(text) {
-    var input = d.getElementById('aeJvInput'), form = d.getElementById('aeJvForm'), l = d.querySelector('.ae-jv-launcher');
-    if (!input || !form) { say('Asistan şu an yüklenmedi; sayfayı yenileyip tekrar dene.'); return; }
-    if (l && l.getAttribute('aria-expanded') !== 'true') l.click();
-    input.value = text; try { form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); } catch (_) {} say('Asistana ilettim; yanıt asistan panelinde.');
+  /* Asistan motoru (sohbet/LLM) gizli çalışır; tek arayüz bu komuta merkezidir. Yanıt HUD'da gösterilir ve sesli okunur. */
+  function replyCount() { var l = d.getElementById('aeJvMessages'); return l ? l.querySelectorAll('.ae-jv-assistant').length : 0; }
+  function awaitReply(before, done) {
+    var l = d.getElementById('aeJvMessages'); if (!l) { done(null); return; } var fin = false, mo = null, tm = 0;
+    function end(t) { if (fin) return; fin = true; try { mo && mo.disconnect(); } catch (_) {} w.clearTimeout(tm); done(t); }
+    function look() { var a = l.querySelectorAll('.ae-jv-assistant'); if (a.length > before) { var p = a[a.length - 1].querySelector('p'); var t = (p ? p.textContent : a[a.length - 1].textContent) || ''; if (t.trim()) end(t.trim()); } }
+    try { mo = new MutationObserver(look); mo.observe(l, { childList: true, subtree: true, characterData: true }); } catch (_) {}
+    tm = w.setTimeout(function () { end(null); }, 90000);
   }
+  function cloudAssistant(text) {
+    var input = d.getElementById('aeJvInput'), form = d.getElementById('aeJvForm');
+    if (!input || !form) { say('Asistan şu an yüklenmedi; sayfayı yenileyip tekrar dene.'); setOrb('idle'); return; }
+    var before = replyCount(); say('Hemen hallediyorum…'); setOrb('thinking');
+    input.value = text; try { form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); } catch (_) {}
+    awaitReply(before, function (t) { try { w.aethrionStopSpeak && w.aethrionStopSpeak(); } catch (_) {} setOrb('idle'); say(t || 'Yanıt alamadım; bağlantını ve girişini kontrol edip tekrar dene.'); });
+  }
+  function toAssistant(text) { if (hooks.assistant && hooks.assistant(text)) return; cloudAssistant(text); }
   function runBase(raw) {
     var text = String(raw || '').trim(); if (!text) return; var low = text.toLocaleLowerCase('tr-TR').replace(/[.!?]+$/, '');
     var nm = String(cfg.name || 'Jarvis').toLocaleLowerCase('tr-TR'); low = low.replace(new RegExp('^(hey |hey,? |merhaba )?' + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[ ,]*'), '').trim();
-    if (!low) { say('Dinliyorum, efendim.'); return; }
+    if (!low) { say('Buyur, dinliyorum.'); setOrb('listening'); w.setTimeout(function () { if (st.orb === 'listening' && !st.listening) setOrb('idle'); }, 4000); return; }
     var m;
     var auto = cfg.automations.filter(function (a) { return a.phrase && low.indexOf(String(a.phrase).toLocaleLowerCase('tr-TR')) !== -1; })[0];
     if (auto) { fire(auto); return; }
@@ -308,7 +320,7 @@
     if (/(açık|gün) tema|aydınlık mod/.test(low)) { setTheme('light'); return true; }
     return false;
   }
-  function run(raw) { var t = String(raw || '').trim(); if (!t) return; var ok = false; try { ok = ext(t); } catch (e) { ok = false; } if (!ok) runBase(t); }
+  function run(raw) { var t = String(raw || '').trim(); if (!t) return; var ok = false; for (var i = 0; i < hooks.cmds.length && !ok; i++) { try { ok = !!hooks.cmds[i](t); } catch (_) { ok = false; } } if (!ok) { try { ok = ext(t); } catch (e) { ok = false; } } if (!ok) runBase(t); }
   var PERSONAS = [['MARK II', '#4bdcce'], ['Kızıl', '#f75b60'], ['Altın', '#f8b658'], ['Zümrüt', '#3cc281'], ['Beyaz', '#ffffff']];
   function openSettings() {
     openSettingsBase(); var wn = st.wins.set; if (!wn) return; var row = h('div'); row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';
@@ -320,9 +332,10 @@
     var nw = root.querySelector('.ah-news'); if (nw) nw.parentNode.insertBefore(h('small', 'ah-src', ''), nw);
     var dock = root.querySelector('.ah-dock'), cl = dock.lastChild;
     [['📸 Fotoğraf', snap], ['✋ El', motion], ['💱 Piyasa', function () { run('döviz'); }], ['🎧 Müzik', function () { run('çalışma müziği aç'); }], ['📋 Özet', dailyBrief], ['⏹ Durdur', function () { run('durdur'); }], ['🎙 Kamera ile konuş', function () { run('kamera ile konuş'); }], ['🌓 Tema', function () { setTheme(d.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }]].forEach(function (x) { dock.insertBefore(btn(x[0], 'ah-b', x[1]), cl); });
+    hooks.dock.forEach(function (x) { dock.insertBefore(btn(x[0], 'ah-b', x[1]), cl); }); hooks.open.forEach(function (f) { try { f(root); } catch (_) {} });
     if (user()) markets();
     var s = d.getElementById('aeHudCss2'); if (!s) { s = h('style'); s.id = 'aeHudCss2'; s.textContent = '.ah-mk2{font-size:11px;letter-spacing:.35em;color:var(--c);opacity:.85}.ah-fx{display:flex;gap:10px;justify-content:space-between;padding:3px 0;border-bottom:1px solid #004d46}.ah-fx .up{color:#84fd7e}.ah-fx .dn{color:#f75b60}.ah-src{display:block;color:var(--c);letter-spacing:.12em;margin-bottom:6px}.ah-cmp{border:1px dashed var(--c);border-radius:8px;padding:6px 8px;margin-bottom:8px}.ah-cmp div{padding:4px 0}.ah-cmp small{display:block;color:var(--c)}@media(max-width:860px){.ah-mic{width:84px;height:84px;border-radius:50%;font-size:30px}.ah-dock{position:sticky;bottom:0;background:#000d0a;padding:8px}}'; d.head.appendChild(s); }
   }
   function open() { openBase(); openExtras(); }
-  w.openAethrionJarvisHud = open; w.AethrionHud = { open: open, close: close, run: function (t) { if (!root) open(); run(t); }, parseYoutube: ytId, calc: calc };
+  w.openAethrionJarvisHud = open; w.AethrionHud = { isOpen: function () { return !!root; }, api: { say: say, h: h, btn: btn, win: forceWin, closeWin: closeWin, cfg: cfg, save: save, setOrb: setOrb, openUrl: openUrl, cloud: cloudAssistant, awaitReply: awaitReply, replyCount: replyCount, run: function (t) { run(t); } }, addCommand: function (f) { hooks.cmds.push(f); }, addDock: function (l, f) { hooks.dock.push([l, f]); }, onOpen: function (f) { hooks.open.push(f); }, setAssistantHook: function (f) { hooks.assistant = f; }, open: open, close: close, run: function (t) { if (!root) open(); run(t); }, parseYoutube: ytId, calc: calc };
 })(window, document);
