@@ -4,7 +4,7 @@ const root='/home/claude/vizyon2026';
 const b=await chromium.launch();const c=await b.newContext({viewport:{width:1280,height:900}});await c.addInitScript(()=>{try{localStorage.setItem('aethrion_cookie_consent','1')}catch(e){}});
 await c.route('**/*',r=>r.request().url().startsWith('http://localhost')?r.continue():r.abort());
 const p=await c.newPage();await p.goto('http://localhost:'+port+'/index.html#jarvis',{waitUntil:'domcontentloaded'});await p.waitForTimeout(3000);
-const ok=await p.evaluate(()=>window.__aethrionPanels.builtin['AETHRION Masaüstü']('AETHRION Masaüstü'));
+await p.waitForFunction(()=>window.__aethrionPanels&&window.__aethrionPanels.builtin&&window.__aethrionPanels.builtin['AETHRION Masaüstü'],null,{timeout:30000});const ok=await p.evaluate(()=>window.__aethrionPanels.builtin['AETHRION Masaüstü']('AETHRION Masaüstü'));
 await p.waitForTimeout(1500);
 const btn=p.locator('text=Telefon uygulamasını indir');const nb=await btn.count();let mo=0,qr=0;
 if(await btn.count()){await p.evaluate(()=>document.querySelector('[data-a=phone]').click());await p.waitForTimeout(500);mo=await p.locator('#aeKmModal').count();qr=await p.locator('#aeKmModal svg').count();}
