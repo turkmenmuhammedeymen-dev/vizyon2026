@@ -31,4 +31,6 @@ assert.strictEqual(p('uyandır 12345').kind, 'goal');
 assert.strictEqual(p('ollama kur').text, 'ollama kur');
 assert.strictEqual(p('ollama model qwen2.5:3b').text, 'ollama model qwen2.5:3b');
 assert.strictEqual(p('ollama model evil').kind, 'goal');
+assert.strictEqual(p('başlat vlc').text, 'baslat vlc');
+assert.strictEqual(p('dosya aç Belgeler/rapor.pdf').text, 'dosya Belgeler/rapor.pdf');
 console.log('kumanda testleri geçti');
