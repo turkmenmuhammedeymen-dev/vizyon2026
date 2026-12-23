@@ -1,0 +1,21 @@
+{
+  "name": "AETHRION Kumanda",
+  "short_name": "Kumanda",
+  "description": "Telefonundan AETHRION Masaüstü'nü (bilgisayarını) güvenle yönet: sesle komut, QR ile bağlama, canlı akış.",
+  "id": "/kumanda.html",
+  "start_url": "/kumanda.html?source=pwa",
+  "scope": "/kumanda",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#001411",
+  "theme_color": "#001411",
+  "lang": "tr",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Sesle komut ver", "url": "/kumanda.html?mic=1" }
+  ]
+}

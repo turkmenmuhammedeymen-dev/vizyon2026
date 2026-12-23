@@ -16,3 +16,12 @@ Ekran görme için sunucuda GEMINI_KEY, uygulamanın indirilmesi için sunucuda 
 WINDOWS "UYGULAMA DENETİMİ ENGELLEDİ" (4551) ALIYORSAN:
 Imzasız .exe dosyalarını Windows engelleyebilir. Bu zip (BASLAT.bat) exe değil Python ile çalışır, engellenmez.
 Python 3 kur (python.org), zipi aç, BASLAT.bat'a çift tıkla; giriş sonrası «Uygulamayı açayım mı?» sorusuna E de.
+
+TELEFON KUMANDASI (AETHRION Kumanda uygulaması): telefonda aethrion.dev/kumanda.html adresini aç, aynı hesapla giriş yap, «Ana ekrana ekle» de. QR ile bu bilgisayarı bağla; sesle/yazıyla komut ver («YouTube aç», «hesap makinesi aç», «ekran görüntüsü al» veya yapay zekâ görevi).
+HIZLI MOD: ilk bağlanmada sorulur. Açıksa yalnızca site açma (ac), izinli uygulama açma (uygulama) ve ekran görüntüsü (ekran) onaysız çalışır. Yazma, tıklama, tuş, kabuk komutu ve görevler HER ZAMAN onay ister. Aç: --hizli  Kapat: --hizli-kapat
+
+KAPALI BİLGİSAYARI UZAKTAN AÇMA (Wake-on-LAN): Fişte takılı ama kapalı PC'yi açmak için aynı ağda (evde) AÇIK ve ajanlı başka bir cihaz gerekir (ör. başka bilgisayar/mini PC). Telefondan o cihazı seç ve «uyandır AA:BB:CC:DD:EE:FF» yaz (MAC'i PC açıkken ajana «mac» yazarak öğren). Kapalı PC'de BIOS/UEFI'de Wake-on-LAN açık ve ethernet kablosu takılı olmalı. Bu yalnızca makineyi açar; Windows parolasını atlatmaz. Açılışta şifresiz girmek istersen bunu Windows'un kendi «otomatik oturum açma» ayarıyla SEN yaparsın (fiziksel erişimi olan herkese kapıyı açtığını unutma). Açılınca ajan otomatik başlar ve telefona bağlanır.
+
+OLLAMA (çevrimdışı JARVIS): telefondan «ollama kur» yaz; ajan resmi paket yöneticisiyle (winget/brew) kurar, PC'de onay ister. Sonra «ollama model llama3.2:3b» (izinli: llama3.2:3b, qwen2.5:3b, gemma2:2b, phi3:mini).
+
+UYUMLULUK: Ajan Windows, macOS ve Linux'ta (Pardus, Ubuntu, Debian, Fedora; GNOME/XFCE/KDE/MATE) çalışır; hesap makinesi/not defteri için kurulu uygulamayı otomatik seçer. Ekran görüntüsü/yazma/tıklama Linux'ta X11 gerektirir (Wayland'de kısıtlı olabilir; girişte «Xorg ile oturum» seç). Telefon uygulaması: Android (Chrome) ve iPhone/iPad (Safari) tarayıcıda çalışır; iOS/Android cihazı PC gibi KONTROL EDİLEN taraf olamaz.

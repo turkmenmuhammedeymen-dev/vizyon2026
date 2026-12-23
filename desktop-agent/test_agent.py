@@ -30,6 +30,25 @@ class DesktopAgentSafetyTests(unittest.TestCase):
         self.assertNotIn("ctrl+alt+delete", agent.SAFE_HOTKEYS)
         self.assertNotIn("win+r", agent.SAFE_HOTKEYS)
 
+    def test_quick_mode_only_skips_prompt_for_low_risk_commands(self):
+        asked = []
+        orig_ask, orig_q, orig_wb, orig_g = agent.ask, agent.quick_enabled, agent.webbrowser.open, agent.need_gui
+        agent.ask = lambda q: (asked.append(q), False)[1]
+        agent.quick_enabled = lambda: True
+        agent.webbrowser.open = lambda u: True
+        agent.need_gui = lambda: (_ for _ in ()).throw(RuntimeError("gui yok"))
+        try:
+            reply, _ = agent.run_command("ac https://www.youtube.com/")
+            self.assertTrue(reply.startswith("Açıldı") and not asked)
+            reply, _ = agent.run_command("yaz merhaba")  # yüksek risk: hızlı modda bile sorar
+            self.assertEqual(len(asked), 1)
+            self.assertIn("onaylamadı", reply)
+            agent.quick_enabled = lambda: False
+            agent.run_command("ac https://www.youtube.com/")
+            self.assertEqual(len(asked), 2)
+        finally:
+            agent.ask, agent.quick_enabled, agent.webbrowser.open, agent.need_gui = orig_ask, orig_q, orig_wb, orig_g
+
     def test_read_only_ping_does_not_need_gui(self):
         result, stop = agent.run_command("ping")
         self.assertTrue(result.startswith("pong"))
@@ -57,6 +76,17 @@ class DesktopAgentSafetyTests(unittest.TestCase):
         finally:
             agent.call = orig
         self.assertEqual(out, [])
+
+    def test_wol_helpers(self):
+        self.assertEqual(agent.norm_mac("AA-BB-CC-DD-EE-FF"), "aa:bb:cc:dd:ee:ff")
+        self.assertEqual(agent.norm_mac("xyz"), "")
+        self.assertEqual(len(agent.local_mac()), 17)
+
+
+    def test_linux_app_candidates_are_lists(self):
+        for name, spec in agent.APP_ALLOW.items():
+            lin = spec["Linux"]
+            self.assertTrue(lin and isinstance(lin[0], list) or name == "dosya gezgini")
 
 
 if __name__ == "__main__":

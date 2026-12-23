@@ -111,13 +111,109 @@ def safe_url(u):
 
 
 APP_ALLOW = {  # yalnızca bu uygulamalar adıyla açılır
-    "hesap makinesi": {"Windows": ["calc.exe"], "Darwin": ["open", "-a", "Calculator"], "Linux": ["gnome-calculator"]},
-    "not defteri": {"Windows": ["notepad.exe"], "Darwin": ["open", "-a", "TextEdit"], "Linux": ["gedit"]},
+    "hesap makinesi": {"Windows": ["calc.exe"], "Darwin": ["open", "-a", "Calculator"], "Linux": [["gnome-calculator"], ["galculator"], ["mate-calc"], ["kcalc"], ["xfce4-calculator"], ["qalculate-gtk"]]},
+    "not defteri": {"Windows": ["notepad.exe"], "Darwin": ["open", "-a", "TextEdit"], "Linux": [["gedit"], ["xed"], ["mousepad"], ["pluma"], ["kate"], ["gnome-text-editor"], ["kwrite"]]},
     "dosya gezgini": {"Windows": ["explorer.exe"], "Darwin": ["open", HOME], "Linux": ["xdg-open", HOME]},
 }
-HELP = ("Komutlar: ping | bilgi | ac <https adresi> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
+QUICK_CMDS = ("ac", "uygulama", "ekran")  # «hızlı mod»: yalnızca bu düşük riskli komutlar onaysız çalışabilir (PC sahibinin açık izniyle)
+
+
+def quick_enabled():
+    return bool(load_config().get("quick"))
+
+
+def set_quick(value):
+    cfg = load_config()
+    if cfg:
+        cfg["quick"] = bool(value)
+        save_config(cfg)
+
+
+def ensure_quick_choice():
+    """İlk bağlanmada bir kez sorar: telefondan gelen DÜŞÜK RİSKLİ komutlar onaysız çalışsın mı? (Zaman aşımı = kaydetme)."""
+    if "--hizli" in sys.argv:
+        set_quick(True); return
+    if "--hizli-kapat" in sys.argv:
+        set_quick(False); return
+    cfg = load_config()
+    if not cfg or "quick" in cfg or sys.stdin is None or not sys.stdin.isatty():
+        return
+    ok = ask("HIZLI MOD: Telefondan/siteden gelen yalnızca düşük riskli komutlar (site açma, izinli uygulama açma, ekran görüntüsü) "
+             "sormadan çalışsın mı? Yazma, tıklama, tuş, kabuk komutu ve görevler HER ZAMAN onay ister. Sonradan --hizli-kapat ile kapatabilirsin.")
+    set_quick(ok)
+
+
+HELP = ("Komutlar: ping | bilgi | mac | uyandir <MAC> | ollama kur|model | ac <https adresi> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
         "yaz <metin> | tus <ctrl+c gibi> | tikla <x> <y> | dosyalar | eposta <alıcı> | <konu> | <metin> | "
         "takvim <başlık> | <YYYY-AA-GG SS:DD> | <dakika> | kapat")
+
+
+def norm_mac(text):
+    h = "".join(c for c in (text or "").lower() if c in "0123456789abcdef")
+    return ":".join(h[i:i + 2] for i in range(0, 12, 2)) if len(h) == 12 else ""
+
+
+def local_mac():
+    import uuid
+    h = "%012x" % uuid.getnode()
+    return ":".join(h[i:i + 2] for i in range(0, 12, 2))
+
+
+def send_wol(mac):
+    """Wake-on-LAN sihirli paketi (yerel ağ yayını). Şifre/oturum atlatmaz; yalnızca kapalı makineyi açar."""
+    import socket
+    raw = bytes.fromhex(mac.replace(":", ""))
+    pkt = b"\xff" * 6 + raw * 16
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        for port in (9, 7):
+            s.sendto(pkt, ("255.255.255.255", port))
+    finally:
+        s.close()
+    return "Uyandırma sinyali gönderildi: %s. Bilgisayarda BIOS/UEFI'de Wake-on-LAN açık olmalı; açılınca kendi ajanı bağlanır." % mac
+
+
+OLLAMA_MODELS = ("llama3.2:3b", "qwen2.5:3b", "gemma2:2b", "phi3:mini")
+
+
+def ollama_setup(arg):
+    """Ollama'yı resmi kaynaktan kurar / izinli bir modeli indirir. Her adım PC'de onay ister."""
+    import shutil
+    parts = arg.split()
+    sub = parts[0].lower() if parts else "kur"
+    exe = shutil.which("ollama")
+    if sub in ("kur", "install"):
+        if exe:
+            return "Ollama zaten kurulu: " + exe
+        sysname = platform.system()
+        if sysname == "Windows" and shutil.which("winget"):
+            cmd = ["winget", "install", "-e", "--id", "Ollama.Ollama", "--accept-package-agreements", "--accept-source-agreements"]
+        elif sysname == "Darwin" and shutil.which("brew"):
+            cmd = ["brew", "install", "ollama"]
+        else:
+            return "Otomatik kurulum bu sistemde yok. https://ollama.com/download adresinden kur (resmi yükleyici)."
+        if ask_choice("Ollama (yerel yapay zekâ) resmi paket yöneticisiyle kurulacak:\n   " + " ".join(cmd)) != "e":
+            return "Kullanıcı kurulumu reddetti."
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+        except Exception as exc:
+            return "Kurulum başlatılamadı: %s" % exc
+        return "Ollama kurulumu bitti (kod %s). Sonra: ollama model llama3.2:3b" % r.returncode
+    if sub in ("model", "indir", "pull"):
+        name = parts[1] if len(parts) > 1 else OLLAMA_MODELS[0]
+        if name not in OLLAMA_MODELS:
+            return "İzinli modeller: " + ", ".join(OLLAMA_MODELS)
+        if not exe:
+            return "Önce Ollama kur: ollama kur"
+        if ask_choice("Ollama modeli indirilecek (birkaç GB olabilir): " + name) != "e":
+            return "Kullanıcı indirmeyi reddetti."
+        try:
+            r = subprocess.run([exe, "pull", name], capture_output=True, text=True, timeout=3600)
+        except Exception as exc:
+            return "İndirme başarısız: %s" % exc
+        return "Model indirildi: %s (kod %s). JARVIS artık çevrimdışı çalışabilir." % (name, r.returncode)
+    return "Kullanım: ollama kur | ollama model <%s>" % "|".join(OLLAMA_MODELS)
 
 
 def run_command(text):
@@ -130,11 +226,22 @@ def run_command(text):
         return "pong · " + platform.node(), False
     if cmd in ("yardim", "yardım", "help"):
         return HELP, False
+    if cmd == "ollama":
+        return ollama_setup(arg), False
+    if cmd == "mac":
+        return "Bu bilgisayarın MAC adresi (uyandırma için not al): " + local_mac(), False
+    if cmd in ("uyandir", "uyandır", "wake"):
+        mac = norm_mac(arg)
+        if not mac:
+            return "Kullanım: uyandir AA:BB:CC:DD:EE:FF (kapalı bilgisayarın MAC adresi; aynı ağda olmalı).", False
+        if ask_choice("Ağdaki kapalı bir bilgisayara uyandırma sinyali gönderilecek:\n   " + mac) != "e":
+            return "Kullanıcı uyandırmayı reddetti.", False
+        return send_wol(mac), False
     if cmd == "bilgi":
         return "%s %s · Python %s · ana klasör %s" % (platform.system(), platform.release(), platform.python_version(), HOME), False
     if cmd == "kapat":
         return "Ajan kapatılıyor.", True
-    if not ask("Siteden komut: «%s». Çalıştırılsın mı?" % text[:200]):
+    if not (cmd in QUICK_CMDS and quick_enabled()) and not ask("Siteden komut: «%s». Çalıştırılsın mı?" % text[:200]):
         return "Kullanıcı onaylamadı; hiçbir şey yapılmadı.", False
     try:
         if cmd == "ac":
@@ -143,7 +250,13 @@ def run_command(text):
             spec = APP_ALLOW.get(arg.lower())
             if not spec or platform.system() not in spec:
                 return "İzinli uygulamalar: " + ", ".join(APP_ALLOW), False
-            subprocess.Popen(spec[platform.system()]); return "Açıldı: " + arg, False
+            cmdline = spec[platform.system()]
+            if cmdline and isinstance(cmdline[0], list):  # Linux: kurulu olan ilk uygulamayı seç (Pardus/GNOME/XFCE/KDE/MATE)
+                import shutil
+                cmdline = next((c for c in cmdline if shutil.which(c[0])), None)
+                if not cmdline:
+                    return "Bu Linux'ta uygun uygulama bulunamadı (hesap makinesi/metin düzenleyici kur).", False
+            subprocess.Popen(cmdline); return "Açıldı: " + arg, False
         if cmd == "ekran":
             g = need_gui(); os.makedirs(SHOTS, exist_ok=True)
             path = os.path.join(SHOTS, time.strftime("ekran-%Y%m%d-%H%M%S.png")); g.screenshot(path)
@@ -922,6 +1035,7 @@ def main():
         clear_config()
     token, name = connect()
     STATE["token"] = token
+    ensure_quick_choice()
     start_tray()
     rep = Reporter(token)
     rep.add("state", "Ajan çevrimiçi · " + platform.node() + " · " + plat())

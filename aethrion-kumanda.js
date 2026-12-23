@@ -1,0 +1,188 @@
+/* AETHRION Kumanda — telefondan AETHRION Masaüstü ajanını (bilgisayar) yönetme uygulaması (PWA).
+ * Sunucu tarafı mevcut cihaz kanalını kullanır: aethrionDeskList / aethrionDeskSend / aethrionDeskFeed / aethrionDeskLinkInfo+Approve.
+ * Güvenlik: hesabınla giriş (+iki adımlı doğrulama); bilgisayardaki ajan, tehlikeli işlemler için PC'de onay ister.
+ * «Hızlı mod» yalnızca PC sahibinin ajanda açıkça izin verdiği düşük riskli komutlarda (site/uygulama aç, ekran görüntüsü) onay atlar. */
+(function (w, d) {
+  'use strict';
+  var APP = null, state = { dev: '', devices: [], since: '', events: [], busy: false }, timer = null, rec = null, stream = null, scanning = false;
+  var $ = function (id) { return d.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(t) { var e = $('toast'); if (!e) return; e.textContent = t; e.classList.add('on'); w.clearTimeout(toast.t); toast.t = w.setTimeout(function () { e.classList.remove('on'); }, 3500); }
+  function run(fn, p) { return w.Parse.Cloud.run(fn, p || {}); }
+  function me() { try { return w.Parse.User.current(); } catch (_) { return null; } }
+
+  /* ---------- doğal dil → ajan komutu (saf fonksiyon; test edilir) ---------- */
+  var SITES = { 'youtube': 'https://www.youtube.com/', 'google': 'https://www.google.com/', 'gmail': 'https://mail.google.com/', 'spotify': 'https://open.spotify.com/', 'whatsapp': 'https://web.whatsapp.com/', 'netflix': 'https://www.netflix.com/', 'github': 'https://github.com/', 'haritalar': 'https://maps.google.com/', 'harita': 'https://maps.google.com/', 'takvim': 'https://calendar.google.com/', 'drive': 'https://drive.google.com/', 'çeviri': 'https://translate.google.com/', 'instagram': 'https://www.instagram.com/', 'linkedin': 'https://www.linkedin.com/', 'aethrion': 'https://aethrion.dev/', 'twitter': 'https://x.com/', 'x': 'https://x.com/', 'wikipedia': 'https://tr.wikipedia.org/', 'haber': 'https://news.google.com/', 'haberler': 'https://news.google.com/' };
+  var APPS = ['hesap makinesi', 'not defteri', 'dosya gezgini'];
+  function low(t) { return String(t || '').toLocaleLowerCase('tr-TR').replace(/[.!?]+$/g, '').replace(/\s+/g, ' ').trim(); }
+  function plan(raw) {
+    var t = low(raw), m;
+    t = t.replace(/^(?:hey |hay |merhaba )?(?:aethrion|a\.?ı\.?|ai|jarvis|asistan)[ ,:]+/, '').replace(/\b(?:lütfen|hemen|şimdi|bilgisayarda|bilgisayarıma|bilgisayarımda|pc'?de|pc'?ye|pc de|pc ye|masaüstünde)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!t) return null;
+    if (/^(dur|durdur|iptal|vazgeç)$/.test(t)) return { kind: 'stop', text: 'dur', label: 'Görevi durdur', risk: 'low' };
+    if (/^(ping|test|çevrimiçi misin|orada mısın)$/.test(t)) return { kind: 'cmd', text: 'ping', label: 'Bağlantıyı dene', risk: 'low' };
+    if (/^(bilgi|sistem bilgisi|durum)$/.test(t)) return { kind: 'cmd', text: 'bilgi', label: 'Sistem bilgisi', risk: 'low' };
+    if ((m = t.match(/^(?:kapalı )?(?:bilgisayarı|pc'?yi|pc yi|makineyi)?\s*(?:uyandır|uyandir|aç|ac|başlat)\s+((?:[0-9a-f]{2}[:\-]?){6})$/)) && m[1].replace(/[^0-9a-f]/g, '').length === 12) return { kind: 'cmd', text: 'uyandir ' + m[1], label: 'Kapalı PC\'yi uyandır (Wake-on-LAN)', risk: 'mid' };
+    if (/^(?:ollama(?:'?yı| yı)?|yerel (?:yapay zeka|model)) (?:kur|yükle)$/.test(t)) return { kind: 'cmd', text: 'ollama kur', label: 'Ollama kur (PC onaylar)', risk: 'mid' };
+    if ((m = t.match(/^ollama model (llama3\.2:3b|qwen2\.5:3b|gemma2:2b|phi3:mini)$/))) return { kind: 'cmd', text: 'ollama model ' + m[1], label: 'Yerel model indir', risk: 'mid' };
+    if (/^(mac adresi|mac adresim|mac)$/.test(t)) return { kind: 'cmd', text: 'mac', label: 'MAC adresini göster', risk: 'low' };
+    if (/^(ekran görüntüsü al|ekran görüntüsü|ekranı kaydet|ekranı görüntüle|ekran al)$/.test(t)) return { kind: 'cmd', text: 'ekran', label: 'Ekran görüntüsü', risk: 'low' };
+    if (/^(ajanı kapat|ajanı durdur|kumandayı kapat)$/.test(t)) return { kind: 'cmd', text: 'kapat', label: 'Masaüstü ajanını kapat', risk: 'high' };
+    if ((m = /^(?:cmd|komut|kabuk)\s+(.+)$/.exec(t))) return { kind: 'cmd', text: 'cmd ' + m[1].slice(0, 300), label: 'Kabuk komutu', risk: 'high' };
+    if ((m = /^(?:yaz|şunu yaz|şunu yaz:)\s*[:]?\s*(.+)$/.exec(t))) return { kind: 'cmd', text: 'yaz ' + String(raw).replace(/^[^]*?yaz[: ]*/i, '').slice(0, 400), label: 'Yaz', risk: 'mid' };
+    if ((m = /^(?:tuş|tus|bas)\s+([a-z0-9+ ]+)$/.exec(t))) return { kind: 'cmd', text: 'tus ' + m[1].replace(/\s+/g, ''), label: 'Tuş: ' + m[1], risk: 'mid' };
+    if ((m = /^(?:youtube(?:'?da| da)?|yt)\s+(.+?)\s+(?:ara|aç|ac|izle|çal)$/.exec(t)) || (m = /^(.+?)\s+(?:youtube'?da|youtube da)\s+(?:ara|aç|izle|çal)$/.exec(t)) || (m = /^(.+?)\s+(?:çal|izle)$/.exec(t))) {
+      var q = m[1]; if (q && !SITES[q]) return { kind: 'cmd', text: 'ac https://www.youtube.com/results?search_query=' + encodeURIComponent(q), label: 'YouTube: ' + q, risk: 'low' };
+    }
+    if ((m = /^(?:google'?da|google da|internette|web'?de|webde)\s+(.+?)\s+ara$/.exec(t)) || (m = /^(.+?)\s+(?:ara|araştır)$/.exec(t))) { if (!SITES[m[1]]) return { kind: 'cmd', text: 'ac https://www.google.com/search?q=' + encodeURIComponent(m[1]), label: 'Ara: ' + m[1], risk: 'low' }; }
+    if ((m = /^(.+?)\s+(?:aç|ac|başlat|çalıştır|git)$/.exec(t)) || (m = /^(?:aç|ac|başlat)\s+(.+)$/.exec(t))) {
+      var n = m[1].replace(/['’](?:ı|i|u|ü|yı|yi)$/, '').replace(/\s+(?:sitesini|sitesi|uygulamasını|uygulaması|programını)$/, '').trim();
+      if (SITES[n]) return { kind: 'cmd', text: 'ac ' + SITES[n], label: n.charAt(0).toLocaleUpperCase('tr-TR') + n.slice(1) + ' aç', risk: 'low' };
+      if (APPS.indexOf(n) !== -1) return { kind: 'cmd', text: 'uygulama ' + n, label: n + ' aç', risk: 'low' };
+      if (/^(?:https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/.test(n)) return { kind: 'cmd', text: 'ac ' + (/^https?:/.test(n) ? n : 'https://' + n), label: 'Aç: ' + n, risk: 'low' };
+    }
+    return { kind: 'goal', text: String(raw).trim().slice(0, 600), label: 'Yapay zekâ görevi', risk: 'mid' };
+  }
+
+  /* ---------- arayüz ---------- */
+  function view(html) { $('app').innerHTML = html; }
+  function setDevBar() {
+    var s = $('dev'), has = state.devices.length > 0; s.classList.toggle('hide', !has); $('out').classList.toggle('hide', !me());
+    s.innerHTML = state.devices.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === state.dev ? ' selected' : '') + '>' + (x.online ? '🟢 ' : '⚪ ') + esc(x.label) + '</option>'; }).join('');
+    var cur = state.devices.filter(function (x) { return x.id === state.dev; })[0]; $('dot').className = 'dot' + (cur && cur.online ? ' on' : '');
+  }
+  function loginView(msg) {
+    view('<section class="card"><h2>Giriş</h2><p class="mut">AETHRION hesabınla giriş yap; bilgisayarındaki ajan aynı hesaba bağlı olmalı.</p><input id="em" type="email" autocomplete="username" placeholder="E-posta"><div style="height:8px"></div><input id="pw" type="password" autocomplete="current-password" placeholder="Şifre"><div style="height:10px"></div><button id="go" style="width:100%">Giriş yap</button><p id="msg" class="t-err">' + esc(msg || '') + '</p><p class="mut"><small>Hesabın yok mu? <a href="./index.html">aethrion.dev</a> üzerinden oluştur.</small></p></section>');
+    var go = $('go'); function submit() {
+      var em = $('em').value.trim(), pw = $('pw').value; if (!em || !pw) { $('msg').textContent = 'E-posta ve şifre gerekli.'; return; }
+      go.disabled = true; $('msg').textContent = '';
+      w.Parse.User.logIn(em, pw).catch(function () { return run('aethrionLoginWithEmail', { email: em, password: pw }).then(function (r) { if (!r || !r.success || !r.sessionToken) throw new Error((r && r.error) || 'E-posta veya şifre hatalı.'); return w.Parse.User.become(r.sessionToken); }); })
+        .then(afterLogin).catch(function (e) { go.disabled = false; $('msg').textContent = (e && e.message) || 'Giriş başarısız.'; });
+    }
+    go.onclick = submit; $('pw').onkeydown = function (e) { if (e.key === 'Enter') submit(); };
+  }
+  function afterLogin() {
+    return run('aethrionTotpStatus').then(function (s) {
+      if (s && s.enabled && !s.verified) return totpView();
+      return home();
+    }, function () { return home(); });
+  }
+  function totpView(msg) {
+    view('<section class="card"><h2>🔐 Doğrulama kodu</h2><p class="mut">İki adımlı doğrulama açık. 6 haneli kodu veya yedek kodu gir.</p><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="32" placeholder="Kod"><div style="height:10px"></div><button id="vf" style="width:100%">Doğrula</button><p id="msg" class="t-err">' + esc(msg || '') + '</p></section>');
+    function go() { var c = $('cd').value; if (!c) return; $('vf').disabled = true; run('aethrionTotpVerify', { code: c }).then(home, function (e) { totpView((e && e.message) || 'Kod hatalı.'); }); }
+    $('vf').onclick = go; $('cd').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  }
+  function loadDevices() {
+    return run('aethrionDeskList').then(function (r) {
+      state.devices = (r && r.devices) || [];
+      if (!state.devices.some(function (x) { return x.id === state.dev; })) state.dev = (state.devices[0] || {}).id || '';
+      try { w.localStorage.setItem('aethrion_kumanda_dev', state.dev); } catch (_) {}
+      setDevBar();
+    });
+  }
+  function home() {
+    stopTimer(); setDevBar();
+    return loadDevices().then(function () {
+      if (!state.devices.length) return pairView();
+      var cur = state.devices.filter(function (x) { return x.id === state.dev; })[0] || {};
+      view('<section class="card"><h2>' + esc(cur.label || 'Bilgisayar') + ' <small class="mut">· ' + (cur.online ? 'çevrimiçi' : 'çevrimdışı — ajan kapalı olabilir') + '</small></h2>' +
+        '<div class="row"><textarea id="tx" rows="2" placeholder="Örn. «YouTube aç», «hesap makinesi aç», «yarınki toplantıyı takvime ekle»…" style="flex:1"></textarea><button class="mic" id="mic" aria-label="Sesle komut">🎙</button></div>' +
+        '<div class="row" style="margin-top:8px"><button id="send" style="flex:1">Gönder</button><button class="s" id="stop">⏹ Durdur</button></div><p class="mut" id="hint"><small>Bilinen komutlar anında çalışır; diğer her şey yapay zekâ görevi olur (ekranı görür, adım adım yapar). Önemli işlemler bilgisayarında onay ister.</small></p></section>' +
+        '<section class="card"><h2>Hızlı</h2><div class="grid">' +
+        [['▶️', 'YouTube', 'youtube aç'], ['🎵', 'Spotify', 'spotify aç'], ['🌐', 'Google', 'google aç'], ['✉️', 'Gmail', 'gmail aç'], ['💬', 'WhatsApp', 'whatsapp aç'], ['🗺️', 'Harita', 'haritalar aç'], ['🧮', 'Hesap mak.', 'hesap makinesi aç'], ['📝', 'Not defteri', 'not defteri aç'], ['📸', 'Ekran görüntüsü', 'ekran görüntüsü al']].map(function (q) { return '<button data-q="' + esc(q[2]) + '"><span>' + q[0] + '</span>' + esc(q[1]) + '</button>'; }).join('') + '</div></section>' +
+        '<section class="card"><h2>Canlı akış</h2><div class="feed" id="feed"><div class="mut">Henüz hareket yok.</div></div></section>' +
+        '<section class="card"><h2>Bilgisayarlar</h2><div class="row"><button class="s" id="add" style="flex:1">➕ QR ile PC bağla</button><button class="s" id="del">Kaldır</button></div><p class="mut"><small>PC’de ajanı çalıştır: ekranda kod ve QR çıkar. Burada okutup onaylarsın.</small></p></section>');
+      bind(); tick(true); timer = w.setInterval(function () { if (!d.hidden) tick(false); }, 3000);
+      if (/[?&]mic=1/.test(w.location.search)) w.setTimeout(function () { listen(); }, 400);
+    }).catch(function (e) { view('<section class="card"><h2>Bağlanamadı</h2><p class="t-err">' + esc((e && e.message) || 'Sunucuya ulaşılamadı.') + '</p><button id="rt">Tekrar dene</button></section>'); var b = $('rt'); if (b) b.onclick = home; });
+  }
+  function pairView() {
+    view('<section class="card"><h2>🖥 Bilgisayarını bağla</h2><ol class="mut"><li>PC’ye <b>AETHRION Masaüstü Ajanı</b>’nı kur (siteden: Masaüstü paneli).</li><li>Ajanı çalıştır; ekranda <b>kod ve QR</b> çıkar.</li><li>Aşağıdan QR’ı okut ya da kodu yaz, onayla.</li></ol><button id="add" style="width:100%">📷 QR okut</button><div style="height:8px"></div><input id="code" placeholder="veya kodu yaz (ABCD-1234)" maxlength="9" autocapitalize="characters"><div style="height:8px"></div><button class="s" id="cg" style="width:100%">Kodla bağla</button><div id="cam"></div><p id="msg" class="t-err"></p></section>');
+    $('add').onclick = scan; $('cg').onclick = function () { approve($('code').value); };
+  }
+  function normCode(raw) { var t = String(raw || '').toUpperCase(), m = t.match(/[?&]DESK=([A-Z0-9-]{8,9})/); if (m) t = m[1]; t = t.replace(/[^A-Z0-9]/g, ''); return t.length === 8 ? t : ''; }
+  function approve(raw) {
+    var c = normCode(raw); if (!c) { toast('Kod 8 karakter olmalı.'); return; }
+    run('aethrionDeskLinkInfo', { code: c }).then(function (i) {
+      if (!w.confirm('“' + (i.label || 'Masaüstü') + '” (' + (i.platform || '') + ') bilgisayarı hesabına bağlansın mı?\nBu bilgisayar senin izninle komut ve ekran görevleri alabilir.')) return;
+      return run('aethrionDeskLinkApprove', { code: c }).then(function (r) { if (r && r.device) state.dev = r.device.id; toast('✅ Bilgisayar bağlandı.'); return home(); });
+    }).catch(function (e) { toast((e && e.message) || 'Bağlanamadı.'); });
+  }
+  function stopCam() { scanning = false; if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } var b = $('cam'); if (b) b.innerHTML = ''; }
+  function scan() {
+    var box = $('cam'); if (!box) { pairView(); box = $('cam'); }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Kamera desteklenmiyor; kodu yaz.'); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
+      stream = s; scanning = true; box.innerHTML = '<video playsinline muted></video><p class="mut">QR’ı kameraya göster…</p><button class="s" id="cs">Kamerayı kapat</button>';
+      $('cs').onclick = stopCam; var v = box.querySelector('video'); v.srcObject = s; v.play();
+      var det = w.BarcodeDetector ? new w.BarcodeDetector({ formats: ['qr_code'] }) : null, cv = d.createElement('canvas'), cx = cv.getContext('2d'), jsq = null;
+      function done(txt) { var c = normCode(txt); if (!c) return false; stopCam(); approve(c); return true; }
+      function loop() {
+        if (!scanning) return;
+        if (v.readyState >= 2) {
+          if (det) { det.detect(v).then(function (r) { if (r && r[0] && done(r[0].rawValue)) return; w.setTimeout(loop, 250); }).catch(function () { w.setTimeout(loop, 400); }); return; }
+          if (jsq) { cv.width = v.videoWidth; cv.height = v.videoHeight; cx.drawImage(v, 0, 0); var im = cx.getImageData(0, 0, cv.width, cv.height), r = jsq(im.data, im.width, im.height); if (r && done(r.data)) return; }
+        }
+        w.setTimeout(loop, 250);
+      }
+      if (det) loop(); else { var sc = d.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'; sc.onload = function () { jsq = w.jsQR; loop(); }; sc.onerror = function () { stopCam(); toast('QR okuyucu yüklenemedi; kodu yaz.'); }; d.head.appendChild(sc); }
+    }).catch(function () { toast('Kamera izni verilmedi; kodu elle yaz.'); });
+  }
+
+  /* ---------- komut gönder / akış ---------- */
+  function send(text) {
+    var p = plan(text); if (!p) { toast('Bir komut yaz veya söyle.'); return; }
+    if (!state.dev) { toast('Önce bir bilgisayar bağla.'); return; }
+    if (p.risk === 'high' && !w.confirm(p.label + '\n\n' + p.text + '\n\nGerçekten gönderilsin mi? (Bilgisayarda ayrıca onay istenir.)')) return;
+    var cur = state.devices.filter(function (x) { return x.id === state.dev; })[0];
+    if (cur && !cur.online && !w.confirm('Bilgisayar çevrimdışı görünüyor. Komut kuyruğa alınır, ajan açılınca işlenir. Gönderilsin mi?')) return;
+    $('send') && ($('send').disabled = true);
+    run('aethrionDeskSend', { deviceId: state.dev, kind: p.kind, text: p.text }).then(function () { toast('➡ ' + p.label); var t = $('tx'); if (t) t.value = ''; tick(true); }, function (e) { toast((e && e.message) || 'Gönderilemedi.'); }).then(function () { $('send') && ($('send').disabled = false); });
+  }
+  function feedHtml() {
+    var ev = state.events.filter(function (e) { return !state.dev || e.deviceId === state.dev; }).slice(-60);
+    if (!ev.length) return '<div class="mut">Henüz hareket yok.</div>';
+    return ev.map(function (e) { var t = e.at ? new Date(e.at).toLocaleTimeString('tr-TR') : ''; return '<div class="t-' + esc(e.type) + '">' + esc(t) + ' · ' + esc(e.text) + '</div>'; }).join('');
+  }
+  function tick(full) {
+    if (!state.dev) return;
+    var p = { deviceId: state.dev, limit: 60 }; if (!full && state.since) p.since = state.since;
+    run('aethrionDeskFeed', p).then(function (r) {
+      var ev = (r && r.events) || [];
+      if (full) state.events = ev; else ev.forEach(function (e) { if (!state.events.some(function (x) { return x.id === e.id; })) { state.events.push(e); if (e.type === 'ok' || e.type === 'err' || e.type === 'ask') toast(e.text.slice(0, 140)); if ((e.type === 'ok') && w.navigator.vibrate) try { w.navigator.vibrate(60); } catch (_) {} } });
+      if (state.events.length) state.since = state.events[state.events.length - 1].at || state.since;
+      state.devices = (r && r.devices) || state.devices; setDevBar();
+      var f = $('feed'); if (f) { f.innerHTML = feedHtml(); f.scrollTop = f.scrollHeight; }
+    }).catch(function (e) { if (/oturum|login|session|invalid/i.test(String(e && e.message))) { stopTimer(); loginView('Oturum süresi doldu; tekrar giriş yap.'); } });
+  }
+  function stopTimer() { if (timer) { w.clearInterval(timer); timer = null; } }
+  function listen() {
+    var SR = w.SpeechRecognition || w.webkitSpeechRecognition; if (!SR) { toast('Bu tarayıcı sesi yazıya çevirmiyor; yazarak komut ver.'); return; }
+    if (rec) { try { rec.stop(); } catch (_) {} return; }
+    rec = new SR(); rec.lang = 'tr-TR'; rec.interimResults = true; rec.maxAlternatives = 1; var final = '';
+    var mic = $('mic'); mic && mic.classList.add('live');
+    rec.onresult = function (e) { var t = ''; for (var i = e.resultIndex; i < e.results.length; i++) { t += e.results[i][0].transcript; if (e.results[i].isFinal) final = t; } var b = $('tx'); if (b) b.value = t; };
+    rec.onend = function () { rec = null; mic && mic.classList.remove('live'); var b = $('tx'); if (final && b && b.value.trim()) send(b.value); };
+    rec.onerror = function () { rec = null; mic && mic.classList.remove('live'); toast('Mikrofon izni gerekli veya ses alınamadı.'); };
+    try { rec.start(); } catch (_) { rec = null; mic && mic.classList.remove('live'); }
+  }
+  function bind() {
+    $('send').onclick = function () { send($('tx').value); }; $('stop').onclick = function () { send('dur'); }; $('mic').onclick = listen;
+    $('tx').onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send($('tx').value); } };
+    d.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { send(b.getAttribute('data-q')); }; });
+    $('add').onclick = function () { stopTimer(); pairView(); scan(); };
+    $('del').onclick = function () { var cur = state.devices.filter(function (x) { return x.id === state.dev; })[0]; if (!cur || !w.confirm('“' + cur.label + '” hesaptan kaldırılsın mı?')) return; run('aethrionDeskRevoke', { id: cur.id }).then(function () { state.dev = ''; toast('Kaldırıldı.'); return home(); }, function (e) { toast((e && e.message) || 'Kaldırılamadı.'); }); };
+  }
+
+  function boot() {
+    if (!w.Parse) { view('<section class="card"><h2>Bağlantı yok</h2><p class="mut">Uygulama bileşeni yüklenemedi. İnternetini kontrol edip yenile.</p></section>'); return; }
+    w.Parse.initialize('Dr9SODgMburZ54QvC8RnIHc9dbjreozBbKLOpMjX', 'dCXRvnEcCcOFvpzVDAV9AAJnYvdrqaP1JFRkJzvv'); w.Parse.serverURL = 'https://parseapi.back4app.com/';
+    try { state.dev = w.localStorage.getItem('aethrion_kumanda_dev') || ''; } catch (_) {}
+    $('dev').onchange = function () { state.dev = this.value; state.since = ''; state.events = []; try { w.localStorage.setItem('aethrion_kumanda_dev', state.dev); } catch (_) {} home(); };
+    $('out').onclick = function () { stopTimer(); w.Parse.User.logOut().then(function () { setDevBar(); loginView(); }, function () { loginView(); }); };
+    d.addEventListener('visibilitychange', function () { if (!d.hidden && $('feed')) tick(false); });
+    if (me()) { me().fetch().then(afterLogin, function () { w.Parse.User.logOut().catch(function () {}).then(function () { loginView('Oturum süresi doldu; tekrar giriş yap.'); }); }); } else loginView();
+  }
+  w.AethrionKumanda = { plan: plan, normCode: normCode };
+  if (d.getElementById('app')) { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot(); }
+})(window, document);
