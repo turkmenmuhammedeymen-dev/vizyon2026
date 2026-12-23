@@ -72,7 +72,7 @@ jobs:
 
           Remove-Item $pfxPath -Force
           Write-Host "Windows executable signature verified."
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         # Depolama kotası dolarsa (GitHub hesap sınırı) derleme kırmızı olmasın; yayın işi yalnızca etiketli sürümde çalışır.
         continue-on-error: ${{ github.ref_type != 'tag' }}
         with:
