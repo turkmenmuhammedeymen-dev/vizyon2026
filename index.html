@@ -2262,11 +2262,6 @@ def root():
                 <span class="koc-text">Sesli Sohbet</span>
             </button>
 
-            <!-- 🆕 JARVIS butonu -->
-            <button class="koc-assistant-btn" onclick="window.startJarvisMode && window.startJarvisMode()" title="Jarvis Modu — Tam Ekran Sesli Asistan" style="background: linear-gradient(135deg, #6be6d9, #e8c555, #00a373, #f5d878) !important; background-size: 250% 250% !important; box-shadow: 0 0 35px rgba(107,230,217,0.7) !important;">
-                <span class="koc-icon">🤖</span>
-                <span class="koc-text">Jarvis</span>
-            </button>
 
             <button class="nav-cta" onclick="window.toggleNotificationPanel()" style="position:relative; padding:8px 14px; background:transparent; border:1px solid var(--accent); border-radius:40px; color:var(--accent);">
                 🔔 <span id="notificationBadge" style="position:absolute; top:-5px; right:-5px; background:linear-gradient(135deg,#f65a5f,#00a373); color:white; border-radius:50%; padding:2px 6px; font-size:10px; display:none;">0</span>
@@ -2502,44 +2497,7 @@ def root():
             </div>
         </div>
 
-        <!-- ============================================================ -->
-        <!-- 🆕 JARVIS MODU TANITIM KARTI                                 -->
-        <!-- ============================================================ -->
-        <div class="dashboard-grid">
-            <div class="dashboard-card full-width nova-hover" style="background:linear-gradient(135deg, rgba(107,230,217,0.15), rgba(232,197,85,0.1), rgba(0,163,115,0.1)); border:2.5px solid var(--ice); box-shadow: 0 0 65px rgba(107,230,217,0.25);">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
-                    <h3 style="margin:0; color:var(--ice); border:none; padding:0; text-shadow: 0 0 28px rgba(107,230,217,0.7); display:flex; align-items:center; gap:10px;">
-                        🤖 JARVIS MODU
-                    </h3>
-                    <button class="btn-primary" onclick="window.startJarvisMode && window.startJarvisMode()" style="font-size:14px; padding:12px 28px; background:linear-gradient(135deg,#6be6d9,#e8c555,#00a373,#f5d878) !important; background-size: 250% 250% !important; box-shadow: 0 0 40px rgba(107,230,217,0.8) !important;">
-                        🚀 Jarvis'i Başlat
-                    </button>
-                </div>
-                <p style="font-size:13px; color:var(--text2); line-height:1.85; margin-bottom:16px;">
-                    AETHRION'un en gelişmiş sesli asistanı. <strong style="color:var(--ice);">HAL 9000 tarzı enerji küresi</strong> ve
-                    <strong style="color:var(--accent);">radar dalgaları</strong> eşliğinde, sürekli dinleyerek seninle konuşur.
-                    <strong style="color:var(--gold);">"Hey Jarvis"</strong> wake word ile aktive olur. Çoklu model birleşik gücüyle çalışır.
-                </p>
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
-                    <div style="background:linear-gradient(135deg, rgba(107,230,217,0.18), rgba(107,230,217,0.08)); padding:16px; border-radius:14px; border-left:3.5px solid var(--ice);">
-                        <div style="font-weight:700; color:var(--ice); font-size:13px; margin-bottom:6px;">🎯 Sürekli Dinleme</div>
-                        <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">Konuşmanı bekler, duyduğu anda yanıtlar. Kesintisiz sohbet.</div>
-                    </div>
-                    <div style="background:linear-gradient(135deg, rgba(232,197,85,0.18), rgba(232,197,85,0.08)); padding:16px; border-radius:14px; border-left:3.5px solid var(--accent);">
-                        <div style="font-weight:700; color:var(--accent); font-size:13px; margin-bottom:6px;">🗣️ Sesli Yanıt</div>
-                        <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">AI sesiyle sana doğal dilde cevap verir. Türkçe TTS.</div>
-                    </div>
-                    <div style="background:linear-gradient(135deg, rgba(0,163,115,0.18), rgba(0,163,115,0.08)); padding:16px; border-radius:14px; border-left:3.5px solid var(--purple);">
-                        <div style="font-weight:700; color:var(--purple); font-size:13px; margin-bottom:6px;">⚡ Hızlı Komutlar</div>
-                        <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">"Hava nasıl", "Dolar kaç", "Kod yaz" gibi komutlara anında cevap.</div>
-                    </div>
-                    <div style="background:linear-gradient(135deg, rgba(187,211,204,0.18), rgba(187,211,204,0.08)); padding:16px; border-radius:14px; border-left:3.5px solid var(--accent2);">
-                        <div style="font-weight:700; color:var(--accent2); font-size:13px; margin-bottom:6px;">🎬 Görsel Efektler</div>
-                        <div style="font-size:11.5px; color:var(--text3); line-height:1.6;">Enerji küresi, radar dalgaları, ses barları konuşurken hareket eder.</div>
-                    </div>
-                </div>
-            </div>
-        </div>
+
 
         <!-- ============================================================ -->
         <!-- SESLİ SOHBET KARTI                                          -->
@@ -3288,63 +3246,7 @@ def root():
             </div>
         </div>
 
-        <!-- ============================================================ -->
-        <!-- 🆕 JARVIS FULLSCREEN MODAL                                    -->
-        <!-- ============================================================ -->
-        <div id="aethrionJarvisOverlay" class="aethrion-jarvis-overlay">
 
-            <!-- Header -->
-            <div class="jarvis-header">
-                <div class="jarvis-title">
-                    <span class="jarvis-title-icon">🤖</span>
-                    <span>JARVIS · AETHRION SESLİ ASİSTAN</span>
-                </div>
-                <div class="jarvis-header-right">
-                    <span class="jarvis-status-pill" id="jarvisStatus">DİNLİYOR</span>
-                    <button class="jarvis-close-btn" onclick="window.closeJarvisMode && window.closeJarvisMode()" title="Kapat">✕</button>
-                </div>
-            </div>
-
-            <!-- Orb -->
-            <div class="jarvis-orb-wrap">
-                <div class="jarvis-orb" id="jarvisOrb">🤖</div>
-                <div class="jarvis-orb-ring"></div>
-                <div class="jarvis-orb-ring"></div>
-                <div class="jarvis-orb-ring"></div>
-                <div class="jarvis-orb-orbit"></div>
-                <div class="jarvis-wave-bars" id="jarvisWaveBars">
-                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-                </div>
-            </div>
-
-            <!-- Transcript -->
-            <div class="jarvis-transcript-wrap">
-                <div class="jarvis-transcript" id="jarvisTranscript">
-                    <span class="jarvis-thinking">Mikrofon düğmesine basıp konuşun. JARVIS arka planda sürekli dinlemez.</span>
-                </div>
-            </div>
-
-            <!-- Quick Commands -->
-            <div class="jarvis-quick-cmds">
-                <button onclick="window.jarvisQuickCommand && window.jarvisQuickCommand('Hava nasıl?')">🌤️ Hava nasıl?</button>
-                <button onclick="window.jarvisQuickCommand && window.jarvisQuickCommand('Dolar kaç TL?')">💵 Dolar kaç?</button>
-                <button onclick="window.jarvisQuickCommand && window.jarvisQuickCommand('Bana Python kodu yaz')">💻 Kod yaz</button>
-                <button onclick="window.jarvisQuickCommand && window.jarvisQuickCommand('Bugün planım ne?')">📅 Bugün planım</button>
-                <button onclick="window.jarvisQuickCommand && window.jarvisQuickCommand('AETHRION API anahtarı oluştur')">🔑 AETHRION API</button>
-                <button onclick="window.jarvisQuickCommand && window.jarvisQuickCommand('Günün özeti')">📊 Günün özeti</button>
-            </div>
-
-            <!-- Mikrofon -->
-            <button class="jarvis-mic-btn" id="jarvisMicBtn" onclick="window.toggleJarvisListening && window.toggleJarvisListening()" title="Dinlemeyi Aç/Kapat">
-                🎤
-            </button>
-
-            <!-- Side Actions -->
-            <div class="jarvis-side-actions">
-                <button onclick="window.jarvisToggleMute && window.jarvisToggleMute()" title="Ses Aç/Kapat">🔊</button>
-                <button onclick="window.jarvisClearTranscript && window.jarvisClearTranscript()" title="Konuşmayı Temizle">🗑️</button>
-            </div>
-        </div>
 
     </div> <!-- dashboard-content-wrapper sonu -->
 
