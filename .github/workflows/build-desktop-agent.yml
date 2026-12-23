@@ -83,6 +83,8 @@ jobs:
             dist/AETHRION-Masaustu-Uygulamasi-${{ matrix.label }}${{ matrix.ext }}
   release:
     needs: build
+    # Yalnızca main'e birleşince veya elle çalıştırınca yayınla; PR dallarında gereksiz ve kota yüzünden kırılgan.
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -99,6 +101,10 @@ jobs:
           PUBLIC_RELEASE_REPO: ${{ vars.PUBLIC_RELEASE_REPO }}
           PUBLIC_RELEASE_TOKEN: ${{ secrets.PUBLIC_RELEASE_TOKEN }}
         run: |
+          if [ ! -d out ] || [ -z "$(ls -A out 2>/dev/null)" ]; then
+            echo "::warning::Yüklenmiş derleme dosyası yok (artifact kotası dolu olabilir); yayın atlandı. Kota düşünce işi yeniden çalıştırın."
+            exit 0
+          fi
           ls -l out
           chmod +x out/* || true
           if [ -n "$WINDOWS_CERTIFICATE_BASE64" ] && [ -n "$WINDOWS_CERTIFICATE_PASSWORD" ]; then
