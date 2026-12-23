@@ -59,6 +59,10 @@ jobs:
         run: node tests/browser/hud-smoke.js
       - name: JARVIS tek arayüz + ajanda + yerel model testi
         run: node tests/browser/jarvis-agent-smoke.js
+      - name: Kumanda (telefon) birim testi
+        run: node tests/kumanda.test.js
+      - name: Kumanda (telefon) smoke testi
+        run: node tests/browser/kumanda-smoke.js
       - name: API key entry smoke test
         run: node tests/browser/apikeys-smoke.js
       - name: Public announcements and polls smoke test

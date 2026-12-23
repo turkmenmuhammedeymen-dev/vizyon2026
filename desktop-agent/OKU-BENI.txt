@@ -16,3 +16,6 @@ Ekran görme için sunucuda GEMINI_KEY, uygulamanın indirilmesi için sunucuda 
 WINDOWS "UYGULAMA DENETİMİ ENGELLEDİ" (4551) ALIYORSAN:
 Imzasız .exe dosyalarını Windows engelleyebilir. Bu zip (BASLAT.bat) exe değil Python ile çalışır, engellenmez.
 Python 3 kur (python.org), zipi aç, BASLAT.bat'a çift tıkla; giriş sonrası «Uygulamayı açayım mı?» sorusuna E de.
+
+TELEFON KUMANDASI (AETHRION Kumanda uygulaması): telefonda aethrion.dev/kumanda.html adresini aç, aynı hesapla giriş yap, «Ana ekrana ekle» de. QR ile bu bilgisayarı bağla; sesle/yazıyla komut ver («YouTube aç», «hesap makinesi aç», «ekran görüntüsü al» veya yapay zekâ görevi).
+HIZLI MOD: ilk bağlanmada sorulur. Açıksa yalnızca site açma (ac), izinli uygulama açma (uygulama) ve ekran görüntüsü (ekran) onaysız çalışır. Yazma, tıklama, tuş, kabuk komutu ve görevler HER ZAMAN onay ister. Aç: --hizli  Kapat: --hizli-kapat

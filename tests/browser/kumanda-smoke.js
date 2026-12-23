@@ -1,0 +1,32 @@
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
+const root = path.resolve(__dirname, '..', '..');
+const STUB = `(function(){var cur=null,calls=[];var U={current:function(){return cur},logIn:function(e,p){if(p!=='dogru')return Promise.reject(new Error('hatalı'));cur={id:'u1',fetch:function(){return Promise.resolve(cur)}};return Promise.resolve(cur)},logOut:function(){cur=null;return Promise.resolve()},become:function(){return Promise.reject(new Error('x'))}};
+window.__calls=calls;window.Parse={initialize:function(){},serverURL:'',User:U,Cloud:{run:function(n,p){calls.push([n,p||{}]);
+ if(n==='aethrionTotpStatus')return Promise.resolve({enabled:false});
+ if(n==='aethrionDeskList')return Promise.resolve({devices:[{id:'d1',label:'Evdeki PC',platform:'Windows',online:true}]});
+ if(n==='aethrionDeskFeed')return Promise.resolve({devices:[{id:'d1',label:'Evdeki PC',online:true}],events:[{id:'e1',deviceId:'d1',type:'ok',text:'Açıldı: https://www.youtube.com/',at:new Date().toISOString()}]});
+ if(n==='aethrionDeskSend')return Promise.resolve({success:true,id:'m1',online:true});
+ return Promise.resolve({})}}}})();`;
+(async () => {
+  const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); const f = path.join(root, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.webmanifest': 'application/json' }[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); }).listen(0);
+  const port = srv.address().port, b = await chromium.launch(), c = await b.newContext({ viewport: { width: 390, height: 800 } });
+  await c.route('**/*', r => { const u = r.request().url(); if (/cdn\.jsdelivr\.net\/npm\/parse/.test(u)) return r.fulfill({ contentType: 'text/javascript', body: STUB }); if (/kumanda\.html/.test(u)) return r.fetch().then(res => res.text().then(t => r.fulfill({ response: res, body: t.replace(/ integrity="[^"]+"/, '') }))); return u.startsWith('http://localhost') ? r.continue() : r.abort(); });
+  const p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+  let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.log('FAIL', m); } else console.log('ok', m); };
+  await p.goto('http://localhost:' + port + '/kumanda.html', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('#em');
+  ok(true, 'oturum yokken giriş ekranı');
+  await p.fill('#em', 'a@b.co'); await p.fill('#pw', 'yanlis'); await p.click('#go'); await p.waitForFunction(() => /hata|hatalı|E-posta/i.test(document.querySelector('#msg').textContent));
+  ok(true, 'yanlış şifre hata gösterir');
+  await p.fill('#pw', 'dogru'); await p.click('#go'); await p.waitForSelector('#tx');
+  ok(await p.evaluate(() => /Evdeki PC/.test(document.body.textContent) && /çevrimiçi/.test(document.body.textContent)), 'cihaz ve çevrimiçi durumu görünür');
+  await p.click('[data-q="youtube aç"]'); await p.waitForFunction(() => window.__calls.some(c => c[0] === 'aethrionDeskSend'));
+  ok(await p.evaluate(() => { const s = window.__calls.filter(c => c[0] === 'aethrionDeskSend')[0][1]; return s.deviceId === 'd1' && s.kind === 'cmd' && s.text === 'ac https://www.youtube.com/'; }), 'YouTube aç → ajana "ac https://www.youtube.com/" komutu');
+  await p.fill('#tx', 'bana bir sunum hazırla'); await p.click('#send'); await p.waitForFunction(() => window.__calls.filter(c => c[0] === 'aethrionDeskSend').length === 2);
+  ok(await p.evaluate(() => window.__calls.filter(c => c[0] === 'aethrionDeskSend')[1][1].kind === 'goal'), 'bilinmeyen istek yapay zekâ görevi olur');
+  ok(await p.evaluate(() => /Açıldı: https:\/\/www.youtube.com/.test(document.getElementById('feed').textContent)), 'ajan yanıtı canlı akışta');
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= 392), 'mobilde yatay taşma yok');
+  ok(await p.evaluate(() => !!document.querySelector('link[rel=manifest][href="/kumanda.webmanifest"]')), 'manifest bağlı');
+  await p.screenshot({ path: '/tmp/audit2/kumanda.png' });
+  if (errs.length) { bad++; console.log('PAGEERR', errs); }
+  await b.close(); srv.close(); process.exit(bad ? 1 : 0);
+})();

@@ -115,6 +115,34 @@ APP_ALLOW = {  # yalnızca bu uygulamalar adıyla açılır
     "not defteri": {"Windows": ["notepad.exe"], "Darwin": ["open", "-a", "TextEdit"], "Linux": ["gedit"]},
     "dosya gezgini": {"Windows": ["explorer.exe"], "Darwin": ["open", HOME], "Linux": ["xdg-open", HOME]},
 }
+QUICK_CMDS = ("ac", "uygulama", "ekran")  # «hızlı mod»: yalnızca bu düşük riskli komutlar onaysız çalışabilir (PC sahibinin açık izniyle)
+
+
+def quick_enabled():
+    return bool(load_config().get("quick"))
+
+
+def set_quick(value):
+    cfg = load_config()
+    if cfg:
+        cfg["quick"] = bool(value)
+        save_config(cfg)
+
+
+def ensure_quick_choice():
+    """İlk bağlanmada bir kez sorar: telefondan gelen DÜŞÜK RİSKLİ komutlar onaysız çalışsın mı? (Zaman aşımı = kaydetme)."""
+    if "--hizli" in sys.argv:
+        set_quick(True); return
+    if "--hizli-kapat" in sys.argv:
+        set_quick(False); return
+    cfg = load_config()
+    if not cfg or "quick" in cfg or sys.stdin is None or not sys.stdin.isatty():
+        return
+    ok = ask("HIZLI MOD: Telefondan/siteden gelen yalnızca düşük riskli komutlar (site açma, izinli uygulama açma, ekran görüntüsü) "
+             "sormadan çalışsın mı? Yazma, tıklama, tuş, kabuk komutu ve görevler HER ZAMAN onay ister. Sonradan --hizli-kapat ile kapatabilirsin.")
+    set_quick(ok)
+
+
 HELP = ("Komutlar: ping | bilgi | ac <https adresi> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
         "yaz <metin> | tus <ctrl+c gibi> | tikla <x> <y> | dosyalar | eposta <alıcı> | <konu> | <metin> | "
         "takvim <başlık> | <YYYY-AA-GG SS:DD> | <dakika> | kapat")
@@ -134,7 +162,7 @@ def run_command(text):
         return "%s %s · Python %s · ana klasör %s" % (platform.system(), platform.release(), platform.python_version(), HOME), False
     if cmd == "kapat":
         return "Ajan kapatılıyor.", True
-    if not ask("Siteden komut: «%s». Çalıştırılsın mı?" % text[:200]):
+    if not (cmd in QUICK_CMDS and quick_enabled()) and not ask("Siteden komut: «%s». Çalıştırılsın mı?" % text[:200]):
         return "Kullanıcı onaylamadı; hiçbir şey yapılmadı.", False
     try:
         if cmd == "ac":
@@ -922,6 +950,7 @@ def main():
         clear_config()
     token, name = connect()
     STATE["token"] = token
+    ensure_quick_choice()
     start_tray()
     rep = Reporter(token)
     rep.add("state", "Ajan çevrimiçi · " + platform.node() + " · " + plat())

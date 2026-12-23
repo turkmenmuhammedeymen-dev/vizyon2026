@@ -1,0 +1,28 @@
+'use strict';
+const assert = require('assert'), fs = require('fs'), vm = require('vm'), path = require('path');
+const win = { localStorage: { getItem() { return null; }, setItem() {} } }; win.window = win;
+const doc = { getElementById() { return null; }, readyState: 'complete', addEventListener() {} };
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'aethrion-kumanda.js'), 'utf8'), vm.createContext(Object.assign(win, { document: doc })));
+const K = win.AethrionKumanda, p = t => K.plan(t);
+const eq = (t, kind, text) => { const r = p(t); assert(r, t); assert.strictEqual(r.kind, kind, t); if (text) assert.strictEqual(r.text, text, t); return r; };
+eq('YouTube aç', 'cmd', 'ac https://www.youtube.com/');
+eq('Aethrion, bilgisayarda youtube aç', 'cmd', 'ac https://www.youtube.com/');
+eq('hesap makinesi aç', 'cmd', 'uygulama hesap makinesi');
+eq('Jarvis spotify aç', 'cmd', 'ac https://open.spotify.com/');
+eq('ekran görüntüsü al', 'cmd', 'ekran');
+eq('kedi videoları ara', 'cmd', 'ac https://www.google.com/search?q=' + encodeURIComponent('kedi videoları'));
+eq("youtube'da lofi müzik ara", 'cmd', 'ac https://www.youtube.com/results?search_query=' + encodeURIComponent('lofi müzik'));
+eq('example.com aç', 'cmd', 'ac https://example.com');
+eq('dur', 'stop');
+assert.strictEqual(eq('ajanı kapat', 'cmd', 'kapat').risk, 'high');
+assert.strictEqual(eq('cmd dir', 'cmd', 'cmd dir').risk, 'high');
+assert.strictEqual(eq('yaz: merhaba dünya', 'cmd').text, 'yaz merhaba dünya');
+eq('yarın 15:00 toplantıyı takvime ekle ve ekibe haber ver', 'goal');
+// Güvenlik: serbest metin asla doğrudan kabuğa dönüşmez; URL yalnızca https/http oluşur
+assert.strictEqual(eq('rm -rf / çalıştır', 'goal').kind, 'goal');
+assert.strictEqual(p('javascript:alert(1) aç').kind, 'goal');
+assert.strictEqual(p(''), null);
+assert.strictEqual(K.normCode('https://aethrion.dev/?desk=ABCD1234'), 'ABCD1234');
+assert.strictEqual(K.normCode('abcd-1234'), 'ABCD1234');
+assert.strictEqual(K.normCode('kısa'), '');
+console.log('kumanda testleri geçti');
