@@ -12,14 +12,14 @@
   function when(x) { try { return new Date(x).toLocaleDateString('tr-TR'); } catch (e) { return ''; } }
   function seenMap() { return store(SEEN) || {}; }
   function uid() { var u = me(); return u ? u.id : 'anon'; }
-  function unreadCount() { var s = seenMap()[uid()] || 0; return (cache.ann || []).filter(function (a) { return new Date(a.createdAt).getTime() > s; }).length; }
+  function unreadCount() { var s = seenMap()[uid()] || 0; return (Array.isArray(cache.ann) ? cache.ann : []).filter(function (a) { return new Date(a.createdAt).getTime() > s; }).length; }
   function paintBadge() {
     var n = unreadCount(); w.__aethrionAnnUnread = n;
     var b = d.getElementById('notificationBadge'); if (!b) return;
     var total = (Number(w.__aethrionNotifBase) || 0) + n; b.textContent = String(total); b.style.display = total ? '' : 'none';
     var h = d.getElementById('aewNewsBadge'); if (h) { h.textContent = n ? n + ' yeni' : ''; h.style.display = n ? '' : 'none'; }
   }
-  function markSeen() { var m = seenMap(), t = 0; (cache.ann || []).forEach(function (a) { t = Math.max(t, new Date(a.createdAt).getTime() || 0); }); m[uid()] = Math.max(t, Date.now() - 1000); store(SEEN, m); paintBadge(); }
+  function markSeen() { var m = seenMap(), t = 0; (Array.isArray(cache.ann) ? cache.ann : []).forEach(function (a) { t = Math.max(t, new Date(a.createdAt).getTime() || 0); }); m[uid()] = Math.max(t, Date.now() - 1000); store(SEEN, m); paintBadge(); }
   function css() {
     if (d.getElementById('aewNewsCss')) return;
     var s = d.createElement('style'); s.id = 'aewNewsCss';
@@ -63,7 +63,7 @@
   function openFeature(l) { try { if (w.aethrionOpenFeature) return w.aethrionOpenFeature(l); if (P && P.openFeature) return P.openFeature(l); } catch (e) { } }
   function paint(b, full) {
     if (!b) return; css(); b.classList.add('aewn');
-    b.innerHTML = (full ? '' : quickHtml()) + (cache.ann === null ? '<div class="aewn-card"><h3>📢 Duyurular</h3><div class="aewn-err">Duyurular şu an yüklenemedi.</div></div>' : annHtml(cache.ann, full)) +
+    b.innerHTML = (full ? '' : quickHtml()) + (cache.ann === null ? '<div class="aewn-card"><h3>📢 Duyurular</h3><div class="aewn-err">Duyurular şu an yüklenemedi.</div></div>' : annHtml(Array.isArray(cache.ann) ? cache.ann : [], full)) +
       (cache.polls === null ? '<div class="aewn-card"><h3>🗳️ Oylama</h3><div class="aewn-err">Oylama şu an yüklenemedi.</div></div>' : pollHtml(cache.polls, full));
     paintBadge();
   }
