@@ -143,9 +143,35 @@ def ensure_quick_choice():
     set_quick(ok)
 
 
-HELP = ("Komutlar: ping | bilgi | ac <https adresi> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
+HELP = ("Komutlar: ping | bilgi | mac | uyandir <MAC> | ac <https adresi> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
         "yaz <metin> | tus <ctrl+c gibi> | tikla <x> <y> | dosyalar | eposta <alıcı> | <konu> | <metin> | "
         "takvim <başlık> | <YYYY-AA-GG SS:DD> | <dakika> | kapat")
+
+
+def norm_mac(text):
+    h = "".join(c for c in (text or "").lower() if c in "0123456789abcdef")
+    return ":".join(h[i:i + 2] for i in range(0, 12, 2)) if len(h) == 12 else ""
+
+
+def local_mac():
+    import uuid
+    h = "%012x" % uuid.getnode()
+    return ":".join(h[i:i + 2] for i in range(0, 12, 2))
+
+
+def send_wol(mac):
+    """Wake-on-LAN sihirli paketi (yerel ağ yayını). Şifre/oturum atlatmaz; yalnızca kapalı makineyi açar."""
+    import socket
+    raw = bytes.fromhex(mac.replace(":", ""))
+    pkt = b"\xff" * 6 + raw * 16
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        for port in (9, 7):
+            s.sendto(pkt, ("255.255.255.255", port))
+    finally:
+        s.close()
+    return "Uyandırma sinyali gönderildi: %s. Bilgisayarda BIOS/UEFI'de Wake-on-LAN açık olmalı; açılınca kendi ajanı bağlanır." % mac
 
 
 def run_command(text):
@@ -158,6 +184,15 @@ def run_command(text):
         return "pong · " + platform.node(), False
     if cmd in ("yardim", "yardım", "help"):
         return HELP, False
+    if cmd == "mac":
+        return "Bu bilgisayarın MAC adresi (uyandırma için not al): " + local_mac(), False
+    if cmd in ("uyandir", "uyandır", "wake"):
+        mac = norm_mac(arg)
+        if not mac:
+            return "Kullanım: uyandir AA:BB:CC:DD:EE:FF (kapalı bilgisayarın MAC adresi; aynı ağda olmalı).", False
+        if ask_choice("Ağdaki kapalı bir bilgisayara uyandırma sinyali gönderilecek:\n   " + mac) != "e":
+            return "Kullanıcı uyandırmayı reddetti.", False
+        return send_wol(mac), False
     if cmd == "bilgi":
         return "%s %s · Python %s · ana klasör %s" % (platform.system(), platform.release(), platform.python_version(), HOME), False
     if cmd == "kapat":

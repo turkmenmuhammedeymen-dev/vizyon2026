@@ -73,8 +73,11 @@ jobs:
           Remove-Item $pfxPath -Force
           Write-Host "Windows executable signature verified."
       - uses: actions/upload-artifact@v4
+        # Depolama kotası dolarsa (GitHub hesap sınırı) derleme kırmızı olmasın; yayın işi yalnızca etiketli sürümde çalışır.
+        continue-on-error: ${{ github.ref_type != 'tag' }}
         with:
           name: agent-${{ matrix.label }}
+          retention-days: 3
           path: |
             dist/AETHRION-Masaustu-Ajani-${{ matrix.label }}${{ matrix.ext }}
             dist/AETHRION-Masaustu-Uygulamasi-${{ matrix.label }}${{ matrix.ext }}

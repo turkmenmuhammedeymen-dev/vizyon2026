@@ -22,6 +22,8 @@
     if (/^(dur|durdur|iptal|vazgeç)$/.test(t)) return { kind: 'stop', text: 'dur', label: 'Görevi durdur', risk: 'low' };
     if (/^(ping|test|çevrimiçi misin|orada mısın)$/.test(t)) return { kind: 'cmd', text: 'ping', label: 'Bağlantıyı dene', risk: 'low' };
     if (/^(bilgi|sistem bilgisi|durum)$/.test(t)) return { kind: 'cmd', text: 'bilgi', label: 'Sistem bilgisi', risk: 'low' };
+    if ((m = t.match(/^(?:kapalı )?(?:bilgisayarı|pc'?yi|pc yi|makineyi)?\s*(?:uyandır|uyandir|aç|ac|başlat)\s+((?:[0-9a-f]{2}[:\-]?){6})$/)) && m[1].replace(/[^0-9a-f]/g, '').length === 12) return { kind: 'cmd', text: 'uyandir ' + m[1], label: 'Kapalı PC\'yi uyandır (Wake-on-LAN)', risk: 'mid' };
+    if (/^(mac adresi|mac adresim|mac)$/.test(t)) return { kind: 'cmd', text: 'mac', label: 'MAC adresini göster', risk: 'low' };
     if (/^(ekran görüntüsü al|ekran görüntüsü|ekranı kaydet|ekranı görüntüle|ekran al)$/.test(t)) return { kind: 'cmd', text: 'ekran', label: 'Ekran görüntüsü', risk: 'low' };
     if (/^(ajanı kapat|ajanı durdur|kumandayı kapat)$/.test(t)) return { kind: 'cmd', text: 'kapat', label: 'Masaüstü ajanını kapat', risk: 'high' };
     if ((m = /^(?:cmd|komut|kabuk)\s+(.+)$/.exec(t))) return { kind: 'cmd', text: 'cmd ' + m[1].slice(0, 300), label: 'Kabuk komutu', risk: 'high' };

@@ -25,4 +25,7 @@ assert.strictEqual(p(''), null);
 assert.strictEqual(K.normCode('https://aethrion.dev/?desk=ABCD1234'), 'ABCD1234');
 assert.strictEqual(K.normCode('abcd-1234'), 'ABCD1234');
 assert.strictEqual(K.normCode('kısa'), '');
+assert.strictEqual(p('bilgisayarı uyandır aa:bb:cc:dd:ee:ff').text, 'uyandir aa:bb:cc:dd:ee:ff');
+assert.strictEqual(p('mac adresi').text, 'mac');
+assert.strictEqual(p('uyandır 12345').kind, 'goal');
 console.log('kumanda testleri geçti');

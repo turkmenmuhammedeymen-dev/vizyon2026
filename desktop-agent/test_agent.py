@@ -77,6 +77,11 @@ class DesktopAgentSafetyTests(unittest.TestCase):
             agent.call = orig
         self.assertEqual(out, [])
 
+    def test_wol_helpers(self):
+        self.assertEqual(agent.norm_mac("AA-BB-CC-DD-EE-FF"), "aa:bb:cc:dd:ee:ff")
+        self.assertEqual(agent.norm_mac("xyz"), "")
+        self.assertEqual(len(agent.local_mac()), 17)
+
 
 if __name__ == "__main__":
     unittest.main()
