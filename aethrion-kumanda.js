@@ -26,7 +26,7 @@
     if (/^(?:ollama(?:'?yı| yı)?|yerel (?:yapay zeka|model)) (?:kur|yükle)$/.test(t)) return { kind: 'cmd', text: 'ollama kur', label: 'Ollama kur (PC onaylar)', risk: 'mid' };
     if ((m = t.match(/^ollama model (llama3\.2:3b|qwen2\.5:3b|gemma2:2b|phi3:mini)$/))) return { kind: 'cmd', text: 'ollama model ' + m[1], label: 'Yerel model indir', risk: 'mid' };
     if ((m = t.match(/^(?:başlat|baslat|programı başlat|program aç) ([a-z0-9çğıöşü ._+-]{1,60})$/))) return { kind: 'cmd', text: 'baslat ' + m[1], label: 'Program başlat: ' + m[1], risk: 'mid' };
-    if ((m = t.match(/^dosya aç ([^\n]{1,200})$/))) return { kind: 'cmd', text: 'dosya ' + m[1], label: 'Dosya aç: ' + m[1], risk: 'mid' };
+    if (/^dosya aç /.test(t) && (m = String(raw).trim().match(/^(?:hey |hay |merhaba )?(?:(?:aethrion|jarvis|asistan|ai)[ ,:]+)?(?:lütfen |hemen )*dosya a[çc] ([^\n]{1,200})$/i))) return { kind: 'cmd', text: 'dosya ' + m[1].trim(), label: 'Dosya aç: ' + m[1].trim(), risk: 'mid' };
     if (/^(mac adresi|mac adresim|mac)$/.test(t)) return { kind: 'cmd', text: 'mac', label: 'MAC adresini göster', risk: 'low' };
     if (/^(ekran görüntüsü al|ekran görüntüsü|ekranı kaydet|ekranı görüntüle|ekran al)$/.test(t)) return { kind: 'cmd', text: 'ekran', label: 'Ekran görüntüsü', risk: 'low' };
     if (/^(ajanı kapat|ajanı durdur|kumandayı kapat)$/.test(t)) return { kind: 'cmd', text: 'kapat', label: 'Masaüstü ajanını kapat', risk: 'high' };
