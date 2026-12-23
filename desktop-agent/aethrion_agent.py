@@ -111,8 +111,8 @@ def safe_url(u):
 
 
 APP_ALLOW = {  # yalnızca bu uygulamalar adıyla açılır
-    "hesap makinesi": {"Windows": ["calc.exe"], "Darwin": ["open", "-a", "Calculator"], "Linux": ["gnome-calculator"]},
-    "not defteri": {"Windows": ["notepad.exe"], "Darwin": ["open", "-a", "TextEdit"], "Linux": ["gedit"]},
+    "hesap makinesi": {"Windows": ["calc.exe"], "Darwin": ["open", "-a", "Calculator"], "Linux": [["gnome-calculator"], ["galculator"], ["mate-calc"], ["kcalc"], ["xfce4-calculator"], ["qalculate-gtk"]]},
+    "not defteri": {"Windows": ["notepad.exe"], "Darwin": ["open", "-a", "TextEdit"], "Linux": [["gedit"], ["xed"], ["mousepad"], ["pluma"], ["kate"], ["gnome-text-editor"], ["kwrite"]]},
     "dosya gezgini": {"Windows": ["explorer.exe"], "Darwin": ["open", HOME], "Linux": ["xdg-open", HOME]},
 }
 QUICK_CMDS = ("ac", "uygulama", "ekran")  # «hızlı mod»: yalnızca bu düşük riskli komutlar onaysız çalışabilir (PC sahibinin açık izniyle)
@@ -250,7 +250,13 @@ def run_command(text):
             spec = APP_ALLOW.get(arg.lower())
             if not spec or platform.system() not in spec:
                 return "İzinli uygulamalar: " + ", ".join(APP_ALLOW), False
-            subprocess.Popen(spec[platform.system()]); return "Açıldı: " + arg, False
+            cmdline = spec[platform.system()]
+            if cmdline and isinstance(cmdline[0], list):  # Linux: kurulu olan ilk uygulamayı seç (Pardus/GNOME/XFCE/KDE/MATE)
+                import shutil
+                cmdline = next((c for c in cmdline if shutil.which(c[0])), None)
+                if not cmdline:
+                    return "Bu Linux'ta uygun uygulama bulunamadı (hesap makinesi/metin düzenleyici kur).", False
+            subprocess.Popen(cmdline); return "Açıldı: " + arg, False
         if cmd == "ekran":
             g = need_gui(); os.makedirs(SHOTS, exist_ok=True)
             path = os.path.join(SHOTS, time.strftime("ekran-%Y%m%d-%H%M%S.png")); g.screenshot(path)

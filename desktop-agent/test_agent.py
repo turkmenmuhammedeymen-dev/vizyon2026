@@ -83,5 +83,11 @@ class DesktopAgentSafetyTests(unittest.TestCase):
         self.assertEqual(len(agent.local_mac()), 17)
 
 
+    def test_linux_app_candidates_are_lists(self):
+        for name, spec in agent.APP_ALLOW.items():
+            lin = spec["Linux"]
+            self.assertTrue(lin and isinstance(lin[0], list) or name == "dosya gezgini")
+
+
 if __name__ == "__main__":
     unittest.main()
