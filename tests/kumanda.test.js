@@ -28,4 +28,7 @@ assert.strictEqual(K.normCode('kısa'), '');
 assert.strictEqual(p('bilgisayarı uyandır aa:bb:cc:dd:ee:ff').text, 'uyandir aa:bb:cc:dd:ee:ff');
 assert.strictEqual(p('mac adresi').text, 'mac');
 assert.strictEqual(p('uyandır 12345').kind, 'goal');
+assert.strictEqual(p('ollama kur').text, 'ollama kur');
+assert.strictEqual(p('ollama model qwen2.5:3b').text, 'ollama model qwen2.5:3b');
+assert.strictEqual(p('ollama model evil').kind, 'goal');
 console.log('kumanda testleri geçti');

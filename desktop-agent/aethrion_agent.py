@@ -143,7 +143,7 @@ def ensure_quick_choice():
     set_quick(ok)
 
 
-HELP = ("Komutlar: ping | bilgi | mac | uyandir <MAC> | ac <https adresi> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
+HELP = ("Komutlar: ping | bilgi | mac | uyandir <MAC> | ollama kur|model | ac <https adresi> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
         "yaz <metin> | tus <ctrl+c gibi> | tikla <x> <y> | dosyalar | eposta <alıcı> | <konu> | <metin> | "
         "takvim <başlık> | <YYYY-AA-GG SS:DD> | <dakika> | kapat")
 
@@ -174,6 +174,48 @@ def send_wol(mac):
     return "Uyandırma sinyali gönderildi: %s. Bilgisayarda BIOS/UEFI'de Wake-on-LAN açık olmalı; açılınca kendi ajanı bağlanır." % mac
 
 
+OLLAMA_MODELS = ("llama3.2:3b", "qwen2.5:3b", "gemma2:2b", "phi3:mini")
+
+
+def ollama_setup(arg):
+    """Ollama'yı resmi kaynaktan kurar / izinli bir modeli indirir. Her adım PC'de onay ister."""
+    import shutil
+    parts = arg.split()
+    sub = parts[0].lower() if parts else "kur"
+    exe = shutil.which("ollama")
+    if sub in ("kur", "install"):
+        if exe:
+            return "Ollama zaten kurulu: " + exe
+        sysname = platform.system()
+        if sysname == "Windows" and shutil.which("winget"):
+            cmd = ["winget", "install", "-e", "--id", "Ollama.Ollama", "--accept-package-agreements", "--accept-source-agreements"]
+        elif sysname == "Darwin" and shutil.which("brew"):
+            cmd = ["brew", "install", "ollama"]
+        else:
+            return "Otomatik kurulum bu sistemde yok. https://ollama.com/download adresinden kur (resmi yükleyici)."
+        if ask_choice("Ollama (yerel yapay zekâ) resmi paket yöneticisiyle kurulacak:\n   " + " ".join(cmd)) != "e":
+            return "Kullanıcı kurulumu reddetti."
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+        except Exception as exc:
+            return "Kurulum başlatılamadı: %s" % exc
+        return "Ollama kurulumu bitti (kod %s). Sonra: ollama model llama3.2:3b" % r.returncode
+    if sub in ("model", "indir", "pull"):
+        name = parts[1] if len(parts) > 1 else OLLAMA_MODELS[0]
+        if name not in OLLAMA_MODELS:
+            return "İzinli modeller: " + ", ".join(OLLAMA_MODELS)
+        if not exe:
+            return "Önce Ollama kur: ollama kur"
+        if ask_choice("Ollama modeli indirilecek (birkaç GB olabilir): " + name) != "e":
+            return "Kullanıcı indirmeyi reddetti."
+        try:
+            r = subprocess.run([exe, "pull", name], capture_output=True, text=True, timeout=3600)
+        except Exception as exc:
+            return "İndirme başarısız: %s" % exc
+        return "Model indirildi: %s (kod %s). JARVIS artık çevrimdışı çalışabilir." % (name, r.returncode)
+    return "Kullanım: ollama kur | ollama model <%s>" % "|".join(OLLAMA_MODELS)
+
+
 def run_command(text):
     """(yanıt, ajanı_durdur) döner. Onay gerektiren eylemler burada sorulur."""
     parts = text.strip().split(None, 1)
@@ -184,6 +226,8 @@ def run_command(text):
         return "pong · " + platform.node(), False
     if cmd in ("yardim", "yardım", "help"):
         return HELP, False
+    if cmd == "ollama":
+        return ollama_setup(arg), False
     if cmd == "mac":
         return "Bu bilgisayarın MAC adresi (uyandırma için not al): " + local_mac(), False
     if cmd in ("uyandir", "uyandır", "wake"):
