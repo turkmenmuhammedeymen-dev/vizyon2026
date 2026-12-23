@@ -19,10 +19,10 @@ window.__calls=calls;window.Parse={initialize:function(){},serverURL:'',User:U,C
   ok(true, 'yanlış şifre hata gösterir');
   await p.fill('#pw', 'dogru'); await p.click('#go'); await p.waitForSelector('#tx');
   ok(await p.evaluate(() => /Evdeki PC/.test(document.body.textContent) && /çevrimiçi/.test(document.body.textContent)), 'cihaz ve çevrimiçi durumu görünür');
-  await p.click('[data-q="youtube aç"]'); await p.waitForFunction(() => window.__calls.some(c => c[0] === 'aethrionDeskSend'));
-  ok(await p.evaluate(() => { const s = window.__calls.filter(c => c[0] === 'aethrionDeskSend')[0][1]; return s.deviceId === 'd1' && s.kind === 'cmd' && s.text === 'ac https://www.youtube.com/'; }), 'YouTube aç → ajana "ac https://www.youtube.com/" komutu');
-  await p.fill('#tx', 'bana bir sunum hazırla'); await p.click('#send'); await p.waitForFunction(() => window.__calls.filter(c => c[0] === 'aethrionDeskSend').length === 2);
-  ok(await p.evaluate(() => window.__calls.filter(c => c[0] === 'aethrionDeskSend')[1][1].kind === 'goal'), 'bilinmeyen istek yapay zekâ görevi olur');
+  await p.click('[data-q="youtube aç"]'); await p.waitForFunction(() => window.__calls.some(c => c[0] === 'aethrionDeskSend' && c[1].text !== 'bilgi'));
+  ok(await p.evaluate(() => { const s = window.__calls.filter(c => c[0] === 'aethrionDeskSend' && c[1].text !== 'bilgi')[0][1]; return s.deviceId === 'd1' && s.kind === 'cmd' && s.text === 'ac https://www.youtube.com/'; }), 'YouTube aç → ajana "ac https://www.youtube.com/" komutu');
+  await p.fill('#tx', 'bana bir sunum hazırla'); await p.click('#send'); await p.waitForFunction(() => window.__calls.filter(c => c[0] === 'aethrionDeskSend' && c[1].text !== 'bilgi').length === 2);
+  ok(await p.evaluate(() => window.__calls.filter(c => c[0] === 'aethrionDeskSend' && c[1].text !== 'bilgi')[1][1].kind === 'goal'), 'bilinmeyen istek yapay zekâ görevi olur');
   ok(await p.evaluate(() => /Açıldı: https:\/\/www.youtube.com/.test(document.getElementById('feed').textContent)), 'ajan yanıtı canlı akışta');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= 392), 'mobilde yatay taşma yok');
   ok(await p.evaluate(() => !!document.querySelector('link[rel=manifest][href="/kumanda.webmanifest"]')), 'manifest bağlı');

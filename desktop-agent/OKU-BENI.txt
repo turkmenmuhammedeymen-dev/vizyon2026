@@ -25,3 +25,7 @@ KAPALI BİLGİSAYARI UZAKTAN AÇMA (Wake-on-LAN): Fişte takılı ama kapalı PC
 OLLAMA (çevrimdışı JARVIS): telefondan «ollama kur» yaz; ajan resmi paket yöneticisiyle (winget/brew) kurar, PC'de onay ister. Sonra «ollama model llama3.2:3b» (izinli: llama3.2:3b, qwen2.5:3b, gemma2:2b, phi3:mini).
 
 UYUMLULUK: Ajan Windows, macOS ve Linux'ta (Pardus, Ubuntu, Debian, Fedora; GNOME/XFCE/KDE/MATE) çalışır; hesap makinesi/not defteri için kurulu uygulamayı otomatik seçer. Ekran görüntüsü/yazma/tıklama Linux'ta X11 gerektirir (Wayland'de kısıtlı olabilir; girişte «Xorg ile oturum» seç). Telefon uygulaması: Android (Chrome) ve iPhone/iPad (Safari) tarayıcıda çalışır; iOS/Android cihazı PC gibi KONTROL EDİLEN taraf olamaz.
+
+İNSAN GİBİ KULLANIM: «başlat <program>» (kurulu programı adıyla açar), «dosya aç <yol>» (kullanıcı klasöründeki dosya), «<site> aç», yaz/tuş/tıkla ve serbest yapay zekâ görevi (ekranı görüp adım adım yapar). Hepsi PC'de onay ister (hızlı mod yalnızca site/uygulama/ekran için). Telefonda «Kapalı PC'yi aç» kartı: MAC ilk bağlanışta otomatik öğrenilir; sinyali evdeki açık başka ajan yollar.
+
+TEK CÜMLE: Telefonda «PC'yi aç ve <iş>» yaz (ör. «PC'yi aç ve github'daki depoyu indir»). PC kapalıysa uyandırma sinyali gider, iş kuyruğa girer; PC açılıp ajan bağlanınca iş yapılır (PC'de onayla). İş; internet, git depoları (ajan kabuk komutu kullanır), dosyalar ve uygulamalar olabilir: ajan ekranı görüp insan gibi fare/klavye/komut kullanır.

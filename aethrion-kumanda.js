@@ -25,6 +25,8 @@
     if ((m = t.match(/^(?:kapalı )?(?:bilgisayarı|pc'?yi|pc yi|makineyi)?\s*(?:uyandır|uyandir|aç|ac|başlat)\s+((?:[0-9a-f]{2}[:\-]?){6})$/)) && m[1].replace(/[^0-9a-f]/g, '').length === 12) return { kind: 'cmd', text: 'uyandir ' + m[1], label: 'Kapalı PC\'yi uyandır (Wake-on-LAN)', risk: 'mid' };
     if (/^(?:ollama(?:'?yı| yı)?|yerel (?:yapay zeka|model)) (?:kur|yükle)$/.test(t)) return { kind: 'cmd', text: 'ollama kur', label: 'Ollama kur (PC onaylar)', risk: 'mid' };
     if ((m = t.match(/^ollama model (llama3\.2:3b|qwen2\.5:3b|gemma2:2b|phi3:mini)$/))) return { kind: 'cmd', text: 'ollama model ' + m[1], label: 'Yerel model indir', risk: 'mid' };
+    if ((m = t.match(/^(?:başlat|baslat|programı başlat|program aç) ([a-z0-9çğıöşü ._+-]{1,60})$/))) return { kind: 'cmd', text: 'baslat ' + m[1], label: 'Program başlat: ' + m[1], risk: 'mid' };
+    if (/^dosya aç /.test(t) && (m = String(raw).trim().match(/^(?:hey |hay |merhaba )?(?:(?:aethrion|jarvis|asistan|ai)[ ,:]+)?(?:lütfen |hemen )*dosya a[çc] ([^\n]{1,200})$/i))) return { kind: 'cmd', text: 'dosya ' + m[1].trim(), label: 'Dosya aç: ' + m[1].trim(), risk: 'mid' };
     if (/^(mac adresi|mac adresim|mac)$/.test(t)) return { kind: 'cmd', text: 'mac', label: 'MAC adresini göster', risk: 'low' };
     if (/^(ekran görüntüsü al|ekran görüntüsü|ekranı kaydet|ekranı görüntüle|ekran al)$/.test(t)) return { kind: 'cmd', text: 'ekran', label: 'Ekran görüntüsü', risk: 'low' };
     if (/^(ajanı kapat|ajanı durdur|kumandayı kapat)$/.test(t)) return { kind: 'cmd', text: 'kapat', label: 'Masaüstü ajanını kapat', risk: 'high' };
@@ -91,7 +93,9 @@
         '<section class="card"><h2>Hızlı</h2><div class="grid">' +
         [['▶️', 'YouTube', 'youtube aç'], ['🎵', 'Spotify', 'spotify aç'], ['🌐', 'Google', 'google aç'], ['✉️', 'Gmail', 'gmail aç'], ['💬', 'WhatsApp', 'whatsapp aç'], ['🗺️', 'Harita', 'haritalar aç'], ['🧮', 'Hesap mak.', 'hesap makinesi aç'], ['📝', 'Not defteri', 'not defteri aç'], ['📸', 'Ekran görüntüsü', 'ekran görüntüsü al']].map(function (q) { return '<button data-q="' + esc(q[2]) + '"><span>' + q[0] + '</span>' + esc(q[1]) + '</button>'; }).join('') + '</div></section>' +
         '<section class="card"><h2>Canlı akış</h2><div class="feed" id="feed"><div class="mut">Henüz hareket yok.</div></div></section>' +
+        '<section class="card"><h2>⏻ Kapalı PC’yi aç</h2><p class="mut"><small>Fişte takılı kapalı bilgisayarı, evdeki açık başka bir ajanlı cihaz üzerinden Wake-on-LAN ile uyandırır.</small></p><button class="s" id="wake">Seçili PC’yi uyandır</button></section>' +
         '<section class="card"><h2>Bilgisayarlar</h2><div class="row"><button class="s" id="add" style="flex:1">➕ QR ile PC bağla</button><button class="s" id="del">Kaldır</button></div><p class="mut"><small>PC’de ajanı çalıştır: ekranda kod ve QR çıkar. Burada okutup onaylarsın.</small></p></section>');
+      try { if (cur.online && cur.id && !w.localStorage.getItem(macKey(cur.id))) run('aethrionDeskSend', { deviceId: cur.id, kind: 'cmd', text: 'bilgi' }).catch(function () {}); } catch (_) {}
       bind(); tick(true); timer = w.setInterval(function () { if (!d.hidden) tick(false); }, 3000);
       if (/[?&]mic=1/.test(w.location.search)) w.setTimeout(function () { listen(); }, 400);
     }).catch(function (e) { view('<section class="card"><h2>Bağlanamadı</h2><p class="t-err">' + esc((e && e.message) || 'Sunucuya ulaşılamadı.') + '</p><button id="rt">Tekrar dene</button></section>'); var b = $('rt'); if (b) b.onclick = home; });
@@ -131,13 +135,41 @@
 
   /* ---------- komut gönder / akış ---------- */
   function send(text) {
+    var forceWake = false, mw = String(text || '').trim().match(/^(?:aethrion |jarvis |ai )?(?:lütfen )?(?:kapalı )?(?:pc'?yi|pc yi|bilgisayarı|bilgisayarımı|makineyi)\s+(?:aç|ac|uyandır|uyandir|başlat)(?:\s+(?:ve|sonra|ardından)\s+([\s\S]+))?$/i);
+    if (mw) { forceWake = true; text = mw[1] || ''; if (!text.trim()) { wake(); return; } }
     var p = plan(text); if (!p) { toast('Bir komut yaz veya söyle.'); return; }
     if (!state.dev) { toast('Önce bir bilgisayar bağla.'); return; }
     if (p.risk === 'high' && !w.confirm(p.label + '\n\n' + p.text + '\n\nGerçekten gönderilsin mi? (Bilgisayarda ayrıca onay istenir.)')) return;
     var cur = state.devices.filter(function (x) { return x.id === state.dev; })[0];
-    if (cur && !cur.online && !w.confirm('Bilgisayar çevrimdışı görünüyor. Komut kuyruğa alınır, ajan açılınca işlenir. Gönderilsin mi?')) return;
+    var offline = cur && !cur.online;
     $('send') && ($('send').disabled = true);
-    run('aethrionDeskSend', { deviceId: state.dev, kind: p.kind, text: p.text }).then(function () { toast('➡ ' + p.label); var t = $('tx'); if (t) t.value = ''; tick(true); }, function (e) { toast((e && e.message) || 'Gönderilemedi.'); }).then(function () { $('send') && ($('send').disabled = false); });
+    var pre = (offline || forceWake) && cur ? wakeTarget(cur, false) : Promise.resolve(false);
+    pre.then(function (woke) {
+      if (offline && !woke && !w.confirm('Bilgisayar çevrimdışı ve uyandırılamadı (MAC / evde açık başka ajan yok). Komut kuyruğa alınır, ajan açılınca işlenir. Gönderilsin mi?')) { return; }
+      return run('aethrionDeskSend', { deviceId: state.dev, kind: p.kind, text: p.text }).then(function () {
+        toast((woke ? '⏻ PC uyandırılıyor, komut sırada: ' : '➡ ') + p.label); var t = $('tx'); if (t) t.value = ''; tick(true);
+      });
+    }).catch(function (e) { toast((e && e.message) || 'Gönderilemedi.'); }).then(function () { var s = $('send'); if (s) s.disabled = false; });
+  }
+  function macKey(id) { return 'aethrion_kumanda_mac_' + id; }
+  function learnMac(e) {
+    var m = e && e.text && String(e.text).match(/MAC: ((?:[0-9a-f]{2}:){5}[0-9a-f]{2})/i);
+    if (m && e.deviceId) { try { w.localStorage.setItem(macKey(e.deviceId), m[1].toLowerCase()); } catch (_) {} }
+  }
+  /* Kapalı/çevrimdışı hedefi uyandır: MAC + evde açık başka ajan gerekir. Söz verir: true=sinyal sıraya alındı */
+  function wakeTarget(tgt, ask) {
+    var mac = ''; try { mac = w.localStorage.getItem(macKey(tgt.id)) || ''; } catch (_) {}
+    if (!mac && ask) { mac = w.prompt('“' + tgt.label + '” için MAC adresi (PC açıkken «mac» yazarak öğrenilir):', '') || ''; }
+    var h = mac.replace(/[^0-9a-f]/gi, '').toLowerCase(); if (h.length !== 12) { if (ask) toast('MAC adresi geçersiz.'); return Promise.resolve(false); }
+    mac = h.match(/../g).join(':'); try { w.localStorage.setItem(macKey(tgt.id), mac); } catch (_) {}
+    var relay = state.devices.filter(function (x) { return x.id !== tgt.id && x.online; })[0];
+    if (!relay) { if (ask) toast('Aynı evde AÇIK ve ajanlı başka bir bilgisayar gerekli (uyandırma sinyalini o yollar).'); return Promise.resolve(false); }
+    return run('aethrionDeskSend', { deviceId: relay.id, kind: 'cmd', text: 'uyandir ' + mac }).then(function () { return true; }, function () { return false; });
+  }
+  function wake() {
+    var tgt = state.devices.filter(function (x) { return x.id === state.dev; })[0];
+    if (!tgt) { toast('Önce uyandırılacak bilgisayarı seç.'); return; }
+    wakeTarget(tgt, true).then(function (ok) { if (ok) toast('⏻ Uyandırma sinyali sıraya alındı — röle PC’de onay gerekebilir.'); });
   }
   function feedHtml() {
     var ev = state.events.filter(function (e) { return !state.dev || e.deviceId === state.dev; }).slice(-60);
@@ -148,7 +180,7 @@
     if (!state.dev) return;
     var p = { deviceId: state.dev, limit: 60 }; if (!full && state.since) p.since = state.since;
     run('aethrionDeskFeed', p).then(function (r) {
-      var ev = (r && r.events) || [];
+      var ev = (r && r.events) || []; ev.forEach(learnMac);
       if (full) state.events = ev; else ev.forEach(function (e) { if (!state.events.some(function (x) { return x.id === e.id; })) { state.events.push(e); if (e.type === 'ok' || e.type === 'err' || e.type === 'ask') toast(e.text.slice(0, 140)); if ((e.type === 'ok') && w.navigator.vibrate) try { w.navigator.vibrate(60); } catch (_) {} } });
       if (state.events.length) state.since = state.events[state.events.length - 1].at || state.since;
       state.devices = (r && r.devices) || state.devices; setDevBar();
@@ -170,6 +202,7 @@
     $('send').onclick = function () { send($('tx').value); }; $('stop').onclick = function () { send('dur'); }; $('mic').onclick = listen;
     $('tx').onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send($('tx').value); } };
     d.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { send(b.getAttribute('data-q')); }; });
+    var wk = $('wake'); if (wk) wk.onclick = wake;
     $('add').onclick = function () { stopTimer(); pairView(); scan(); };
     $('del').onclick = function () { var cur = state.devices.filter(function (x) { return x.id === state.dev; })[0]; if (!cur || !w.confirm('“' + cur.label + '” hesaptan kaldırılsın mı?')) return; run('aethrionDeskRevoke', { id: cur.id }).then(function () { state.dev = ''; toast('Kaldırıldı.'); return home(); }, function (e) { toast((e && e.message) || 'Kaldırılamadı.'); }); };
   }

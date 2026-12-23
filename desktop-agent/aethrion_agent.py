@@ -143,7 +143,7 @@ def ensure_quick_choice():
     set_quick(ok)
 
 
-HELP = ("Komutlar: ping | bilgi | mac | uyandir <MAC> | ollama kur|model | ac <https adresi> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
+HELP = ("Komutlar: ping | bilgi | mac | uyandir <MAC> | ollama kur|model | ac <https adresi> | baslat <program> | dosya <yol> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
         "yaz <metin> | tus <ctrl+c gibi> | tikla <x> <y> | dosyalar | eposta <alıcı> | <konu> | <metin> | "
         "takvim <başlık> | <YYYY-AA-GG SS:DD> | <dakika> | kapat")
 
@@ -216,6 +216,39 @@ def ollama_setup(arg):
     return "Kullanım: ollama kur | ollama model <%s>" % "|".join(OLLAMA_MODELS)
 
 
+def start_program(name):
+    """Kurulu bir programı adıyla başlatır (yol/argüman kabul etmez; her seferinde PC'de onay ister)."""
+    import shutil
+    name = (name or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9ÇĞİÖŞÜçğıöşü ._+-]{1,60}", name):
+        return "Geçersiz program adı."
+    sysname = platform.system()
+    if sysname == "Windows":
+        cmd = ["cmd", "/c", "start", "", name]
+    elif sysname == "Darwin":
+        cmd = ["open", "-a", name]
+    else:
+        exe = shutil.which(name.lower().replace(" ", "-")) or shutil.which(name)
+        if not exe:
+            return "Bu programı Linux'ta bulamadım: " + name
+        cmd = [exe]
+    subprocess.Popen(cmd)
+    return "Başlatıldı: " + name
+
+
+def open_home_file(rel):
+    """Kullanıcı klasörünün (~) içindeki bir dosyayı/klasörü varsayılan uygulamayla açar; dışına çıkamaz."""
+    base = os.path.realpath(os.path.expanduser("~"))
+    path = os.path.realpath(os.path.join(base, (rel or "").strip().lstrip("/\\")))
+    if not (path == base or path.startswith(base + os.sep)) or not os.path.exists(path):
+        return "Dosya ana klasörde bulunamadı."
+    if platform.system() == "Windows":
+        os.startfile(path)  # noqa
+    else:
+        subprocess.Popen(["open" if platform.system() == "Darwin" else "xdg-open", path])
+    return "Açıldı: " + os.path.relpath(path, base)
+
+
 def run_command(text):
     """(yanıt, ajanı_durdur) döner. Onay gerektiren eylemler burada sorulur."""
     parts = text.strip().split(None, 1)
@@ -238,7 +271,7 @@ def run_command(text):
             return "Kullanıcı uyandırmayı reddetti.", False
         return send_wol(mac), False
     if cmd == "bilgi":
-        return "%s %s · Python %s · ana klasör %s" % (platform.system(), platform.release(), platform.python_version(), HOME), False
+        return "%s %s · Python %s · ana klasör %s · MAC: %s" % (platform.system(), platform.release(), platform.python_version(), HOME, local_mac()), False
     if cmd == "kapat":
         return "Ajan kapatılıyor.", True
     if not (cmd in QUICK_CMDS and quick_enabled()) and not ask("Siteden komut: «%s». Çalıştırılsın mı?" % text[:200]):
@@ -257,6 +290,10 @@ def run_command(text):
                 if not cmdline:
                     return "Bu Linux'ta uygun uygulama bulunamadı (hesap makinesi/metin düzenleyici kur).", False
             subprocess.Popen(cmdline); return "Açıldı: " + arg, False
+        if cmd == "baslat":
+            return start_program(arg), False
+        if cmd == "dosya":
+            return open_home_file(arg), False
         if cmd == "ekran":
             g = need_gui(); os.makedirs(SHOTS, exist_ok=True)
             path = os.path.join(SHOTS, time.strftime("ekran-%Y%m%d-%H%M%S.png")); g.screenshot(path)
