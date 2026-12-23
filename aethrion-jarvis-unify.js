@@ -1,0 +1,16 @@
+/* AETHRION: tek JARVIS. Tüm JARVIS girişleri (menü, dock, ana ekran, eski "Classic", sesli mod, aethrion-jarvis.html) Komuta Merkezi'ni açar.
+   Sohbet/LLM motoru gizli çalışmaya devam eder; yanıtlar Komuta Merkezi'nde gösterilir ve okunur. */
+(function (w, d) {
+  'use strict';
+  if (w.__aethrionJarvisUnify) return; w.__aethrionJarvisUnify = true;
+  function openHud() {
+    if (typeof w.openAethrionJarvisHud === 'function') { w.openAethrionJarvisHud(); return true; }
+    var n = 0, iv = w.setInterval(function () { if (typeof w.openAethrionJarvisHud === 'function') { w.clearInterval(iv); w.openAethrionJarvisHud(); } else if (++n > 50) w.clearInterval(iv); }, 200); return true;
+  }
+  function lock(name) { try { Object.defineProperty(w, name, { configurable: true, get: function () { return openHud; }, set: function () {} }); } catch (_) { w[name] = openHud; } }
+  ['startJarvisMode', 'openJarvisMode', 'openJarvisPanel'].forEach(lock);
+  var css = d.createElement('style'); css.id = 'aeJvUnifyCss'; css.textContent = '.ae-jv-launcher,#aeJvPanel,#aethrionJarvisOverlay,#jarvisOverlay{display:none!important}html body .ah ::placeholder{color:#7fb5ad!important;opacity:1}html:has(.ah) .ae-ds-fixed,html:has(.ah) #aeDockBar{display:none!important}html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .ah h4,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .ah h4 *{opacity:1!important;-webkit-text-fill-color:var(--c)!important;text-shadow:none!important;color:var(--c)!important;background:none!important;text-transform:none}html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .ah pre{background:transparent!important;color:#cdf2ed!important;border:0!important;padding:0!important;box-shadow:none!important}html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .ah .ah-in{background:#001613!important;color:#fff!important;border:1px solid var(--c)!important}html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .ah .ah-win input,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .ah .ah-win select{background:#001613!important;color:#fff!important}html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .ah code{background:#031f1b!important;color:#9ff3e8!important}'; (d.head || d.documentElement).appendChild(css);
+  d.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('#aeDockBar [data-k="jv"]'); if (b) { e.preventDefault(); e.stopImmediatePropagation(); openHud(); } }, true);
+  function auto() { if (/(^|[#&?])jarvis(=1)?($|&)/.test(w.location.hash + '&' + w.location.search.slice(1))) { try { w.history.replaceState(null, '', w.location.pathname); } catch (_) {} openHud(); } }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', auto); else auto();
+})(window, document);
