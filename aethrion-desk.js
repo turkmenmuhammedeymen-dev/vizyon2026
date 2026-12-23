@@ -95,7 +95,7 @@
       (logged ? '<button data-a="dl" data-p="Windows">Windows</button><button data-a="dl" data-p="Mac">Mac</button><button data-a="dl" data-p="Linux">Linux</button><p><a href="./downloads/aethrion-desktop-agent.zip" download>Windows exe dosyasını engelliyor mu? Python paketini (zip) indir</a> — imzasız exe sorunu olmadan çalışır.</p><p>İndirilenler: konsol ajanı (kod/QR ile bağlanır; istersen pencereli uygulamayı da indirip açar).</p>' : '<p><b>İndirmek için önce giriş yap.</b></p>') +
       '<p>Windows SmartScreen uyarısı çıkarsa “Ek bilgi → Yine de çalıştır”. Program imzasız dağıtılır.</p></div>' +
       '<div class="c"><h2>2 · Bağla</h2><p>Uygulama açılınca ekranda kod ve QR gösterir.</p>' +
-      (logged ? '<input id="aedsCode" placeholder="Ajandaki kod (ör. ABCD-2345)" maxlength="12" autocomplete="off"><button data-a="code">Kodu gir</button><button class="s" data-a="scan">📷 QR oku</button><div id="aedsCam"></div>' : '<p><b>Önce siteye giriş yap.</b></p>') + '</div></div>' +
+      (logged ? '<input id="aedsCode" placeholder="Ajandaki kod (ör. ABCD-2345)" maxlength="12" autocomplete="off"><button data-a="code">Kodu gir</button><button class="s" data-a="scan">📷 QR oku</button><div id="aedsCam"></div>' : '<p><b>Önce siteye giriş yap.</b></p>') + '<p style="margin-top:10px"><button data-a="phone" class="s">📱 Telefon uygulamasını indir</button></p><p><small>Telefondan (Android/iPhone) bilgisayarını sesle veya yazıyla yönet; kapalı PC’yi uyandır.</small></p></div></div>' +
       '<div class="c"><h2>Bağlı cihazların</h2><div id="aedsDevs"><p>Yükleniyor…</p></div></div>' +
       '<div class="c"><h2>Canlı izleme</h2><select id="aedsSel"></select><p>Komutlar yalnızca bilgisayardaki uygulamadan verilir; sitede ajanın yaptıkları canlı izlenir.</p></div>' +
       '<div class="c"><h2>Canlı akış · geçmiş</h2><div class="feed" id="aedsFeed"></div></div>' +
@@ -108,6 +108,7 @@
       else if (a === 'camstop') { stopCam(); root.querySelector('#aedsCam').innerHTML = ''; }
       else if (a === 'revoke') { if (w.confirm('Bu cihaz hesabından kaldırılsın mı? Ajan oturumu kapanır.')) run('aethrionDeskRevoke', { id: b.getAttribute('data-id') }).then(function () { poll(root); }).catch(function (e) { note(e && e.message, 'error'); }); }
       else if (a === 'dl') { var pl = b.getAttribute('data-p'); b.disabled = true; run('aethrionDesktopDownload', { platform: pl, kind: 'agent' }).then(function (r) { note('İndirme başlıyor: ' + r.name, 'success'); w.location.href = r.url; }).catch(function (e) { note(e && e.message || 'İndirilemedi', 'error'); }).then(function () { b.disabled = false; }); }
+      else if (a === 'phone') { if (typeof w.__aethrionPhoneApp === 'function') w.__aethrionPhoneApp(); else w.open('./kumanda.html', '_blank', 'noopener'); }
       else if (a === 'voice') voice(root, note);
       else send(root, a, note);
     });

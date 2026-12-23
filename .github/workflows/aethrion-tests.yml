@@ -63,6 +63,8 @@ jobs:
         run: node tests/kumanda.test.js
       - name: Kumanda (telefon) smoke testi
         run: node tests/browser/kumanda-smoke.js
+      - name: Masaüstü panelinde telefon indirme düğmesi
+        run: node tests/browser/desk-phone-smoke.js
       - name: API key entry smoke test
         run: node tests/browser/apikeys-smoke.js
       - name: Public announcements and polls smoke test
