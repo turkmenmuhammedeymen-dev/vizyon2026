@@ -44,10 +44,17 @@ const shared = { enforceRateLimitStrict: async () => true, assertPublicHttps: as
 require(require('path').resolve(__dirname, '..', 'back4app', 'aethrion-suite.js'))(shared);
 require(require('path').resolve(__dirname, '..', 'back4app', 'aethrion-extras.js'))(shared);
 let page = '<html><body>Fiyat: 1.299,90 TL</body></html>';
+global.__githubReleaseRequests = [];
 global.fetch = async url => {
   const u = String(url);
   if (u.indexOf('generativelanguage') !== -1) return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: global.__visionReply || '{"thought":"başlat menüsü","action":{"type":"click","x":99999,"y":-5}}' }] } }] }) };
-  if (u.indexOf('api.github.com/repos/') !== -1 && u.indexOf('/releases/tags/') !== -1) return { ok: true, status: 200, json: async () => ({ assets: [{ id: 7, name: 'AETHRION-Masaustu-Uygulamasi-Windows.exe', size: 123 }] }) };
+  if (u.indexOf('api.github.com/repos/') !== -1) global.__githubReleaseRequests.push(u);
+  if (u.indexOf('api.github.com/repos/') !== -1 && u.indexOf('/releases/tags/') !== -1) {
+    const platforms = ['Windows', 'Windows32', 'Windows7', 'Windows7-32', 'Mac', 'Linux', 'Pardus'];
+    const kinds = ['Ajani', 'Uygulamasi'];
+    const assets = platforms.flatMap(p => kinds.map(k => ({ id: platforms.indexOf(p) * 2 + kinds.indexOf(k) + 1, name: 'AETHRION-Masaustu-' + k + '-' + p + (['Windows', 'Windows32', 'Windows7', 'Windows7-32'].includes(p) ? '.exe' : ''), size: 123 })));
+    return { ok: true, status: 200, json: async () => ({ assets }) };
+  }
   if (u.indexOf('api.github.com/repos/') !== -1 && u.indexOf('/releases/assets/') !== -1) return { ok: false, status: 302, headers: { get: h => h === 'location' ? 'https://objects.githubusercontent.com/x?sig=1' : null } };
   if (u.indexOf('news.google.com') !== -1) return { ok: true, status: 200, text: async () => '<rss><channel><item><title><![CDATA[Haber A]]></title><link>https://x/a</link><pubDate>Mon</pubDate><source>Kaynak</source></item><item><title>Haber B</title><link>https://x/b</link></item></channel></rss>' };
   return { ok: true, status: 200, text: async () => page, arrayBuffer: async () => new ArrayBuffer(1) };
@@ -192,8 +199,11 @@ const rej = async (pr, re, m) => { try { await pr; ok(false, m + ' (reddedilmedi
     await global.__aethrionSuite.reminderTick();
     ok(past.get('is_sent') === true && future.get('is_sent') === false, 'hatırlatıcı: zamanı gelen gönderildi, gelecek bekliyor'); }
   { const dl = await call('aethrionDesktopDownload', null, { token: dreg.token, platform: 'Windows' }); ok(dl.url.indexOf('https://objects.githubusercontent.com/') === 0 && dl.name === 'AETHRION-Masaustu-Uygulamasi-Windows.exe', 'indirme: imzalı bağlantı döner');
+    ok(global.__githubReleaseRequests.some(u => u.indexOf('/repos/turkmenmuhammedeymen-dev/vizyon2026/releases/tags/') !== -1), 'indirme: eski EMSYLLIS depo adresi güncel depoya çözülür');
     global.__repoVal = 'github_pat_11ABCDEF'; const dl2 = await call('aethrionDesktopDownload', null, { token: dreg.token, platform: 'Windows' }); ok(!!dl2.url, 'indirme: depo alanındaki jeton yok sayılır'); global.__repoVal = '';
-    await rej(call('aethrionDesktopDownload', null, { token: dreg.token, platform: 'Windows', kind: 'agent' }), /henüz hazır değil/, 'indirme: olmayan dosya');
+    const expected = ['Windows32', 'Windows7', 'Windows7-32', 'Mac', 'Linux', 'Pardus'];
+    for (const platform of expected) { const x = await call('aethrionDesktopDownload', null, { token: dreg.token, platform }); ok(x.name === 'AETHRION-Masaustu-Uygulamasi-' + platform + (['Windows32', 'Windows7', 'Windows7-32'].includes(platform) ? '.exe' : ''), 'indirme: ' + platform + ' paketi bulunur'); }
+    const agent = await call('aethrionDesktopDownload', null, { token: dreg.token, platform: 'Windows', kind: 'agent' }); ok(agent.name === 'AETHRION-Masaustu-Ajani-Windows.exe', 'indirme: ajan paketi bulunur');
     await rej(call('aethrionDesktopDownload', null, { token: dreg.token, platform: '../x' }), /Platform geçersiz/, 'indirme: platform doğrulama');
     await rej(call('aethrionDesktopDownload', null, { platform: 'Windows' }), /OTURUM_KAPALI/, 'indirme: oturumsuz reddi'); }
   console.log(bad ? 'BAŞARISIZ: ' + bad : 'TÜM EXTRAS TESTLERİ GEÇTİ');
