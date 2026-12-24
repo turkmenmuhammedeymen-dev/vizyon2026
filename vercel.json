@@ -41,7 +41,7 @@
         },
         {
           "key": "Content-Security-Policy-Report-Only",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://js.stripe.com https://sentrix-security.vercel.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; connect-src 'self' http://localhost:11434 http://127.0.0.1:11434 https://api.open-meteo.com https://geocoding-api.open-meteo.com https://parseapi.back4app.com wss://*.back4app.io https://api.stripe.com; frame-src https://www.youtube-nocookie.com https://checkout.stripe.com https://js.stripe.com; worker-src 'self' blob:"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://js.stripe.com https://sentrix-security.vercel.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; connect-src 'self' http://localhost:11434 http://127.0.0.1:11434 https://api.open-meteo.com https://geocoding-api.open-meteo.com https://parseapi.back4app.com wss://*.back4app.io https://api.stripe.com https://api.openai.com https://integrate.api.nvidia.com https://openrouter.ai https://api.groq.com https://generativelanguage.googleapis.com; frame-src https://www.youtube-nocookie.com https://checkout.stripe.com https://js.stripe.com; worker-src 'self' blob:"
         }
       ]
     },

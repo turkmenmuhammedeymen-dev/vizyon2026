@@ -139,14 +139,26 @@
 
   /* ---------- internetsiz / yerel model ---------- */
   var chat = [];
+  var SYS = 'Sen AETHRION JARVIS adlı Türkçe sesli asistansın. Kısa, net ve doğru yanıt ver; bilmediğini uydurma.';
   function localAsk(text) {
+    var B = w.AethrionByok, A = api();
+    if (A && B && navigator.onLine && B.active()) {
+      A.setOrb('thinking'); say('Bulut modelle yanıtlıyorum…');
+      chat.push({ role: 'user', content: String(text).slice(0, 2000) }); chat = chat.slice(-10);
+      B.ask([{ role: 'system', content: SYS }].concat(chat)).then(function (r) { chat.push({ role: 'assistant', content: r.text }); A.setOrb('idle'); say(r.text + '  — ' + r.provider); },
+        function () { chat.pop(); if (!localOnly(text)) A.cloud(text); });
+      return true;
+    }
+    return localOnly(text);
+  }
+  function localOnly(text) {
     var c = lm(), A = api(); if (!A) return false;
     if (!(c.on || !navigator.onLine)) return false;
     A.setOrb('thinking'); say('Yerel modelle yanıtlıyorum…');
     chat.push({ role: 'user', content: String(text).slice(0, 2000) }); chat = chat.slice(-10);
     var ctl = typeof AbortController === 'function' ? new AbortController() : null, tm = w.setTimeout(function () { ctl && ctl.abort(); }, 120000);
     fetch(c.url + '/api/chat', { method: 'POST', credentials: 'omit', signal: ctl ? ctl.signal : undefined, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: c.model, stream: false, messages: [{ role: 'system', content: 'Sen AETHRION JARVIS adlı Türkçe sesli asistansın. Kısa, net ve doğru yanıt ver; bilmediğini uydurma.' }].concat(chat) }) })
+      body: JSON.stringify({ model: c.model, stream: false, messages: [{ role: 'system', content: SYS }].concat(chat) }) })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) { var t = j && j.message && j.message.content; if (!t) throw new Error('boş yanıt'); chat.push({ role: 'assistant', content: t }); w.clearTimeout(tm); A.setOrb('idle'); say(String(t).trim()); })
       .catch(function (e) { w.clearTimeout(tm); chat.pop(); A.setOrb('idle'); if (navigator.onLine) { say('Yerel modele ulaşamadım; bulut asistanına geçiyorum.'); A.cloud(text); } else say('Yerel modele ulaşamadım (' + String(e && e.message || e).slice(0, 60) + '). İnternetsizken yerel model gerekir; “yerel model” de.'); });
