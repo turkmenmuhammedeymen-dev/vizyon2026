@@ -49,7 +49,15 @@ jobs:
         run: |
           docker run --rm --platform linux/amd64 -v "$GITHUB_WORKSPACE:/src" -w /src debian:bullseye-slim bash -lc '
               set -e
-              apt-get update
+              # Debian 11 Bullseye reached EOL on 2026-08-31. Its security
+              # repository was moved to archive.debian.org; deb.debian.org
+              # still serves stale package indexes that point to removed files.
+              cat > /etc/apt/sources.list <<'APT_SOURCES'
+              deb http://archive.debian.org/debian bullseye main contrib non-free
+              deb http://archive.debian.org/debian bullseye-updates main contrib non-free
+              deb http://archive.debian.org/debian-security bullseye-security main
+              APT_SOURCES
+              apt-get -o Acquire::Check-Valid-Until=false update
               DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 python3-pip python3-tk python3-gi python3-dev build-essential scrot libportaudio2 libayatana-appindicator3-dev gir1.2-ayatanaappindicator3-0.1
               python3 -m pip install --upgrade "pip<25.2"
               python3 -m pip install "pyinstaller==6.11.1" pyautogui pillow pystray qrcode sounddevice
