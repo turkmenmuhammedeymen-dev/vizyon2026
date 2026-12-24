@@ -47,13 +47,10 @@ jobs:
         if: matrix.label == 'Pardus'
         shell: bash
         run: |
-          docker run --rm --platform linux/amd64 \\
-            -v "$GITHUB_WORKSPACE:/src" -w /src debian:bullseye-slim bash -lc '
+          docker run --rm --platform linux/amd64 -v "$GITHUB_WORKSPACE:/src" -w /src debian:bullseye-slim bash -lc '
               set -e
               apt-get update
-              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \\
-                python3 python3-pip python3-tk python3-dev build-essential \\
-                scrot libportaudio2 libayatana-appindicator3-dev gir1.2-ayatanaappindicator3-0.1
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 python3-pip python3-tk python3-dev build-essential scrot libportaudio2 libayatana-appindicator3-dev gir1.2-ayatanaappindicator3-0.1
               python3 -m pip install --upgrade "pip<25.2"
               python3 -m pip install "pyinstaller==6.11.1" pyautogui pillow pystray qrcode sounddevice
               python3 -m py_compile desktop-agent/aethrion_agent.py desktop-agent/aethrion_app.py
