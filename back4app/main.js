@@ -9759,6 +9759,19 @@ Parse.Cloud.define("getUserApiKeyValue", async function (request) {
     if (!record) throw new Error('Anahtar bulunamadı!');
     if (record.get('user_email') !== user.get('email')) throw new Error('Bu anahtar size ait değil!');
 
+    // Anahtar değerini görmek için API şifresi SUNUCUDA doğrulanır (yalnızca istemci kontrolüne güvenilmez).
+    var _storedPw = user.get('api_password_hash');
+    if (_storedPw) {
+        var _pw = request.params.password;
+        if (!_pw) throw new Error('Anahtarı görmek için API şifreniz gerekli!');
+        var _rl = 'verifyApiPassword:' + user.get('email');
+        if (!verifyApiPasswordHash(String(_pw), _storedPw)) {
+            await checkRateLimit(_rl, 5, 5 * 60 * 1000);
+            await recordAttempt(_rl);
+            throw new Error('Şifre yanlış!');
+        }
+    }
+
     var encryptionKey = await getAPIKey('API_ENCRYPTION_KEY');
     if (!encryptionKey) throw new Error('Sunucu şifreleme anahtarı eksik.');
 
