@@ -85,6 +85,18 @@
     r.onresult = function (e) { var ta = root.querySelector('#aedsText'); if (ta) ta.value = (ta.value ? ta.value + ' ' : '') + e.results[0][0].transcript; };
     r.onerror = function () { note('Ses alınamadı (mikrofon izni gerekli).', 'warning'); }; r.start(); note('Dinleniyor…', 'info');
   }
+  /* İndirme seçenekleri: Windows (sürüm/bit seçmeli) · Mac · Linux · Pardus. Cihaz algılanır; önerilen seçenek işaretlenir. */
+  var WIN = [['Windows', 'Windows 10 / 11 — 64 bit'], ['Windows32', 'Windows 10 / 11 — 32 bit'], ['Windows7', 'Windows 7 / 8 — 64 bit'], ['Windows7-32', 'Windows 7 / 8 — 32 bit']];
+  function recLabel() { try { return w.AethrionDevice ? w.AethrionDevice.recommend() : ''; } catch (e) { return ''; } }
+  function dlHtml() {
+    var rec = recLabel(), isWin = WIN.some(function (x) { return x[0] === rec; }), star = ' ★ önerilen';
+    var opts = WIN.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === (isWin ? rec : 'Windows') ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('');
+    return '<div class="aedsDl"><p><b>Windows</b>' + (isWin ? star : '') + '</p><select id="aedsWin" aria-label="Windows sürümü">' + opts + '</select><button data-a="dl" data-p="__win">Windows indir</button>' +
+      '<p><b>Mac</b>' + (rec === 'Mac' ? star : '') + '</p><button data-a="dl" data-p="Mac">Mac indir</button>' +
+      '<p><b>Linux</b>' + (rec === 'Linux' ? star : '') + '</p><button data-a="dl" data-p="Linux">Linux indir (Ubuntu, Fedora, Debian…)</button>' +
+      '<p><b>Pardus</b>' + (rec === 'Pardus' ? star : '') + '</p><button data-a="dl" data-p="Pardus">Pardus indir (Pardus 21/23, eski Debian tabanlı)</button>' +
+      (rec === 'phone' ? '<p><small>Telefondasın: ajan bilgisayara kurulur; telefonda “📱 Telefon uygulamasını indir” (Kumanda) kullan.</small></p>' : '') + '</div>';
+  }
   function build(label) {
     css(); var st = P.stage(); P.setHead(st, label, 'Bilgisayardaki ajanı canlı izle', '');
     var body = P.$('.aep-body', st); body.className = 'aep-body'; st.classList.add('on'); stop();
@@ -92,7 +104,7 @@
     var logged = !!(w.Parse && w.Parse.User && w.Parse.User.current && w.Parse.User.current());
     body.innerHTML = '<div class="aeds">' +
       '<div class="g"><div class="c"><h2>1 · Uygulamayı indir</h2><p>İndirdiğin program komut penceresinde hesabınla giriş yapar, istersen uygulamayı indirip açar.</p>' +
-      (logged ? '<button data-a="dl" data-p="Windows">Windows</button><button data-a="dl" data-p="Mac">Mac</button><button data-a="dl" data-p="Linux">Linux</button><p><a href="./downloads/aethrion-desktop-agent.zip" download>Windows exe dosyasını engelliyor mu? Python paketini (zip) indir</a> — imzasız exe sorunu olmadan çalışır.</p><p>İndirilenler: konsol ajanı (kod/QR ile bağlanır; istersen pencereli uygulamayı da indirip açar).</p>' : '<p><b>İndirmek için önce giriş yap.</b></p>') +
+      (logged ? dlHtml() + '<p><a href="./downloads/aethrion-desktop-agent.zip" download>Windows exe dosyasını engelliyor mu? Python paketini (zip) indir</a> — imzasız exe sorunu olmadan çalışır.</p><p>İndirilenler: konsol ajanı (kod/QR ile bağlanır; istersen pencereli uygulamayı da indirip açar).</p>' : '<p><b>İndirmek için önce giriş yap.</b></p>') +
       '<p>Windows SmartScreen uyarısı çıkarsa “Ek bilgi → Yine de çalıştır”. Program imzasız dağıtılır.</p></div>' +
       '<div class="c"><h2>2 · Bağla</h2><p>Uygulama açılınca ekranda kod ve QR gösterir.</p>' +
       (logged ? '<input id="aedsCode" placeholder="Ajandaki kod (ör. ABCD-2345)" maxlength="12" autocomplete="off"><button data-a="code">Kodu gir</button><button class="s" data-a="scan">📷 QR oku</button><div id="aedsCam"></div>' : '<p><b>Önce siteye giriş yap.</b></p>') + '<p style="margin-top:10px"><button data-a="phone" class="s">📱 Telefon uygulamasını indir</button></p><p><small>Telefondan (Android/iPhone) bilgisayarını sesle veya yazıyla yönet; kapalı PC’yi uyandır.</small></p></div></div>' +
@@ -107,7 +119,7 @@
       else if (a === 'scan') startScan(root, note);
       else if (a === 'camstop') { stopCam(); root.querySelector('#aedsCam').innerHTML = ''; }
       else if (a === 'revoke') { if (w.confirm('Bu cihaz hesabından kaldırılsın mı? Ajan oturumu kapanır.')) run('aethrionDeskRevoke', { id: b.getAttribute('data-id') }).then(function () { poll(root); }).catch(function (e) { note(e && e.message, 'error'); }); }
-      else if (a === 'dl') { var pl = b.getAttribute('data-p'); b.disabled = true; run('aethrionDesktopDownload', { platform: pl, kind: 'agent' }).then(function (r) { note('İndirme başlıyor: ' + r.name, 'success'); w.location.href = r.url; }).catch(function (e) { note(e && e.message || 'İndirilemedi', 'error'); }).then(function () { b.disabled = false; }); }
+      else if (a === 'dl') { var pl = b.getAttribute('data-p'); if (pl === '__win') { var sel = root.querySelector('#aedsWin'); pl = sel ? sel.value : 'Windows'; } b.disabled = true; run('aethrionDesktopDownload', { platform: pl, kind: 'agent' }).then(function (r) { note('İndirme başlıyor: ' + r.name, 'success'); w.location.href = r.url; }).catch(function (e) { note(e && e.message || 'İndirilemedi', 'error'); }).then(function () { b.disabled = false; }); }
       else if (a === 'phone') { if (typeof w.__aethrionPhoneApp === 'function') w.__aethrionPhoneApp(); else w.open('./kumanda.html', '_blank', 'noopener'); }
       else if (a === 'voice') voice(root, note);
       else send(root, a, note);
