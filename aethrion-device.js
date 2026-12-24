@@ -13,7 +13,7 @@
       i.osVer = { '5.1': 'xp', '5.2': 'xp', '6.0': 'vista', '6.1': '7', '6.2': '8', '6.3': '8.1', '10.0': '10' }[nt] || (nt ? 'nt' + nt : '');
       var ua64 = /WOW64|Win64|x64|amd64|ARM64/i.test(ua);
       var ua32 = /Win32|x86|i[3-6]86/i.test(ua);
-      i.bits = ua64 ? '64' : (ua32 ? '32' : '');
+      i.bits = ua64 ? '64' : (ua32 ? '32' : '32'); // UA 64-bit işareti taşımıyorsa güvenli varsayılan: 32-bit paket.
     } else if (/Android/i.test(ua)) { i.os = 'android'; m = /Android (\d+)/.exec(ua); i.osVer = m ? m[1] : ''; }
     else if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && i.touch)) { i.os = 'ios'; m = /OS (\d+)[_.]/.exec(ua); i.osVer = m ? m[1] : ''; }
     else if (/CrOS/i.test(ua)) i.os = 'chromeos';
