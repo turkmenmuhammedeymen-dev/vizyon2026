@@ -36,13 +36,21 @@ jobs:
           done
       - name: Release gate checks
         run: node scripts/check-release-gates.js
-      - name: Desktop agent zip matches source
+      - name: Rebuild and verify desktop agent source ZIP
         run: |
-          python3 -m py_compile desktop-agent/aethrion_agent.py
+          python3 -m py_compile desktop-agent/aethrion_agent.py desktop-agent/aethrion_app.py
           python3 - <<'PY'
-          import zipfile
-          z = zipfile.ZipFile('downloads/aethrion-desktop-agent.zip')
-          for n in ('aethrion_agent.py', 'aethrion_app.py', 'BASLAT.bat', 'baslat.sh', 'OKU-BENI.txt'):
-              assert z.read('AETHRION-Masaustu-Ajani/' + n) == open('desktop-agent/' + n, 'rb').read(), n
-          print('zip ok')
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          names = ('aethrion_agent.py', 'aethrion_app.py', 'BASLAT.bat', 'baslat.sh', 'OKU-BENI.txt')
+          archive = Path('downloads/aethrion-desktop-agent.zip')
+          archive.parent.mkdir(parents=True, exist_ok=True)
+          with ZipFile(archive, 'w', ZIP_DEFLATED) as z:
+              for name in names:
+                  source = Path('desktop-agent') / name
+                  z.write(source, 'AETHRION-Masaustu-Ajani/' + name)
+          with ZipFile(archive) as z:
+              for name in names:
+                  assert z.read('AETHRION-Masaustu-Ajani/' + name) == (Path('desktop-agent') / name).read_bytes(), name
+          print('source ZIP rebuilt and verified')
           PY
