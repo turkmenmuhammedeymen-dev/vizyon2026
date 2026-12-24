@@ -880,6 +880,26 @@ module.exports = function installAethrionExtras(S) {
     return { success: true, devices: devs, events: rows.map(r => ({ id: r.id, deviceId: r.get('device_id'), type: r.get('type'), text: r.get('text'), task: r.get('task') || '', at: isoOrNull(r.createdAt) })) };
   });
   const DESK_ACTIONS = ['click', 'double_click', 'right_click', 'type', 'key', 'scroll', 'open_url', 'run', 'wait', 'done', 'ask_user'];
+  // Ekran görme: Gemini / OpenAI / OpenRouter'dan anahtarı tanımlı OLANLAR aynı anda sorulur, ilk geçerli yanıt kazanır.
+  async function deskVisionRace(prompt, img) {
+    const [g, o, r] = await Promise.all([getAPIKey('GEMINI_KEY'), getAPIKey('OPENAI_KEY'), getAPIKey('OPENROUTER_KEY')]);
+    const to = (ms) => (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
+    const tries = [];
+    if (g) ['gemini-3.8-flash', 'gemini-2.5-flash'].forEach(m => tries.push(async () => {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + g, { method: 'POST', signal: to(40000), headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: img } }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 600 } }) });
+      const d = await res.json(); const t = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] && d.candidates[0].content.parts[0].text;
+      if (!res.ok || !t) throw new Error('Gemini ' + m + ': ' + ((d && d.error && d.error.message) || res.status)); return t; }));
+    const oa = (url, key, model, label) => async () => {
+      const res = await fetch(url, { method: 'POST', signal: to(40000), headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+        body: JSON.stringify({ model, max_tokens: 600, temperature: 0.2, messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + img } }] }] }) });
+      const d = await res.json(); const t = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+      if (!res.ok || !t) throw new Error(label + ': ' + ((d && d.error && (d.error.message || d.error)) || res.status)); return String(t); };
+    if (o) tries.push(oa('https://api.openai.com/v1/chat/completions', o, 'gpt-4o-mini', 'OpenAI'));
+    if (r) tries.push(oa('https://openrouter.ai/api/v1/chat/completions', r, 'openai/gpt-4o-mini', 'OpenRouter'));
+    if (!tries.length) throw new Error('Ekran görme servisi yapılandırılmamış: GEMINI_KEY, OPENAI_KEY veya OPENROUTER_KEY ekle.');
+    try { return await Promise.any(tries.map(f => f())); } catch (e) { throw new Error('Ekran analizi başarısız: ' + String((e && e.errors && e.errors[0] && e.errors[0].message) || e.message || e).slice(0, 140)); }
+  }
   Parse.Cloud.define('aethrionDeskAgentStep', async request => {
     const dev = await deskAuth(request, 'aethrionDeskAgentStep', 30), p = request.params || {};
     const user = await new Parse.Query(Parse.User).get(dev.get('user_id'), MASTER).catch(() => null);
@@ -889,7 +909,7 @@ module.exports = function installAethrionExtras(S) {
     if (!img || img.length > 2200000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(img) || img.length % 4 !== 0) throw new Error('Ekran görüntüsü geçersiz veya çok büyük.');
     if (!(W >= 200 && W <= 4000 && H >= 200 && H <= 4000)) throw new Error('Ekran boyutu geçersiz.');
     const hist = arr(p.history, 8, 220);
-    const key = await getAPIKey('GEMINI_KEY'); if (!key) throw new Error('Ekran görme servisi yapılandırılmamış (GEMINI_KEY).');
+    // Anahtar kontrolü deskVisionRace içinde: Gemini / OpenAI / OpenRouter'dan hangisi tanımlıysa yarışır.
     await spend(user, 'ai', 2);
     try {
       const prompt = 'Sen bir masaüstü ajanısın. Kullanıcının görevi: «' + goal + '». Ekran görüntüsünün boyutu ' + W + 'x' + H + ' piksel; koordinatlar bu görüntüdeki piksel konumudur. ' +
@@ -897,11 +917,7 @@ module.exports = function installAethrionExtras(S) {
         'Şimdiye kadar yapılanlar: ' + (hist.length ? hist.map((h, i) => (i + 1) + ') ' + h).join(' | ') : 'henüz yok') + '. ' +
         'Görev bittiyse done kullan. Bir sonraki TEK adımı yalnızca JSON olarak ver: {"thought":"kısa gerekçe","action":{"type":"click|double_click|right_click|type|key|scroll|open_url|run|wait|done|ask_user","x":0,"y":0,"text":"","keys":"ctrl+s","dy":0,"url":"","command":"","seconds":1,"message":""}}. ' +
         'type=yazılacak metin (text), key=tuş kombinasyonu (keys), scroll=dy negatif aşağı, open_url=https adres, run=tek kısa kabuk komutu (command), done/ask_user=message.';
-      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + key, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: img } }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 600 } }) });
-      const data = await res.json();
-      if (!res.ok || data.error) throw new Error('Ekran analizi başarısız: ' + ((data.error && data.error.message) || 'HTTP ' + res.status).slice(0, 120));
-      const raw = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text || '';
+      const raw = await deskVisionRace(prompt, img);
       const j = parseJsonLoose(raw); const a = j && j.action;
       if (!a || DESK_ACTIONS.indexOf(a.type) === -1) throw new Error('Yapay zekâ geçerli bir adım üretemedi.');
       const out = { type: a.type };
@@ -924,17 +940,25 @@ module.exports = function installAethrionExtras(S) {
     if (!text && !audio) throw new Error('Mesaj boş.');
     if (audio && (audio.length > 2600000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(audio) || audio.length % 4 !== 0)) throw new Error('Ses kaydı geçersiz veya çok uzun.');
     const hist = (Array.isArray(p.history) ? p.history : []).slice(-10).map(h => ({ role: h && h.role === 'assistant' ? 'AETHRION' : 'Kullanıcı', text: clip(h && h.text, 600) })).filter(h => h.text);
-    const key = await getAPIKey('GEMINI_KEY'); if (!key) throw new Error('Sohbet servisi yapılandırılmamış (GEMINI_KEY).');
+    const gKey = await getAPIKey('GEMINI_KEY');
     await spend(user, 'ai', 1);
     try {
       const sys = 'Sen AETHRION masaüstü sesli ajanısın: samimi, doğru ve yardımsever bir Türkçe sohbet asistanı. Kullanıcı genelde konuşarak yazar; kısa, net ve doğal cümlelerle yanıtla, markdown/emoji kullanma çünkü yanıt sesli okunacak. Bilmediğini uydurma. Bu sohbette bilgisayarı kontrol etmezsin; bilgisayar görevi isterse "Ajan" sekmesine görev yazmasını söyle. Parola/anahtar isteme.';
       const conv = hist.length ? 'Önceki konuşma:\n' + hist.map(h => h.role + ': ' + h.text).join('\n') + '\n\n' : '';
       const parts = [{ text: sys + '\n\n' + conv + (audio ? 'Kullanıcının son mesajı ekteki ses kaydında (Türkçe). Önce duyduğunu yaz, sonra yanıtla. YALNIZCA şu JSON ile cevap ver: {"heard":"duyduğun metin","reply":"yanıtın"}' : 'Kullanıcının son mesajı: ' + text + '\nYALNIZCA şu JSON ile cevap ver: {"heard":"","reply":"yanıtın"}') }];
       if (audio) parts.push({ inline_data: { mime_type: 'audio/wav', data: audio } });
-      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + key, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.6, maxOutputTokens: 900 } }) });
-      const data = await res.json();
-      if (!res.ok || data.error) throw new Error('Sohbet başarısız: ' + ((data.error && data.error.message) || 'HTTP ' + res.status).slice(0, 120));
-      const raw = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text || '';
+      let raw = '';
+      if (!audio) {
+        // Metin: sitenin TÜM modelleri (superAI zinciri: Gemini, OpenAI, NVIDIA, Groq, OpenRouter… hangisi cevap verirse) — tek Gemini'ye bağlı değil.
+        try { const r = await X.runAI(user, parts[0].text, { noContext: true, model: 'auto' }); raw = r.text || ''; } catch (e0) { raw = ''; }
+      }
+      if (!raw) {
+        if (!gKey) throw new Error(audio ? 'Ses için GEMINI_KEY gerekli; metin yaz veya anahtarı ekle.' : 'Hiçbir model yanıt veremedi (anahtarları Back4App config’e ekle).');
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + gKey, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.6, maxOutputTokens: 900 } }) });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error('Sohbet başarısız: ' + ((data.error && data.error.message) || 'HTTP ' + res.status).slice(0, 120));
+        raw = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text || '';
+      }
       const j = parseJsonLoose(raw); const reply = clip((j && j.reply) || (j ? '' : raw), 1800).trim();
       if (!reply) throw new Error('Yanıt üretilemedi.');
       return { success: true, heard: audio ? clip(j && j.heard, 600) : text, reply };

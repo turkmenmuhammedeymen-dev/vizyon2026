@@ -140,12 +140,24 @@
   /* ---------- internetsiz / yerel model ---------- */
   var chat = [];
   var SYS = 'Sen AETHRION JARVIS adlı Türkçe sesli asistansın. Kısa, net ve doğru yanıt ver; bilmediğini uydurma.';
+  /* Site modelleri (Back4App aethrionChat: 28 modelin yarışı) — yarışa katılımcı olarak girer. */
+  function siteEntry(text) {
+    return { name: 'AETHRION site modelleri', run: function () {
+      var P = w.Parse; if (!(P && P.Cloud && P.Cloud.run)) return Promise.reject(new Error('Parse yok'));
+      return P.Cloud.run('aethrionChat', { message: String(text).slice(0, 2000), mode: 'agent' }).then(function (r) {
+        var t = r && r.success !== false && (r.reply || r.response || r.text); if (!t) throw new Error((r && r.error) || 'site modelleri boş yanıt'); return String(t).trim(); });
+    } };
+  }
+  function ollamaEntry(c0) {
+    return { name: 'Ollama (yerel)', run: function (sig) { return fetch(c0.url + '/api/chat', { method: 'POST', credentials: 'omit', signal: sig, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: c0.model, stream: false, messages: [{ role: 'system', content: SYS }].concat(chat) }) }).then(function (r) { if (!r.ok) throw new Error('Ollama HTTP ' + r.status); return r.json(); }).then(function (j) { var t = j && j.message && j.message.content; if (!t) throw new Error('Ollama boş yanıt'); return String(t).trim(); }); } };
+  }
+  /* Çevrimiçiyken: site modelleri + senin API anahtarların (OpenAI, NVIDIA, Gemini…) + Ollama AYNI ANDA sorulur, ilk yanıt kazanır. */
   function localAsk(text) {
     var B = w.AethrionByok, A = api();
-    if (A && B && navigator.onLine && B.active()) {
-      A.setOrb('thinking'); say('Bulut modelle yanıtlıyorum…');
+    if (A && B && navigator.onLine) {
+      A.setOrb('thinking'); say('Tüm modellere soruyorum; ilk yanıt kazanır…');
       chat.push({ role: 'user', content: String(text).slice(0, 2000) }); chat = chat.slice(-10);
-      var ex = [], c0 = lm(); if (c0.on) ex.push({ name: 'Ollama (yerel)', run: function (sig) { return fetch(c0.url + '/api/chat', { method: 'POST', credentials: 'omit', signal: sig, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: c0.model, stream: false, messages: [{ role: 'system', content: SYS }].concat(chat) }) }).then(function (r) { if (!r.ok) throw new Error('Ollama HTTP ' + r.status); return r.json(); }).then(function (j) { var t = j && j.message && j.message.content; if (!t) throw new Error('Ollama boş yanıt'); return String(t).trim(); }); } });
+      var ex = [siteEntry(text)], c0 = lm(); if (c0.on) ex.push(ollamaEntry(c0));
       B.ask([{ role: 'system', content: SYS }].concat(chat), ex).then(function (r) { chat.push({ role: 'assistant', content: r.text }); A.setOrb('idle'); say(r.text + '  — ' + r.provider); },
         function () { chat.pop(); if (!localOnly(text)) A.cloud(text); });
       return true;
@@ -210,6 +222,6 @@
   }
   function h2(t, c, x) { var n = d.createElement(t); n.className = c; n.textContent = x; return n; }
   function start() { if (!init()) { var n = 0, iv = w.setInterval(function () { if (init() || ++n > 100) w.clearInterval(iv); }, 200); } w.setInterval(checkDue, 15000); w.setTimeout(checkDue, 1500); }
-  w.AethrionAgent = { parseCommand: parseCommand, parseWhen: parseWhen, localUrl: localUrl, ics: ics, events: events, addEvent: addEvent, command: command };
+  w.AethrionAgent = { parseCommand: parseCommand, parseWhen: parseWhen, localUrl: localUrl, ics: ics, events: events, addEvent: addEvent, command: command, setLocal: function (o) { saveLm(o || {}); } };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })(window, document);
