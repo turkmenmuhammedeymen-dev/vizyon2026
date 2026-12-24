@@ -726,10 +726,22 @@
     if (button) { button.disabled = true; button.textContent = 'Yanıt hazırlanıyor…'; }
     addMessage('user', message);
     try {
-      var result = await aiCloud('aethrionChat', { message: message, mode: 'normal', model: 'auto' });
-      if (!result || result.success !== true) throw new Error(result && result.error || 'AETHRION AI yanıt üretemedi.');
-      var reply = String(result.reply || 'Yanıt alınamadı.');
-      addMessage('assistant', reply, result.model || result.provider || 'çoklu model');
+      /* Öncelik 1: seçili NVIDIA modeli · Öncelik 2: kullanıcının kendi API anahtarları (tek tek denenir) · Öncelik 3: site modelleri (AETHRION AI) */
+      var reply = '', label = '', result = null;
+      if (w._selectedNvidiaModel) {
+        try { var nv = await aiCloud('callNvidiaNIM', { prompt: message, model: w._selectedNvidiaModel }); if (nv && nv.reply) { reply = String(nv.reply); label = 'NVIDIA · ' + String(w._selectedNvidiaModel).split('/').pop(); } }
+        catch (e) { w.showNotification && w.showNotification('NVIDIA model hatası; site modeline geçiliyor.', 'warning'); }
+      }
+      if (!reply && w.currentAIMode === 'custom') {
+        try { var cu = await aiCloud('callCustomAIWithKeys', { prompt: message, keyIds: w.customAIKeyIds || 'all' }); if (cu && cu.reply) { reply = String(cu.reply); label = 'Kendi API · ' + (cu.usedKeyName || ''); } else { w.showNotification && w.showNotification('Kendi API yanıt vermedi; site modeline geçiliyor.', 'warning'); } }
+        catch (e) { w.showNotification && w.showNotification('Kendi API hatası; site modeline geçiliyor.', 'warning'); }
+      }
+      if (!reply) {
+        result = await aiCloud('aethrionChat', { message: message, mode: 'normal', model: 'auto' });
+        if (!result || result.success !== true) throw new Error(result && result.error || 'AETHRION AI yanıt üretemedi.');
+        reply = String(result.reply || 'Yanıt alınamadı.'); label = result.model || result.provider || 'çoklu model';
+      }
+      addMessage('assistant', reply, label);
       w.lastAIResponse = reply;
       var quota = await aiCloud('getAethrionAIQuota', {});
       var quotaBadge = byId('queryLimitBadge');
