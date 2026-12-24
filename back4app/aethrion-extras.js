@@ -945,7 +945,7 @@ module.exports = function installAethrionExtras(S) {
     const p = request.params || {};
     let rlWho;
     if (!request.user) { const dv = await deskAuth(request, 'aethrionDesktopDownloadAuth', 120); rlWho = dv.id; } else rlWho = request.user.id;
-    const plat = { Windows: '.exe', Mac: '', Linux: '' }, platform = String(p.platform || '');
+    const plat = { Windows: '.exe', Windows32: '.exe', Windows7: '.exe', 'Windows7-32': '.exe', Mac: '', Linux: '', Pardus: '' }, platform = String(p.platform || '');
     if (!(platform in plat)) throw new Error('Platform geçersiz.');
     const kind = p.kind === 'agent' ? 'Ajani' : 'Uygulamasi', name = 'AETHRION-Masaustu-' + kind + '-' + platform + plat[platform];
     const clean = v => String(v == null ? '' : v).trim().replace(/^[`'"]+|[`'"]+$/g, '').trim();

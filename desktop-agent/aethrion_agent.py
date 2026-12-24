@@ -129,21 +129,84 @@ def set_quick(value):
         save_config(cfg)
 
 
+def power_enabled():
+    return bool(load_config().get("power"))
+
+
+def set_power(v):
+    cfg = load_config()
+    if cfg:
+        cfg["power"] = bool(v)
+        save_config(cfg)
+
+
+POWER_ACTIONS = ("kapat", "yeniden", "uyku", "hazirda", "kilitle", "oturumu-kapat", "iptal")
+
+
+def power_action(action):
+    """Güç işlemleri: ZORLAMASIZ (uygulamalar kaydetmeyi sorabilir), kapat/yeniden için 60 sn geri sayım (iptal edilebilir)."""
+    a = (action or "").strip().lower().replace("ı", "i").replace("ü", "u").replace(" ", "-")
+    a = {"yeniden-baslat": "yeniden", "restart": "yeniden", "uyut": "uyku", "sleep": "uyku", "lock": "kilitle",
+         "oturumu-kapat": "oturumu-kapat", "cikis": "oturumu-kapat", "hazirda-beklet": "hazirda", "kapat": "kapat"}.get(a, a)
+    if a not in POWER_ACTIONS:
+        return "Kullanım: guc kapat | yeniden | uyku | hazirda | kilitle | oturumu-kapat | iptal"
+    sysname = platform.system()
+    try:
+        if sysname == "Windows":
+            table = {"kapat": ["shutdown", "/s", "/t", "60"], "yeniden": ["shutdown", "/r", "/t", "60"], "iptal": ["shutdown", "/a"],
+                     "uyku": ["rundll32.exe", "powrprof.dll,SetSuspendState", "0,1,0"], "hazirda": ["shutdown", "/h"],
+                     "kilitle": ["rundll32.exe", "user32.dll,LockWorkStation"], "oturumu-kapat": ["shutdown", "/l"]}
+        elif sysname == "Darwin":
+            table = {"kapat": ["osascript", "-e", 'tell application "System Events" to shut down'],
+                     "yeniden": ["osascript", "-e", 'tell application "System Events" to restart'],
+                     "uyku": ["pmset", "sleepnow"], "hazirda": ["pmset", "sleepnow"], "kilitle": ["pmset", "displaysleepnow"],
+                     "oturumu-kapat": ["osascript", "-e", 'tell application "System Events" to log out']}
+        else:
+            table = {"kapat": ["systemctl", "poweroff"], "yeniden": ["systemctl", "reboot"], "uyku": ["systemctl", "suspend"],
+                     "hazirda": ["systemctl", "hibernate"], "kilitle": ["loginctl", "lock-session"],
+                     "oturumu-kapat": ["loginctl", "terminate-user", os.environ.get("USER", "")],
+                     "iptal": ["systemctl", "--version"]}
+        cmdline = table.get(a)
+        if not cmdline:
+            return "Bu sistemde desteklenmiyor."
+        if a == "iptal" and sysname != "Windows":
+            return "Bu sistemde geri sayım yok; kapatma iptal edilemez."
+        subprocess.Popen(cmdline)
+    except Exception as exc:
+        return "Güç işlemi başarısız: %s" % exc
+    msgs = {"kapat": "Kapatma başlatıldı (Windows'ta 60 sn geri sayım; telefondan «kapatmayı iptal et» yazabilirsin). Açık uygulamalar kaydetmeyi sorabilir; zorla kapatılmaz.",
+            "yeniden": "Yeniden başlatma başlatıldı (Windows'ta 60 sn geri sayım; iptal edilebilir). Zorlanmaz.",
+            "uyku": "Uykuya alınıyor. Geri açmak için telefondan «PC'yi uyandır» veya klavye/güç düğmesi.",
+            "hazirda": "Hazırda bekletme (hibernate) başlatıldı. Uyandırma: güç düğmesi / Wake-on-LAN (donanıma bağlı).",
+            "kilitle": "Ekran kilitlendi.", "oturumu-kapat": "Oturum kapatılıyor.", "iptal": "Bekleyen kapatma/yeniden başlatma iptal edildi."}
+    return msgs[a]
+
+
 def ensure_quick_choice():
     """İlk bağlanmada bir kez sorar: telefondan gelen DÜŞÜK RİSKLİ komutlar onaysız çalışsın mı? (Zaman aşımı = kaydetme)."""
     if "--hizli" in sys.argv:
         set_quick(True); return
     if "--hizli-kapat" in sys.argv:
         set_quick(False); return
+    if "--guc-izni" in sys.argv:
+        set_power(True); return
+    if "--guc-izni-kapat" in sys.argv:
+        set_power(False); return
     cfg = load_config()
-    if not cfg or "quick" in cfg or sys.stdin is None or not sys.stdin.isatty():
+    if not cfg or ("quick" in cfg and "power" in cfg) or sys.stdin is None or not sys.stdin.isatty():
         return
-    ok = ask("HIZLI MOD: Telefondan/siteden gelen yalnızca düşük riskli komutlar (site açma, izinli uygulama açma, ekran görüntüsü) "
+    if "quick" in cfg:
+        ok = bool(cfg.get("quick"))
+    else:
+      ok = ask("HIZLI MOD: Telefondan/siteden gelen yalnızca düşük riskli komutlar (site açma, izinli uygulama açma, ekran görüntüsü) "
              "sormadan çalışsın mı? Yazma, tıklama, tuş, kabuk komutu ve görevler HER ZAMAN onay ister. Sonradan --hizli-kapat ile kapatabilirsin.")
-    set_quick(ok)
+      set_quick(ok)
+    ok2 = ask("GÜÇ İZNİ: Telefondan gelen kapat / yeniden başlat / uyku / kilitle komutları (sen başında değilken de) sormadan çalışsın mı? "
+              "Kapatma ZORLAMASIZdır (kaydedilmemiş işler için uygulamalar sorar) ve 60 sn içinde iptal edilebilir. Sonradan --guc-izni-kapat ile kapatabilirsin.")
+    set_power(ok2)
 
 
-HELP = ("Komutlar: ping | bilgi | mac | uyandir <MAC> | ollama kur|model | ac <https adresi> | baslat <program> | dosya <yol> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
+HELP = ("Komutlar: ping | bilgi | mac | uyandir <MAC> | ollama kur|model | guc kapat|yeniden|uyku|hazirda|kilitle|oturumu-kapat|iptal | ac <https adresi> | baslat <program> | dosya <yol> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
         "yaz <metin> | tus <ctrl+c gibi> | tikla <x> <y> | dosyalar | eposta <alıcı> | <konu> | <metin> | "
         "takvim <başlık> | <YYYY-AA-GG SS:DD> | <dakika> | kapat")
 
@@ -274,6 +337,10 @@ def run_command(text):
         return "%s %s · Python %s · ana klasör %s · MAC: %s" % (platform.system(), platform.release(), platform.python_version(), HOME, local_mac()), False
     if cmd == "kapat":
         return "Ajan kapatılıyor.", True
+    if cmd in ("guc", "güç", "power"):
+        if not power_enabled() and not ask("Siteden güç komutu: «%s». Çalıştırılsın mı?" % arg[:60]):
+            return "Kullanıcı onaylamadı; hiçbir şey yapılmadı.", False
+        return power_action(arg), False
     if not (cmd in QUICK_CMDS and quick_enabled()) and not ask("Siteden komut: «%s». Çalıştırılsın mı?" % text[:200]):
         return "Kullanıcı onaylamadı; hiçbir şey yapılmadı.", False
     try:

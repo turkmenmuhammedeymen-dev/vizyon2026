@@ -33,4 +33,11 @@ assert.strictEqual(p('ollama model qwen2.5:3b').text, 'ollama model qwen2.5:3b')
 assert.strictEqual(p('ollama model evil').kind, 'goal');
 assert.strictEqual(p('başlat vlc').text, 'baslat vlc');
 assert.strictEqual(p('dosya aç Belgeler/rapor.pdf').text, 'dosya Belgeler/rapor.pdf');
+assert.strictEqual(p('bilgisayarı kapat').text, 'guc kapat'); assert.strictEqual(p('bilgisayarı kapat').risk, 'high');
+assert.strictEqual(p('yeniden başlat').text, 'guc yeniden');
+assert.strictEqual(p('uyut').text, 'guc uyku');
+assert.strictEqual(p('kilitle').text, 'guc kilitle');
+assert.strictEqual(p('kapatmayı iptal et').text, 'guc iptal');
+assert.strictEqual(p('ajanı kapat').text, 'kapat');
+assert.strictEqual(p('kapat').kind, 'goal');
 console.log('kumanda testleri geçti');

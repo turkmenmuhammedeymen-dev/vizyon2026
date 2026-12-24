@@ -89,5 +89,19 @@ class DesktopAgentSafetyTests(unittest.TestCase):
             self.assertTrue(lin and isinstance(lin[0], list) or name == "dosya gezgini")
 
 
+    def test_power_action_validation_and_no_force(self):
+        self.assertIn("Kullanım", agent.power_action("format"))
+        calls = []
+        orig = agent.subprocess.Popen
+        agent.subprocess.Popen = lambda c, *a, **k: calls.append(c)
+        try:
+            agent.power_action("kapat")
+        finally:
+            agent.subprocess.Popen = orig
+        flat = " ".join(" ".join(c) for c in calls)
+        self.assertNotIn("/f", flat.split())
+        self.assertNotIn("-f", flat.split())
+
+
 if __name__ == "__main__":
     unittest.main()

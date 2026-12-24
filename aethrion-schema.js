@@ -110,6 +110,13 @@
         publisher: { '@id': siteUrl + '#organization' },
         featureList: [
           'AETHRION AI conversational assistant',
+          'JARVIS Command Center (MARK II): single voice/text assistant with agenda, app launcher and screen tools',
+          'Bring-your-own-key cloud models in JARVIS (OpenAI, NVIDIA NIM, OpenRouter, Groq, Google Gemini) raced alongside local Ollama; keys stay in the browser',
+          'Offline local AI via Ollama, with one-command install from the phone remote',
+          'Desktop agent for Windows 7/8/10/11 (32 and 64 bit), macOS, Linux and Pardus',
+          'AETHRION Kumanda phone remote (Android and iPhone web app): QR pairing, voice and text commands executed on the paired PC',
+          'Remote PC power controls (shutdown, restart, sleep, lock) and Wake-on-LAN to power on a switched-off PC through another always-on agent',
+          'Automatic device detection (mobile, tablet, desktop, OS version, 32/64-bit) with a light graphics mode for older Windows and low-end hardware',
           'AETHRION JARVIS task-assistant mode and task planning',
           'Browser-supported voice input using speech recognition where available',
           'Speech output using browser text-to-speech where available',
