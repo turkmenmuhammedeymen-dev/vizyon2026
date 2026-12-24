@@ -6,9 +6,16 @@
    - `back4app/main.js` as `main.js`
    - `back4app/emsyllis-identity.js` as `emsyllis-identity.js`
    - `back4app/aethrion-suite.js` as `aethrion-suite.js`
+   - `back4app/aethrion-secure.js` as `aethrion-secure.js`
+   - `back4app/aethrion-extras.js` as `aethrion-extras.js` (desktop download Cloud Function is defined here)
+   - `back4app/aethrion-hud.js` as `aethrion-hud.js`
+   - `back4app/aethrion-social.js` as `aethrion-social.js`
 3. Deploy Cloud Code and inspect startup logs for syntax, missing-module or initialization errors. The identity bridge and suite are optional at startup, but their features require their files to be present.
 4. Verify email/password registration, verification email delivery and code verification, Google/Facebook sign-in, AI chat, translation, file analysis and API-key workflows.
 5. Confirm server-side role checks, rate limits and feature permissions remain active.
+
+## Desktop download hotfix deployment
+After changing `back4app/aethrion-extras.js`, upload the current file together with `main.js` to the same Back4App Cloud Code directory and deploy Cloud Code. The browser's `aethrionDesktopDownload` call is served by this Cloud Function; committing the file to GitHub or deploying the website to Vercel does not update the running Back4App Cloud Code. Verify all five platform values: `Windows`, `Windows32`, `Windows7`, `Windows7-32`, and `Pardus`.
 
 ## Credential handling
 Keep production API credentials in private server-side environment variables. Never commit secret values, put them in browser JavaScript, or store them in client-readable configuration. Never expose a master key in the browser.
