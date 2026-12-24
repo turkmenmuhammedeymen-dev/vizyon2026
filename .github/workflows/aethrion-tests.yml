@@ -61,6 +61,8 @@ jobs:
         run: node tests/browser/jarvis-agent-smoke.js
       - name: Cihaz algılama testi
         run: node tests/device.test.js
+      - name: Eski Takım sayfası smoke testi
+        run: node tests/browser/teampage-smoke.js
       - name: Kendi API anahtarı kasası smoke testi
         run: node tests/browser/myapi-smoke.js
       - name: Kumanda (telefon) birim testi
