@@ -86,7 +86,7 @@
     r.onerror = function () { note('Ses alınamadı (mikrofon izni gerekli).', 'warning'); }; r.start(); note('Dinleniyor…', 'info');
   }
   /* İndirme seçenekleri: Windows (sürüm/bit seçmeli) · Mac · Linux · Pardus. Cihaz algılanır; önerilen seçenek işaretlenir. */
-  var WIN = [['Windows', 'Windows 10 / 11 — 64 bit'], ['Windows32', 'Windows 10 / 11 — 32 bit'], ['Windows7', 'Windows 7 / 8 — 64 bit'], ['Windows7-32', 'Windows 7 / 8 — 32 bit']];
+  var WIN = [['Windows', 'Windows 10 / 11 — 64 bit'], ['Windows32', 'Windows 10 — 32 bit'], ['Windows7', 'Windows 7 / 8 — 64 bit'], ['Windows7-32', 'Windows 7 / 8 — 32 bit']];
   function recLabel() { try { return w.AethrionDevice ? w.AethrionDevice.recommend() : ''; } catch (e) { return ''; } }
   function dlHtml() {
     var rec = recLabel(), isWin = WIN.some(function (x) { return x[0] === rec; }), star = ' ★ önerilen';
@@ -94,7 +94,8 @@
     return '<div class="aedsDl"><p><b>Windows</b>' + (isWin ? star : '') + '</p><select id="aedsWin" aria-label="Windows sürümü">' + opts + '</select><button data-a="dl" data-p="__win">Windows indir</button>' +
       '<p><b>Mac</b>' + (rec === 'Mac' ? star : '') + '</p><button data-a="dl" data-p="Mac">Mac indir</button>' +
       '<p><b>Linux</b>' + (rec === 'Linux' ? star : '') + '</p><button data-a="dl" data-p="Linux">Linux indir (Ubuntu, Fedora, Debian…)</button>' +
-      '<p><b>Pardus</b>' + (rec === 'Pardus' ? star : '') + '</p><button data-a="dl" data-p="Pardus">Pardus indir (Pardus 21/23, eski Debian tabanlı)</button>' +
+      '<p><b>Pardus</b>' + (rec === 'Pardus' ? star : '') + '</p><button data-a="dl" data-p="Pardus">Pardus indir (Pardus 21/23)</button>' +
+      '<p><small>Windows 11 yalnızca 64 bit sürümdür; 32 bit paket Windows 10 içindir. Pardus tarayıcı tarafından Linux olarak algılanabilir; bu durumda Pardus seçeneğini elle seç.</small></p>' +
       (rec === 'phone' ? '<p><small>Telefondasın: ajan bilgisayara kurulur; telefonda “📱 Telefon uygulamasını indir” (Kumanda) kullan.</small></p>' : '') + '</div>';
   }
   function build(label) {
