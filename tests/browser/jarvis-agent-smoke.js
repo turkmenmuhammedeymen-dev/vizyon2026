@@ -30,6 +30,15 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   await t(() => true, 'sıra: OpenAI hata verince Groq’a geçer'); if (!(rr.r.provider === 'Groq' && rr.f.length === 2 && /api\.openai\.com/.test(rr.f[0]) && /groq/.test(rr.f[1]))) { console.log('FAIL fallback', JSON.stringify(rr)); process.exitCode = 1; }
   const rc = await p.evaluate(async () => { const c = AethrionByok.load(); c.mode = 'race'; AethrionByok.save(c); window.fetch = (u) => /groq/.test(u) ? new Promise(r => setTimeout(() => r({ ok: true, status: 200, json: () => ({ choices: [{ message: { content: 'hizli' } }] }) }), 20)) : new Promise(r => setTimeout(() => r({ ok: true, status: 200, json: () => ({ choices: [{ message: { content: 'yavas' } }] }) }), 400)); const t0 = Date.now(); const r = await AethrionByok.ask([{ role: 'user', content: 'x' }], [{ name: 'Ollama (yerel)', run: () => new Promise(res => setTimeout(() => res('orta'), 150)) }]); return { r, ms: Date.now() - t0 }; });
   if (!(rc.r.provider === 'Groq' && rc.ms < 300)) { console.log('FAIL yarış modu', JSON.stringify(rc)); process.exitCode = 1; } else console.log('ok yarış modu: en hızlı yanıt veren kazanır (Ollama dahil)');
+  /* Anahtarsız: site modelleri (aethrionChat) + Ollama yarışır; ollama açık olsa bile site modelleri çağrılır. */
+  const sm = await p.evaluate(async () => {
+    AethrionByok.save({ remember: false, mode: 'race', items: {} }); AethrionAgent.setLocal({ on: true });
+    window.__site = 0; window.Parse = { Cloud: { run: (fn) => { if (fn === 'aethrionChat') { window.__site++; return new Promise(r => setTimeout(() => r({ success: true, reply: 'siteden' }), 30)); } return Promise.resolve({}); } } };
+    window.fetch = () => new Promise(r => setTimeout(() => r({ ok: true, status: 200, json: () => ({ message: { content: 'ollamadan' } }) }), 500));
+    AethrionHud.run('fotosentez nedir kısaca anlat'); await new Promise(r => setTimeout(r, 900));
+    return { site: window.__site, txt: document.body.innerText.includes('siteden') };
+  });
+  if (!(sm.site === 1 && sm.txt)) { console.log('FAIL site modelleri yarışı', JSON.stringify(sm)); process.exitCode = 1; } else console.log('ok Ollama açıkken de site modelleri (28) çağrılır, ilk yanıt kazanır');
   await p.evaluate(() => AethrionHud.run('yerel model')); await t(() => !!document.querySelector('.ah-win code'), 'yerel model rehberi açılır');
   await t(() => !document.querySelector('.ae-jv-panel:not([hidden])'), 'ayrı asistan paneli açılmaz');
   if (errs.length) { console.log('PAGEERR', errs); process.exitCode = 1; }
