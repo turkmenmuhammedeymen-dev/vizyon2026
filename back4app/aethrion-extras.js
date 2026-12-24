@@ -945,8 +945,17 @@ module.exports = function installAethrionExtras(S) {
     const p = request.params || {};
     let rlWho;
     if (!request.user) { const dv = await deskAuth(request, 'aethrionDesktopDownloadAuth', 120); rlWho = dv.id; } else rlWho = request.user.id;
-    const plat = { Windows: '.exe', Windows32: '.exe', Windows7: '.exe', 'Windows7-32': '.exe', Mac: '', Linux: '', Pardus: '' }, platform = String(p.platform || '');
-    if (!(platform in plat)) throw new Error('Platform geçersiz.');
+    const plat = { Windows: '.exe', Windows32: '.exe', Windows7: '.exe', 'Windows7-32': '.exe', Mac: '', Linux: '', Pardus: '' };
+    const platformInput = String(p.platform || '').trim();
+    const aliases = {
+      'windows 10/11 64 bit': 'Windows', 'windows10-11-64': 'Windows', 'windows10-64': 'Windows',
+      'windows 10 32 bit': 'Windows32', 'windows10-32': 'Windows32',
+      'windows 7/8 64 bit': 'Windows7', 'windows7-8-64': 'Windows7', 'windows7-64': 'Windows7', 'windows 7 64 bit': 'Windows7',
+      'windows 7/8 32 bit': 'Windows7-32', 'windows7-8-32': 'Windows7-32', 'windows 7 32 bit': 'Windows7-32',
+      'macos': 'Mac', 'pardus 21': 'Pardus', 'pardus 23': 'Pardus', 'pardus 21/23': 'Pardus'
+    };
+    const platform = aliases[platformInput.toLowerCase()] || platformInput;
+    if (!Object.prototype.hasOwnProperty.call(plat, platform)) throw new Error('Platform geçersiz: ' + clip(platformInput, 48) + '.');
     const kind = p.kind === 'agent' ? 'Ajani' : 'Uygulamasi', name = 'AETHRION-Masaustu-' + kind + '-' + platform + plat[platform];
     const clean = v => String(v == null ? '' : v).trim().replace(/^[`'"]+|[`'"]+$/g, '').trim();
     const key = clean(await getAPIKey('GITHUB_RELEASE_TOKEN')); if (!key) throw new Error('İndirme servisi yapılandırılmamış (GITHUB_RELEASE_TOKEN).');
