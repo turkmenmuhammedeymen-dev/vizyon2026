@@ -124,7 +124,7 @@
         "@id": "https://aethrion.dev/#app"
       },
       "inLanguage": "tr-TR",
-      "dateModified": "2026-11-16"
+      "dateModified": "2026-12-24"
     },
     {
       "@type": "SoftwareApplication",
@@ -137,7 +137,7 @@
       "url": "https://aethrion.dev/",
       "applicationCategory": "BusinessApplication",
       "applicationSubCategory": "AI assistant, developer and productivity platform",
-      "operatingSystem": "Modern web browser",
+      "operatingSystem": "Modern web browser; desktop agent: Windows 7, 8, 10, 11, macOS, Linux, Pardus; phone remote: Android, iOS",
       "description": "A browser-based AI and productivity ecosystem. Integrations and feature availability depend on deployed configuration and third-party service status.",
       "publisher": {
         "@id": "https://aethrion.dev/#organization"
@@ -160,9 +160,16 @@
         "Active session and device list with remote sign-out",
         "Role-based home screen shortcuts for members, admins and founders",
         "Desktop agent with windowed voice assistant (Python package available)",
-        "Whole-site language switcher with 100+ languages and right-to-left support (Arabic, Hebrew, Persian, Urdu)"
+        "Whole-site language switcher with 100+ languages and right-to-left support (Arabic, Hebrew, Persian, Urdu)",
+        "JARVIS Command Center (MARK II): single voice/text assistant with agenda, app launcher and screen tools",
+        "Bring-your-own-key cloud models in JARVIS (OpenAI, NVIDIA NIM, OpenRouter, Groq, Google Gemini) raced alongside local Ollama; keys stay in the browser",
+        "Offline local AI via Ollama, with one-command install from the phone remote",
+        "Desktop agent for Windows 7/8/10/11 (32 and 64 bit), macOS, Linux and Pardus",
+        "AETHRION Kumanda phone remote (Android and iPhone web app): QR pairing, voice and text commands executed on the paired PC",
+        "Remote PC power controls (shutdown, restart, sleep, lock) and Wake-on-LAN to power on a switched-off PC through another always-on agent",
+        "Automatic device detection (mobile, tablet, desktop, OS version, 32/64-bit) with a light graphics mode for older Windows and low-end hardware"
       ],
-      "dateModified": "2026-11-10",
+      "dateModified": "2026-12-24",
       "offers": {
         "@type": "AggregateOffer",
         "priceCurrency": "TRY",
@@ -223,6 +230,51 @@
         "@type": "Organization",
         "name": "AETHRION",
         "url": "https://aethrion.dev/"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://aethrion.dev/#desktop-agent",
+      "name": "AETHRION Masaüstü Ajanı",
+      "alternateName": "AETHRION Desktop Agent",
+      "url": "https://aethrion.dev/aethrion-desktop.html",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Windows 7, Windows 8, Windows 10, Windows 11, macOS, Linux, Pardus",
+      "description": "Desktop helper that pairs with your AETHRION account by QR or code and performs approved actions on your computer: open sites and apps, screen-guided tasks, power controls and Wake-on-LAN. Every sensitive action asks for confirmation on the PC.",
+      "softwareVersion": "2",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": 0,
+        "priceCurrency": "TRY"
+      },
+      "publisher": {
+        "@id": "https://aethrion.dev/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://aethrion.dev/#app"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://aethrion.dev/#kumanda",
+      "name": "AETHRION Kumanda",
+      "alternateName": "AETHRION Remote",
+      "url": "https://aethrion.dev/kumanda.html",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Android, iOS (installable web app)",
+      "description": "Phone remote for the AETHRION desktop agent: pair a PC with a QR code, give voice or text commands, watch live results, send power commands and wake a switched-off PC.",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": 0,
+        "priceCurrency": "TRY"
+      },
+      "publisher": {
+        "@id": "https://aethrion.dev/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://aethrion.dev/#app"
       }
     }
   ]
