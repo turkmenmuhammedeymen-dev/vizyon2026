@@ -145,7 +145,8 @@
     if (A && B && navigator.onLine && B.active()) {
       A.setOrb('thinking'); say('Bulut modelle yanıtlıyorum…');
       chat.push({ role: 'user', content: String(text).slice(0, 2000) }); chat = chat.slice(-10);
-      B.ask([{ role: 'system', content: SYS }].concat(chat)).then(function (r) { chat.push({ role: 'assistant', content: r.text }); A.setOrb('idle'); say(r.text + '  — ' + r.provider); },
+      var ex = [], c0 = lm(); if (c0.on) ex.push({ name: 'Ollama (yerel)', run: function (sig) { return fetch(c0.url + '/api/chat', { method: 'POST', credentials: 'omit', signal: sig, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: c0.model, stream: false, messages: [{ role: 'system', content: SYS }].concat(chat) }) }).then(function (r) { if (!r.ok) throw new Error('Ollama HTTP ' + r.status); return r.json(); }).then(function (j) { var t = j && j.message && j.message.content; if (!t) throw new Error('Ollama boş yanıt'); return String(t).trim(); }); } });
+      B.ask([{ role: 'system', content: SYS }].concat(chat), ex).then(function (r) { chat.push({ role: 'assistant', content: r.text }); A.setOrb('idle'); say(r.text + '  — ' + r.provider); },
         function () { chat.pop(); if (!localOnly(text)) A.cloud(text); });
       return true;
     }
