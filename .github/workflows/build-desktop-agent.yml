@@ -120,10 +120,40 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
           path: out
           merge-multiple: true
+      - name: Rebuild Python source ZIP and sync repository copy
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import shutil
+          names = ('aethrion_agent.py', 'aethrion_app.py', 'BASLAT.bat', 'baslat.sh', 'OKU-BENI.txt')
+          archive = Path('downloads/aethrion-desktop-agent.zip')
+          archive.parent.mkdir(parents=True, exist_ok=True)
+          with ZipFile(archive, 'w', ZIP_DEFLATED) as z:
+              for name in names:
+                  source = Path('desktop-agent') / name
+                  z.write(source, 'AETHRION-Masaustu-Ajani/' + name)
+          with ZipFile(archive) as z:
+              for name in names:
+                  assert z.read('AETHRION-Masaustu-Ajani/' + name) == (Path('desktop-agent') / name).read_bytes(), name
+          Path('out').mkdir(exist_ok=True)
+          shutil.copy2(archive, 'out/AETHRION-Masaustu-Ajani-Python.zip')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/aethrion-desktop-agent.zip
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh desktop agent Python source archive"
+            git push
+          fi
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
