@@ -452,6 +452,8 @@ def run_command(text):
     if cmd in ("wol-durum", "wol-durumu", "uyandirma-durumu"):
         return wol_status(), False
     if cmd in ("wol-hazirla", "wol-hazirlik"):
+        if ask_choice("Windows'un programlanabilir ağ bağdaştırıcılarında uyandırma izni etkinleştirilecek. Yönetici yetkisi gerekebilir. Devam edilsin?") != "e":
+            return "WOL hazırlığı iptal edildi.", False
         return wol_prepare(), False
     if cmd == "mac":
         return "Bu bilgisayarın MAC adresi (uyandırma için not al): " + local_mac(), False
