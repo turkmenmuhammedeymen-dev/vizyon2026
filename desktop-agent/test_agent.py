@@ -82,6 +82,39 @@ class DesktopAgentSafetyTests(unittest.TestCase):
         self.assertEqual(agent.norm_mac("xyz"), "")
         self.assertEqual(len(agent.local_mac()), 17)
 
+    def test_wol_magic_packet_contains_six_ff_and_sixteen_mac_copies(self):
+        import socket
+        sent = []
+        class FakeSocket(object):
+            def setsockopt(self, *args): pass
+            def sendto(self, packet, address): sent.append((packet, address))
+            def close(self): pass
+        original = socket.socket
+        socket.socket = lambda *args, **kwargs: FakeSocket()
+        try:
+            agent.send_wol("aa:bb:cc:dd:ee:ff")
+        finally:
+            socket.socket = original
+        self.assertEqual(len(sent), 2)
+        self.assertEqual(sent[0][0][:6], b"\\xff" * 6)
+        self.assertEqual(sent[0][0][6:], bytes.fromhex("aabbccddeeff") * 16)
+        self.assertEqual([x[1][1] for x in sent], [9, 7])
+
+    def test_wol_status_is_read_only_and_reports_adapter_capabilities(self):
+        from types import SimpleNamespace
+        calls = []
+        old_system, old_run = agent.platform.system, agent.subprocess.run
+        agent.platform.system = lambda: "Windows"
+        agent.subprocess.run = lambda command, **kwargs: (calls.append(command) or SimpleNamespace(stdout="TEST", stderr="", returncode=0))
+        try:
+            result = agent.wol_status()
+        finally:
+            agent.platform.system, agent.subprocess.run = old_system, old_run
+        self.assertIn("wake_from_any", calls[0])
+        self.assertIn("wake_armed", calls[1])
+        self.assertIn("MAC", result)
+        self.assertEqual(len(calls), 4)
+
 
     def test_linux_app_candidates_are_lists(self):
         for name, spec in agent.APP_ALLOW.items():
