@@ -886,6 +886,28 @@ module.exports = function installAethrionExtras(S) {
     const to = ms => (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
     const candidates = [];
     const errors = [];
+    // Retry transient overload once (including Gemini 429/503 high-demand responses),
+    // then let the sequential provider fallback continue to the next configured model.
+    const fetchVisionWithRetry = async (url, options, timeoutMs) => {
+      let lastError;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const requestOptions = Object.assign({}, options);
+          const timeoutSignal = to(timeoutMs || 22000);
+          if (timeoutSignal) requestOptions.signal = timeoutSignal;
+          const response = await fetch(url, requestOptions);
+          if ([408, 425, 429, 500, 502, 503, 504, 529].includes(response.status) && attempt === 0) {
+            await new Promise(resolve => setTimeout(resolve, 450));
+            continue;
+          }
+          return response;
+        } catch (error) {
+          lastError = error;
+          if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 450));
+        }
+      }
+      throw lastError || new Error('Görüntü sağlayıcısına ulaşılamadı.');
+    };
     const [g, o, r, nvidiaKey, nvidiaBaseRaw] = await Promise.all([
       getAPIKey('GEMINI_KEY').catch(() => null),
       getAPIKey('OPENAI_KEY').catch(() => null),
@@ -894,7 +916,7 @@ module.exports = function installAethrionExtras(S) {
       getAPIKey('NVIDIA_BASE_URL').catch(() => null)
     ]);
     const gemini = model => async () => {
-      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + g, {
+      const res = await fetchVisionWithRetry('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + g, {
         method: 'POST', signal: to(25000), headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: img } }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 600 } })
       });
@@ -904,7 +926,7 @@ module.exports = function installAethrionExtras(S) {
       return { text: t, provider: 'Gemini', model };
     };
     const openAICompatible = (url, key, model, provider) => async () => {
-      const res = await fetch(url, {
+      const res = await fetchVisionWithRetry(url, {
         method: 'POST', signal: to(25000),
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
         body: JSON.stringify({ model, max_tokens: 600, temperature: 0.2, messages: [{ role: 'user', content: [
@@ -953,7 +975,7 @@ module.exports = function installAethrionExtras(S) {
     if (ollamaUrl && ollamaToken) {
       for (const model of ['qwen2.5vl:3b', 'gemma3:4b']) {
         candidates.push({ name: 'Ollama ' + model, run: async () => {
-          const res = await fetch(ollamaUrl + '/ollama/v1/chat/completions', {
+          const res = await fetchVisionWithRetry(ollamaUrl + '/ollama/v1/chat/completions', {
             method: 'POST', signal: to(30000),
             headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ollamaToken },
             body: JSON.stringify({ model, max_tokens: 600, temperature: 0.2, messages: [{ role: 'user', content: [
