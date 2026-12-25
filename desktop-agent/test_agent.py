@@ -188,6 +188,36 @@ class DesktopAgentSafetyTests(unittest.TestCase):
         agent.HOME = original_home
         agent.CONFIG_FILE = original_config
 
+    def test_remote_control_grant_is_scoped_and_revocable(self):
+        import tempfile, os
+        original_home, original_config, original_ask = agent.HOME, agent.CONFIG_FILE, agent.ask_choice
+        with tempfile.TemporaryDirectory() as d:
+            agent.HOME = d
+            agent.CONFIG_FILE = os.path.join(d, "desk.json")
+            agent.save_config({"token": "ad_" + "a" * 48, "always_allow": []})
+            agent.ask_choice = lambda *a, **k: "e"
+            try:
+                reply, stop = agent.run_command("uzak-kontrol-hazirla")
+                self.assertFalse(stop)
+                self.assertIn("Uzaktan kontrol hazır", reply)
+                self.assertTrue(agent.allowed_always("goal:screen_access"))
+                self.assertTrue(agent.allowed_always("goal:click"))
+                self.assertTrue(agent.allowed_always("remote:tikla"))
+                self.assertFalse(agent.allowed_always("goal:run"))
+                self.assertFalse(agent.allowed_always("remote:shell"))
+                agent.run_command("uzak-kontrol-kapat")
+                self.assertFalse(agent.allowed_always("goal:screen_access"))
+                self.assertFalse(agent.allowed_always("remote:tikla"))
+            finally:
+                agent.ask_choice = original_ask
+                agent.HOME, agent.CONFIG_FILE = original_home, original_config
+
+    def test_wol_persistent_permission_is_bound_to_exact_mac(self):
+        mac = "aa:bb:cc:dd:ee:ff"
+        self.assertTrue(agent.valid_persistent_scope("remote:uyandir:" + mac))
+        self.assertFalse(agent.valid_persistent_scope("remote:uyandir:aa:bb:cc:dd:ee:gg"))
+        self.assertFalse(agent.valid_persistent_scope("remote:uyandir:aa:bb:cc:dd:ee:ff:11"))
+
     def test_power_action_validation_and_no_force(self):
         self.assertIn("Kullanım", agent.power_action("format"))
         calls = []
