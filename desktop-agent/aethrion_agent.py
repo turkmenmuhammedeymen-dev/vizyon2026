@@ -228,7 +228,7 @@ def ensure_quick_choice():
     set_power(ok2)
 
 
-HELP = ("Komutlar: ping | bilgi | mac | wol-durum | uyandir <MAC> | ollama kur|model | guc kapat|yeniden|uyku|hazirda|kilitle|oturumu-kapat|iptal | ac <https adresi> | baslat <program> | dosya <yol> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
+HELP = ("Komutlar: ping | bilgi | mac | wol-durum | wol-hazirla | uyandir <MAC> | ollama kur|model | guc kapat|yeniden|uyku|hazirda|kilitle|oturumu-kapat|iptal | ac <https adresi> | baslat <program> | dosya <yol> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
         "yaz <metin> | tus <ctrl+c gibi> | tikla <x> <y> | dosyalar | eposta <alıcı> | <konu> | <metin> | "
         "takvim <başlık> | <YYYY-AA-GG SS:DD> | <dakika> | kapat")
 
@@ -244,28 +244,64 @@ def local_mac():
     return ":".join(h[i:i + 2] for i in range(0, 12, 2))
 
 
+def wol_broadcast_addresses():
+    """Return global and interface-specific IPv4 broadcast addresses where available."""
+    import ipaddress
+    found = {"255.255.255.255"}
+    if platform.system() == "Windows":
+        command = [
+            "powershell", "-NoProfile", "-NonInteractive", "-Command",
+            "Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | "
+            "Where-Object { $_.IPAddress -ne '127.0.0.1' -and $_.IPAddress -notlike '169.254*' } | "
+            "Select-Object IPAddress,PrefixLength | ConvertTo-Json -Compress"
+        ]
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, timeout=8)
+            rows = json.loads((result.stdout or "[]").strip() or "[]")
+            if isinstance(rows, dict):
+                rows = [rows]
+            for row in rows:
+                try:
+                    network = ipaddress.ip_interface("%s/%s" % (row["IPAddress"], row["PrefixLength"])).network
+                    if network.prefixlen <= 30:
+                        found.add(str(network.broadcast_address))
+                except (KeyError, ValueError, TypeError):
+                    continue
+        except Exception:
+            pass
+    return sorted(found)
+
+
 def send_wol(mac):
-    """Wake-on-LAN magic packet on the local network; does not bypass login."""
+    """Send a WOL magic packet to global and detected local subnet broadcasts."""
     import socket
-    raw = bytes.fromhex(mac.replace(":", ""))
-    pkt = b"\xff" * 6 + raw * 16
+    normalized = norm_mac(mac)
+    if not normalized:
+        raise ValueError("Geçersiz MAC adresi.")
+    raw = bytes.fromhex(normalized.replace(":", ""))
+    packet = b"\xff" * 6 + raw * 16
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sent = []
     try:
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-        for port in (9, 7):
-            sock.sendto(pkt, ("255.255.255.255", port))
+        for address in wol_broadcast_addresses():
+            for port in (9, 7):
+                sock.sendto(packet, (address, port))
+                sent.append("%s:%s" % (address, port))
     finally:
         sock.close()
-    return "Uyandırma sinyali gönderildi: %s. BIOS/UEFI ve ağ kartı WOL desteği gerekir." % mac
+    return "Wake-on-LAN paketi gönderildi: %s · hedef yayınları: %s. Bu, paketin hedefe ulaştığını kanıtlamaz; router/BIOS/NIC desteği gerekir." % (normalized, ", ".join(sent))
 
 
 def wol_status():
-    """Read-only Windows Wake-on-LAN diagnostics; does not alter adapter or power settings."""
+    """Read-only Windows Wake-on-LAN diagnostics."""
     if platform.system() != "Windows":
         return "Ayrıntılı Wake-on-LAN teşhisi şu anda Windows'ta kullanılabilir."
     checks = (
-        ("Uyandırma destekli aygıtlar", ["powercfg", "/devicequery", "wake_from_any"]),
+        ("Uyandırılabilir aygıtlar", ["powercfg", "/devicequery", "wake_from_any"]),
+        ("Uyandırmaya programlanabilir aygıtlar", ["powercfg", "/devicequery", "wake_programmable"]),
         ("Şu anda uyandırmaya yetkili aygıtlar", ["powercfg", "/devicequery", "wake_armed"]),
+        ("Son uyandırma kaynağı", ["powercfg", "/lastwake"]),
         ("Güç durumları", ["powercfg", "/a"]),
         ("Ağ bağdaştırıcıları ve MAC adresleri", ["getmac", "/v", "/fo", "list"]),
     )
@@ -277,8 +313,53 @@ def wol_status():
             out.append("\n" + label + ":\n" + (body[:1800] if body else "(çıktı yok; kod %s)" % result.returncode))
         except Exception as exc:
             out.append("\n" + label + ": alınamadı (" + str(exc)[:100] + ")")
-    out.append("\nNot: Windows çıktısı BIOS/UEFI'nin tam kapalı durumdan açmayı desteklediğini tek başına kanıtlamaz.")
+    ps = (
+        "Get-NetAdapter -Physical -ErrorAction SilentlyContinue | "
+        "Select-Object Name,Status,MacAddress,LinkSpeed | ConvertTo-Json -Compress"
+    )
+    try:
+        result = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                                capture_output=True, text=True, timeout=10)
+        body = (result.stdout or result.stderr or "").strip()
+        out.append("\nFiziksel ağ bağdaştırıcıları:\n" + (body[:2200] or "(PowerShell ağ cmdlet'i kullanılamıyor)"))
+    except Exception as exc:
+        out.append("\nFiziksel ağ bağdaştırıcıları: alınamadı (" + str(exc)[:100] + ")")
+    out.append("\nYerel yayın adresleri: " + ", ".join(wol_broadcast_addresses()))
+    out.append("\nNot: S5/tam kapalı durumdan açma; BIOS/UEFI, NIC, ErP/Deep Sleep ve anakart desteğine bağlıdır. Wi-Fi WOL masaüstlerinde çoğunlukla desteklenmez.")
     return "\n".join(out)
+
+
+def wol_prepare():
+    """Enable Windows wake permission on devices Windows marks as programmable."""
+    if platform.system() != "Windows":
+        return "Otomatik WOL hazırlığı Windows'ta desteklenir. BIOS/UEFI ayarı yine elle kontrol edilmelidir."
+    try:
+        result = subprocess.run(["powercfg", "/devicequery", "wake_programmable"],
+                                capture_output=True, text=True, timeout=10)
+        names = [line.strip() for line in (result.stdout or "").splitlines()
+                 if line.strip() and "none" not in line.strip().lower() and "yok" not in line.strip().lower()]
+    except Exception as exc:
+        return "Uyandırılabilir aygıtlar okunamadı: " + str(exc)[:160]
+    if not names:
+        return "Windows şu anda WOL için programlanabilir ağ aygıtı bildirmiyor. NIC sürücüsü/BIOS/UEFI ayarlarını kontrol et."
+    changed, failed = [], []
+    for name in names[:20]:
+        try:
+            r = subprocess.run(["powercfg", "/deviceenablewake", name],
+                               capture_output=True, text=True, timeout=10)
+            if r.returncode == 0:
+                changed.append(name)
+            else:
+                failed.append(name + ": " + (r.stderr or r.stdout or "yetki/sürücü hatası").strip()[:120])
+        except Exception as exc:
+            failed.append(name + ": " + str(exc)[:120])
+    summary = ["Windows WOL izin hazırlığı:"]
+    summary.append("Etkinleştirilen: " + (", ".join(changed) if changed else "yok"))
+    if failed:
+        summary.append("Başarısız: " + " | ".join(failed))
+        summary.append("Ajanı yönetici olarak çalıştırıp tekrar dene; UAC onayını kendin ver.")
+    summary.append("Bu işlem BIOS/UEFI veya router ayarını değiştirmez. Sonucu wol-durum ile kontrol et.")
+    return "\n".join(summary)
 
 
 OLLAMA_MODELS = ("llama3.2:3b", "qwen2.5:3b", "gemma2:2b", "phi3:mini")
@@ -370,6 +451,8 @@ def run_command(text):
         return ollama_setup(arg), False
     if cmd in ("wol-durum", "wol-durumu", "uyandirma-durumu"):
         return wol_status(), False
+    if cmd in ("wol-hazirla", "wol-hazirlik"):
+        return wol_prepare(), False
     if cmd == "mac":
         return "Bu bilgisayarın MAC adresi (uyandırma için not al): " + local_mac(), False
     if cmd in ("uyandir", "uyandır", "wake"):
