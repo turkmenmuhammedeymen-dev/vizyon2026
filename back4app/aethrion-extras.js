@@ -886,8 +886,12 @@ module.exports = function installAethrionExtras(S) {
     const to = ms => (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
     const candidates = [];
     const errors = [];
-    const [g, o, r] = await Promise.all([
-      getAPIKey('GEMINI_KEY'), getAPIKey('OPENAI_KEY'), getAPIKey('OPENROUTER_KEY')
+    const [g, o, r, nvidiaKey, nvidiaBaseRaw] = await Promise.all([
+      getAPIKey('GEMINI_KEY').catch(() => null),
+      getAPIKey('OPENAI_KEY').catch(() => null),
+      getAPIKey('OPENROUTER_KEY').catch(() => null),
+      getAPIKey('NVIDIA_API_KEY').catch(() => null),
+      getAPIKey('NVIDIA_BASE_URL').catch(() => null)
     ]);
     const gemini = model => async () => {
       const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + g, {
@@ -919,6 +923,18 @@ module.exports = function installAethrionExtras(S) {
       candidates.push({ name: 'Gemini 2.5 Flash', run: gemini('gemini-2.5-flash') });
     }
     if (o) candidates.push({ name: 'OpenAI GPT-4o-mini', run: openAICompatible('https://api.openai.com/v1/chat/completions', o, 'gpt-4o-mini', 'OpenAI') });
+    // NVIDIA'nin mevcut 7'li katalogundaki metin modelleri görüntü alamaz. Ayrı bir VLM
+    // endpoint'i açıkça tanımlanmışsa Llama 3.2 Vision NIM'i de sıraya al.
+    if (nvidiaKey && nvidiaBaseRaw) {
+      try {
+        let nvidiaBase = String(nvidiaBaseRaw).trim().replace(/\\/+$/, '').replace(/\\/chat\\/completions$/i, '');
+        if (!/\\/v1$/i.test(nvidiaBase)) nvidiaBase += '/v1';
+        if (assertPublicHttps) nvidiaBase = await assertPublicHttps(nvidiaBase);
+        candidates.push({ name: 'NVIDIA NIM Llama 3.2 Vision', run: openAICompatible(nvidiaBase + '/chat/completions', nvidiaKey, 'meta/llama-3.2-11b-vision-instruct', 'NVIDIA NIM') });
+      } catch (e) {
+        errors.push('NVIDIA NIM yapılandırması: ' + String(e && e.message || e).slice(0, 100));
+      }
+    }
     if (r) candidates.push({ name: 'OpenRouter GPT-4o-mini', run: openAICompatible('https://openrouter.ai/api/v1/chat/completions', r, 'openai/gpt-4o-mini', 'OpenRouter') });
 
     // Kaggle/Inrok Ollama tünelindeki iki görsel modeli de sıraya ekle; yalnızca URL+token birlikte varsa.
