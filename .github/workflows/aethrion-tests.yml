@@ -29,6 +29,8 @@ jobs:
         run: node tests/billing.test.js
       - name: Plan enforcement audit
         run: node tests/plans-enforcement.test.js
+      - name: Tek tasarım testi
+        run: node tests/single-design.test.js
       - name: Plan catalog consistency
         run: node tests/plans-consistency.test.js
       - name: Extras server test
@@ -49,8 +51,6 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Browser smoke test
         run: node tests/browser/suite-smoke.js
-      - name: Design switcher (Klasik/ULTRA) smoke test
-        run: node tests/browser/design-smoke.js
       - name: Theme smoke test
         run: node tests/browser/theme-smoke.js
       - name: Social UI smoke test
