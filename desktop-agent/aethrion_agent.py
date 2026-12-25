@@ -228,7 +228,7 @@ def ensure_quick_choice():
     set_power(ok2)
 
 
-HELP = ("Komutlar: ping | bilgi | mac | wol-durum | wol-hazirla | uyandir <MAC> | ollama kur|model | guc kapat|yeniden|uyku|hazirda|kilitle|oturumu-kapat|iptal | ac <https adresi> | baslat <program> | dosya <yol> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
+HELP = ("Komutlar: ping | bilgi | mac | wol-durum | wol-hazirla | wol-izin <MAC> | wol-izin-kaldir <MAC> | uyandir <MAC> | uzak-kontrol-hazirla | uzak-kontrol-kapat | ollama kur|model | guc kapat|yeniden|uyku|hazirda|kilitle|oturumu-kapat|iptal | ac <https adresi> | baslat <program> | dosya <yol> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
         "yaz <metin> | tus <ctrl+c gibi> | tikla <x> <y> | dosyalar | eposta <alıcı> | <konu> | <metin> | "
         "takvim <başlık> | <YYYY-AA-GG SS:DD> | <dakika> | kapat")
 
@@ -476,12 +476,39 @@ def run_command(text):
         return wol_prepare(), False
     if cmd == "mac":
         return "Bu bilgisayarın MAC adresi (uyandırma için not al): " + local_mac(), False
+    if cmd in ("uzak-kontrol-hazirla", "uzak-kontrol-hazırla"):
+        if ask_choice("Bu bilgisayar için uzaktan AETHRION kontrolü hazırlanacak. Ekran görüntüleri görev sırasında seçili AI sağlayıcısına gönderilebilir. Fare/klavye ve izinli uygulama işlemleri uzaktan onay beklemeden çalışabilir; terminal ve güç işlemleri yine ayrı onay ister. Devam edilsin mi?") != "e":
+            return "Uzaktan kontrol hazırlığı iptal edildi.", False
+        cfg = load_config(); grants = set(cfg.get("always_allow", [])); grants.update(REMOTE_CONTROL_SCOPES)
+        cfg["always_allow"] = sorted(grants); save_config(cfg)
+        return "Uzaktan kontrol hazır. İzinli ekran/fare/klavye görevleri eşleştirilmiş telefon üzerinden onay beklemeden yürütülebilir. Kapatmak için uzak-kontrol-kapat yaz.", False
+    if cmd in ("uzak-kontrol-kapat", "uzak-kontrolü-kapat"):
+        cfg = load_config(); grants = set(cfg.get("always_allow", []))
+        cfg["always_allow"] = sorted(x for x in grants if x not in REMOTE_CONTROL_SCOPES and not x.startswith("remote:uyandir:"))
+        save_config(cfg)
+        return "Uzaktan kontrol kalıcı izinleri ve uzaktan WOL hedef izinleri kaldırıldı.", False
+    if cmd in ("wol-izin", "wol-izin-ekle"):
+        mac = norm_mac(arg)
+        if not mac:
+            return "Kullanım: wol-izin AA:BB:CC:DD:EE:FF — A seçeneği bu hedefe kalıcı uyandırma izni verir.", False
+        scope = "remote:uyandir:" + mac
+        choice = ask_choice("Bu röle bilgisayarın aynı yerel ağdaki şu MAC adresini uzaktan uyandırmasına kalıcı izin verilsin mi?\\n   " + mac, scope=scope)
+        if choice not in ("e", "a"):
+            return "WOL hedef izni verilmedi.", False
+        return ("Bu MAC için kalıcı uzaktan WOL izni kaydedildi: " if choice == "a" else "Bu seferlik WOL izni verildi: ") + mac, False
+    if cmd in ("wol-izin-kaldir", "wol-izin-sil"):
+        mac = norm_mac(arg)
+        if not mac:
+            return "Kullanım: wol-izin-kaldir AA:BB:CC:DD:EE:FF", False
+        revoke_always("remote:uyandir:" + mac)
+        return "Kalıcı WOL izni kaldırıldı: " + mac, False
     if cmd in ("uyandir", "uyandır", "wake"):
         mac = norm_mac(arg)
         if not mac:
-            return "Kullanım: uyandir AA:BB:CC:DD:EE:FF (kapalı bilgisayarın MAC adresi; aynı ağda olmalı).", False
-        if ask_choice("Ağdaki kapalı bir bilgisayara uyandırma sinyali gönderilecek:\n   " + mac) != "e":
-            return "Kullanıcı uyandırmayı reddetti.", False
+            return "Kullanım: uyandir AA:BB:CC:DD:EE:FF (kapalı bilgisayarın MAC adresi; aynı yerel ağda olmalı).", False
+        scope = "remote:uyandir:" + mac
+        if ask_choice("Ağdaki kapalı bilgisayara Wake-on-LAN sinyali gönderilecek:\\n   " + mac, scope=scope) not in ("e", "a"):
+            return "Kullanıcı uyandırmayı reddetti. İlk kullanımda bu MAC için kalıcı izin vermek üzere A seçilebilir.", False
         return send_wol(mac), False
     if cmd == "bilgi":
         return "%s %s · Python %s · ana klasör %s · MAC: %s" % (platform.system(), platform.release(), platform.python_version(), HOME, local_mac()), False
@@ -853,10 +880,21 @@ ALWAYS_ALLOW_SCOPES = {
     "goal:right_click", "goal:type", "goal:key", "goal:scroll",
     "goal:open_url", "goal:wait",
 }
+REMOTE_CONTROL_SCOPES = {
+    "goal:screen_access", "goal:click", "goal:double_click", "goal:right_click",
+    "goal:type", "goal:key", "goal:scroll", "goal:open_url", "goal:wait",
+    "remote:ac", "remote:uygulama", "remote:ekran", "remote:baslat",
+    "remote:dosya", "remote:yaz", "remote:tus", "remote:tikla",
+}
+
+
+def valid_persistent_scope(scope):
+    return bool(scope and (scope in ALWAYS_ALLOW_SCOPES or
+        re.match(r"^remote:uyandir:[0-9a-f]{2}(?::[0-9a-f]{2}){5}$", str(scope))))
 
 
 def allowed_always(scope):
-    return bool(scope and scope in ALWAYS_ALLOW_SCOPES and scope in load_config().get("always_allow", []))
+    return bool(valid_persistent_scope(scope) and scope in load_config().get("always_allow", []))
 
 
 def revoke_always(scope):
@@ -872,9 +910,9 @@ def revoke_all_always():
 
 
 def ask_choice(question, allow_all=False, scope=None):
-    if scope and scope in ALWAYS_ALLOW_SCOPES and allowed_always(scope):
+    if scope and valid_persistent_scope(scope) and allowed_always(scope):
         return "e"
-    if scope and scope not in ALWAYS_ALLOW_SCOPES:
+    if scope and not valid_persistent_scope(scope):
         scope = None
     STATE["asking"] = True
     try:
