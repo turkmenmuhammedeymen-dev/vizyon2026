@@ -275,6 +275,8 @@ Do not mark the project complete until every checklist item has a status and evi
 
 
 ## N. Mobile QR pairing and cross-device control (Video 2)
+Current implementation note (2026-12-25): AETHRION Kumanda uses authenticated HTTPS command queues and an outbound-polling desktop agent, which supports remote operation across networks without inbound port forwarding. A local `uzak-kontrol-hazirla` consent preset pre-authorizes only bounded screen/input/app scopes; shell and power actions remain separately gated. Wake-on-LAN can be relayed by a different online AETHRION agent on the target LAN, with a persistent permission bound to one target MAC. This does not provide continuous live desktop video; WebRTC/TURN and full end-to-end streaming tests remain outstanding.
+
 - [ ] N01 Desktop companion generates a short-lived QR pairing challenge for the signed-in AETHRION account.
 - [ ] N02 QR challenge contains no long-lived access token, refresh token, API key, or desktop-control secret.
 - [ ] N03 Pairing challenge is cryptographically random, single-use, expires within 120 seconds, and is rate-limited.
