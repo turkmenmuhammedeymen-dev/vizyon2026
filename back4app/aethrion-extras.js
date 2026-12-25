@@ -927,8 +927,10 @@ module.exports = function installAethrionExtras(S) {
     // endpoint'i açıkça tanımlanmışsa Llama 3.2 Vision NIM'i de sıraya al.
     if (nvidiaKey && nvidiaBaseRaw) {
       try {
-        let nvidiaBase = String(nvidiaBaseRaw).trim().replace(/\\/+$/, '').replace(/\\/chat\\/completions$/i, '');
-        if (!/\\/v1$/i.test(nvidiaBase)) nvidiaBase += '/v1';
+        let nvidiaBase = String(nvidiaBaseRaw).trim();
+        while (nvidiaBase.endsWith('/')) nvidiaBase = nvidiaBase.slice(0, -1);
+        if (nvidiaBase.toLowerCase().endsWith('/chat/completions')) nvidiaBase = nvidiaBase.slice(0, -16);
+        if (nvidiaBase.toLowerCase().slice(-3) !== '/v1') nvidiaBase += '/v1';
         if (assertPublicHttps) nvidiaBase = await assertPublicHttps(nvidiaBase);
         candidates.push({ name: 'NVIDIA NIM Llama 3.2 Vision', run: openAICompatible(nvidiaBase + '/chat/completions', nvidiaKey, 'meta/llama-3.2-11b-vision-instruct', 'NVIDIA NIM') });
       } catch (e) {
