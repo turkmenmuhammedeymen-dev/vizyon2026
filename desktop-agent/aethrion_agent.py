@@ -65,7 +65,7 @@ def call(fn, params, token=None):
             msg = ""
         raise RuntimeError(msg or "Sunucu hatası (%s)." % e.code)
     except (TimeoutError, socket.timeout):
-        raise RuntimeError("Sunucu 75 saniye içinde yanıt vermedi. Ajan kapanmadı; bağlantı düzelince yeniden deneyebilirsin.")
+        raise RuntimeError("Sunucu yanıtı zaman aşımına uğradı (75 sn). Ajan kapanmadı; bağlantı düzelince yeniden deneyebilirsin.")
     except urllib.error.URLError as e:
         reason = getattr(e, "reason", None)
         if isinstance(reason, (TimeoutError, socket.timeout)) or "timed out" in str(reason).lower():
