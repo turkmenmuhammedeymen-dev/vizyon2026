@@ -77,25 +77,36 @@ class App(object):
         self.ui(f)
 
     # ---- izin penceresi (çalışan iş parçacığı bekler)
-    def ask(self, question, allow_all=False):
+    def ask(self, question, allow_all=False, scope=None):
         box = {"v": "h"}; ev = threading.Event()
         def show():
-            dlg = tk.Toplevel(self.root); dlg.title("İzin gerekli"); dlg.attributes("-topmost", True); dlg.geometry("520x240")
+            dlg = tk.Toplevel(self.root); dlg.title("İzin gerekli"); dlg.attributes("-topmost", True)
+            dlg.geometry("680x300" if scope else "560x250")
             ttk.Label(dlg, text="Ajan izin istiyor", font=("Segoe UI", 12, "bold")).pack(pady=8)
-            ttk.Label(dlg, text=question[:700], wraplength=480, justify="left").pack(padx=14, pady=4)
+            ttk.Label(dlg, text=question[:700], wraplength=620, justify="left").pack(padx=14, pady=4)
+            if scope:
+                ttk.Label(dlg, text="Kalıcı izin yalnızca bu işlem türüne uygulanır. Terminal komutları ve riskli işlemler yine sorulur.",
+                          wraplength=620, justify="left").pack(padx=14, pady=4)
             bar = ttk.Frame(dlg); bar.pack(pady=12)
             def pick(v):
                 box["v"] = v; ev.set(); dlg.destroy()
-            ttk.Button(bar, text="Evet", command=lambda: pick("e")).pack(side="left", padx=6)
+            ttk.Button(bar, text="Evet", command=lambda: pick("e")).pack(side="left", padx=5)
             if allow_all:
-                ttk.Button(bar, text="Bu görevde hepsine evet", command=lambda: pick("t")).pack(side="left", padx=6)
-            ttk.Button(bar, text="Hayır", command=lambda: pick("h")).pack(side="left", padx=6)
+                ttk.Button(bar, text="Bu görevde hepsine evet", command=lambda: pick("t")).pack(side="left", padx=5)
+            if scope:
+                ttk.Button(bar, text="Bu işlem türüne her zaman izin ver", command=lambda: pick("a")).pack(side="left", padx=5)
+            ttk.Button(bar, text="Hayır", command=lambda: pick("h")).pack(side="left", padx=5)
             dlg.protocol("WM_DELETE_WINDOW", lambda: pick("h")); dlg.lift(); dlg.focus_force()
             self.root.deiconify()
         self.ui(show)
         ev.wait(ag.APPROVE_TIMEOUT)
         if not ev.is_set():
             self.say("(zaman aşımı → reddedildi)")
+        if box["v"] == "a" and scope:
+            cfg = ag.load_config()
+            grants = set(cfg.get("always_allow", [])); grants.add(scope)
+            cfg["always_allow"] = sorted(grants); ag.save_config(cfg)
+            self.say("Kalıcı izin kaydedildi: " + scope)
         return box["v"]
 
     # ---- açılış: kayıtlı oturum yoksa kod + QR
@@ -321,12 +332,19 @@ class App(object):
                 continue
             try:
                 parts = t.split(None, 1); first = parts[0].lower() if parts else ""
-                if first in ("cmd", "komut"):
-                    reply = ag.run_shell_command(parts[1] if len(parts) > 1 else "", self.rep, "app")
-                elif first in ag.READ_ONLY:
-                    reply = ag.run_command(t)[0]
+                if isinstance(t, tuple) and t[0] == "remote":
+                    stop = ag.handle_command(t[1], self.token, self.rep)
+                    if stop:
+                        ag.STATE["quit"] = True
+                    reply = "Telefondan gelen komut işlendi."
                 else:
-                    reply = ag.run_goal(t, self.token, self.rep, "app")
+                    parts = t.split(None, 1); first = parts[0].lower() if parts else ""
+                    if first in ("cmd", "komut"):
+                        reply = ag.run_shell_command(parts[1] if len(parts) > 1 else "", self.rep, "app")
+                    elif first in ag.READ_ONLY:
+                        reply = ag.run_command(t)[0]
+                    else:
+                        reply = ag.run_goal(t, self.token, self.rep, "app")
                 self.say("✔ " + str(reply)[:1500]); self.rep.add("ok", str(reply), "app")
                 self.ui(self.load_hist)
             except RuntimeError as e:
@@ -343,7 +361,9 @@ class App(object):
     def beat(self):
         while not ag.STATE["quit"] and self.token:
             try:
-                ag.call("aethrionDeskPull", {"token": self.token, "state": ag.STATE["text"], "platform": ag.plat(), "listen": False})
+                pulled = ag.call("aethrionDeskPull", {"token": self.token, "state": ag.STATE["text"], "platform": ag.plat(), "listen": False})
+                for command in (pulled or {}).get("commands", []):
+                    self.jobs.put(("remote", command))
                 self.rep.flush()
             except RuntimeError as e:
                 if "OTURUM_KAPALI" in str(e):
