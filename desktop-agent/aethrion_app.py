@@ -231,6 +231,14 @@ class App(object):
             "remote:ac": "Telefon komutu: web adresi açma",
             "remote:uygulama": "Telefon komutu: izinli uygulama açma",
             "remote:ekran": "Telefon komutu: ekran görüntüsü alma",
+            "remote:baslat": "Telefon komutu: kurulu program başlatma",
+            "remote:dosya": "Telefon komutu: ana klasördeki dosyayı açma",
+            "remote:yaz": "Telefon komutu: klavyeyle metin yazma",
+            "remote:tus": "Telefon komutu: izinli klavye kısayolu",
+            "remote:tikla": "Telefon komutu: ekranda tıklama",
+            "remote:eposta": "Telefon komutu: e-posta taslağı açma",
+            "remote:takvim": "Telefon komutu: takvim dosyası oluşturma",
+            "remote:dosyalar": "Telefon komutu: AETHRION klasör içeriğini listeleme",
         }
         self.permission_scopes = grants
         for scope in grants:
