@@ -36,7 +36,7 @@ assert.match(deskVision, /attempt < 2/, 'Each provider gets at most one bounded 
 assert.match(deskVision, /await candidate\.run\(\)/, 'Vision providers must remain sequential and must not race.');
 assert.match(deskVision, /for \(const candidate of candidates\)/, 'Desktop vision must try configured providers sequentially.');
 assert.match(deskVision, /gemini-3\.8-flash/);
-assert.match(deskVision, /gemini-2\.5-flash/);
+assert.match(deskVision, /gemini-3\.5-flash-lite/, 'Retired Gemini 2.5 Flash must be replaced by the supported Flash Lite fallback.');
 assert.match(deskVision, /gpt-4o-mini/);
 assert.match(deskVision, /qwen2\.5vl:3b/, 'Ollama Qwen vision fallback must be included.');
 assert.match(deskVision, /gemma3:4b/, 'Ollama Gemma vision fallback must be included.');
