@@ -22,6 +22,8 @@
     if (/^(dur|durdur|iptal|vazgeç)$/.test(t)) return { kind: 'stop', text: 'dur', label: 'Görevi durdur', risk: 'low' };
     if (/^(ping|test|çevrimiçi misin|orada mısın)$/.test(t)) return { kind: 'cmd', text: 'ping', label: 'Bağlantıyı dene', risk: 'low' };
     if (/^(bilgi|sistem bilgisi|durum)$/.test(t)) return { kind: 'cmd', text: 'bilgi', label: 'Sistem bilgisi', risk: 'low' };
+    if (/^(?:wake on lan |wol )?(?:uyandırma|wol) (?:durumu|teşhisi|tanılaması)(?:nı|ni)?(?: kontrol et)?$/.test(t)) return { kind: 'cmd', text: 'wol-durum', label: 'Wake-on-LAN teşhisi', risk: 'low' };
+    if (/^(?:wake on lan |wol )?(?:hazırla|hazirla|izinleri etkinleştir)$/.test(t)) return { kind: 'cmd', text: 'wol-hazirla', label: 'Windows WOL izinlerini hazırla', risk: 'mid' };
     if ((m = t.match(/^(?:kapalı )?(?:bilgisayarı|pc'?yi|pc yi|makineyi)?\s*(?:uyandır|uyandir|aç|ac|başlat)\s+((?:[0-9a-f]{2}[:\-]?){6})$/)) && m[1].replace(/[^0-9a-f]/g, '').length === 12) return { kind: 'cmd', text: 'uyandir ' + m[1], label: 'Kapalı PC\'yi uyandır (Wake-on-LAN)', risk: 'mid' };
     if (/^(?:ollama(?:'?yı| yı)?|yerel (?:yapay zeka|model)) (?:kur|yükle)$/.test(t)) return { kind: 'cmd', text: 'ollama kur', label: 'Ollama kur (PC onaylar)', risk: 'mid' };
     if ((m = t.match(/^ollama model (llama3\.2:3b|qwen2\.5:3b|gemma2:2b|phi3:mini)$/))) return { kind: 'cmd', text: 'ollama model ' + m[1], label: 'Yerel model indir', risk: 'mid' };
