@@ -1348,7 +1348,7 @@ def build_cmd_launcher(executable, script=None):
     command = subprocess.list2cmdline([os.path.abspath(executable)])
     if script:
         command += " " + subprocess.list2cmdline([os.path.abspath(script)])
-    return "@echo off\\r\\n" + command + " %*\\r\\n"
+    return "@echo off\r\n" + command + " %*\r\n"
 
 
 def path_with_entry(current_path, entry):
