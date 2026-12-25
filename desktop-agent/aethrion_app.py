@@ -85,7 +85,7 @@ class App(object):
             ttk.Label(dlg, text="Ajan izin istiyor", font=("Segoe UI", 12, "bold")).pack(pady=8)
             ttk.Label(dlg, text=question[:700], wraplength=620, justify="left").pack(padx=14, pady=4)
             if scope:
-                ttk.Label(dlg, text="Kalıcı izin yalnızca bu işlem türüne uygulanır. Terminal komutları ve riskli işlemler yine sorulur.",
+                ttk.Label(dlg, text="Kalıcı izin yalnızca bu işlem türüne uygulanır. Terminal komutları, güç işlemleri ve riskli adımlar her zaman ayrıca onay ister. Ekran izni, görüntülerin görev analizi için sunucuya gönderilmesine izin verir.",
                           wraplength=620, justify="left").pack(padx=14, pady=4)
             bar = ttk.Frame(dlg); bar.pack(pady=12)
             def pick(v):
@@ -168,7 +168,8 @@ class App(object):
             b = tk.Button(side, text=label, anchor="w", bg=PANEL, fg=FG, activebackground=ACC, activeforeground="white", relief="flat", bd=0, padx=14, pady=10, font=("Segoe UI", 11), command=lambda: self.show(key))
             b.pack(fill="x", pady=2); self.menu_btns[key] = b
         page("voice", "🎙️  Sesli Ajan", self.build_voice); page("task", "🤖  Görev Ajanı", self.build_task)
-        page("hist", "🕘  Geçmiş", self.build_hist); page("feat", "✨  Özellikler", self.build_feat); page("acct", "👤  Hesap", self.build_acct)
+        page("hist", "🕘  Geçmiş", self.build_hist); page("perms", "🔐  İzinler", self.build_permissions)
+        page("feat", "✨  Özellikler", self.build_feat); page("acct", "👤  Hesap", self.build_acct)
         self.show("voice")
         self.rep = GuiReporter(self.token, self.say)
         self.rep.add("state", "Uygulama çevrimiçi · " + platform.node() + " · " + ag.plat())
@@ -193,11 +194,68 @@ class App(object):
         self.entry = ttk.Entry(row); self.entry.pack(side="left", fill="x", expand=True); self.entry.bind("<Return>", lambda e: self.submit())
         ttk.Button(row, text="Gönder", command=self.submit).pack(side="left", padx=4)
         ttk.Button(row, text="Durdur", command=self.stop).pack(side="left")
-        ttk.Label(t, text="Görev yaz (ör. «Chrome'u aç, hava durumuna bak») ya da «cmd dir». Her adım için izin sorulur.").pack(anchor="w", padx=4)
+        ttk.Label(t, text="Görev yaz veya telefondan komut gönder. İlk izinleri bir kez verebilir, işlem türüne göre kalıcılaştırabilir ve İzinler bölümünden geri alabilirsin. Terminal komutları ve hassas işlemler ayrıca onay ister.").pack(anchor="w", padx=4)
 
     def build_hist(self, t):
         self.hist = scrolledtext.ScrolledText(t, state="disabled", bg=PANEL, fg=FG, relief="flat"); self.hist.pack(fill="both", expand=True, padx=4, pady=4)
         ttk.Button(t, text="Yenile", command=self.load_hist).pack(pady=4)
+
+    def build_permissions(self, t):
+        ttk.Label(t, text="KALICI İZİNLER", font=("Segoe UI", 12, "bold")).pack(anchor="w", padx=10, pady=(12, 4))
+        ttk.Label(t, text="Burada yalnızca bu bilgisayarda açıkça verdiğin işlem türü izinleri listelenir. İstediğin an geri alabilirsin. Terminal komutları ve riskli işlemler kalıcı izne alınmaz.",
+                  wraplength=680, justify="left").pack(anchor="w", padx=10, pady=4)
+        self.permission_list = tk.Listbox(t, height=12, bg=PANEL, fg=FG, selectbackground=ACC,
+                                          relief="flat", font=("Segoe UI", 10), activestyle="none")
+        self.permission_list.pack(fill="both", expand=True, padx=10, pady=8)
+        row = ttk.Frame(t); row.pack(fill="x", padx=10, pady=8)
+        ttk.Button(row, text="Seçili izni geri al", command=self.revoke_selected_permission).pack(side="left", padx=4)
+        ttk.Button(row, text="Tüm izinleri geri al", command=self.revoke_all_permissions).pack(side="left", padx=4)
+        ttk.Button(row, text="Yenile", command=self.refresh_permissions).pack(side="right", padx=4)
+        self.refresh_permissions()
+
+    def refresh_permissions(self):
+        if not hasattr(self, "permission_list"):
+            return
+        self.permission_list.delete(0, "end")
+        grants = sorted(set(ag.load_config().get("always_allow", [])) & ag.ALWAYS_ALLOW_SCOPES)
+        labels = {
+            "goal:screen_access": "Görev ajanı: ekran görüntüsünü analiz için paylaşma",
+            "goal:click": "Görev ajanı: fareyle tıklama",
+            "goal:double_click": "Görev ajanı: çift tıklama",
+            "goal:right_click": "Görev ajanı: sağ tıklama",
+            "goal:type": "Görev ajanı: metin yazma",
+            "goal:key": "Görev ajanı: izinli klavye kısayolları",
+            "goal:scroll": "Görev ajanı: ekran kaydırma",
+            "goal:open_url": "Görev ajanı: web adresi açma",
+            "goal:wait": "Görev ajanı: bekleme adımı",
+            "remote:ac": "Telefon komutu: web adresi açma",
+            "remote:uygulama": "Telefon komutu: izinli uygulama açma",
+            "remote:ekran": "Telefon komutu: ekran görüntüsü alma",
+        }
+        self.permission_scopes = grants
+        for scope in grants:
+            self.permission_list.insert("end", labels.get(scope, scope))
+        if not grants:
+            self.permission_list.insert("end", "Kalıcı izin yok.")
+
+    def revoke_selected_permission(self):
+        selection = self.permission_list.curselection()
+        if not selection:
+            return
+        if not getattr(self, "permission_scopes", []):
+            return
+        index = selection[0]
+        if index >= len(self.permission_scopes):
+            return
+        scope = self.permission_scopes[index]
+        ag.revoke_always(scope)
+        self.refresh_permissions()
+        self.say("Kalıcı izin geri alındı: " + scope)
+
+    def revoke_all_permissions(self):
+        ag.revoke_all_always()
+        self.refresh_permissions()
+        self.say("Tüm kalıcı izinler geri alındı.")
 
     def build_feat(self, t):
         ttk.Label(t, text=FEATURES, justify="left", wraplength=640).pack(anchor="w", padx=14, pady=14)
@@ -331,20 +389,20 @@ class App(object):
             except queue.Empty:
                 continue
             try:
-                parts = t.split(None, 1); first = parts[0].lower() if parts else ""
-                if isinstance(t, tuple) and t[0] == "remote":
+                # Remote jobs are (kind, command) tuples; inspect them before string parsing.
+                if isinstance(t, tuple) and len(t) == 2 and t[0] == "remote":
                     stop = ag.handle_command(t[1], self.token, self.rep)
                     if stop:
                         ag.STATE["quit"] = True
                     reply = "Telefondan gelen komut işlendi."
                 else:
-                    parts = t.split(None, 1); first = parts[0].lower() if parts else ""
+                    parts = str(t).split(None, 1); first = parts[0].lower() if parts else ""
                     if first in ("cmd", "komut"):
                         reply = ag.run_shell_command(parts[1] if len(parts) > 1 else "", self.rep, "app")
                     elif first in ag.READ_ONLY:
-                        reply = ag.run_command(t)[0]
+                        reply = ag.run_command(str(t))[0]
                     else:
-                        reply = ag.run_goal(t, self.token, self.rep, "app")
+                        reply = ag.run_goal(str(t), self.token, self.rep, "app")
                 self.say("✔ " + str(reply)[:1500]); self.rep.add("ok", str(reply), "app")
                 self.ui(self.load_hist)
             except RuntimeError as e:
@@ -355,20 +413,35 @@ class App(object):
                 self.say("⚠️ Beklenmeyen hata: " + str(e)[:300])
             try:
                 self.rep.flush()
-            except RuntimeError:
-                self.session_lost(); return
-
-    def beat(self):
-        while not ag.STATE["quit"] and self.token:
-            try:
-                pulled = ag.call("aethrionDeskPull", {"token": self.token, "state": ag.STATE["text"], "platform": ag.plat(), "listen": False})
-                for command in (pulled or {}).get("commands", []):
-                    self.jobs.put(("remote", command))
-                self.rep.flush()
             except RuntimeError as e:
                 if "OTURUM_KAPALI" in str(e):
                     self.session_lost(); return
-            time.sleep(8)
+                self.say("⚠️ Canlı durum gönderilemedi; bağlantı gelince yeniden denenecek: " + str(e)[:180])
+
+    def beat(self):
+        failures = 0
+        while not ag.STATE["quit"] and self.token:
+            try:
+                pulled = ag.call("aethrionDeskPull", {"token": self.token, "state": ag.STATE["text"], "platform": ag.plat(), "listen": False})
+                failures = 0
+                for command in (pulled or {}).get("commands", []):
+                    self.jobs.put(("remote", command))
+                try:
+                    self.rep.flush()
+                except RuntimeError as e:
+                    if "OTURUM_KAPALI" in str(e):
+                        self.session_lost(); return
+                    self.say("⚠️ Canlı rapor geçici olarak gönderilemedi: " + str(e)[:140])
+            except RuntimeError as e:
+                if "OTURUM_KAPALI" in str(e):
+                    self.session_lost(); return
+                failures += 1
+                if failures == 1 or failures % 4 == 0:
+                    self.say("⚠️ Bağlantı geçici olarak kesildi; otomatik yeniden denenecek. " + str(e)[:140])
+            except Exception as e:
+                failures += 1
+                self.say("⚠️ Beklenmeyen bağlantı hatası; yeniden denenecek: " + str(e)[:140])
+            time.sleep(min(30, 5 * max(1, failures)))
 
     def on_close(self):
         if self.tray:
