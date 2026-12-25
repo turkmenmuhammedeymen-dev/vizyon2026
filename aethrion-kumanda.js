@@ -171,12 +171,12 @@
     mac = h.match(/../g).join(':');
     try { w.localStorage.setItem(macKey(tgt.id), mac); } catch (_) {}
     var guide = 'Router üzerinden uyandırma — hedef: ' + mac +
-      '\\n\\n1. Telefonun ev Wi-Fi ağına bağlı olsun.\\n2. Modem/router yönetim panelini aç.\\n3. “Wake on LAN”, “WOL” veya “Ağ aygıtını uyandır” bölümünü bul.\\n4. Ethernet MAC adresini girip Wake/Start seç.\\n\\nRouter bu özelliği desteklemiyorsa güvenli VPN ile eve bağlanan, WOL gönderebilen router/NAS gerekir. MAC adresi tek başına uzaktan paket göndermez.';
-    if (ask && !w.confirm(guide + '\\n\\nRouter yönetim panelini şimdi açmak ister misin?')) return true;
+      '\n\n1. Telefonun ev Wi-Fi ağına bağlı olsun.\n2. Modem/router yönetim panelini aç.\n3. “Wake on LAN”, “WOL” veya “Ağ aygıtını uyandır” bölümünü bul.\n4. Ethernet MAC adresini girip Wake/Start seç.\n\nRouter bu özelliği desteklemiyorsa güvenli VPN ile eve bağlanan, WOL gönderebilen router/NAS gerekir. MAC adresi tek başına uzaktan paket göndermez.';
+    if (ask && !w.confirm(guide + '\n\nRouter yönetim panelini şimdi açmak ister misin?')) return false;
     if (ask) {
       var gateway = w.prompt('Modem/router yerel IP adresi (ör. 192.168.1.1):', '192.168.1.1');
       if (gateway) {
-        gateway = gateway.trim().replace(/^https?:\\/\\//i, '').replace(/\\/$/, '');
+        gateway = gateway.trim().replace(/^https?:\/\//i, '').replace(/\/$/, '');
         var ipv4 = gateway.split('.').map(Number);
         var privateIp = ipv4.length === 4 && ipv4.every(function (n) { return Number.isInteger(n) && n >= 0 && n <= 255; }) &&
           (ipv4[0] === 10 || (ipv4[0] === 192 && ipv4[1] === 168) || (ipv4[0] === 172 && ipv4[1] >= 16 && ipv4[1] <= 31));
