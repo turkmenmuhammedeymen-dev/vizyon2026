@@ -1,0 +1,21 @@
+/* AETHRION marka kimliği v4: düz yüzeyler, tek koyu-yeşil vurgu, belirgin tipografi. Parıltı, degrade başlık, ızgara/parçacık dekoru ve aşırı yuvarlak köşeler kaldırıldı. */
+:root{--ae4-green:#0b5f52;--ae4-ink:#10201d;--ae4-paper:#f4f6f2;--ae4-line:#cfd9d3}
+*,*::before,*::after{text-shadow:none!important}
+html:not([data-theme="dark"]) body{background:var(--ae4-paper)!important;background-image:none!important}
+.hero::before,.hero::after,.hero-visual-orb,.hero-visual-grid,[class*="particle"],[class*="aurora"],[class*="orb"],[class*="glow"],.bg-grid,.bg-orbs{display:none!important}
+.hero-title,.hero-title *{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--ae4-green)!important;filter:none!important;letter-spacing:-.02em}
+html[data-theme="dark"] .hero-title,html[data-theme="dark"] .hero-title *{color:#8fe0cf!important}
+.hero-visual-card,.card,.feature-card,.module-card,.hero-badge{box-shadow:none!important;background-image:none!important;border:1px solid var(--ae4-line)!important;border-radius:6px!important}
+button,.btn,.btn-primary,.btn-secondary,.hero-actions a{background-image:none!important;box-shadow:none!important;border-radius:4px!important}
+.btn-primary,.hero-actions .btn-primary,header .btn-primary{background:var(--ae4-green)!important;color:#fff!important;border:1px solid var(--ae4-green)!important}
+.aeh-hero{background:var(--ae4-green)!important;background-image:none!important;border-radius:6px!important;box-shadow:none!important}
+html:root body:not(#_):not(#__):not(#___):not(#____){background-image:none!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero{background:var(--ae4-paper)!important;background-image:none!important;box-shadow:none!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-title,html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-title *{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:var(--ae4-green)!important;color:var(--ae4-green)!important;filter:none!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero::before,html:root body:not(#_):not(#__):not(#___):not(#____) section.hero::after,html:root body:not(#_):not(#__):not(#___):not(#____) body::before,html:root body:not(#_):not(#__):not(#___):not(#____) body::after{display:none!important}
+body canvas:not(#threeCanvas):not([data-keep]):not([id*="3d"]):not([id*="editor"]):not([id*="chart"]){display:none!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) section.hero h1,html:root body:not(#_):not(#__):not(#___):not(#____) section.hero h1 *{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:var(--ae4-green)!important;color:var(--ae4-green)!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) .hero-visual-card::before,html:root body:not(#_):not(#__):not(#___):not(#____) .hero-visual-card::after,html:root body:not(#_):not(#__):not(#___):not(#____) .ae-fab,html:root body:not(#_):not(#__):not(#___):not(#____) [class*="halo"]{display:none!important}
+html:root body:not(#_):not(#__):not(#___):not(#____) *{filter:none}
+html[data-ae-theme] html:root body:not(#_):not(#__):not(#___):not(#____) #mainSite .hero-title .line1,html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-title .line1,html[data-theme="dark"] html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-title .line1{background:none!important;background-image:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:var(--ae4-green)!important;color:var(--ae4-green)!important}
+html[data-theme="dark"] html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-title .line1{-webkit-text-fill-color:#8fe0cf!important;color:#8fe0cf!important}
