@@ -19,6 +19,9 @@
     var t = low(raw), m;
     t = t.replace(/^(?:hey |hay |merhaba )?(?:aethrion|a\.?ı\.?|ai|jarvis|asistan)[ ,:]+/, '').replace(/\b(?:lütfen|hemen|şimdi|bilgisayarda|bilgisayarıma|bilgisayarımda|pc'?de|pc'?ye|pc de|pc ye|masaüstünde)\b/g, ' ').replace(/\s+/g, ' ').trim();
     if (!t) return null;
+    if (/^(?:uygulama|masaüstü uygulaması|masaüstü paneli) (?:aç|ac|başlat|baslat)$/.test(t)) return { kind: 'cmd', text: 'uygulama aç', label: 'AETHRION masaüstü uygulamasını aç', risk: 'low' };
+    if (/^(?:telefon|telefon uygulaması|aethrion kumanda|kumanda) (?:uygulamasını )?(?:aç|ac|başlat|baslat)$/.test(t)) return { kind: 'cmd', text: 'telefon aç', label: 'AETHRION telefon kumandasını aç', risk: 'low' };
+    if (/^(?:merhaba|selam|hello|hey|iyi günler|günaydın)$/.test(t)) return { kind: 'goal', text: t, label: 'Selamlaş', risk: 'low' };
     if (/^(dur|durdur|iptal|vazgeç)$/.test(t)) return { kind: 'stop', text: 'dur', label: 'Görevi durdur', risk: 'low' };
     if (/^(ping|test|çevrimiçi misin|orada mısın)$/.test(t)) return { kind: 'cmd', text: 'ping', label: 'Bağlantıyı dene', risk: 'low' };
     if (/^(bilgi|sistem bilgisi|durum)$/.test(t)) return { kind: 'cmd', text: 'bilgi', label: 'Sistem bilgisi', risk: 'low' };
