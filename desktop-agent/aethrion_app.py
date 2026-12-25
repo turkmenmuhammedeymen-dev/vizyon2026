@@ -39,11 +39,19 @@ def autostart_command():
         raise RuntimeError("Otomatik başlatma şu anda yalnızca Windows'ta destekleniyor.")
     if getattr(sys, "frozen", False):
         exe = os.path.abspath(sys.executable)
-        args = [exe]
-        if "ajani" in os.path.basename(exe).lower():
-            args.append("--uygulama")
+        gui_exe = os.path.join(ag.HOME, "uygulama", "AETHRION-Masaustu-Uygulamasi-Windows.exe")
+        if os.path.isfile(gui_exe):
+            args = [os.path.abspath(gui_exe)]
+        else:
+            args = [exe]
+            if "ajani" in os.path.basename(exe).lower():
+                args.append("--uygulama")
     else:
-        args = [sys.executable, os.path.abspath(__file__)]
+        python_exe = sys.executable
+        pythonw = os.path.join(os.path.dirname(python_exe), "pythonw.exe")
+        if os.path.isfile(pythonw):
+            python_exe = pythonw
+        args = [python_exe, os.path.abspath(__file__)]
     args.append("--background")
     return subprocess.list2cmdline(args)
 
