@@ -104,6 +104,51 @@ class DesktopAgentSafetyTests(unittest.TestCase):
             agent.run_command, agent._p = original_run, original_print
         self.assertEqual(calls, ["uzak-kontrol-hazirla", "wol-izin aa:bb:cc:dd:ee:ff"])
 
+    def test_run_goal_handles_greeting_without_screen_or_provider(self):
+        class Reporter(object):
+            def __init__(self): self.events = []
+            def add(self, kind, message, task_id=None): self.events.append((kind, message, task_id))
+        rep = Reporter()
+        original = agent.log_history
+        agent.log_history = lambda *args: None
+        try:
+            result = agent.run_goal("merhaba", "token", rep, "test")
+        finally:
+            agent.log_history = original
+        self.assertIn("AETHRION hazır", result)
+        self.assertTrue(any("ekran analizi gerekmiyor" in event[1] for event in rep.events))
+
+    def test_run_goal_routes_youtube_without_screen_analysis(self):
+        class Reporter(object):
+            def __init__(self): self.events = []
+            def add(self, kind, message, task_id=None): self.events.append((kind, message, task_id))
+        rep = Reporter()
+        original_run, original_history = agent.run_command, agent.log_history
+        calls = []
+        agent.run_command = lambda command: (calls.append(command) or ("Açıldı: https://www.youtube.com", False))
+        agent.log_history = lambda *args: None
+        try:
+            result = agent.run_goal("youtube aç", "token", rep, "test")
+        finally:
+            agent.run_command, agent.log_history = original_run, original_history
+        self.assertEqual(calls, ["ac https://www.youtube.com"])
+        self.assertIn("Açıldı", result)
+
+    def test_run_command_launches_desktop_and_phone_panels(self):
+        calls = []
+        old_popen, old_webopen, old_frozen = agent.subprocess.Popen, agent.webbrowser.open, getattr(agent.sys, "frozen", False)
+        agent.subprocess.Popen = lambda command, **kwargs: calls.append(("process", command))
+        agent.webbrowser.open = lambda url: calls.append(("url", url))
+        try:
+            self.assertIn("masaüstü uygulaması açılıyor", agent.run_command("uygulama aç")[0])
+            self.assertIn("telefon kumandası", agent.run_command("telefon aç")[0])
+        finally:
+            agent.subprocess.Popen, agent.webbrowser.open = old_popen, old_webopen
+            if hasattr(agent.sys, "frozen"):
+                agent.sys.frozen = old_frozen
+        self.assertEqual(calls[0][0], "process")
+        self.assertEqual(calls[1], ("url", "https://aethrion.dev/kumanda.html"))
+
     def test_console_chat_ping_is_local(self):
         out = []
         orig = agent.call
