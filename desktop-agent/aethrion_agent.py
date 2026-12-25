@@ -332,13 +332,15 @@ def wol_status():
             out.append("\n" + label + ": alınamadı (" + str(exc)[:100] + ")")
     ps = (
         "Get-NetAdapter -Physical -ErrorAction SilentlyContinue | "
-        "Select-Object Name,Status,MacAddress,LinkSpeed | ConvertTo-Json -Compress"
+        "Select-Object Name,Status,MacAddress,LinkSpeed | ConvertTo-Json -Compress; "
+        "Get-NetAdapterPowerManagement -Name * -ErrorAction SilentlyContinue | "
+        "Select-Object Name,WakeOnMagicPacket,WakeOnPattern | ConvertTo-Json -Compress"
     )
     try:
         result = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
                                 capture_output=True, text=True, timeout=10)
         body = (result.stdout or result.stderr or "").strip()
-        out.append("\nFiziksel ağ bağdaştırıcıları:\n" + (body[:2200] or "(PowerShell ağ cmdlet'i kullanılamıyor)"))
+        out.append("\nFiziksel ağ bağdaştırıcıları ve güç yönetimi:\n" + (body[:3000] or "(PowerShell ağ cmdlet'i kullanılamıyor)"))
     except Exception as exc:
         out.append("\nFiziksel ağ bağdaştırıcıları: alınamadı (" + str(exc)[:100] + ")")
     out.append("\nYerel yayın adresleri: " + ", ".join(wol_broadcast_addresses()))
