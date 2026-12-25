@@ -99,7 +99,7 @@
         [['▶️', 'YouTube', 'youtube aç'], ['🎵', 'Spotify', 'spotify aç'], ['🌐', 'Google', 'google aç'], ['✉️', 'Gmail', 'gmail aç'], ['💬', 'WhatsApp', 'whatsapp aç'], ['🗺️', 'Harita', 'haritalar aç'], ['🧮', 'Hesap mak.', 'hesap makinesi aç'], ['📝', 'Not defteri', 'not defteri aç'], ['📸', 'Ekran görüntüsü', 'ekran görüntüsü al']].map(function (q) { return '<button data-q="' + esc(q[2]) + '"><span>' + q[0] + '</span>' + esc(q[1]) + '</button>'; }).join('') + '</div></section>' +
         '<section class="card"><h2>Canlı akış</h2><div class="feed" id="feed"><div class="mut">Henüz hareket yok.</div></div></section>' +
         '<section class="card"><h2>⚡ Güç</h2><div class="grid"><button class="s" data-q="bilgisayarı kapat">⏻ Kapat</button><button class="s" data-q="yeniden başlat">🔄 Yeniden</button><button class="s" data-q="uyut">🌙 Uyut</button><button class="s" data-q="kilitle">🔒 Kilitle</button><button class="s" data-q="hazırda beklet">❄️ Hazırda</button><button class="s" data-q="kapatmayı iptal et">↩ İptal</button></div><p class="mut"><small>Kapatma zorlamasızdır: kaydedilmemiş işler için uygulamalar sorar; Windows’ta 60 sn içinde iptal edilebilir. Uykudan/kapalıdan uyandırma aşağıda.</small></p></section>' +
-        '<section class="card"><h2>⏻ Kapalı PC’yi aç</h2><p class="mut"><small>Fişte takılı kapalı bilgisayarı, evdeki açık başka bir ajanlı cihaz üzerinden Wake-on-LAN ile uyandırır.</small></p><button class="s" id="wake">Seçili PC’yi uyandır</button></section>' +
+        '<section class="card"><h2>⏻ Kapalı PC’yi aç</h2><p class="mut"><small>Yöntem 1: Evdeki açık AETHRION ajanı yerel ağdan uyandırma paketi yollar. Yöntem 2: WOL destekli modem/router kendi panelinden paketi yollar; başka bilgisayar gerekmez. Tarayıcı uygulaması tek başına modem ağına UDP yayını gönderemez.</small></p><div class="row"><button class="s" id="wake" style="flex:1">Ajan üzerinden dene</button><button class="s" id="routerWake" style="flex:1">Router WOL rehberi</button></div><p class="mut"><small>Uzak internetten kullanım için router'ın güvenli VPN/resmî WOL özelliği gerekir. Router yönetim panelini internete doğrudan açma.</small></p></section>' +
         '<section class="card"><h2>Bilgisayarlar</h2><div class="row"><button class="s" id="add" style="flex:1">➕ QR ile PC bağla</button><button class="s" id="del">Kaldır</button></div><p class="mut"><small>PC’de ajanı çalıştır: ekranda kod ve QR çıkar. Burada okutup onaylarsın.</small></p></section>');
       try { if (cur.online && cur.id && !w.localStorage.getItem(macKey(cur.id))) run('aethrionDeskSend', { deviceId: cur.id, kind: 'cmd', text: 'bilgi' }).catch(function () {}); } catch (_) {}
       bind(); tick(true); timer = w.setInterval(function () { if (!d.hidden) tick(false); }, 3000);
@@ -162,14 +162,40 @@
     var m = e && e.text && String(e.text).match(/MAC: ((?:[0-9a-f]{2}:){5}[0-9a-f]{2})/i);
     if (m && e.deviceId) { try { w.localStorage.setItem(macKey(e.deviceId), m[1].toLowerCase()); } catch (_) {} }
   }
-  /* Kapalı/çevrimdışı hedefi uyandır: MAC + evde açık başka ajan gerekir. Söz verir: true=sinyal sıraya alındı */
+  /* Router'ın kendi WOL özelliği, evde ikinci bilgisayar gerektirmeyen alternatiftir. */
+  function routerWakeGuide(tgt, ask) {
+    var mac = ''; try { mac = w.localStorage.getItem(macKey(tgt.id)) || ''; } catch (_) {}
+    if (!mac && ask) mac = w.prompt('“' + tgt.label + '” bilgisayarının Ethernet MAC adresi:', '') || '';
+    var h = String(mac || '').replace(/[^0-9a-f]/gi, '').toLowerCase();
+    if (h.length !== 12) { if (ask) toast('Önce bilgisayarın Ethernet MAC adresini kaydet.'); return false; }
+    mac = h.match(/../g).join(':');
+    try { w.localStorage.setItem(macKey(tgt.id), mac); } catch (_) {}
+    var guide = 'Router üzerinden uyandırma — hedef: ' + mac +
+      '\\n\\n1. Telefonun ev Wi-Fi ağına bağlı olsun.\\n2. Modem/router yönetim panelini aç.\\n3. “Wake on LAN”, “WOL” veya “Ağ aygıtını uyandır” bölümünü bul.\\n4. Ethernet MAC adresini girip Wake/Start seç.\\n\\nRouter bu özelliği desteklemiyorsa güvenli VPN ile eve bağlanan, WOL gönderebilen router/NAS gerekir. MAC adresi tek başına uzaktan paket göndermez.';
+    if (ask && !w.confirm(guide + '\\n\\nRouter yönetim panelini şimdi açmak ister misin?')) return true;
+    if (ask) {
+      var gateway = w.prompt('Modem/router yerel IP adresi (ör. 192.168.1.1):', '192.168.1.1');
+      if (gateway) {
+        gateway = gateway.trim().replace(/^https?:\\/\\//i, '').replace(/\\/$/, '');
+        var ipv4 = gateway.split('.').map(Number);
+        var privateIp = ipv4.length === 4 && ipv4.every(function (n) { return Number.isInteger(n) && n >= 0 && n <= 255; }) &&
+          (ipv4[0] === 10 || (ipv4[0] === 192 && ipv4[1] === 168) || (ipv4[0] === 172 && ipv4[1] >= 16 && ipv4[1] <= 31));
+        if (!privateIp) { toast('Yalnızca ev ağındaki özel IPv4 adresini gir (10.x, 172.16–31.x veya 192.168.x).'); return false; }
+        w.open('http://' + gateway, '_blank', 'noopener');
+      }
+    }
+    toast('Router WOL rehberi: hedef MAC ' + mac + ' · Router destekliyorsa kendi panelinden uyandır.');
+    return true;
+  }
+
+  /* Evde başka ajan yoksa router'ın yerleşik WOL özelliğine geçiş rehberi gösterilir. */
   function wakeTarget(tgt, ask) {
     var mac = ''; try { mac = w.localStorage.getItem(macKey(tgt.id)) || ''; } catch (_) {}
     if (!mac && ask) { mac = w.prompt('“' + tgt.label + '” için MAC adresi (PC açıkken «mac» yazarak öğrenilir):', '') || ''; }
     var h = mac.replace(/[^0-9a-f]/gi, '').toLowerCase(); if (h.length !== 12) { if (ask) toast('MAC adresi geçersiz.'); return Promise.resolve(false); }
     mac = h.match(/../g).join(':'); try { w.localStorage.setItem(macKey(tgt.id), mac); } catch (_) {}
     var relay = state.devices.filter(function (x) { return x.id !== tgt.id && x.online; })[0];
-    if (!relay) { if (ask) toast('Aynı evde AÇIK ve ajanlı başka bir bilgisayar gerekli (uyandırma sinyalini o yollar).'); return Promise.resolve(false); }
+    if (!relay) { if (ask) routerWakeGuide(tgt, true); return Promise.resolve(false); }
     return run('aethrionDeskSend', { deviceId: relay.id, kind: 'cmd', text: 'uyandir ' + mac }).then(function () { return true; }, function () { return false; });
   }
   function wake() {
@@ -209,6 +235,11 @@
     $('tx').onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send($('tx').value); } };
     d.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { send(b.getAttribute('data-q')); }; });
     var wk = $('wake'); if (wk) wk.onclick = wake;
+    var rw = $('routerWake'); if (rw) rw.onclick = function () {
+      var tgt = state.devices.filter(function (x) { return x.id === state.dev; })[0];
+      if (!tgt) { toast('Önce uyandırılacak bilgisayarı seç.'); return; }
+      routerWakeGuide(tgt, true);
+    };
     $('add').onclick = function () { stopTimer(); pairView(); scan(); };
     $('del').onclick = function () { var cur = state.devices.filter(function (x) { return x.id === state.dev; })[0]; if (!cur || !w.confirm('“' + cur.label + '” hesaptan kaldırılsın mı?')) return; run('aethrionDeskRevoke', { id: cur.id }).then(function () { state.dev = ''; toast('Kaldırıldı.'); return home(); }, function (e) { toast((e && e.message) || 'Kaldırılamadı.'); }); };
   }
