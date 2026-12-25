@@ -248,7 +248,7 @@ def send_wol(mac):
     """Wake-on-LAN magic packet on the local network; does not bypass login."""
     import socket
     raw = bytes.fromhex(mac.replace(":", ""))
-    pkt = b"\\xff" * 6 + raw * 16
+    pkt = b"\xff" * 6 + raw * 16
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
@@ -274,11 +274,11 @@ def wol_status():
         try:
             result = subprocess.run(command, capture_output=True, text=True, timeout=10)
             body = (result.stdout or result.stderr or "").strip()
-            out.append("\\n" + label + ":\\n" + (body[:1800] if body else "(çıktı yok; kod %s)" % result.returncode))
+            out.append("\n" + label + ":\\n" + (body[:1800] if body else "(çıktı yok; kod %s)" % result.returncode))
         except Exception as exc:
-            out.append("\\n" + label + ": alınamadı (" + str(exc)[:100] + ")")
+            out.append("\n" + label + ": alınamadı (" + str(exc)[:100] + ")")
     out.append("\\nNot: Windows çıktısı BIOS/UEFI'nin tam kapalı durumdan açmayı desteklediğini tek başına kanıtlamaz.")
-    return "\\n".join(out)
+    return "\n".join(out)
 
 
 OLLAMA_MODELS = ("llama3.2:3b", "qwen2.5:3b", "gemma2:2b", "phi3:mini")
