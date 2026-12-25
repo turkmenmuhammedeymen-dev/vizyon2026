@@ -29,6 +29,10 @@ assert.strictEqual(p('bilgisayarı uyandır aa:bb:cc:dd:ee:ff').text, 'uyandir a
 assert.strictEqual(p('mac adresi').text, 'mac');
 assert.strictEqual(p('wol durumunu kontrol et').text, 'wol-durum');
 assert.strictEqual(p('wol hazırla').text, 'wol-hazirla');
+assert.strictEqual(p('uzaktan kontrol hazırla').text, 'uzak-kontrol-hazirla');
+assert.strictEqual(p('uzaktan kontrol kapat').text, 'uzak-kontrol-kapat');
+assert.strictEqual(p('wol izin aa:bb:cc:dd:ee:ff').text, 'wol-izin aa:bb:cc:dd:ee:ff');
+assert.strictEqual(p('wol izin kaldır aa:bb:cc:dd:ee:ff').text, 'wol-izin-kaldir aa:bb:cc:dd:ee:ff');
 assert.strictEqual(p('uyandır 12345').kind, 'goal');
 assert.strictEqual(p('ollama kur').text, 'ollama kur');
 assert.strictEqual(p('ollama model qwen2.5:3b').text, 'ollama model qwen2.5:3b');
