@@ -27,6 +27,8 @@ assert.strictEqual(K.normCode('abcd-1234'), 'ABCD1234');
 assert.strictEqual(K.normCode('kısa'), '');
 assert.strictEqual(p('bilgisayarı uyandır aa:bb:cc:dd:ee:ff').text, 'uyandir aa:bb:cc:dd:ee:ff');
 assert.strictEqual(p('mac adresi').text, 'mac');
+assert.strictEqual(p('wol durumunu kontrol et').text, 'wol-durum');
+assert.strictEqual(p('wol hazırla').text, 'wol-hazirla');
 assert.strictEqual(p('uyandır 12345').kind, 'goal');
 assert.strictEqual(p('ollama kur').text, 'ollama kur');
 assert.strictEqual(p('ollama model qwen2.5:3b').text, 'ollama model qwen2.5:3b');
