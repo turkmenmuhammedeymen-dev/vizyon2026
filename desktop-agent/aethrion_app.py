@@ -106,6 +106,7 @@ class App(object):
         self.speaker = ag.Speaker(); self.chat = []; self.orb_state = "idle"; self.level = 0.0; self.listening = threading.Event(); self.conv = tk.BooleanVar(value=False); self.mute = tk.BooleanVar(value=False)
         self.q = queue.Queue(); self.jobs = queue.Queue(); self.token = ""; self.rep = None; self.tray = None
         ag.INSTALLATION_ID = ag.get_installation_id(); ag.ASK_HOOK = self.ask
+        ag.STATE["ui_mode"] = True
         self.top = ttk.Label(self.root, text="Başlıyor…", font=("Segoe UI", 11, "bold")); self.top.pack(anchor="w", padx=10, pady=8)
         self.body = ttk.Frame(self.root); self.body.pack(fill="both", expand=True, padx=10, pady=4)
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
