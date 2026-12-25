@@ -96,7 +96,7 @@ class DesktopAgentSafetyTests(unittest.TestCase):
         finally:
             socket.socket = original
         self.assertEqual(len(sent), 2)
-        self.assertEqual(sent[0][0][:6], b"\\xff" * 6)
+        self.assertEqual(sent[0][0][:6], b"\xff" * 6)
         self.assertEqual(sent[0][0][6:], bytes.fromhex("aabbccddeeff") * 16)
         self.assertEqual([x[1][1] for x in sent], [9, 7])
 
