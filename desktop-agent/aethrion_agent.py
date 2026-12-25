@@ -817,7 +817,7 @@ def describe(a):
 def run_goal(goal, token, rep, task_id):
     """Ekranı görerek çalışan ajan döngüsü. Her adım yerelde onaylanır; 'T' ile bu görevin kalanı için topluca onay verilebilir."""
     rep.add("task", "Görev başladı: " + goal, task_id)
-    if ask_choice("Ajan ekranını GÖRÜP fare/klavyeyi kullanarak şu görevi yapmak istiyor:\n   «%s»\nEkran görüntüleri analiz için yapay zekâya gönderilir." % goal[:300]) != "e":
+    if ask_choice("Ajan ekranını GÖRÜP fare/klavyeyi kullanarak şu görevi yapmak istiyor:\n   «%s»\nEkran görüntüleri analiz için yapay zekâya gönderilir." % goal[:300], scope="goal:screen_access") not in ("e", "a"):
         rep.add("err", "Kullanıcı ekran erişimine izin vermedi; görev iptal.", task_id); log_history(goal, "izin verilmedi", 0); return "Kullanıcı izin vermedi."
     approve_all = False; history = []; STATE["working"] = True; STATE["stop"] = False
     try:
