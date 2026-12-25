@@ -913,7 +913,7 @@
         window.clearTimeout(stallTimer);
         stallTimer = window.setTimeout(function () {
           if (!finished && (video.paused || video.readyState < 3)) releaseSplash('video-stalled');
-        }, 7000);
+        }, 4000);
       }
 
       video.muted = true;
@@ -952,9 +952,11 @@
       }, { passive: true });
 
       startupTimer = window.setTimeout(function () {
-        if (!finished && video.paused) releaseSplash('video-start-timeout');
-      }, 10000);
-      hardTimer = window.setTimeout(function () { releaseSplash('hard-timeout'); }, 45000);
+        if (!finished && (video.paused || video.readyState < 2)) releaseSplash('video-start-timeout');
+      }, 4500);
+      hardTimer = window.setTimeout(function () { releaseSplash('hard-timeout'); }, 30000);
+      /* Siyah ekranda takılı kalmasın: her zaman görünen Geç düğmesi */
+      try { var skip = document.createElement('button'); skip.type = 'button'; skip.textContent = 'Geç ›'; skip.setAttribute('aria-label', 'Açılış videosunu geç'); skip.style.cssText = 'position:absolute;right:16px;bottom:16px;z-index:5;padding:10px 16px;border:1px solid rgba(232,197,85,.7);border-radius:4px;background:rgba(3,12,9,.88);color:#f8e6a5;font:700 13px Inter,sans-serif;cursor:pointer'; skip.addEventListener('click', function (e) { e.stopPropagation(); releaseSplash('skip'); }); splash.appendChild(skip); } catch (e) {}
 
       try {
         var result = video.play();
