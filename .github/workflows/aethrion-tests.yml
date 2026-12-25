@@ -31,6 +31,8 @@ jobs:
         run: node tests/plans-enforcement.test.js
       - name: Tek tasarım testi
         run: node tests/single-design.test.js
+      - name: superAI 28 model yarışı testi
+        run: node tests/superai-race.test.js
       - name: Plan catalog consistency
         run: node tests/plans-consistency.test.js
       - name: Extras server test
