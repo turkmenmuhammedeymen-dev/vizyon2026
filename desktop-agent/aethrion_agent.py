@@ -239,6 +239,23 @@ def norm_mac(text):
 
 
 def local_mac():
+    """Prefer an active physical Ethernet adapter MAC for Wake-on-LAN."""
+    if platform.system() == "Windows":
+        ps = (
+            "Get-NetAdapter -Physical -ErrorAction SilentlyContinue | "
+            "Where-Object { $_.MacAddress -and $_.MacAddress -ne '00-00-00-00-00-00' } | "
+            "Sort-Object @{Expression={if ($_.Name -match 'Ethernet|LAN' -or $_.InterfaceDescription -match 'Ethernet|Gigabit') {0} else {1}}}, "
+            "@{Expression={if ($_.Status -eq 'Up') {0} else {1}}} | "
+            "Select-Object -First 1 -ExpandProperty MacAddress"
+        )
+        try:
+            result = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                                    capture_output=True, text=True, timeout=8)
+            value = norm_mac((result.stdout or "").strip().splitlines()[0])
+            if value:
+                return value
+        except Exception:
+            pass
     import uuid
     h = "%012x" % uuid.getnode()
     return ":".join(h[i:i + 2] for i in range(0, 12, 2))
