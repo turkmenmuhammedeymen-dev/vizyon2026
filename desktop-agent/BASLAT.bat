@@ -22,7 +22,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo [AETHRION] Masaustu ajani baslatiliyor...
+echo [AETHRION] Baslatma menusu aciliyor: 1 Masaustu uygulamasi / 2 Telefon kumandasi.
 python "%~dp0aethrion_agent.py" %*
 set "AGENT_EXIT=%ERRORLEVEL%"
 if not "%AGENT_EXIT%"=="0" (
