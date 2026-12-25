@@ -1310,7 +1310,7 @@ def console_chat_line(line, token, rep):
     if low in ("?", "yardim", "yardım", "help"):
         _p(CHAT_HELP + "\n" + HELP); return
     first = low.split(None, 1)[0]
-    if first in ("cmd", "komut", "kabuk", "ping", "bilgi", "ac", "aç", "uygulama", "ekran", "kapat"):
+    if first in ("cmd", "komut", "kabuk", "ping", "bilgi", "mac", "ac", "aç", "uygulama", "ekran", "kapat", "wol-durum", "wol-durumu", "wol-hazirla", "wol-hazirlik", "wol-izin", "wol-izin-ekle", "wol-izin-kaldir", "wol-izin-sil", "uyandir", "uyandır", "wake", "uzak-kontrol-hazirla", "uzak-kontrol-hazırla", "uzak-kontrol-kapat", "uzak-kontrolü-kapat", "guc", "güç", "power"):
         parts = t.split(None, 1)
         if first in ("cmd", "komut", "kabuk"):
             _p("📤 " + str(run_shell_command(parts[1] if len(parts) > 1 else "", rep, "")))
