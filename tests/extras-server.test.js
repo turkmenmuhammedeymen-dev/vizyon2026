@@ -83,6 +83,11 @@ const rej = async (pr, re, m) => { try { await pr; ok(false, m + ' (reddedilmedi
   ok(deskStep.success && deskStep.visionProvider === 'OpenAI' && deskStep.visionModel === 'gpt-4o-mini' && deskStep.action.type === 'done', 'Gemini 429 sonrası OpenAI görüntü yedeği kullanıldı');
   ok(global.__visionProviderCalls.join(',') === 'OpenAI', 'yedek sağlayıcı yalnızca Gemini modelleri başarısız olduktan sonra çağrıldı');
   global.__forceGeminiError = false;
+  global.__visionReply = 'geçersiz JSON';
+  global.__visionProviderCalls = [];
+  const invalidGeminiStep = await call('aethrionDeskAgentStep', null, { token: deskToken, goal: 'Ekranı analiz et', screenshot: 'aGVsbG8=', width: 800, height: 600, history: [] });
+  ok(invalidGeminiStep.visionProvider === 'OpenAI' && invalidGeminiStep.action.type === 'done', 'geçersiz Gemini eylem JSONundan sonra OpenAI denendi');
+  global.__visionReply = '';
   await desk.destroy(); // Do not consume a slot used by the later device-cap tests.
 
   // ---- bilgi bankası
