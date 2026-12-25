@@ -11,6 +11,14 @@ SPEC.loader.exec_module(agent)
 
 
 class DesktopAgentSafetyTests(unittest.TestCase):
+    def test_start_mode_menu_and_command_line_overrides(self):
+        self.assertEqual(agent.choose_start_mode(["--uygulama"], interactive=True), "app")
+        self.assertEqual(agent.choose_start_mode(["--kumanda"], interactive=True), "phone")
+        self.assertEqual(agent.choose_start_mode([], interactive=False), "phone")
+        self.assertEqual(agent.choose_start_mode([], interactive=True, input_fn=lambda prompt: "1"), "app")
+        self.assertEqual(agent.choose_start_mode([], interactive=True, input_fn=lambda prompt: "2"), "phone")
+        self.assertEqual(agent.choose_start_mode([], interactive=True, input_fn=lambda prompt: ""), "phone")
+
     def test_rejects_non_http_schemes(self):
         for value in ("javascript:alert(1)", "file:///C:/Windows", "data:text/plain,x"):
             with self.assertRaises(RuntimeError):
