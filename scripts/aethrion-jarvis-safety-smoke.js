@@ -7,6 +7,7 @@ const jarvis = fs.readFileSync('aethrion-jarvis.js', 'utf8');
 const css = fs.readFileSync('aethrion-jarvis.css', 'utf8');
 const styles = fs.readFileSync('aethrion-jarvis.css', 'utf8');
 const cloud = fs.readFileSync('back4app/main.js', 'utf8');
+const extras = fs.readFileSync('back4app/aethrion-extras.js', 'utf8');
 const apiDocs = fs.readFileSync('api.html', 'utf8');
 const codeEditor = fs.readFileSync('kod-editoru.html', 'utf8');
 const app = fs.readFileSync('app.js', 'utf8');
@@ -25,6 +26,18 @@ function section(source, startMarker, endMarker) {
   assert.notEqual(end, -1, 'Missing section end: ' + endMarker);
   return source.slice(start, end);
 }
+
+
+// Desktop agent vision must fall back sequentially across configured multimodal providers.
+const deskVision = section(extras, 'async function deskVisionFallback(', "Parse.Cloud.define('aethrionDeskAgentStep'");
+assert.match(deskVision, /for \(const candidate of candidates\)/, 'Desktop vision must try configured providers sequentially.');
+assert.match(deskVision, /gemini-3\.8-flash/);
+assert.match(deskVision, /gemini-2\.5-flash/);
+assert.match(deskVision, /gpt-4o-mini/);
+assert.match(deskVision, /qwen2\.5vl:3b/, 'Ollama Qwen vision fallback must be included.');
+assert.match(deskVision, /gemma3:4b/, 'Ollama Gemma vision fallback must be included.');
+assert.doesNotMatch(deskVision, /Promise\.any/, 'Desktop vision fallback must not race providers or expose the first rejection.');
+assert.match(extras, /visionProvider: vision\.provider, visionModel: vision\.model/, 'Desktop agent step must report the successful vision provider/model.');
 
 // Outbound URL policy must reject non-global IPv6 and special-use documentation/transition ranges.
 const outboundUrlGuard = section(cloud, 'async function _aethrionValidatePublicHttpsBaseUrl', 'function _aethrionRequireInternalProvider');
