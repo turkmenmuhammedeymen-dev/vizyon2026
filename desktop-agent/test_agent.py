@@ -120,7 +120,7 @@ class DesktopAgentSafetyTests(unittest.TestCase):
         finally:
             agent.platform.system, agent.subprocess.run = old_system, old_run
         self.assertIn("wake_from_any", calls[0])
-        self.assertIn("wake_armed", calls[1])
+        self.assertIn("wake_armed", calls[2])
         self.assertIn("MAC", result)
         self.assertGreaterEqual(len(calls), 6)
 
