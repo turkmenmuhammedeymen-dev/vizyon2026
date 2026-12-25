@@ -363,7 +363,10 @@ def run_command(text):
         if not power_enabled() and not ask("Siteden güç komutu: «%s». Çalıştırılsın mı?" % arg[:60]):
             return "Kullanıcı onaylamadı; hiçbir şey yapılmadı.", False
         return power_action(arg), False
-    scope = "remote:" + cmd if cmd in QUICK_CMDS else None
+    # Kullanıcının kalıcı izni komut türüne göre saklanır; terminal/güç/kurulum
+    # gibi yüksek etkili komutlar bu listede değildir ve her seferinde sorulur.
+    remote_grantable = ("ac", "uygulama", "ekran", "baslat", "dosya", "yaz", "tus", "tikla", "eposta", "takvim", "dosyalar")
+    scope = "remote:" + cmd if cmd in remote_grantable else None
     if not (cmd in QUICK_CMDS and quick_enabled()) and ask_choice("Siteden komut: «%s». Çalıştırılsın mı?" % text[:200], scope=scope) not in ("e", "a"):
         return "Kullanıcı onaylamadı; hiçbir şey yapılmadı.", False
     try:
@@ -717,7 +720,9 @@ ASK_HOOK = None  # masaüstü uygulaması kendi izin penceresini buraya takar
 
 
 ALWAYS_ALLOW_SCOPES = {
-    "remote:ac", "remote:uygulama", "remote:ekran",
+    "remote:ac", "remote:uygulama", "remote:ekran", "remote:baslat",
+    "remote:dosya", "remote:yaz", "remote:tus", "remote:tikla",
+    "remote:eposta", "remote:takvim", "remote:dosyalar",
     "goal:screen_access", "goal:click", "goal:double_click",
     "goal:right_click", "goal:type", "goal:key", "goal:scroll",
     "goal:open_url", "goal:wait",
