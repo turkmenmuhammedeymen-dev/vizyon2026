@@ -89,6 +89,38 @@ class DesktopAgentSafetyTests(unittest.TestCase):
             self.assertTrue(lin and isinstance(lin[0], list) or name == "dosya gezgini")
 
 
+    def test_network_timeout_is_reported_without_uncaught_exception(self):
+        class TimeoutContext(object):
+            def __enter__(self):
+                raise TimeoutError("The read operation timed out")
+            def __exit__(self, *args):
+                return False
+        original = agent.urllib.request.urlopen
+        agent.urllib.request.urlopen = lambda *a, **k: TimeoutContext()
+        try:
+            with self.assertRaisesRegex(RuntimeError, "zaman aşımına"):
+                agent.call("aethrionDeskPull", {"token": "x"})
+        finally:
+            agent.urllib.request.urlopen = original
+
+    def test_persistent_permissions_are_allowlisted_and_revocable(self):
+        original_home = agent.HOME
+        original_config = agent.CONFIG_FILE
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as d:
+            agent.HOME = d
+            agent.CONFIG_FILE = os.path.join(d, "desk.json")
+            agent.save_config({"token": "ad_" + "a" * 48, "always_allow": ["goal:click", "goal:run", "shell:anything"]})
+            self.assertTrue(agent.allowed_always("goal:click"))
+            self.assertFalse(agent.allowed_always("goal:run"))
+            self.assertFalse(agent.allowed_always("shell:anything"))
+            agent.revoke_always("goal:click")
+            self.assertFalse(agent.allowed_always("goal:click"))
+            agent.revoke_all_always()
+            self.assertEqual(agent.load_config().get("always_allow"), [])
+        agent.HOME = original_home
+        agent.CONFIG_FILE = original_config
+
     def test_power_action_validation_and_no_force(self):
         self.assertIn("Kullanım", agent.power_action("format"))
         calls = []
