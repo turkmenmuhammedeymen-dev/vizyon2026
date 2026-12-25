@@ -90,15 +90,24 @@ class DesktopAgentSafetyTests(unittest.TestCase):
             def sendto(self, packet, address): sent.append((packet, address))
             def close(self): pass
         original = socket.socket
+        original_broadcasts = agent.wol_broadcast_addresses
         socket.socket = lambda *args, **kwargs: FakeSocket()
+        agent.wol_broadcast_addresses = lambda: ["192.168.1.255", "255.255.255.255"]
         try:
             agent.send_wol("aa:bb:cc:dd:ee:ff")
         finally:
             socket.socket = original
-        self.assertEqual(len(sent), 2)
+            agent.wol_broadcast_addresses = original_broadcasts
+        self.assertEqual(len(sent), 4)
         self.assertEqual(sent[0][0][:6], b"\xff" * 6)
         self.assertEqual(sent[0][0][6:], bytes.fromhex("aabbccddeeff") * 16)
-        self.assertEqual([x[1][1] for x in sent], [9, 7])
+        self.assertEqual([x[1] for x in sent], [
+            ("192.168.1.255", 9), ("192.168.1.255", 7),
+            ("255.255.255.255", 9), ("255.255.255.255", 7)
+        ])
+
+    def test_wol_broadcast_addresses_always_include_global_broadcast(self):
+        self.assertIn("255.255.255.255", agent.wol_broadcast_addresses())
 
     def test_wol_status_is_read_only_and_reports_adapter_capabilities(self):
         from types import SimpleNamespace
@@ -113,7 +122,7 @@ class DesktopAgentSafetyTests(unittest.TestCase):
         self.assertIn("wake_from_any", calls[0])
         self.assertIn("wake_armed", calls[1])
         self.assertIn("MAC", result)
-        self.assertEqual(len(calls), 4)
+        self.assertGreaterEqual(len(calls), 6)
 
 
     def test_linux_app_candidates_are_lists(self):
