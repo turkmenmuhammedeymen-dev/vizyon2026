@@ -1434,6 +1434,11 @@ def ensure_cmd_launcher():
 
 def choose_start_mode(argv=None, interactive=None, input_fn=None):
     """Choose the GUI panel or phone-control agent when launched from a terminal."""
+    try:
+        if sys.stdout is not None and hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
     args = list(sys.argv[1:] if argv is None else argv)
     if "--uygulama" in args:
         return "app"
