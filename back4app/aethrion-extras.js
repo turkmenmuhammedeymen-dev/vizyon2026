@@ -897,6 +897,7 @@ module.exports = function installAethrionExtras(S) {
           if (timeoutSignal) requestOptions.signal = timeoutSignal;
           const response = await fetch(url, requestOptions);
           if ([408, 425, 429, 500, 502, 503, 504, 529].includes(response.status) && attempt === 0) {
+            if (response.body && typeof response.body.cancel === 'function') await response.body.cancel().catch(() => {});
             await new Promise(resolve => setTimeout(resolve, 450));
             continue;
           }
