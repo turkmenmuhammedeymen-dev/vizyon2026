@@ -1343,6 +1343,51 @@ def banner():
 
 
 
+def build_cmd_launcher(executable, script=None):
+    """Return a CMD shim that starts the installed agent and preserves user arguments."""
+    command = subprocess.list2cmdline([os.path.abspath(executable)])
+    if script:
+        command += " " + subprocess.list2cmdline([os.path.abspath(script)])
+    return "@echo off\\r\\n" + command + " %*\\r\\n"
+
+
+def path_with_entry(current_path, entry):
+    """Append a user PATH entry once, using Windows case-insensitive comparison."""
+    parts = [p.strip().strip('"') for p in (current_path or "").split(os.pathsep) if p.strip()]
+    target = os.path.normcase(os.path.abspath(entry))
+    if not any(os.path.normcase(os.path.abspath(p)) == target for p in parts):
+        parts.append(os.path.abspath(entry))
+    return os.pathsep.join(parts)
+
+
+def ensure_cmd_launcher():
+    """Install the aethrion command for this Windows user without admin rights."""
+    if os.name != "nt":
+        return False
+    try:
+        import winreg
+        bin_dir = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "AETHRION", "bin")
+        os.makedirs(bin_dir, exist_ok=True)
+        launcher = build_cmd_launcher(sys.executable) if getattr(sys, "frozen", False) else build_cmd_launcher(sys.executable, os.path.abspath(__file__))
+        with open(os.path.join(bin_dir, "aethrion.cmd"), "w", encoding="utf-8", newline="") as f:
+            f.write(launcher)
+        key = winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Environment")
+        try:
+            try:
+                current, _ = winreg.QueryValueEx(key, "Path")
+            except OSError:
+                current = ""
+            updated = path_with_entry(current, bin_dir)
+            if updated != current:
+                winreg.SetValueEx(key, "Path", 0, winreg.REG_EXPAND_SZ, updated)
+        finally:
+            winreg.CloseKey(key)
+        return True
+    except Exception as exc:
+        print("[AETHRION] CMD kisayolu otomatik kurulamadı: " + str(exc)[:160])
+        return False
+
+
 def choose_start_mode(argv=None, interactive=None, input_fn=None):
     """Choose the GUI panel or phone-control agent when launched from a terminal."""
     args = list(sys.argv[1:] if argv is None else argv)
@@ -1420,6 +1465,8 @@ def main():
 
 if __name__ == "__main__":
     try:
+        if ensure_cmd_launcher():
+            print("[AETHRION] CMD komutu hazır. Yeni CMD penceresinde aethrion yazabilirsin.")
         mode = choose_start_mode()
         if mode == "app":
             launch_desktop_app()
