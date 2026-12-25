@@ -807,8 +807,6 @@ def connect():
     token, name = link_with_password() if ch == "2" else link_with_code()
     save_config({"token": token, "name": name})
     print("✅ Bağlandı" + ((" · " + name) if name else "") + ".")
-    if offer_app(token):
-        sys.exit(0)
     return token, name
 
 
@@ -1344,6 +1342,40 @@ def banner():
     print("Yaptığın her şey için bu pencereden ONAY istenir. Çıkmak: Ctrl+C. Yeniden bağlamak: --yeniden-bagla")
 
 
+
+def choose_start_mode(argv=None, interactive=None, input_fn=None):
+    """Choose the GUI panel or phone-control agent when launched from a terminal."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    if "--uygulama" in args:
+        return "app"
+    if "--kumanda" in args:
+        return "phone"
+    if interactive is None:
+        try:
+            interactive = sys.stdin is not None and sys.stdin.isatty()
+        except Exception:
+            interactive = False
+    if not interactive:
+        return "phone"
+    reader = input if input_fn is None else input_fn
+    print("\nAETHRION başlatma modu")
+    print("  1) Masaüstü uygulaması — ayrı paneli aç")
+    print("  2) Telefon kumandası — ajanı başlat")
+    while True:
+        choice = reader("Seçimin [2]: ").strip().lower()
+        if choice in ("", "2", "telefon", "kumanda", "k"):
+            return "phone"
+        if choice in ("1", "uygulama", "a"):
+            return "app"
+        print("Geçersiz seçim. 1 veya 2 gir.")
+
+
+def launch_desktop_app():
+    """Open the bundled desktop panel in this process."""
+    import aethrion_app
+    aethrion_app.App().run()
+
+
 def main():
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -1387,9 +1419,13 @@ def main():
 
 
 if __name__ == "__main__":
-    if "--uygulama" in sys.argv:
-        import aethrion_app
-        aethrion_app.App().run()
+    try:
+        mode = choose_start_mode()
+        if mode == "app":
+            launch_desktop_app()
+            sys.exit(0)
+    except (KeyboardInterrupt, EOFError):
+        print("\nBaşlatma iptal edildi.")
         sys.exit(0)
     code = 0
     try:
