@@ -92,6 +92,18 @@ class DesktopAgentSafetyTests(unittest.TestCase):
         self.assertEqual(sent[0][1]["text"], "selam nasılsın")
         self.assertEqual(agent.CHAT_HISTORY[-1]["text"], "merhaba")
 
+    def test_console_routes_remote_setup_and_wol_commands_locally(self):
+        calls = []
+        original_run, original_print = agent.run_command, agent._p
+        agent.run_command = lambda text: (calls.append(text) or ("ok", False))
+        agent._p = lambda *args, **kwargs: None
+        try:
+            agent.console_chat_line("uzak-kontrol-hazirla", "tok", None)
+            agent.console_chat_line("wol-izin aa:bb:cc:dd:ee:ff", "tok", None)
+        finally:
+            agent.run_command, agent._p = original_run, original_print
+        self.assertEqual(calls, ["uzak-kontrol-hazirla", "wol-izin aa:bb:cc:dd:ee:ff"])
+
     def test_console_chat_ping_is_local(self):
         out = []
         orig = agent.call
