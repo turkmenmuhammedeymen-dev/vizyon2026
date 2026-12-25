@@ -22,7 +22,7 @@ class DesktopAgentSafetyTests(unittest.TestCase):
     def test_cmd_launcher_builds_executable_command_and_preserves_args(self):
         command = agent.build_cmd_launcher(r"C:\\AETHRION\\agent.exe")
         self.assertIn("agent.exe", command)
-        self.assertTrue(command.endswith(" %*\\r\\n"))
+        self.assertTrue(command.endswith(" %*\r\n"))
 
     def test_cmd_launcher_supports_python_source_mode(self):
         command = agent.build_cmd_launcher(r"C:\\Python\\python.exe", r"C:\\AETHRION\\aethrion_agent.py")
