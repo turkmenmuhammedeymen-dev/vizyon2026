@@ -19,3 +19,10 @@ html:root body:not(#_):not(#__):not(#___):not(#____) .hero-visual-card::before,h
 html:root body:not(#_):not(#__):not(#___):not(#____) *{filter:none}
 html[data-ae-theme] html:root body:not(#_):not(#__):not(#___):not(#____) #mainSite .hero-title .line1,html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-title .line1,html[data-theme="dark"] html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-title .line1{background:none!important;background-image:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:var(--ae4-green)!important;color:var(--ae4-green)!important}
 html[data-theme="dark"] html:root body:not(#_):not(#__):not(#___):not(#____) section.hero .hero-title .line1{-webkit-text-fill-color:#8fe0cf!important;color:#8fe0cf!important}
+
+/* v2: yapay zekâ izleri — sayaç/istatistik şeridi, parlayan geri sayım, hap rozetler, emoji ikonlar kaldırıldı; kartlar çizgili listeye döndü */
+
+.em-ic:empty,.em-ic{display:none!important}
+.lc,[data-launch-countdown] .lc{box-shadow:none!important;background:transparent!important;background-image:none!important;border-radius:3px!important;border:1px solid currentColor!important;opacity:.95}
+.lc *{box-shadow:none!important;text-shadow:none!important}
+.em-chip,.cp-badge,.hero-badge,.t,.s{border-radius:2px!important;background:transparent!important;border:0!important;padding-left:0!important;padding-right:0!important}
