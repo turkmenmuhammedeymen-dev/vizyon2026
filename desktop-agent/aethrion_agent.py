@@ -37,7 +37,7 @@ def get_installation_id():
         return value
 
 
-def call(fn, params, token=None):
+def call(fn, params, token=None, timeout=75):
     """Back4App isteği. Ağ hatalarını uygulamayı kapatan traceback yerine RuntimeError'a çevirir.
     POST istekleri otomatik tekrar edilmez: zaman aşımında sunucu işlemi tamamlamış olabilir."""
     headers = {"X-Parse-Application-Id": APP_ID, "X-Parse-Javascript-Key": JS_KEY, "Content-Type": "application/json"}
@@ -49,7 +49,7 @@ def call(fn, params, token=None):
         SERVER + "/functions/" + fn, data=json.dumps(params).encode("utf-8"), method="POST",
         headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=75) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             payload = json.loads(r.read().decode("utf-8"))
             if not isinstance(payload, dict):
                 raise RuntimeError("Sunucudan beklenmeyen yanıt alındı.")
@@ -65,7 +65,7 @@ def call(fn, params, token=None):
             msg = ""
         raise RuntimeError(msg or "Sunucu hatası (%s)." % e.code)
     except (TimeoutError, socket.timeout):
-        raise RuntimeError("Sunucu yanıtı zaman aşımına uğradı (75 sn). Ajan kapanmadı; bağlantı düzelince yeniden deneyebilirsin.")
+        raise RuntimeError("Sunucu yanıtı zaman aşımına uğradı (%s sn). Ajan kapanmadı; bağlantı düzelince yeniden deneyebilirsin." % timeout)
     except urllib.error.URLError as e:
         reason = getattr(e, "reason", None)
         if isinstance(reason, (TimeoutError, socket.timeout)) or "timed out" in str(reason).lower():
@@ -1048,7 +1048,7 @@ def make_icon(color):
     return im
 
 
-def start_tray():
+def start_tray(on_show=None):
     """Bildirim alanında «A» simgesi: mavi = hazır, yeşil = ajan çalışıyor. pystray yoksa sessizce atlanır."""
     try:
         import pystray
@@ -1063,9 +1063,13 @@ def start_tray():
             STATE["stop"] = True
         def quit_app(icon, item):
             STATE["quit"] = True; icon.stop()
-        menu = pystray.Menu(pystray.MenuItem(lambda i: status(), None, enabled=False),
-                            pystray.MenuItem(lambda i: "Sürdür" if STATE["paused"] else "Duraklat", toggle),
-                            pystray.MenuItem("Görevi durdur", stop_task), pystray.MenuItem("Çıkış", quit_app))
+        items = []
+        if on_show:
+            items.append(pystray.MenuItem("Pencereyi göster", lambda icon, item: on_show()))
+        items.extend([pystray.MenuItem(lambda i: status(), None, enabled=False),
+                      pystray.MenuItem(lambda i: "Sürdür" if STATE["paused"] else "Duraklat", toggle),
+                      pystray.MenuItem("Görevi durdur", stop_task), pystray.MenuItem("Çıkış", quit_app)])
+        menu = pystray.Menu(*items)
         icon = pystray.Icon("aethrion", make_icon("#1f4fc6"), status(), menu)
         def updater():
             last = None
@@ -1236,7 +1240,7 @@ def main():
         try:
             if STATE["paused"]:
                 call("aethrionDeskPull", {"token": token, "state": "duraklatıldı", "platform": plat()}); time.sleep(3); continue
-            r = call("aethrionDeskPull", {"token": token, "state": STATE["text"], "platform": plat()})
+            r = call("aethrionDeskPull", {"token": token, "state": STATE["text"], "platform": plat()}, timeout=20)
             for c in (r or {}).get("commands", []):
                 PENDING.append(c)
             while PENDING:
