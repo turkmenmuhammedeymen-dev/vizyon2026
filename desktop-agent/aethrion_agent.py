@@ -47,16 +47,30 @@ def call(fn, params, token=None):
         SERVER + "/functions/" + fn, data=json.dumps(params).encode("utf-8"), method="POST",
         headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return json.loads(r.read().decode("utf-8")).get("result")
+        with urllib.request.urlopen(req, timeout=45) as r:
+            payload = json.loads(r.read().decode("utf-8"))
+            if not isinstance(payload, dict):
+                raise RuntimeError("Sunucudan beklenmeyen yanıt alındı.")
+            return payload.get("result")
     except urllib.error.HTTPError as e:
         try:
             msg = json.loads(e.read().decode("utf-8")).get("error", "")
         except Exception:
             msg = ""
         raise RuntimeError(msg or "Sunucu hatası (%s)" % e.code)
-    except urllib.error.URLError:
+    except TimeoutError:
+        raise RuntimeError("Sunucu yanıtı zamanında gelmedi (45 sn). Ajan çalışmaya devam ediyor; birazdan yeniden deneyebilirsin.")
+    except urllib.error.URLError as e:
+        reason = getattr(e, "reason", None)
+        if isinstance(reason, TimeoutError) or "timed out" in str(reason).lower():
+            raise RuntimeError("Sunucu bağlantısı zaman aşımına uğradı. Ajan çalışmaya devam ediyor.")
         raise RuntimeError("Sunucuya bağlanılamadı. İnternetini kontrol et.")
+    except OSError as e:
+        if "timed out" in str(e).lower():
+            raise RuntimeError("Sunucu bağlantısı zaman aşımına uğradı. Ajan çalışmaya devam ediyor.")
+        raise RuntimeError("Ağ bağlantısı kesildi: %s" % str(e)[:120])
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise RuntimeError("Sunucudan okunamayan yanıt geldi; ajan kapatılmadı.")
 
 
 def login():
@@ -341,7 +355,8 @@ def run_command(text):
         if not power_enabled() and not ask("Siteden güç komutu: «%s». Çalıştırılsın mı?" % arg[:60]):
             return "Kullanıcı onaylamadı; hiçbir şey yapılmadı.", False
         return power_action(arg), False
-    if not (cmd in QUICK_CMDS and quick_enabled()) and not ask("Siteden komut: «%s». Çalıştırılsın mı?" % text[:200]):
+    scope = "remote:" + cmd if cmd in QUICK_CMDS else None
+    if not (cmd in QUICK_CMDS and quick_enabled()) and ask_choice("Siteden komut: «%s». Çalıştırılsın mı?" % text[:200], scope=scope) not in ("e", "a"):
         return "Kullanıcı onaylamadı; hiçbir şey yapılmadı.", False
     try:
         if cmd == "ac":
@@ -683,19 +698,30 @@ def log_history(goal, outcome, steps):
 ASK_HOOK = None  # masaüstü uygulaması kendi izin penceresini buraya takar
 
 
-def ask_choice(question, allow_all=False):
+def allowed_always(scope):
+    return bool(scope and scope in load_config().get("always_allow", []))
+
+
+def ask_choice(question, allow_all=False, scope=None):
+    if scope and allowed_always(scope):
+        return "e"
     STATE["asking"] = True
     try:
-        return _ask_choice(question, allow_all)
+        return _ask_choice(question, allow_all, scope)
     finally:
         STATE["asking"] = False
 
 
-def _ask_choice(question, allow_all=False):
-    """E / H (/ T) sorar. 60 sn cevapsız = H. 'e' | 'h' | 't' döner."""
+def _ask_choice(question, allow_all=False, scope=None):
+    """E/H/T/A: A yalnızca seçilen işlem türü için bu cihazda kalıcı izin saklar."""
     if ASK_HOOK:
-        return ASK_HOOK(question, allow_all)
+        try:
+            return ASK_HOOK(question, allow_all, scope)
+        except TypeError:
+            return ASK_HOOK(question, allow_all)
     opts = "E=evet, H=hayır" + (", T=bu görevde hepsine evet" if allow_all else "")
+    if scope:
+        opts += ", A=bu işlem türüne her zaman izin ver"
     print("\n❓ " + question)
     sys.stdout.write("İzin ver? (%s): " % opts); sys.stdout.flush()
     end = time.time() + APPROVE_TIMEOUT
@@ -705,6 +731,9 @@ def _ask_choice(question, allow_all=False):
             while time.time() < end:
                 if msvcrt.kbhit():
                     ch = msvcrt.getwch().lower(); print(ch)
+                    if ch == "a" and scope:
+                        cfg = load_config(); grants = set(cfg.get("always_allow", [])); grants.add(scope)
+                        cfg["always_allow"] = sorted(grants); save_config(cfg); return "a"
                     return "t" if (ch == "t" and allow_all) else ("e" if ch in ("e", "y") else "h")
                 time.sleep(0.1)
         else:
@@ -712,6 +741,9 @@ def _ask_choice(question, allow_all=False):
             ready, _, _ = select.select([sys.stdin], [], [], APPROVE_TIMEOUT)
             if ready:
                 ch = sys.stdin.readline().strip().lower()[:1]
+                if ch == "a" and scope:
+                    cfg = load_config(); grants = set(cfg.get("always_allow", [])); grants.add(scope)
+                    cfg["always_allow"] = sorted(grants); save_config(cfg); return "a"
                 return "t" if (ch == "t" and allow_all) else ("e" if ch in ("e", "y") else "h")
     except Exception:
         pass
@@ -804,8 +836,9 @@ def run_goal(goal, token, rep, task_id):
                 rep.add("ask", "Ajan sana soruyor: " + (a.get("message") or thought), task_id); log_history(goal, "kullanıcıya soruldu", step); return "Ajan soruyor: " + (a.get("message") or "")
             line = describe(a)
             rep.add("step", "Adım %d: %s%s" % (step, line, (" — " + thought) if thought else ""), task_id)
+            scope = "goal:" + a["type"] if a["type"] != "run" else None
             if a["type"] == "run" or not approve_all:
-                c = ask_choice("Adım %d/%d: %s\n   (%s)" % (step, MAX_STEPS, line, thought[:160]), allow_all=(a["type"] != "run"))
+                c = ask_choice("Adım %d/%d: %s\n   (%s)" % (step, MAX_STEPS, line, thought[:160]), allow_all=(a["type"] != "run"), scope=scope)
                 if c == "h":
                     rep.add("err", "Kullanıcı bu adımı reddetti; görev durdu.", task_id); log_history(goal, "adım reddedildi", step); return "Adım reddedildi, görev durdu."
                 if c == "t":
