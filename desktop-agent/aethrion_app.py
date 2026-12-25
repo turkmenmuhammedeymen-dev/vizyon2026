@@ -1,6 +1,6 @@
 """AETHRION Masaüstü Uygulaması — pencereli ajan. Komutlar BU uygulamadan verilir (siteden kontrol yok);
 site yalnızca canlı akışı izler. Her komut/ekran adımı için izin penceresi açılır."""
-import datetime, json, math, os, platform, queue, sys, threading, time
+import datetime, json, math, os, platform, queue, subprocess, sys, threading, time
 import tkinter as tk
 from tkinter import ttk, scrolledtext
 
@@ -27,6 +27,54 @@ def history_lines(limit=100):
     except (OSError, ValueError):
         return []
     return ["%s · %s → %s (%s adım)" % (r.get("t", ""), r.get("goal", ""), r.get("outcome", ""), r.get("steps", 0)) for r in reversed(rows)]
+
+
+AUTOSTART_NAME = "AETHRION Masaustu Ajani"
+AUTOSTART_REG_PATH = r"Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+
+
+def autostart_command():
+    """Build a per-user Windows logon command; no administrator rights required."""
+    if os.name != "nt":
+        raise RuntimeError("Otomatik başlatma şu anda yalnızca Windows'ta destekleniyor.")
+    if getattr(sys, "frozen", False):
+        exe = os.path.abspath(sys.executable)
+        args = [exe]
+        if "ajani" in os.path.basename(exe).lower():
+            args.append("--uygulama")
+    else:
+        args = [sys.executable, os.path.abspath(__file__)]
+    args.append("--background")
+    return subprocess.list2cmdline(args)
+
+
+def autostart_enabled():
+    if os.name != "nt":
+        return False
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, AUTOSTART_REG_PATH) as key:
+            value, _ = winreg.QueryValueEx(key, AUTOSTART_NAME)
+            return bool(value)
+    except (OSError, ImportError):
+        return False
+
+
+def set_autostart(enabled):
+    if os.name != "nt":
+        raise RuntimeError("Otomatik başlatma şu anda yalnızca Windows'ta destekleniyor.")
+    import winreg
+    key = winreg.CreateKey(winreg.HKEY_CURRENT_USER, AUTOSTART_REG_PATH)
+    try:
+        if enabled:
+            winreg.SetValueEx(key, AUTOSTART_NAME, 0, winreg.REG_SZ, autostart_command())
+        else:
+            try:
+                winreg.DeleteValue(key, AUTOSTART_NAME)
+            except FileNotFoundError:
+                pass
+    finally:
+        winreg.CloseKey(key)
 
 
 class GuiReporter(ag.Reporter):
@@ -173,11 +221,16 @@ class App(object):
         self.show("voice")
         self.rep = GuiReporter(self.token, self.say)
         self.rep.add("state", "Uygulama çevrimiçi · " + platform.node() + " · " + ag.plat())
-        ag.STATE["text"] = "boşta"; self.tray = ag.start_tray()
+        ag.STATE["text"] = "boşta"; self.tray = ag.start_tray(on_show=self.show_window)
+        if "--background" in sys.argv and self.tray:
+            self.root.after(1200, self.root.withdraw)
         threading.Thread(target=self.worker, daemon=True).start(); threading.Thread(target=self.beat, daemon=True).start()
         self.say("Hazır. Bir görev veya komut yaz.")
         self.chat_say("assistant", "Merhaba! Ben AETHRION sesli ajanın. Mikrofon düğmesine basıp konuşabilir ya da yazabilirsin.")
         self.animate()
+
+    def show_window(self):
+        self.ui(lambda: (self.root.deiconify(), self.root.lift(), self.root.focus_force()))
 
     def show(self, key):
         for k, f in self.pages.items():
@@ -270,7 +323,29 @@ class App(object):
 
     def build_acct(self, t):
         ttk.Label(t, text="Bu bilgisayar hesabına bağlı.").pack(pady=14)
-        ttk.Button(t, text="Oturumu kapat / yeniden bağla", command=self.relink).pack()
+        if os.name == "nt":
+            self.autostart_label = ttk.Label(t, text="")
+            self.autostart_label.pack(pady=(10, 4))
+            self.autostart_button = ttk.Button(t, text="", command=self.toggle_autostart)
+            self.autostart_button.pack(pady=4)
+            self.refresh_autostart()
+            ttk.Label(t, text="Açık olduğunda AETHRION, Windows kullanıcı hesabında oturum açılınca arka planda başlar. Bilgisayarın güç düğmesine basmadan açılmasını sağlamaz.", wraplength=620, justify="left").pack(padx=16, pady=8)
+        else:
+            ttk.Label(t, text="Otomatik başlatma ayarı şu anda Windows sürümünde sunuluyor.").pack(pady=8)
+        ttk.Button(t, text="Oturumu kapat / yeniden bağla", command=self.relink).pack(pady=8)
+
+    def refresh_autostart(self):
+        enabled = autostart_enabled()
+        self.autostart_label.configure(text="Windows oturum açılışında: " + ("Etkin" if enabled else "Kapalı"))
+        self.autostart_button.configure(text="Otomatik başlatmayı kapat" if enabled else "Windows ile otomatik başlat")
+
+    def toggle_autostart(self):
+        try:
+            set_autostart(not autostart_enabled())
+            self.refresh_autostart()
+            self.say("Windows otomatik başlatma ayarı güncellendi.")
+        except Exception as exc:
+            self.say("Otomatik başlatma ayarlanamadı: " + str(exc)[:180])
 
     # ---- Sesli ajan sohbeti
     def build_voice(self, t):
@@ -430,7 +505,7 @@ class App(object):
         failures = 0
         while not ag.STATE["quit"] and self.token:
             try:
-                pulled = ag.call("aethrionDeskPull", {"token": self.token, "state": ag.STATE["text"], "platform": ag.plat(), "listen": False})
+                pulled = ag.call("aethrionDeskPull", {"token": self.token, "state": ag.STATE["text"], "platform": ag.plat(), "listen": False}, timeout=20)
                 failures = 0
                 for command in (pulled or {}).get("commands", []):
                     self.jobs.put(("remote", command))
@@ -449,7 +524,7 @@ class App(object):
             except Exception as e:
                 failures += 1
                 self.say("⚠️ Beklenmeyen bağlantı hatası; yeniden denenecek: " + str(e)[:140])
-            time.sleep(min(30, 5 * max(1, failures)))
+            time.sleep(min(20, 2 * max(1, failures)))
 
     def on_close(self):
         if self.tray:
