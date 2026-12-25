@@ -6,6 +6,10 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'aethrion-kumanda.js'
 const K = win.AethrionKumanda, p = t => K.plan(t);
 const eq = (t, kind, text) => { const r = p(t); assert(r, t); assert.strictEqual(r.kind, kind, t); if (text) assert.strictEqual(r.text, text, t); return r; };
 eq('YouTube aç', 'cmd', 'ac https://www.youtube.com/');
+eq('uygulama aç', 'cmd', 'uygulama aç');
+eq('telefon uygulamasını aç', 'cmd', 'telefon aç');
+eq('kumanda aç', 'cmd', 'telefon aç');
+eq('merhaba', 'goal', 'merhaba');
 eq('Aethrion, bilgisayarda youtube aç', 'cmd', 'ac https://www.youtube.com/');
 eq('hesap makinesi aç', 'cmd', 'uygulama hesap makinesi');
 eq('Jarvis spotify aç', 'cmd', 'ac https://open.spotify.com/');
