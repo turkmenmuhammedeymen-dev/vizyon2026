@@ -71,6 +71,9 @@
     file: function () { var f = d.getElementById('teamPageFileInput'); if (f) f.click(); }
   };
 
+  var st = d.createElement('style'); st.id = 'aeTeamPageCss';
+  st.textContent = '#teamPage[data-ae-team="1"]{padding-bottom:96px}#teamPage .team-page-card{min-width:0;margin:0 0 10px}';
+  (d.head || d.documentElement).appendChild(st);
   function build() {
     var p = d.getElementById('teamPage');
     if (p && p.getAttribute('data-ae-team') === '1') return p;
