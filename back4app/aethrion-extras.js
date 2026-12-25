@@ -974,6 +974,10 @@ module.exports = function installAethrionExtras(S) {
     for (const candidate of candidates) {
       try {
         const result = await candidate.run();
+        const parsed = parseJsonLoose(result.text);
+        if (!parsed || !parsed.action || DESK_ACTIONS.indexOf(parsed.action.type) === -1) {
+          throw new Error(candidate.name + ': geçerli JSON eylemi üretmedi');
+        }
         return result;
       } catch (e) {
         errors.push(candidate.name + ': ' + String(e && e.message || e).replace(/[\r\n]+/g, ' ').slice(0, 180));
