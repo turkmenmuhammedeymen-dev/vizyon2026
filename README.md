@@ -22,7 +22,7 @@ The repository uses the root as the Vercel static site root. There is no public/
 Authentication, account roles, rate limits and feature permissions remain governed by existing account and server-side authorization checks.
 
 ## Back4App deployment
-Upload back4app/main.js as the app's Cloud Code main.js and deploy Cloud Code. Keep all production API credentials in private server-side environment variables. Legacy function names are retained, including vizyonAlChat, vizyonAlScreenRead, vizyonAlLiveScreenStream, vizyonAlFileAnalyze, kocChat, getKocHistory, shareKocConversation, createAethrionApiKey, createVideoClip, generate3DWithHF, sendFounderMessage and smartTranslate.
+Deploy the complete `back4app/` Cloud Code bundle, not `main.js` alone: upload `back4app/main.js` as Cloud Code `main.js` and keep every required sibling module (including `aethrion-extras.js`, `aethrion-suite.js`, `aethrion-secure.js`, `aethrion-hud.js` and `aethrion-social.js`) in the same Cloud Code root so `require('./...')` resolves. For the desktop vision fallback update, `back4app/aethrion-extras.js` is the changed runtime file. Then deploy Cloud Code. Keep all production API credentials in private server-side environment variables. Legacy function names are retained, including vizyonAlChat, vizyonAlScreenRead, vizyonAlLiveScreenStream, vizyonAlFileAnalyze, kocChat, getKocHistory, shareKocConversation, createAethrionApiKey, createVideoClip, generate3DWithHF, sendFounderMessage and smartTranslate.
 
 ## Validation
 GitHub Actions runs JavaScript syntax checks on the Cloud Code and browser security guard. Passing syntax checks do not replace live tests of login, AI providers, file analysis, rate limits, and VPN/proxy detection.
