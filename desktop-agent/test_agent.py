@@ -19,6 +19,23 @@ class DesktopAgentSafetyTests(unittest.TestCase):
         self.assertEqual(agent.choose_start_mode([], interactive=True, input_fn=lambda prompt: "2"), "phone")
         self.assertEqual(agent.choose_start_mode([], interactive=True, input_fn=lambda prompt: ""), "phone")
 
+    def test_cmd_launcher_builds_executable_command_and_preserves_args(self):
+        command = agent.build_cmd_launcher(r"C:\\AETHRION\\agent.exe")
+        self.assertIn("agent.exe", command)
+        self.assertTrue(command.endswith(" %*\\r\\n"))
+
+    def test_cmd_launcher_supports_python_source_mode(self):
+        command = agent.build_cmd_launcher(r"C:\\Python\\python.exe", r"C:\\AETHRION\\aethrion_agent.py")
+        self.assertIn("python.exe", command)
+        self.assertIn("aethrion_agent.py", command)
+
+    def test_user_path_entry_is_added_only_once(self):
+        import os
+        entry = os.path.abspath("AETHRION_TEST_BIN")
+        current = os.pathsep.join([os.path.abspath("Windows"), entry])
+        updated = agent.path_with_entry(current, entry)
+        self.assertEqual(updated.split(os.pathsep).count(entry), 1)
+
     def test_rejects_non_http_schemes(self):
         for value in ("javascript:alert(1)", "file:///C:/Windows", "data:text/plain,x"):
             with self.assertRaises(RuntimeError):
