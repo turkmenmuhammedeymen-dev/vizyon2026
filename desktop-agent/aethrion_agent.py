@@ -228,7 +228,7 @@ def ensure_quick_choice():
     set_power(ok2)
 
 
-HELP = ("Komutlar: ping | bilgi | mac | uyandir <MAC> | ollama kur|model | guc kapat|yeniden|uyku|hazirda|kilitle|oturumu-kapat|iptal | ac <https adresi> | baslat <program> | dosya <yol> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
+HELP = ("Komutlar: ping | bilgi | mac | wol-durum | uyandir <MAC> | ollama kur|model | guc kapat|yeniden|uyku|hazirda|kilitle|oturumu-kapat|iptal | ac <https adresi> | baslat <program> | dosya <yol> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
         "yaz <metin> | tus <ctrl+c gibi> | tikla <x> <y> | dosyalar | eposta <alıcı> | <konu> | <metin> | "
         "takvim <başlık> | <YYYY-AA-GG SS:DD> | <dakika> | kapat")
 
@@ -245,18 +245,40 @@ def local_mac():
 
 
 def send_wol(mac):
-    """Wake-on-LAN sihirli paketi (yerel ağ yayını). Şifre/oturum atlatmaz; yalnızca kapalı makineyi açar."""
+    """Wake-on-LAN magic packet on the local network; does not bypass login."""
     import socket
     raw = bytes.fromhex(mac.replace(":", ""))
-    pkt = b"\xff" * 6 + raw * 16
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    pkt = b"\\xff" * 6 + raw * 16
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
-        s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         for port in (9, 7):
-            s.sendto(pkt, ("255.255.255.255", port))
+            sock.sendto(pkt, ("255.255.255.255", port))
     finally:
-        s.close()
-    return "Uyandırma sinyali gönderildi: %s. Bilgisayarda BIOS/UEFI'de Wake-on-LAN açık olmalı; açılınca kendi ajanı bağlanır." % mac
+        sock.close()
+    return "Uyandırma sinyali gönderildi: %s. BIOS/UEFI ve ağ kartı WOL desteği gerekir." % mac
+
+
+def wol_status():
+    """Read-only Windows Wake-on-LAN diagnostics; does not alter adapter or power settings."""
+    if platform.system() != "Windows":
+        return "Ayrıntılı Wake-on-LAN teşhisi şu anda Windows'ta kullanılabilir."
+    checks = (
+        ("Uyandırma destekli aygıtlar", ["powercfg", "/devicequery", "wake_from_any"]),
+        ("Şu anda uyandırmaya yetkili aygıtlar", ["powercfg", "/devicequery", "wake_armed"]),
+        ("Güç durumları", ["powercfg", "/a"]),
+        ("Ağ bağdaştırıcıları ve MAC adresleri", ["getmac", "/v", "/fo", "list"]),
+    )
+    out = ["Wake-on-LAN teşhisi (yalnızca okuma):"]
+    for label, command in checks:
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, timeout=10)
+            body = (result.stdout or result.stderr or "").strip()
+            out.append("\\n" + label + ":\\n" + (body[:1800] if body else "(çıktı yok; kod %s)" % result.returncode))
+        except Exception as exc:
+            out.append("\\n" + label + ": alınamadı (" + str(exc)[:100] + ")")
+    out.append("\\nNot: Windows çıktısı BIOS/UEFI'nin tam kapalı durumdan açmayı desteklediğini tek başına kanıtlamaz.")
+    return "\\n".join(out)
 
 
 OLLAMA_MODELS = ("llama3.2:3b", "qwen2.5:3b", "gemma2:2b", "phi3:mini")
@@ -346,6 +368,8 @@ def run_command(text):
         return HELP, False
     if cmd == "ollama":
         return ollama_setup(arg), False
+    if cmd in ("wol-durum", "wol-durumu", "uyandirma-durumu"):
+        return wol_status(), False
     if cmd == "mac":
         return "Bu bilgisayarın MAC adresi (uyandırma için not al): " + local_mac(), False
     if cmd in ("uyandir", "uyandır", "wake"):
