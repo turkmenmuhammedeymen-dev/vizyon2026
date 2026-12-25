@@ -28,7 +28,12 @@ function section(source, startMarker, endMarker) {
 }
 
 
-// Desktop agent vision must fall back sequentially across configured multimodal providers.
+// Transient overload must be retried once with a bounded delay before provider fallback.
+assert.match(deskVision, /fetchVisionWithRetry/);
+assert.match(deskVision, /\[408, 425, 429, 500, 502, 503, 504, 529\]/);
+assert.match(deskVision, /attempt < 2/);
+assert.match(deskVision, /await candidate\.run\(\)/, 'Vision providers must remain sequential and must not race.');
+\n// Desktop agent vision must fall back sequentially across configured multimodal providers.
 const deskVision = section(extras, 'async function deskVisionFallback(', "Parse.Cloud.define('aethrionDeskAgentStep'");
 assert.match(deskVision, /for \(const candidate of candidates\)/, 'Desktop vision must try configured providers sequentially.');
 assert.match(deskVision, /gemini-3\.8-flash/);
