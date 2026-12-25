@@ -32,8 +32,8 @@ class DesktopAgentSafetyTests(unittest.TestCase):
 
     def test_quick_mode_only_skips_prompt_for_low_risk_commands(self):
         asked = []
-        orig_ask, orig_q, orig_wb, orig_g = agent.ask, agent.quick_enabled, agent.webbrowser.open, agent.need_gui
-        agent.ask = lambda q: (asked.append(q), False)[1]
+        orig_ask, orig_choice, orig_q, orig_wb, orig_g = agent.ask, agent.ask_choice, agent.quick_enabled, agent.webbrowser.open, agent.need_gui
+        agent.ask_choice = lambda q, **kw: (asked.append(q), "h")[1]
         agent.quick_enabled = lambda: True
         agent.webbrowser.open = lambda u: True
         agent.need_gui = lambda: (_ for _ in ()).throw(RuntimeError("gui yok"))
@@ -47,7 +47,7 @@ class DesktopAgentSafetyTests(unittest.TestCase):
             agent.run_command("ac https://www.youtube.com/")
             self.assertEqual(len(asked), 2)
         finally:
-            agent.ask, agent.quick_enabled, agent.webbrowser.open, agent.need_gui = orig_ask, orig_q, orig_wb, orig_g
+            agent.ask, agent.ask_choice, agent.quick_enabled, agent.webbrowser.open, agent.need_gui = orig_ask, orig_choice, orig_q, orig_wb, orig_g
 
     def test_read_only_ping_does_not_need_gui(self):
         result, stop = agent.run_command("ping")
