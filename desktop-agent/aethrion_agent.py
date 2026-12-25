@@ -9,7 +9,7 @@ Güvenlik ilkeleri
   * Çıkmak için Ctrl+C. Fare sol-üst köşeye götürülürse otomasyon durur (pyautogui güvenliği).
 Gerekli: Python 3.8+. İsteğe bağlı (fare/klavye/ekran görüntüsü için): pip install pyautogui pillow
 """
-import array, base64, collections, datetime, getpass, io, json, os, platform, re, subprocess, sys, threading, time, wave, urllib.error, urllib.parse, urllib.request, webbrowser, uuid
+import array, base64, collections, datetime, getpass, http.client, io, json, os, platform, re, socket, ssl, subprocess, sys, threading, time, wave, urllib.error, urllib.parse, urllib.request, webbrowser, uuid
 
 APP_ID = "Dr9SODgMburZ54QvC8RnIHc9dbjreozBbKLOpMjX"
 JS_KEY = "dCXRvnEcCcOFvpzVDAV9AAJnYvdrqaP1JFRkJzvv"
@@ -38,6 +38,8 @@ def get_installation_id():
 
 
 def call(fn, params, token=None):
+    """Back4App isteği. Ağ hatalarını uygulamayı kapatan traceback yerine RuntimeError'a çevirir.
+    POST istekleri otomatik tekrar edilmez: zaman aşımında sunucu işlemi tamamlamış olabilir."""
     headers = {"X-Parse-Application-Id": APP_ID, "X-Parse-Javascript-Key": JS_KEY, "Content-Type": "application/json"}
     if INSTALLATION_ID:
         headers["X-Parse-Installation-Id"] = INSTALLATION_ID
@@ -47,24 +49,30 @@ def call(fn, params, token=None):
         SERVER + "/functions/" + fn, data=json.dumps(params).encode("utf-8"), method="POST",
         headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with urllib.request.urlopen(req, timeout=75) as r:
             payload = json.loads(r.read().decode("utf-8"))
             if not isinstance(payload, dict):
                 raise RuntimeError("Sunucudan beklenmeyen yanıt alındı.")
-            return payload.get("result")
+            result = payload.get("result")
+            if not isinstance(result, dict):
+                raise RuntimeError("Sunucu yanıtı eksik veya beklenen biçimde değil (%s)." % fn)
+            return result
     except urllib.error.HTTPError as e:
         try:
-            msg = json.loads(e.read().decode("utf-8")).get("error", "")
+            body = json.loads(e.read().decode("utf-8"))
+            msg = body.get("error", "") if isinstance(body, dict) else ""
         except Exception:
             msg = ""
-        raise RuntimeError(msg or "Sunucu hatası (%s)" % e.code)
-    except TimeoutError:
-        raise RuntimeError("Sunucu yanıtı zamanında gelmedi (45 sn). Ajan çalışmaya devam ediyor; birazdan yeniden deneyebilirsin.")
+        raise RuntimeError(msg or "Sunucu hatası (%s)." % e.code)
+    except (TimeoutError, socket.timeout):
+        raise RuntimeError("Sunucu 75 saniye içinde yanıt vermedi. Ajan kapanmadı; bağlantı düzelince yeniden deneyebilirsin.")
     except urllib.error.URLError as e:
         reason = getattr(e, "reason", None)
-        if isinstance(reason, TimeoutError) or "timed out" in str(reason).lower():
+        if isinstance(reason, (TimeoutError, socket.timeout)) or "timed out" in str(reason).lower():
             raise RuntimeError("Sunucu bağlantısı zaman aşımına uğradı. Ajan çalışmaya devam ediyor.")
         raise RuntimeError("Sunucuya bağlanılamadı. İnternetini kontrol et.")
+    except (ssl.SSLError, http.client.HTTPException) as e:
+        raise RuntimeError("Güvenli bağlantı kesildi: %s" % str(e)[:120])
     except OSError as e:
         if "timed out" in str(e).lower():
             raise RuntimeError("Sunucu bağlantısı zaman aşımına uğradı. Ajan çalışmaya devam ediyor.")
@@ -559,17 +567,27 @@ def download_app(token, progress=print):
     if not str(r.get("url", "")).startswith("https://"):
         raise RuntimeError("İndirme bağlantısı alınamadı.")
     req = urllib.request.Request(r["url"], headers={"User-Agent": "AETHRION-Agent"})
-    with urllib.request.urlopen(req, timeout=60) as resp, open(tmp, "wb") as f:
-        total = int(resp.headers.get("Content-Length") or r.get("size") or 0); got = 0; last = -1
-        while True:
-            b = resp.read(262144)
-            if not b:
-                break
-            f.write(b); got += len(b)
-            if total and got * 100 // total != last and got * 100 // total % 10 == 0:
-                last = got * 100 // total; progress("  indiriliyor… %%%d" % last)
-    if os.path.getsize(tmp) < 100000:
-        os.remove(tmp); raise RuntimeError("İndirilen dosya geçersiz.")
+    try:
+        with urllib.request.urlopen(req, timeout=90) as resp, open(tmp, "wb") as f:
+            total = int(resp.headers.get("Content-Length") or r.get("size") or 0); got = 0; last = -1
+            while True:
+                b = resp.read(262144)
+                if not b:
+                    break
+                f.write(b); got += len(b)
+                if total and got * 100 // total != last and got * 100 // total % 10 == 0:
+                    last = got * 100 // total; progress("  indiriliyor… %%%d" % last)
+        if os.path.getsize(tmp) < 100000:
+            raise RuntimeError("İndirilen dosya geçersiz veya eksik.")
+    except Exception as e:
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except OSError:
+            pass
+        if isinstance(e, RuntimeError):
+            raise
+        raise RuntimeError("Masaüstü uygulaması indirilemedi: %s" % str(e)[:160])
     os.replace(tmp, dest)
     if os.name != "nt":
         os.chmod(dest, 0o755)
@@ -698,13 +716,35 @@ def log_history(goal, outcome, steps):
 ASK_HOOK = None  # masaüstü uygulaması kendi izin penceresini buraya takar
 
 
+ALWAYS_ALLOW_SCOPES = {
+    "remote:ac", "remote:uygulama", "remote:ekran",
+    "goal:screen_access", "goal:click", "goal:double_click",
+    "goal:right_click", "goal:type", "goal:key", "goal:scroll",
+    "goal:open_url", "goal:wait",
+}
+
+
 def allowed_always(scope):
-    return bool(scope and scope in load_config().get("always_allow", []))
+    return bool(scope and scope in ALWAYS_ALLOW_SCOPES and scope in load_config().get("always_allow", []))
+
+
+def revoke_always(scope):
+    cfg = load_config()
+    cfg["always_allow"] = [x for x in cfg.get("always_allow", []) if x != scope]
+    save_config(cfg)
+
+
+def revoke_all_always():
+    cfg = load_config()
+    cfg["always_allow"] = []
+    save_config(cfg)
 
 
 def ask_choice(question, allow_all=False, scope=None):
-    if scope and allowed_always(scope):
+    if scope and scope in ALWAYS_ALLOW_SCOPES and allowed_always(scope):
         return "e"
+    if scope and scope not in ALWAYS_ALLOW_SCOPES:
+        scope = None
     STATE["asking"] = True
     try:
         return _ask_choice(question, allow_all, scope)
@@ -713,7 +753,7 @@ def ask_choice(question, allow_all=False, scope=None):
 
 
 def _ask_choice(question, allow_all=False, scope=None):
-    """E/H/T/A: A yalnızca seçilen işlem türü için bu cihazda kalıcı izin saklar."""
+    """E/H/T/A: A yalnızca izin listesinde bulunan işlem türü için kalıcı izin saklar."""
     if ASK_HOOK:
         try:
             return ASK_HOOK(question, allow_all, scope)
@@ -827,7 +867,12 @@ def run_goal(goal, token, rep, task_id):
             STATE["text"] = "ajan çalışıyor (%d/%d)" % (step, MAX_STEPS)
             b64, sw, sh, rw, rh = capture_screen()
             rep.add("step", "Adım %d: ekran analiz ediliyor…" % step, task_id); rep.flush()
-            r = call("aethrionDeskAgentStep", {"token": token, "goal": goal, "screenshot": b64, "width": sw, "height": sh, "history": history[-8:], "step": step})
+            try:
+                r = call("aethrionDeskAgentStep", {"token": token, "goal": goal, "screenshot": b64, "width": sw, "height": sh, "history": history[-8:], "step": step})
+            except RuntimeError as e:
+                msg = "Bağlantı sorunu nedeniyle görev bekletildi: " + str(e)
+                rep.add("err", msg, task_id); log_history(goal, msg, step - 1)
+                return msg
             a = valid_action(r.get("action"))
             thought = r.get("thought", "")
             if a["type"] == "done":
@@ -836,7 +881,9 @@ def run_goal(goal, token, rep, task_id):
                 rep.add("ask", "Ajan sana soruyor: " + (a.get("message") or thought), task_id); log_history(goal, "kullanıcıya soruldu", step); return "Ajan soruyor: " + (a.get("message") or "")
             line = describe(a)
             rep.add("step", "Adım %d: %s%s" % (step, line, (" — " + thought) if thought else ""), task_id)
-            scope = "goal:" + a["type"] if a["type"] != "run" else None
+            # Shell/terminal actions never receive permanent approval. Other actions can
+            # be approved once per task or permanently by their individual action type.
+            scope = "goal:" + a["type"] if a["type"] in ("click", "double_click", "right_click", "type", "key", "scroll", "open_url", "wait") else None
             if a["type"] == "run" or not approve_all:
                 c = ask_choice("Adım %d/%d: %s\n   (%s)" % (step, MAX_STEPS, line, thought[:160]), allow_all=(a["type"] != "run"), scope=scope)
                 if c == "h":
