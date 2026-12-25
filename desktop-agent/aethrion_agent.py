@@ -274,10 +274,10 @@ def wol_status():
         try:
             result = subprocess.run(command, capture_output=True, text=True, timeout=10)
             body = (result.stdout or result.stderr or "").strip()
-            out.append("\n" + label + ":\\n" + (body[:1800] if body else "(çıktı yok; kod %s)" % result.returncode))
+            out.append("\n" + label + ":\n" + (body[:1800] if body else "(çıktı yok; kod %s)" % result.returncode))
         except Exception as exc:
             out.append("\n" + label + ": alınamadı (" + str(exc)[:100] + ")")
-    out.append("\\nNot: Windows çıktısı BIOS/UEFI'nin tam kapalı durumdan açmayı desteklediğini tek başına kanıtlamaz.")
+    out.append("\nNot: Windows çıktısı BIOS/UEFI'nin tam kapalı durumdan açmayı desteklediğini tek başına kanıtlamaz.")
     return "\n".join(out)
 
 
