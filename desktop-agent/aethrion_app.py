@@ -30,7 +30,7 @@ def history_lines(limit=100):
 
 
 AUTOSTART_NAME = "AETHRION Masaustu Ajani"
-AUTOSTART_REG_PATH = r"Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+AUTOSTART_REG_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 
 def autostart_command():
