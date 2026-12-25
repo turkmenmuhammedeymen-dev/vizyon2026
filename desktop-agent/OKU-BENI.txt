@@ -3,7 +3,7 @@ AETHRION Masaüstü Ajanı v2
 1) Programı çalıştır (Windows: çift tık). Bir komut penceresi açılır.
 2) Bağlan: ekrandaki KOD'u sitede Masaüstü > "Kodu gir"e yaz, ya da telefondan "QR oku" ile QR'ı okut.
    (Alternatif: seçenek 2 ile e-posta + şifre.)
-3) Giriş sonrası ajan "Uygulamayı açayım mı? (E/H)" diye sorar; E derse pencereli uygulama aynı programdan açılır (ayrı exe indirmek gerekmez). Komutlar uygulamadan verilir; site yalnızca canlı izleme sağlar.
+3) Giriş sonrası ajan "Uygulamayı açayım mı? (E/H)" diye sorar; E derse pencereli uygulama aynı programdan açılır (ayrı exe indirmek gerekmez). Pencereli uygulama telefon/site komutlarını da doğrudan alır. Hesap sayfasındaki «Windows ile otomatik başlat» düğmesiyle Windows kullanıcı oturumu açıldığında ajanı arka planda başlatabilirsin; tepsi simgesinden pencereyi yeniden açabilirsin.
 Not: Windows Akıllı Uygulama Denetimi imzasız programları engelleyebilir; kod imzası veya o ayarın kapatılması gerekir.
    T = bu görevin kalan adımlarına toplu evet (komutlar hariç). 60 sn cevapsızlık = hayır.
 4) Tepside mavi "A" = hazır, yeşil "A" = çalışıyor. Sağ tık: duraklat / durdur / çıkış.
@@ -28,7 +28,7 @@ UYUMLULUK: Ajan Windows, macOS ve Linux'ta (Pardus, Ubuntu, Debian, Fedora; GNOM
 
 İNSAN GİBİ KULLANIM: «başlat <program>» (kurulu programı adıyla açar), «dosya aç <yol>» (kullanıcı klasöründeki dosya), «<site> aç», yaz/tuş/tıkla ve serbest yapay zekâ görevi (ekranı görüp adım adım yapar). Hepsi PC'de onay ister (hızlı mod yalnızca site/uygulama/ekran için). Telefonda «Kapalı PC'yi aç» kartı: MAC ilk bağlanışta otomatik öğrenilir; sinyali evdeki açık başka ajan yollar.
 
-TEK CÜMLE: Telefonda «PC'yi aç ve <iş>» yaz (ör. «PC'yi aç ve github'daki depoyu indir»). PC kapalıysa uyandırma sinyali gider, iş kuyruğa girer; PC açılıp ajan bağlanınca iş yapılır (PC'de onayla). İş; internet, git depoları (ajan kabuk komutu kullanır), dosyalar ve uygulamalar olabilir: ajan ekranı görüp insan gibi fare/klavye/komut kullanır.
+TEK CÜMLE: Telefonda «PC'yi aç ve <iş>» yaz. Bunun çalışması için WOL rölesi/yönlendirici önceden kurulmuş olmalı; PC açılıp kullanıcı oturumu ve ajan hazır olduğunda iş kuyruğu alınır (gerekli adımlar PC'de onaylanır). İş; internet, git depoları (ajan kabuk komutu kullanır), dosyalar ve uygulamalar olabilir: ajan ekranı görüp insan gibi fare/klavye/komut kullanır.
 
 GÜÇ KOMUTLARI: guc kapat | yeniden | uyku | hazirda | kilitle | oturumu-kapat | iptal (telefonda «bilgisayarı kapat», «yeniden başlat», «uyut», «kilitle», «kapatmayı iptal et»). ZORLAMASIZ çalışır: kaydedilmemiş işler için uygulamalar sorar, ajan hiçbir şeyi zorla kapatmaz ve sizin yerinize dosya kaydetmez. Windows'ta kapat/yeniden için 60 sn geri sayım vardır, «iptal» ile durdurulur. Başında olmadığında da çalışması için ajan ilk açılışta «güç izni» sorar (--guc-izni / --guc-izni-kapat). İzin yoksa her güç komutu PC'de onay ister. Uykudan uyandırma: «PC'yi uyandır» (Wake-on-LAN; donanıma bağlı), tamamen kapalıdan da aynı.
 
