@@ -1382,6 +1382,12 @@ def ensure_cmd_launcher():
                 winreg.SetValueEx(key, "Path", 0, winreg.REG_EXPAND_SZ, updated)
         finally:
             winreg.CloseKey(key)
+        # Notify Explorer and newly opened terminals about the updated user PATH.
+        try:
+            import ctypes
+            ctypes.windll.user32.SendMessageTimeoutW(0xFFFF, 0x001A, 0, "Environment", 0x0002, 5000, None)
+        except Exception:
+            pass
         return True
     except Exception as exc:
         print("[AETHRION] CMD kisayolu otomatik kurulamadı: " + str(exc)[:160])
