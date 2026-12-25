@@ -1,5 +1,7 @@
 /* AETHRION Extras sunucu testi (sahte Parse üzerinde): bilgi bankası, paylaşım, çalışma alanı, plan, dil koçu, takip, davet, destek, maliyet, rapor. */
+const crypto = require('node:crypto');
 const DB = {}; let seq = 1; const fns = {};
+global.sha = value => crypto.createHash('sha256').update(String(value)).digest('hex');
 const val = (o, k) => (k === 'objectId' ? o.id : (k === 'createdAt' ? o.createdAt : (k === 'updatedAt' ? o.updatedAt : o.get(k))));
 class PObj {
   constructor(c) { this.className = c; this.attrs = {}; this.id = null; this.createdAt = null; this.updatedAt = null; }
@@ -47,7 +49,14 @@ let page = '<html><body>Fiyat: 1.299,90 TL</body></html>';
 global.__githubReleaseRequests = [];
 global.fetch = async url => {
   const u = String(url);
-  if (u.indexOf('generativelanguage') !== -1) return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: global.__visionReply || '{"thought":"başlat menüsü","action":{"type":"click","x":99999,"y":-5}}' }] } }] }) };
+  if (u.indexOf('generativelanguage') !== -1) {
+    if (global.__forceGeminiError) return { ok: false, status: 429, json: async () => ({ error: { message: 'temporary high demand' } }) };
+    return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: global.__visionReply || '{"thought":"başlat menüsü","action":{"type":"click","x":99999,"y":-5}}' }] } }] }) };
+  }
+  if (u.indexOf('api.openai.com/v1/chat/completions') !== -1) {
+    global.__visionProviderCalls = (global.__visionProviderCalls || []).concat('OpenAI');
+    return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '{"thought":"OpenAI yedek sağlayıcı","action":{"type":"done","message":"Ekran analiz edildi."}}' } }] }) };
+  }
   if (u.indexOf('api.github.com/repos/') !== -1) global.__githubReleaseRequests.push(u);
   if (u.indexOf('api.github.com/repos/') !== -1 && u.indexOf('/releases/tags/') !== -1) {
     const platforms = ['Windows', 'Windows32', 'Windows7', 'Windows7-32', 'Mac', 'Linux', 'Pardus'];
@@ -64,6 +73,17 @@ let bad = 0; const ok = (c, m) => { if (!c) { console.log('FAIL', m); bad++; pro
 const rej = async (pr, re, m) => { try { await pr; ok(false, m + ' (reddedilmedi)'); } catch (e) { ok(re.test(e.message), m + ' -> ' + e.message); } };
 (async () => {
   const free = mkUser('u1', 'user', 'free', 'u1@x.com', 30), pro = mkUser('u2', 'user', 'pro'), adm = mkUser('u3', 'admin', 'free'), fnd = mkUser('u4', 'founder', 'free'), nw = mkUser('u5', 'user', 'free', 'yeni@x.com', 1);
+  // ---- masaüstü ekran analizi: Gemini yoğunken sıradaki görüntü modeli devreye girer
+  const deskToken = 'ad_' + 'a'.repeat(48);
+  const desk = new PObj('AethrionDevice');
+  desk.set('user_id', free.id); desk.set('token_hash', global.sha(deskToken)); desk.set('revoked', false);
+  await desk.save();
+  global.__forceGeminiError = true; global.__visionProviderCalls = [];
+  const deskStep = await call('aethrionDeskAgentStep', null, { token: deskToken, goal: 'Ekranı analiz et', screenshot: 'aGVsbG8=', width: 800, height: 600, history: [] });
+  ok(deskStep.success && deskStep.visionProvider === 'OpenAI' && deskStep.visionModel === 'gpt-4o-mini' && deskStep.action.type === 'done', 'Gemini 429 sonrası OpenAI görüntü yedeği kullanıldı');
+  ok(global.__visionProviderCalls.join(',') === 'OpenAI', 'yedek sağlayıcı yalnızca Gemini modelleri başarısız olduktan sonra çağrıldı');
+  global.__forceGeminiError = false;
+
   // ---- bilgi bankası
   await rej(call('aethrionKbList', null), /Giriş/, 'misafir bilgi bankası');
   const doc = 'Şirketimizin izin politikası: yıllık izin 14 gün, kıdemle artar.\n\nMaaşlar her ayın 5\'inde ödenir. Fazla mesai ücretlendirilir.\n\nUzaktan çalışma haftada iki gün serbesttir.';
