@@ -4,7 +4,7 @@
  * «Hızlı mod» yalnızca PC sahibinin ajanda açıkça izin verdiği düşük riskli komutlarda (site/uygulama aç, ekran görüntüsü) onay atlar. */
 (function (w, d) {
   'use strict';
-  var APP = null, state = { dev: '', devices: [], since: '', events: [], busy: false }, timer = null, rec = null, stream = null, scanning = false;
+  var APP = null, state = { dev: '', relay: '', devices: [], since: '', events: [], busy: false }, timer = null, rec = null, stream = null, scanning = false;
   var $ = function (id) { return d.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function toast(t) { var e = $('toast'); if (!e) return; e.textContent = t; e.classList.add('on'); w.clearTimeout(toast.t); toast.t = w.setTimeout(function () { e.classList.remove('on'); }, 3500); }
@@ -24,6 +24,10 @@
     if (/^(bilgi|sistem bilgisi|durum)$/.test(t)) return { kind: 'cmd', text: 'bilgi', label: 'Sistem bilgisi', risk: 'low' };
     if (/^(?:wake on lan |wol )?(?:uyandırma|wol) (?:durumu|durumunu|teşhisi|teşhisini|tanılaması)(?: kontrol et)?$/.test(t)) return { kind: 'cmd', text: 'wol-durum', label: 'Wake-on-LAN teşhisi', risk: 'low' };
     if (/^(?:wake on lan |wol )?(?:hazırla|hazirla|izinleri etkinleştir)$/.test(t)) return { kind: 'cmd', text: 'wol-hazirla', label: 'Windows WOL izinlerini hazırla', risk: 'mid' };
+    if (/^(?:uzaktan kontrol|uzak kontrol) (?:hazırla|hazirla|kur)$/.test(t)) return { kind: 'cmd', text: 'uzak-kontrol-hazirla', label: 'Uzaktan kontrol izinlerini hazırla', risk: 'high' };
+    if (/^(?:uzaktan kontrol|uzak kontrol) (?:kapat|iptal et)$/.test(t)) return { kind: 'cmd', text: 'uzak-kontrol-kapat', label: 'Uzaktan kontrol izinlerini kaldır', risk: 'mid' };
+    if ((m = t.match(/^wol izin ((?:[0-9a-f]{2}[:\\-]?){6})$/)) && m[1].replace(/[^0-9a-f]/g, '').length === 12) return { kind: 'cmd', text: 'wol-izin ' + m[1], label: 'Bu MAC için uzaktan WOL izni ver', risk: 'mid' };
+    if ((m = t.match(/^wol izin kaldır ((?:[0-9a-f]{2}[:\\-]?){6})$/)) && m[1].replace(/[^0-9a-f]/g, '').length === 12) return { kind: 'cmd', text: 'wol-izin-kaldir ' + m[1], label: 'Bu MAC için WOL iznini kaldır', risk: 'mid' };
     if ((m = t.match(/^(?:kapalı )?(?:bilgisayarı|pc'?yi|pc yi|makineyi)?\s*(?:uyandır|uyandir|aç|ac|başlat)\s+((?:[0-9a-f]{2}[:\-]?){6})$/)) && m[1].replace(/[^0-9a-f]/g, '').length === 12) return { kind: 'cmd', text: 'uyandir ' + m[1], label: 'Kapalı PC\'yi uyandır (Wake-on-LAN)', risk: 'mid' };
     if (/^(?:ollama(?:'?yı| yı)?|yerel (?:yapay zeka|model)) (?:kur|yükle)$/.test(t)) return { kind: 'cmd', text: 'ollama kur', label: 'Ollama kur (PC onaylar)', risk: 'mid' };
     if ((m = t.match(/^ollama model (llama3\.2:3b|qwen2\.5:3b|gemma2:2b|phi3:mini)$/))) return { kind: 'cmd', text: 'ollama model ' + m[1], label: 'Yerel model indir', risk: 'mid' };
@@ -100,8 +104,9 @@
         '<section class="card"><h2>Hızlı</h2><div class="grid">' +
         [['▶️', 'YouTube', 'youtube aç'], ['🎵', 'Spotify', 'spotify aç'], ['🌐', 'Google', 'google aç'], ['✉️', 'Gmail', 'gmail aç'], ['💬', 'WhatsApp', 'whatsapp aç'], ['🗺️', 'Harita', 'haritalar aç'], ['🧮', 'Hesap mak.', 'hesap makinesi aç'], ['📝', 'Not defteri', 'not defteri aç'], ['📸', 'Ekran görüntüsü', 'ekran görüntüsü al']].map(function (q) { return '<button data-q="' + esc(q[2]) + '"><span>' + q[0] + '</span>' + esc(q[1]) + '</button>'; }).join('') + '</div></section>' +
         '<section class="card"><h2>Canlı akış</h2><div class="feed" id="feed"><div class="mut">Henüz hareket yok.</div></div></section>' +
+        '<section class="card"><h2>🌐 Dünyanın her yerinden güvenli kontrol</h2><p class="mut"><small>Telefon ve bilgisayar doğrudan birbirinin IP adresine ihtiyaç duymaz: telefon AETHRION hesabıyla HTTPS üzerinden komut yollar, masaüstü ajanı dışarıya yaptığı bağlantıyla komutları alır. Port yönlendirme gerekmez.</small></p><p class="mut"><small>PC'nin başında değilken fare/klavye ve ekran görevlerinin onay beklemeden çalışması için bilgisayarın AETHRION ajan konsoluna bir kez <code>uzak-kontrol-hazirla</code> yaz ve yerel onayı ver. Terminal ve güç işlemleri yine ayrı onay ister. Geri almak için <code>uzak-kontrol-kapat</code>.</small></p></section>' +
         '<section class="card"><h2>⚡ Güç</h2><div class="grid"><button class="s" data-q="bilgisayarı kapat">⏻ Kapat</button><button class="s" data-q="yeniden başlat">🔄 Yeniden</button><button class="s" data-q="uyut">🌙 Uyut</button><button class="s" data-q="kilitle">🔒 Kilitle</button><button class="s" data-q="hazırda beklet">❄️ Hazırda</button><button class="s" data-q="kapatmayı iptal et">↩ İptal</button></div><p class="mut"><small>Kapatma zorlamasızdır: kaydedilmemiş işler için uygulamalar sorar; Windows’ta 60 sn içinde iptal edilebilir. Uykudan/kapalıdan uyandırma aşağıda.</small></p></section>' +
-        '<section class="card"><h2>⏻ Kapalı PC’yi aç</h2><p class="mut"><small>Yöntem 1: Evdeki açık AETHRION ajanı yerel ağdan uyandırma paketi yollar. Yöntem 2: WOL destekli modem/router kendi panelinden paketi yollar; başka bilgisayar gerekmez. Tarayıcı uygulaması tek başına modem ağına UDP yayını gönderemez.</small></p><div class="row"><button class="s" id="wake" style="flex:1">Ajan üzerinden dene</button><button class="s" id="routerWake" style="flex:1">Router WOL rehberi</button></div><p class="mut"><small>Uzak internetten kullanım için router üzerindeki güvenli VPN veya üreticinin resmî WOL özelliği gerekir. Router yönetim panelini internete doğrudan açma.</small></p></section>' +
+        '<section class="card"><h2>⏻ Kapalı PC’yi aç</h2><p class="mut"><small>İnternetin neresinde olursan ol, uyandırma komutu AETHRION bulutu üzerinden aynı ev ağındaki açık röle bilgisayarına gider. Röle, hedef PC ile aynı yerel ağda olmalı.</small></p><label for="relayDev">Ev ağında açık olan röle bilgisayar</label><select id="relayDev" style="width:100%;max-width:none;margin:6px 0 10px"><option value="">Tek çevrimiçi röleyi otomatik seç</option>' + state.devices.filter(function (x) { return x.id !== cur.id; }).map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === state.relay ? ' selected' : '') + '>' + esc(x.label) + (x.online ? ' · çevrimiçi' : ' · çevrimdışı') + '</option>'; }).join('') + '</select><div class="row"><button class="s" id="wake" style="flex:1">Röle üzerinden uyandır</button><button class="s" id="routerWake" style="flex:1">Router WOL rehberi</button></div><p class="mut"><small>Röle PC'de bir kez <code>wol-izin MAC</code> komutunu çalıştırıp kalıcı izin için A seç. Hedef PC Ethernet/WOL, BIOS/UEFI ve NIC desteğine sahip olmalı. Router yönetim panelini internete doğrudan açma.</small></p></section>' +
         '<section class="card"><h2>Bilgisayarlar</h2><div class="row"><button class="s" id="add" style="flex:1">➕ QR ile PC bağla</button><button class="s" id="del">Kaldır</button></div><p class="mut"><small>PC’de ajanı çalıştır: ekranda kod ve QR çıkar. Burada okutup onaylarsın.</small></p></section>');
       try { if (cur.online && cur.id && !w.localStorage.getItem(macKey(cur.id))) run('aethrionDeskSend', { deviceId: cur.id, kind: 'cmd', text: 'bilgi' }).catch(function () {}); } catch (_) {}
       bind(); tick(true); timer = w.setInterval(function () { if (!d.hidden) tick(false); }, 3000);
@@ -196,9 +201,18 @@
     if (!mac && ask) { mac = w.prompt('“' + tgt.label + '” için MAC adresi (PC açıkken «mac» yazarak öğrenilir):', '') || ''; }
     var h = mac.replace(/[^0-9a-f]/gi, '').toLowerCase(); if (h.length !== 12) { if (ask) toast('MAC adresi geçersiz.'); return Promise.resolve(false); }
     mac = h.match(/../g).join(':'); try { w.localStorage.setItem(macKey(tgt.id), mac); } catch (_) {}
-    var relay = state.devices.filter(function (x) { return x.id !== tgt.id && x.online; })[0];
-    if (!relay) { if (ask) routerWakeGuide(tgt, true); return Promise.resolve(false); }
-    return run('aethrionDeskSend', { deviceId: relay.id, kind: 'cmd', text: 'uyandir ' + mac }).then(function () { return true; }, function () { return false; });
+    var onlineRelays = state.devices.filter(function (x) { return x.id !== tgt.id && x.online; });
+    var relay = onlineRelays.filter(function (x) { return x.id === state.relay; })[0] || null;
+    if (!relay && onlineRelays.length === 1) relay = onlineRelays[0];
+    if (!relay) {
+      if (ask && onlineRelays.length > 1) toast('Birden fazla çevrimiçi cihaz var. Uyandırılacak PC ile aynı ev ağına bağlı röleyi seç.');
+      else if (ask) routerWakeGuide(tgt, true);
+      return Promise.resolve(false);
+    }
+    return run('aethrionDeskSend', { deviceId: relay.id, kind: 'cmd', text: 'uyandir ' + mac }).then(function () {
+      toast('Uyandırma komutu ' + relay.label + ' rölesine iletildi. İlk kullanımda röle bilgisayarında bu MAC için A ile kalıcı WOL izni ver.');
+      return true;
+    }, function () { return false; });
   }
   function wake() {
     var tgt = state.devices.filter(function (x) { return x.id === state.dev; })[0];
@@ -236,6 +250,7 @@
     $('send').onclick = function () { send($('tx').value); }; $('stop').onclick = function () { send('dur'); }; $('mic').onclick = listen;
     $('tx').onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send($('tx').value); } };
     d.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { send(b.getAttribute('data-q')); }; });
+    var relaySelect = $('relayDev'); if (relaySelect) relaySelect.onchange = function () { state.relay = this.value; };
     var wk = $('wake'); if (wk) wk.onclick = wake;
     var rw = $('routerWake'); if (rw) rw.onclick = function () {
       var tgt = state.devices.filter(function (x) { return x.id === state.dev; })[0];
