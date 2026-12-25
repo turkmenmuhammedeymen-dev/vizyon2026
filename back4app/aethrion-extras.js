@@ -943,7 +943,7 @@ module.exports = function installAethrionExtras(S) {
     };
     if (g) {
       candidates.push({ name: 'Gemini 3.8 Flash', run: gemini('gemini-3.8-flash') });
-      candidates.push({ name: 'Gemini 2.5 Flash', run: gemini('gemini-2.5-flash') });
+      candidates.push({ name: 'Gemini 3.5 Flash Lite', run: gemini('gemini-3.5-flash-lite') });
     }
     if (o) candidates.push({ name: 'OpenAI GPT-4o-mini', run: openAICompatible('https://api.openai.com/v1/chat/completions', o, 'gpt-4o-mini', 'OpenAI') });
     // NVIDIA'nin mevcut 7'li katalogundaki metin modelleri görüntü alamaz. Ayrı bir VLM
