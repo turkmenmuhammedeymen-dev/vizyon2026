@@ -464,6 +464,24 @@ def run_command(text):
     cmd, arg = parts[0].lower(), (parts[1].strip() if len(parts) > 1 else "")
     if cmd == "ping":
         return "pong · " + platform.node(), False
+    if cmd == "uygulama" and arg.lower() in ("aç", "ac", "başlat", "baslat", "panel"):
+        try:
+            command = [sys.executable, "--uygulama"] if getattr(sys, "frozen", False) else [sys.executable, os.path.abspath(__file__), "--uygulama"]
+            kwargs = {"cwd": os.path.dirname(os.path.abspath(__file__))}
+            if os.name == "nt":
+                kwargs["creationflags"] = getattr(subprocess, "DETACHED_PROCESS", 0x00000008) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+            else:
+                kwargs["start_new_session"] = True
+            subprocess.Popen(command, **kwargs)
+            return "AETHRION masaüstü uygulaması açılıyor.", False
+        except Exception as exc:
+            return "Masaüstü uygulaması açılamadı: " + str(exc)[:160], False
+    if cmd in ("telefon", "kumanda") and arg.lower() in ("aç", "ac", "uygulamayı aç", "uygulamasını aç", "başlat", "baslat", ""):
+        try:
+            webbrowser.open("https://aethrion.dev/kumanda.html")
+            return "AETHRION telefon kumandası tarayıcıda açılıyor.", False
+        except Exception as exc:
+            return "Telefon kumandası açılamadı: " + str(exc)[:160], False
     if cmd in ("yardim", "yardım", "help"):
         return HELP, False
     if cmd == "ollama":
@@ -1026,6 +1044,23 @@ def describe(a):
 def run_goal(goal, token, rep, task_id):
     """Ekranı görerek çalışan ajan döngüsü. Her adım yerelde onaylanır; 'T' ile bu görevin kalanı için topluca onay verilebilir."""
     rep.add("task", "Görev başladı: " + goal, task_id)
+    simple = re.sub(r"\\s+", " ", str(goal or "").strip().lower())
+    simple = simple.translate(str.maketrans({"ı":"i", "ğ":"g", "ü":"u", "ş":"s", "ö":"o", "ç":"c"}))
+    if simple in ("merhaba", "selam", "hello", "hey", "iyi gunler", "gunaydin"):
+        reply = "Merhaba! AETHRION hazır. Bir komut veya görev verebilirsin."
+        rep.add("task", "Basit komut: ekran analizi gerekmiyor.", task_id)
+        rep.add("ok", reply, task_id); log_history(goal, "basit selamlama", 0); return reply
+    if simple in ("youtube ac", "youtube'u ac", "youtubeyi ac", "youtube sitesini ac"):
+        reply, _ = run_command("ac https://www.youtube.com")
+        rep.add("task", "Basit site açma komutu: ekran analizi atlandı.", task_id)
+        rep.add("ok" if reply.startswith("Açıldı") else "err", reply, task_id)
+        log_history(goal, reply, 0); return reply
+    if simple in ("uygulama ac", "masaustu uygulamasini ac", "masaustu panelini ac"):
+        reply, _ = run_command("uygulama aç")
+        rep.add("ok" if "açılıyor" in reply else "err", reply, task_id); log_history(goal, reply, 0); return reply
+    if simple in ("telefon uygulamasini ac", "telefonu ac", "kumandayi ac", "telefon kumandasini ac"):
+        reply, _ = run_command("telefon aç")
+        rep.add("ok" if "açılıyor" in reply else "err", reply, task_id); log_history(goal, reply, 0); return reply
     if ask_choice("Ajan ekranını GÖRÜP fare/klavyeyi kullanarak şu görevi yapmak istiyor:\n   «%s»\nEkran görüntüleri analiz için yapay zekâya gönderilir." % goal[:300], scope="goal:screen_access") not in ("e", "a"):
         rep.add("err", "Kullanıcı ekran erişimine izin vermedi; görev iptal.", task_id); log_history(goal, "izin verilmedi", 0); return "Kullanıcı izin vermedi."
     approve_all = False; history = []; STATE["working"] = True; STATE["stop"] = False
@@ -1310,7 +1345,7 @@ def console_chat_line(line, token, rep):
     if low in ("?", "yardim", "yardım", "help"):
         _p(CHAT_HELP + "\n" + HELP); return
     first = low.split(None, 1)[0]
-    if first in ("cmd", "komut", "kabuk", "ping", "bilgi", "mac", "ac", "aç", "uygulama", "ekran", "kapat", "wol-durum", "wol-durumu", "wol-hazirla", "wol-hazirlik", "wol-izin", "wol-izin-ekle", "wol-izin-kaldir", "wol-izin-sil", "uyandir", "uyandır", "wake", "uzak-kontrol-hazirla", "uzak-kontrol-hazırla", "uzak-kontrol-kapat", "uzak-kontrolü-kapat", "guc", "güç", "power"):
+    if first in ("cmd", "komut", "kabuk", "ping", "bilgi", "mac", "ac", "aç", "uygulama", "ekran", "kapat", "wol-durum", "wol-durumu", "wol-hazirla", "wol-hazirlik", "wol-izin", "wol-izin-ekle", "wol-izin-kaldir", "wol-izin-sil", "uyandir", "uyandır", "wake", "uzak-kontrol-hazirla", "uzak-kontrol-hazırla", "uzak-kontrol-kapat", "uzak-kontrolü-kapat", "uygulama", "telefon", "kumanda", "guc", "güç", "power"):
         parts = t.split(None, 1)
         if first in ("cmd", "komut", "kabuk"):
             _p("📤 " + str(run_shell_command(parts[1] if len(parts) > 1 else "", rep, "")))
