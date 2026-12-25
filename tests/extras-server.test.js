@@ -55,7 +55,8 @@ global.fetch = async url => {
   }
   if (u.indexOf('api.openai.com/v1/chat/completions') !== -1) {
     global.__visionProviderCalls = (global.__visionProviderCalls || []).concat('OpenAI');
-    return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '{"thought":"OpenAI yedek sağlayıcı","action":{"type":"done","message":"Ekran analiz edildi."}}' } }] }) };
+    const content = global.__forceAllVisionInvalid ? '{"thought":"x","action":{"type":"format_disk"}}' : '{"thought":"OpenAI yedek sağlayıcı","action":{"type":"done","message":"Ekran analiz edildi."}}';
+    return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content } }] }) };
   }
   if (u.indexOf('api.github.com/repos/') !== -1) global.__githubReleaseRequests.push(u);
   if (u.indexOf('api.github.com/repos/') !== -1 && u.indexOf('/releases/tags/') !== -1) {
@@ -208,7 +209,7 @@ const rej = async (pr, re, m) => { try { await pr; ok(false, m + ' (reddedilmedi
   const dfd = await call('aethrionDeskFeed', free, { deviceId: devId }); ok(dfd.events.some(e => e.text === 'pong') && dfd.events.some(e => /Görev: Not defteri/.test(e.text)) && dfd.events.every(e => ['log', 'ok', 'err', 'ask', 'task', 'step', 'state', 'user'].indexOf(e.type) !== -1), 'canlı akış olayları');
   ok((await call('aethrionDeskFeed', pro, {})).events.length === 0, 'başkasının akışı görünmez');
   const dst = await call('aethrionDeskAgentStep', null, { token: tkn, goal: 'Not defterini aç', screenshot: 'AAAA', width: 1280, height: 720, history: ['x'] }); ok(dst.action.type === 'click' && dst.action.x === 1279 && dst.action.y === 0, 'ekran adımı: eylem doğrulanıp koordinat sınırlanır');
-  global.__visionReply = '{"thought":"x","action":{"type":"format_disk"}}'; await rej(call('aethrionDeskAgentStep', null, { token: tkn, goal: 'Not defterini aç', screenshot: 'AAAA', width: 1280, height: 720 }), /geçerli bir adım/, 'bilinmeyen eylem reddi'); global.__visionReply = '';
+  global.__visionReply = '{"thought":"x","action":{"type":"format_disk"}}'; global.__forceAllVisionInvalid = true; await rej(call('aethrionDeskAgentStep', null, { token: tkn, goal: 'Not defterini aç', screenshot: 'AAAA', width: 1280, height: 720 }), /Ekran analizi başarısız/, 'bilinmeyen eylem reddi'); global.__visionReply = ''; global.__forceAllVisionInvalid = false;
   await rej(call('aethrionDeskAgentStep', null, { token: tkn, goal: 'x', screenshot: 'AAAA', width: 1280, height: 720 }), /kısa/, 'çok kısa görev reddi');
   global.__visionReply = '{"heard":"merhaba nasılsın","reply":"İyiyim, sağ ol."}'; const chat = await call('aethrionDeskChat', null, { token: tkn, audio: 'AAAA', history: [{ role: 'user', text: 'selam' }] }); ok(chat.heard === 'merhaba nasılsın' && chat.reply === 'İyiyim, sağ ol.', 'ajan sohbeti: ses -> duyulan + yanıt');
   const chat2 = await call('aethrionDeskChat', null, { token: tkn, text: 'selam' }); ok(chat2.heard === 'selam' && !!chat2.reply, 'ajan sohbeti: metin'); global.__visionReply = '';
