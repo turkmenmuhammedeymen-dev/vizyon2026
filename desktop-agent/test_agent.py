@@ -136,16 +136,22 @@ class DesktopAgentSafetyTests(unittest.TestCase):
 
     def test_run_command_launches_desktop_and_phone_panels(self):
         calls = []
-        old_popen, old_webopen, old_frozen = agent.subprocess.Popen, agent.webbrowser.open, getattr(agent.sys, "frozen", False)
+        old_popen, old_webopen = agent.subprocess.Popen, agent.webbrowser.open
+        old_ui, old_quit = agent.STATE.get("ui_mode"), agent.STATE.get("quit")
+        agent.STATE["ui_mode"] = False; agent.STATE["quit"] = False
         agent.subprocess.Popen = lambda command, **kwargs: calls.append(("process", command))
         agent.webbrowser.open = lambda url: calls.append(("url", url))
         try:
             self.assertIn("masaüstü uygulaması açılıyor", agent.run_command("uygulama aç")[0])
+            self.assertTrue(agent.STATE["quit"])
+            agent.STATE["quit"] = False
             self.assertIn("telefon kumandası", agent.run_command("telefon aç")[0])
+            agent.STATE["ui_mode"] = True
+            self.assertIn("zaten açık", agent.run_command("uygulama aç")[0])
+            self.assertEqual(len(calls), 2)
         finally:
             agent.subprocess.Popen, agent.webbrowser.open = old_popen, old_webopen
-            if hasattr(agent.sys, "frozen"):
-                agent.sys.frozen = old_frozen
+            agent.STATE["ui_mode"], agent.STATE["quit"] = old_ui, old_quit
         self.assertEqual(calls[0][0], "process")
         self.assertEqual(calls[1], ("url", "https://aethrion.dev/kumanda.html"))
 
