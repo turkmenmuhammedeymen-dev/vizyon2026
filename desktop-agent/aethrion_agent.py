@@ -228,7 +228,7 @@ def ensure_quick_choice():
     set_power(ok2)
 
 
-HELP = ("Komutlar: ping | bilgi | mac | wol-durum | wol-hazirla | wol-izin <MAC> | wol-izin-kaldir <MAC> | uyandir <MAC> | uzak-kontrol-hazirla | uzak-kontrol-kapat | ollama kur|model | guc kapat|yeniden|uyku|hazirda|kilitle|oturumu-kapat|iptal | ac <https adresi> | baslat <program> | dosya <yol> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
+HELP = ("Komutlar: ping | bilgi | mac | wol-durum | wol-hazirla | wol-izin <MAC> | wol-izin-kaldir <MAC> | uyandir <MAC> | uzak-kontrol-hazirla | uzak-kontrol-kapat | uygulama aç | telefon aç | kumanda aç | ollama kur|model | guc kapat|yeniden|uyku|hazirda|kilitle|oturumu-kapat|iptal | ac <https adresi> | baslat <program> | dosya <yol> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
         "yaz <metin> | tus <ctrl+c gibi> | tikla <x> <y> | dosyalar | eposta <alıcı> | <konu> | <metin> | "
         "takvim <başlık> | <YYYY-AA-GG SS:DD> | <dakika> | kapat")
 
@@ -1044,7 +1044,7 @@ def describe(a):
 def run_goal(goal, token, rep, task_id):
     """Ekranı görerek çalışan ajan döngüsü. Her adım yerelde onaylanır; 'T' ile bu görevin kalanı için topluca onay verilebilir."""
     rep.add("task", "Görev başladı: " + goal, task_id)
-    simple = re.sub(r"\\s+", " ", str(goal or "").strip().lower())
+    simple = re.sub(r"\s+", " ", str(goal or "").strip().lower())
     simple = simple.translate(str.maketrans({"ı":"i", "ğ":"g", "ü":"u", "ş":"s", "ö":"o", "ç":"c"}))
     if simple in ("merhaba", "selam", "hello", "hey", "iyi gunler", "gunaydin"):
         reply = "Merhaba! AETHRION hazır. Bir komut veya görev verebilirsin."
