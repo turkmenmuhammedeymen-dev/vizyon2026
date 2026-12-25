@@ -1,9 +1,9 @@
 AETHRION Masaüstü Ajanı v2
 ==========================
-1) Programı çalıştır (Windows: çift tık). Bir komut penceresi açılır.
+1) Programı çalıştır (Windows: çift tık veya CMD). Başlangıç menüsünde 1 = ayrı masaüstü paneli, 2 = telefon kumandası. Enter varsayılan olarak 2'yi seçer.
 2) Bağlan: ekrandaki KOD'u sitede Masaüstü > "Kodu gir"e yaz, ya da telefondan "QR oku" ile QR'ı okut.
    (Alternatif: seçenek 2 ile e-posta + şifre.)
-3) Giriş sonrası ajan "Uygulamayı açayım mı? (E/H)" diye sorar; E derse pencereli uygulama aynı programdan açılır (ayrı exe indirmek gerekmez). Pencereli uygulama telefon/site komutlarını da doğrudan alır. Hesap sayfasındaki «Windows ile otomatik başlat» düğmesiyle Windows kullanıcı oturumu açıldığında ajanı arka planda başlatabilirsin; tepsi simgesinden pencereyi yeniden açabilirsin.
+3) CMD üzerinden yeniden başlattığında seçim menüsü tekrar gelir. 1 seçilirse AETHRION ayrı masaüstü paneli açılır; 2 seçilirse telefon kumandası ajanı çalışır. Komut satırından doğrudan başlatmak için --uygulama veya --kumanda parametresini kullanabilirsin. Pencere uygulaması telefon/site komutlarını da doğrudan alır. Hesap sayfasındaki «Windows ile otomatik başlat» arka planda menüsüz telefon ajanını başlatır.
 Not: Windows Akıllı Uygulama Denetimi imzasız programları engelleyebilir; kod imzası veya o ayarın kapatılması gerekir.
    T = bu görevin kalan adımlarına toplu evet (komutlar hariç). 60 sn cevapsızlık = hayır.
 4) Tepside mavi "A" = hazır, yeşil "A" = çalışıyor. Sağ tık: duraklat / durdur / çıkış.
