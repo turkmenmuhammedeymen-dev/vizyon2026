@@ -1,5 +1,5 @@
-"""AETHRION Masaüstü Uygulaması — pencereli ajan. Komutlar BU uygulamadan verilir (siteden kontrol yok);
-site yalnızca canlı akışı izler. Her komut/ekran adımı için izin penceresi açılır."""
+"""AETHRION Masaüstü Uygulaması — pencereli ajan. Telefon/site komutlarını ve yerel görevleri alır;
+telefon/site komutlarını da işler ve canlı durumu senkronlar. Her komut/ekran adımı için izin penceresi açılır."""
 import datetime, json, math, os, platform, queue, subprocess, sys, threading, time
 import tkinter as tk
 from tkinter import ttk, scrolledtext
@@ -15,7 +15,7 @@ FEATURES = (
     "• Adres açma, yazı yazma, kısayol tuşları, kaydırma, bekleme\n"
     "• Parola/ödeme gibi hassas adımlar sana bırakılır\n"
     "• Tepsideki «A» simgesi: mavi = hazır, yeşil = çalışıyor\n"
-    "• Siteye giriş yapınca Masaüstü sekmesinde ajanın yaptıklarını canlı izlersin (yalnızca izleme)\n"
+    "• Telefon/site üzerinden gönderdiğin komutlar bu ajan tarafından alınır; canlı durum ve sonuçlar senkronlanır\n"
     "• Sesli Ajan: konuşarak veya yazarak sohbet edersin; yanıtlar sesli okunur\n"
     "• Geçmiş: yapılan tüm görevler")
 
@@ -205,7 +205,7 @@ class App(object):
 
     # ---- ana görünüm: sol menü + sayfalar
     def main_view(self, name):
-        self.clear(); self.top.configure(text="✅ Bağlı" + ((" · " + name) if name else "") + " — komutlar bu uygulamadan verilir")
+        self.clear(); self.top.configure(text="✅ Bağlı" + ((" · " + name) if name else "") + " — telefon ve masaüstü komutları etkin")
         side = tk.Frame(self.body, bg=PANEL, width=190); side.pack(side="left", fill="y"); side.pack_propagate(False)
         tk.Label(side, text="AETHRION", bg=PANEL, fg="#75ddff", font=("Segoe UI", 15, "bold")).pack(pady=(16, 2))
         tk.Label(side, text="Masaüstü Ajanı", bg=PANEL, fg=MUTED).pack(pady=(0, 14))
@@ -505,7 +505,7 @@ class App(object):
         failures = 0
         while not ag.STATE["quit"] and self.token:
             try:
-                pulled = ag.call("aethrionDeskPull", {"token": self.token, "state": ag.STATE["text"], "platform": ag.plat(), "listen": False}, timeout=20)
+                pulled = ag.call("aethrionDeskPull", {"token": self.token, "state": ag.STATE["text"], "platform": ag.plat(), "listen": True}, timeout=20)
                 failures = 0
                 for command in (pulled or {}).get("commands", []):
                     self.jobs.put(("remote", command))
