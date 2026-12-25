@@ -465,6 +465,8 @@ def run_command(text):
     if cmd == "ping":
         return "pong · " + platform.node(), False
     if cmd == "uygulama" and arg.lower() in ("aç", "ac", "başlat", "baslat", "panel"):
+        if STATE.get("ui_mode"):
+            return "AETHRION masaüstü uygulaması zaten açık.", False
         try:
             command = [sys.executable, "--uygulama"] if getattr(sys, "frozen", False) else [sys.executable, os.path.abspath(__file__), "--uygulama"]
             kwargs = {"cwd": os.path.dirname(os.path.abspath(__file__))}
@@ -473,7 +475,8 @@ def run_command(text):
             else:
                 kwargs["start_new_session"] = True
             subprocess.Popen(command, **kwargs)
-            return "AETHRION masaüstü uygulaması açılıyor.", False
+            STATE["quit"] = True  # tek cihazda aynı bulut kuyruğunu iki ajan tüketmesin
+            return "AETHRION masaüstü uygulaması açılıyor; arka plan kumandası devrediliyor.", False
         except Exception as exc:
             return "Masaüstü uygulaması açılamadı: " + str(exc)[:160], False
     if cmd in ("telefon", "kumanda") and arg.lower() in ("aç", "ac", "uygulamayı aç", "uygulamasını aç", "başlat", "baslat", ""):
@@ -622,7 +625,7 @@ DANGEROUS = re.compile(
     r"(rm\s+-[a-z]*r[a-z]*f?\s+(/|~|\*)|rm\s+-rf|mkfs|dd\s+if=|:\(\)\s*\{|format\s+[a-z]:|del\s+/[sqf]|rd\s+/s|rmdir\s+/s|shutdown|reboot|poweroff|halt\b|"
     r"reg\s+(delete|add)|diskpart|bcdedit|cipher\s+/w|net\s+user|chmod\s+-R\s+777\s+/|curl[^|]*\|\s*(ba)?sh|wget[^|]*\|\s*(ba)?sh|powershell[^|]*-enc|Invoke-Expression|iex\b)", re.I)
 ACTIONS = {"click", "double_click", "right_click", "type", "key", "scroll", "open_url", "run", "wait", "done", "ask_user"}
-STATE = {"asking": False, "text": "başlıyor", "working": False, "paused": False, "stop": False, "quit": False}
+STATE = {"asking": False, "text": "başlıyor", "working": False, "paused": False, "stop": False, "quit": False, "ui_mode": False}
 PENDING = collections.deque()
 
 
