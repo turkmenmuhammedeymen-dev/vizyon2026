@@ -27,6 +27,14 @@ Deploy the complete `back4app/` Cloud Code bundle, not `main.js` alone: upload `
 ## Validation
 GitHub Actions runs JavaScript syntax checks on the Cloud Code and browser security guard. Passing syntax checks do not replace live tests of login, AI providers, file analysis, rate limits, and VPN/proxy detection.
 
+## AETHRION Kumanda: remote operation and Wake-on-LAN
+
+- The phone PWA sends commands over authenticated HTTPS to Back4App Cloud Code. The desktop agent initiates outbound HTTPS polling, so ordinary remote operation does not require a public PC IP address or router port forwarding.
+- Keep the desktop agent running for remote commands and AI screen tasks. On the PC, run `uzak-kontrol-hazirla` once and approve locally to pre-authorize the bounded screen/mouse/keyboard/app scopes for unattended use. Terminal/shell and power operations remain separately gated. Revoke with `uzak-kontrol-kapat`.
+- To wake a powered-down target from outside its LAN, select an online AETHRION agent on that same LAN as the relay. On the relay, run `wol-izin <TARGET-MAC>` locally and choose the permanent-allow option (A) for that exact MAC. The phone then sends `uyandir <TARGET-MAC>` through the cloud queue to the relay. The target NIC, Ethernet link, BIOS/UEFI and standby power must support WOL; otherwise use a router's supported WOL feature or a suitable always-on LAN relay.
+- A MAC address alone cannot wake a device over the public internet. If the target is fully disconnected from standby power, software cannot power it on.
+- Current remote operation is queued commands, AI-guided screen actions and activity updates; it is not yet a continuous low-latency live desktop video stream. Do not advertise it as a full remote-desktop streaming session until a WebRTC/TURN transport and end-to-end tests are delivered.
+
 ## AETHRION AI and JARVIS
 - AETHRION AI is the standard conversational assistant.
 - AETHRION JARVIS is a separate task-assistant mode with browser-based voice input/output where supported.
