@@ -227,6 +227,7 @@ class App(object):
         page("voice", "🎙️  Sesli Ajan", self.build_voice); page("task", "🤖  Görev Ajanı", self.build_task)
         page("hist", "🕘  Geçmiş", self.build_hist); page("perms", "🔐  İzinler", self.build_permissions)
         page("feat", "✨  Özellikler", self.build_feat); page("acct", "👤  Hesap", self.build_acct)
+        tk.Button(side, text="🚀  Pilot (ekranı izler)", anchor="w", bg=PANEL, fg=FG, activebackground=ACC, activeforeground="white", relief="flat", bd=0, padx=14, pady=10, font=("Segoe UI", 11), command=self.open_pilot).pack(fill="x", pady=2)
         self.show("voice")
         self.rep = GuiReporter(self.token, self.say)
         self.rep.add("state", "Uygulama çevrimiçi · " + platform.node() + " · " + ag.plat())
@@ -237,6 +238,16 @@ class App(object):
         self.say("Hazır. Bir görev veya komut yaz.")
         self.chat_say("assistant", "Merhaba! Ben AETHRION sesli ajanın. Mikrofon düğmesine basıp konuşabilir ya da yazabilirsin.")
         self.animate()
+
+    def open_pilot(self):
+        """AETHRION Pilot: ekranı izleyip sesle/yazıyla iş yapan yüzen çubuk (kısayol: Ctrl+Alt+Boşluk)."""
+        try:
+            import aethrion_pilot as ap
+            if getattr(self, "pilot_ui", None):
+                self.pilot_ui.toggle(); return
+            self.pilot_ui = ap.build_ui(ap.Settings(), self.token, parent=self.root, with_tray=False)
+        except Exception as e:
+            self.say("Pilot açılamadı: " + str(e)[:140])
 
     def show_window(self):
         self.ui(lambda: (self.root.deiconify(), self.root.lift(), self.root.focus_force()))

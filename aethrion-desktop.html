@@ -49,6 +49,20 @@ ol,ul{padding-left:22px;margin:8px 0;color:var(--mut)}li{margin:7px 0}code{backg
 <p class="small muted">Tarayıcı menüsünden «Ana ekrana ekle / Uygulamayı yükle» de. Önemli işlemler bilgisayarında yine onay ister; ajandaki isteğe bağlı «hızlı mod» yalnızca site/uygulama açma ve ekran görüntüsünü onaysız yapar.</p>
 </section>
 
+<section class="card" aria-labelledby="pilot">
+<h2 id="pilot">🚀 AETHRION Pilot: ekranı izleyen sesli yardımcı</h2>
+<p>Pilot, bilgisayarında yüzen küçük bir çubuk olarak çalışır. <b>Ctrl + Alt + Boşluk</b> tuşuna basılı tutup ne istediğini söylersin, bırakınca Pilot ekranını görüp fare ve klavyeyi senin yerine kullanır; yazarak da komut verebilirsin. Windows, macOS, Linux ve Pardus’ta çalışır; kendi yapay zekâ anahtarın veya yerel Ollama ile uyumludur.</p>
+<ul>
+<li><b>Hızlı adım zinciri:</b> ekran değişir değişmez sonraki adıma geçer; sabit bekleme yoktur.</li>
+<li><b>Ne yaptığını gösterir:</b> tıklayacağı yeri halkayla işaretler, her adım kayıt olarak akar.</li>
+<li><b>Riskli işte durur:</b> gönderme, silme, ödeme, şifre, komut çalıştırma ve tehlikeli tuşlar açık onay ister; 60 sn cevap yoksa «hayır» sayılır. Diğer adımlarda kısa bir iptal penceresi vardır.</li>
+<li><b>Hemen durdur:</b> Esc’e art arda iki kez bas ya da «Dur». «Her adımda sor» modunda tüm adımlar onaya bağlıdır.</li>
+<li><b>Başlatma:</b> Windows’ta <code>PILOT-BASLAT.bat</code>, macOS/Linux/Pardus’ta <code>./pilot-baslat.sh</code> ya da Masaüstü Uygulaması içindeki «🚀 Pilot».</li>
+<li><b>İzinler:</b> macOS’ta Erişilebilirlik, Ekran Kaydı ve Mikrofon; Linux’ta X11 oturumu (Wayland’da genel kısayol kısıtlıdır); Windows’ta yönetici pencereleri için yönetici olarak çalıştırma.</li>
+</ul>
+<p class="small muted">Pilot kendi başına veri toplamaz; ekran görüntüleri yalnızca analiz için AETHRION hesabının ajan servisine gider. Ödeme, özel mesaj, hesap ayarı ve önemli dosyalarda her zaman gözetle; yapay zekâ hata yapabilir.</p>
+</section>
+
 <section class="card" aria-labelledby="kopru">
 <h2 id="kopru">⏻ Telefonla tek tuşla PC aç: Uyandırma Köprüsü</h2>
 <p>Kapalı bir bilgisayar internetten gelen hiçbir şeyi duyamaz. Bu yüzden evde 7/24 açık duran küçük bir cihaz (Raspberry Pi, NAS, eski mini PC, Termux’lu eski Android telefon; Python 3 yeterli) AETHRION bulutuna <b>dışarıya doğru</b> bağlanır, telefondan gelen «PC’yi aç» komutunu alır ve ev ağında Wake-on-LAN sinyali gönderir. Router’da port açmak veya VPN kurmak gerekmez.</p>

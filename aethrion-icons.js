@@ -45,6 +45,7 @@
     globe:'M3 12a9 9 0 1018 0 9 9 0 00-18 0zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'
   };
   var RULES=[
+    [/pilot/,'rocket'],
     [/tek tuş|pc.?yi aç|uyandır|güç komut/,'power'],[/köprü|priz/,'plug'],[/sesli ajan|ekran görme|mikrofon/,'eye'],[/canlı işlem|akış/,'activity'],[/hızlı mod|onay sistemi/,'shieldcheck'],[/çevrimdışı|ollama/,'cpu'],[/her işletim|windows|macos|linux/,'monitor'],
     [/koç|coach|asistan|sohbet|chat|dm\b/,'chat'],[/kod|code|editör/,'code'],[/arama|search/,'search'],[/3d|stüdyo|studio/,'cube'],
     [/community|topluluk|takım|ekip|ortak|team/,'users'],[/yarış|liderlik|ödül|competition/,'trophy'],[/academy|akademi|kütüphane|eğitim|ders|öğren|education/,'book'],
