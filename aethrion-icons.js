@@ -37,9 +37,15 @@
     cap:'M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5',
     sparkle:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',
     coins:'M12 4c4 0 7 1 7 2.5S16 9 12 9 5 8 5 6.5 8 4 12 4zM5 6.5v4C5 12 8 13 12 13s7-1 7-2.5v-4M5 10.5v4C5 16 8 17 12 17s7-1 7-2.5v-4',
+    power:'M12 3v9M6.3 6.3a8 8 0 1011.4 0',
+    mic:'M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3',
+    eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',
+    activity:'M3 12h4l3-8 4 16 3-8h4',
+    plug:'M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0zM12 18v3',
     globe:'M3 12a9 9 0 1018 0 9 9 0 00-18 0zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'
   };
   var RULES=[
+    [/tek tuş|pc.?yi aç|uyandır|güç komut/,'power'],[/köprü|priz/,'plug'],[/sesli ajan|ekran görme|mikrofon/,'eye'],[/canlı işlem|akış/,'activity'],[/hızlı mod|onay sistemi/,'shieldcheck'],[/çevrimdışı|ollama/,'cpu'],[/her işletim|windows|macos|linux/,'monitor'],
     [/koç|coach|asistan|sohbet|chat|dm\b/,'chat'],[/kod|code|editör/,'code'],[/arama|search/,'search'],[/3d|stüdyo|studio/,'cube'],
     [/community|topluluk|takım|ekip|ortak|team/,'users'],[/yarış|liderlik|ödül|competition/,'trophy'],[/academy|akademi|kütüphane|eğitim|ders|öğren|education/,'book'],
     [/puan mağaza|cüzdan|wallet|kazan|earn/,'wallet'],[/aes|şifre|güvenlik|security|gizlilik/,'lock'],[/giriş|google|facebook|login/,'login'],
