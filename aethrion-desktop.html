@@ -32,22 +32,59 @@ ol,ul{padding-left:22px;margin:8px 0;color:var(--mut)}li{margin:7px 0}code{backg
 <p><a class="btn secondary" href="./kullanma-rehberi.html">📖 Kullanma rehberi</a></p>
 <p class="lead">AETHRION JARVIS ile bilgisayarındaki sınırlı ve açıkça tanımlanmış işlemleri eşleştiren yardımcı uygulama. Her uzaktan komut, bilgisayarında ayrıca onaylanır. Bu uygulama tek başına tam bir masaüstü yapay zekâsı veya sınırsız bilgisayar kontrolü değildir.</p>
 
-<section class="card" aria-labelledby="downloads">
-<h2 id="downloads">İndir</h2>
-<p>İşletim sistemine uygun paketi seç. İndirmeler GitHub Releases üzerinden sunulur.</p>
-<a class="btn" href="./">Giriş yap → Masaüstü panelinden indir</a>
-<p><a href="https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Ajani-Python.zip">Windows .exe'yi engelliyorsa: Python paketi (zip)</a></p>
-<div class="dl" style="margin-top:6px"></div>
-<p class="small muted">Sürümler: Windows 10/11 (64 bit), Windows 10 (32 bit), Windows 7/8 (64 ve 32 bit), macOS, Linux ve Pardus 21/23. Giriş yapınca site cihazını algılayıp uygun olanı önerir. Pardus bazı tarayıcılarda Linux görünür; bu durumda Pardus'u elle seç.</p>
-<p><a href="./kumanda.html">📱 Telefon uygulaması (AETHRION Kumanda)</a></p>
+<section class="card" aria-labelledby="which">
+<h2 id="which">Hangi cihaza ne kurulur?</h2>
+<ul>
+<li><b>💻 Bilgisayar (Windows, macOS, Linux, Pardus): İNDİR + KUR.</b> Aşağıdaki indirme düğmeleri yalnızca bilgisayar içindir. Bilgisayarı kontrol eden asıl program budur; kurulmadan telefon da, web de bilgisayarına komut gönderemez.</li>
+<li><b>📱 Telefon (Android ve iPhone): indirilecek dosya YOK, mağazadan da kurulmaz.</b> Telefon tarafı <b>AETHRION Kumanda</b> adlı web uygulamasıdır; tarayıcıdan «Ana ekrana ekle» ile telefona uygulama gibi kurulur (aşağıda adımlar var). Masaüstü ajanı telefonun kendisini kontrol etmez; telefon, bilgisayarı yönetmek için kullanılır.</li>
+<li><b>🏠 Köprü cihazı (isteğe bağlı):</b> bilgisayar tamamen kapalıyken telefondan açabilmek için evde 7/24 açık duran küçük bir cihaz (Raspberry Pi, NAS, eski mini PC). Aşağıdaki «Uyandırma Köprüsü» bölümüne bak.</li>
+<li><b>🌐 Web (aethrion.dev):</b> kurulum gerekmez; hesabına giriş yapıp JARVIS içinden bilgisayarını eşleştirirsin.</li>
+</ul>
+<p class="small muted">Bu cihaz: <b id="aeThisDevice">algılanıyor…</b></p>
+</section>
 
+<section class="card" aria-labelledby="downloads">
+<h2 id="downloads">💻 Bilgisayar için indir</h2>
+<p>Her sürümde iki dosya vardır: <b>Uygulama</b> (pencereli, önerilen) ve <b>Ajan</b> (terminalde çalışan sade sürüm). İndirmeler GitHub Releases üzerinden sunulur ve herkese açıktır; giriş gerekmez.</p>
+<a class="btn" href="./">Giriş yap → Masaüstü panelinden indir</a>
+<ul id="aeDlList">
+<li data-os="Windows"><b>Windows 10/11 (64 bit):</b> <a href="https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Uygulamasi-Windows.exe">Uygulama (.exe)</a> · <a href="https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Ajani-Windows.exe">Ajan (.exe)</a></li>
+<li data-os="Windows32"><b>Windows 10 (32 bit):</b> <a href="https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Uygulamasi-Windows32.exe">Uygulama (.exe)</a> · <a href="https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Ajani-Windows32.exe">Ajan (.exe)</a></li>
+<li data-os="Windows7"><b>Windows 7/8 (64 bit):</b> <a href="https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Uygulamasi-Windows7.exe">Uygulama (.exe)</a> · <a href="https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Ajani-Windows7.exe">Ajan (.exe)</a></li>
+<li data-os="Windows7-32"><b>Windows 7/8 (32 bit):</b> <a href="https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Uygulamasi-Windows7-32.exe">Uygulama (.exe)</a> · <a href="https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Ajani-Windows7-32.exe">Ajan (.exe)</a></li>
+<li data-os="Mac"><b>macOS:</b> <a href="https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Uygulamasi-Mac">Uygulama</a> · <a href="https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Ajani-Mac">Ajan</a></li>
+<li data-os="Linux"><b>Linux:</b> <a href="https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Uygulamasi-Linux">Uygulama</a> · <a href="https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Ajani-Linux">Ajan</a></li>
+<li data-os="Pardus"><b>Pardus 21/23:</b> <a href="https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Uygulamasi-Pardus">Uygulama</a> · <a href="https://github.com/turkmenmuhammedeymen-dev/vizyon2026/releases/download/desktop-agent-latest/AETHRION-Masaustu-Ajani-Pardus">Ajan</a></li>
+</ul>
+<p class="small muted">macOS, Linux ve Pardus dosyalarını indirdikten sonra terminalde çalıştırılabilir yap: <code>chmod +x DOSYA</code>, sonra <code>./DOSYA</code>. Pardus bazı tarayıcılarda «Linux» görünür; bu durumda Pardus'u elle seç.</p>
+<p><b>Pilot ve Uyandırma Köprüsü</b> ayrı program dosyalarıdır; hepsi tek pakette gelir: <a href="./downloads/aethrion-desktop-agent.zip">Python paketi (zip: ajan, uygulama, Pilot, Köprü; Python 3 gerekir)</a>. .exe dosyası engelleniyorsa da bu paketi kullan.</p>
+<div class="dl" style="margin-top:6px"></div>
 </section>
 
 <section class="card" aria-labelledby="phone">
-<h2 id="phone">📱 Telefon uygulaması: AETHRION Kumanda</h2>
-<p>Telefonundan bilgisayarını yönet: sesle «YouTube aç», «ekran görüntüsü al» de ya da yapay zekâya görev ver. QR ile bilgisayarını bağlarsın, yanıtı canlı izlersin. Telefona uygulama olarak kurulur (PWA).</p>
-<a class="btn" href="./kumanda.html">Kumanda uygulamasını aç</a>
-<p class="small muted">Tarayıcı menüsünden «Ana ekrana ekle / Uygulamayı yükle» de. Önemli işlemler bilgisayarında yine onay ister; ajandaki isteğe bağlı «hızlı mod» yalnızca site/uygulama açma ve ekran görüntüsünü onaysız yapar.</p>
+<h2 id="phone">📱 Telefon için: AETHRION Kumanda (indirme yok, ana ekrana eklenir)</h2>
+<p>Telefonundan bilgisayarını yönet: sesle «YouTube aç», «ekran görüntüsü al» de ya da yapay zekâya görev ver. Bilgisayarındaki ajanla eşleşirsin, yanıtı canlı izlersin. Android ve iPhone'da aynı şekilde çalışır; mağaza uygulaması değildir.</p>
+<a class="btn" href="./kumanda.html">Kumanda'yı aç</a>
+<ol>
+<li>Telefonda <b>aethrion.dev/kumanda.html</b> adresini aç ve AETHRION hesabınla giriş yap (bilgisayardaki hesapla aynı hesap).</li>
+<li><b>Android (Chrome):</b> menü ⋮ ▸ <b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>. <b>iPhone/iPad (Safari):</b> Paylaş ▸ <b>Ana Ekrana Ekle</b>.</li>
+<li>Bilgisayarında ajan açıkken Kumanda'da bilgisayarını seç; hazırsın.</li>
+</ol>
+<p class="small muted">Önemli işlemler bilgisayarında yine onay ister; ajandaki isteğe bağlı «hızlı mod» yalnızca site/uygulama açma ve ekran görüntüsünü onaysız yapar.</p>
+</section>
+
+<section class="card" aria-labelledby="how">
+<h2 id="how">⚙️ Nasıl çalışır?</h2>
+<p><b>Telefon veya web</b> ⇄ <b>AETHRION bulutu</b> ⇄ <b>bilgisayarındaki ajan</b></p>
+<ol>
+<li><b>Kurulum:</b> bilgisayara ajanı (ya da Uygulamayı) kurup açarsın; hesabınla giriş yapar ve tek kullanımlık bir eşleştirme kodu/QR gösterir.</li>
+<li><b>Eşleştirme:</b> JARVIS'te (web) ya da Kumanda'da (telefon) aynı hesapla kodu onaylarsın. Bundan sonra bu bilgisayar listende görünür.</li>
+<li><b>Komut:</b> telefondan veya web'den yazarsın ya da söylersin («ekran görüntüsü al», «not defterini aç»). Komut AETHRION bulutuna gider.</li>
+<li><b>Bilgisayar sorar:</b> ajan bulutu <b>dışarıya doğru</b> düzenli yoklar; bu yüzden router'da port açmak ya da VPN kurmak gerekmez. Sıra gelen komutu alır.</li>
+<li><b>Onay:</b> komut yalnızca izinli komut listesindeyse çalışır ve varsayılan olarak bilgisayarında onay ister (60 sn cevap yoksa reddedilir).</li>
+<li><b>Sonuç:</b> ajan sonucu buluta bırakır; telefonda ve web'de anında görünür. Ekran görüntüleri yalnızca bilgisayarındaki AETHRION klasörüne kaydedilir.</li>
+</ol>
+<p class="small muted">Bilgisayar kapalıysa ajan da kapalıdır ve komut işlenmez; bu durumda Uyandırma Köprüsü (aşağıda) ile telefondan açabilirsin. Telefon ile bilgisayarın aynı Wi-Fi'de olması gerekmez; ikisinin de internete bağlı olması yeterlidir.</p>
 </section>
 
 <section class="card" aria-labelledby="pilot">
@@ -99,10 +136,10 @@ ol,ul{padding-left:22px;margin:8px 0;color:var(--mut)}li{margin:7px 0}code{backg
 <section class="card">
 <h2>Windows kurulumu</h2>
 <ol>
-<li>Windows paketi yayımlandığında yukarıdaki <code>.exe</code> bağlantısından indir.</li>
+<li>Yukarıdaki «Bilgisayar için indir» bölümünden Windows sürümünü seç (Uygulama .exe önerilir).</li>
 <li>Dosyanın adını ve kaynağını kontrol et. Yalnızca resmî AETHRION GitHub Releases kaynağını kullan.</li>
 <li>Yayıncı doğrulanamıyor veya güvenlik yazılımı dosyayı engelliyorsa çalıştırmayı zorlama; imzalı sürümü bekle.</li>
-<li>Güvenilir imzalı sürüm yayımlandığında dosyayı aç. Bu paket için ayrıca Python kurman gerekmez.</li>
+<li>Uyarı yoksa dosyayı aç. .exe paketi için ayrıca Python kurman gerekmez.</li>
 <li>AETHRION hesabınla giriş yap ve JARVIS içindeki <b>Masaüstü</b> eşleştirme adımını tamamla.</li>
 </ol>
 </section>
@@ -158,6 +195,7 @@ ol,ul{padding-left:22px;margin:8px 0;color:var(--mut)}li{margin:7px 0}code{backg
 </div>
 <div class="footer">AETHRION · Intelligence Without Limits. · Sorun bildirirken hata ekranını, Windows sürümünü ve uygulama sürümünü ekle; parola veya oturum belirteci paylaşma.</div>
 </main>
+<script>(function(){try{var el=document.getElementById('aeThisDevice');if(!el)return;var D=window.AethrionDevice,i=D&&D.info?D.info():null;if(!i){el.textContent='algılanamadı';return}var rec=D.recommend?D.recommend(i):'';var names={ios:'iPhone/iPad',android:'Android',windows:'Windows',mac:'macOS',linux:'Linux'};var n=names[i.os]||'bilinmeyen';if(i.device!=='desktop'){el.textContent=n+' telefon/tablet: indirme gerekmez, Kumanda\'yı ana ekrana ekle.';return}el.textContent=n+' bilgisayar: aşağıda işaretli satır sana uygun.';var li=document.querySelector('#aeDlList li[data-os="'+rec+'"]');if(li){li.style.borderLeft='3px solid #70e4d7';li.style.paddingLeft='8px';li.insertAdjacentHTML('beforeend',' <b>← sana uygun</b>')}}catch(e){}})();</script>
 <script defer src="./aethrion-lang.js?v=20261118-r1"></script>
 <link rel="stylesheet" href="./aethrion-nexus.css?v=20261202-nx2">
 <script src="./aethrion-nexus.js?v=20261202-nx2" defer></script>
