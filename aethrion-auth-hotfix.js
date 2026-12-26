@@ -165,66 +165,45 @@
     document.body.classList.remove('aethrion-login-transition');
     document.body.style.removeProperty('overflow');
   }
-  // Original 12-second AETHRION film + source audio.
+  // Giriş başarılı ekranı: video yok; Canvas sahnesi + karşılama + kısa ilerleme (yaklaşık 2.8 sn).
   function playLoginSuccessVideo(){
     return new Promise(function(resolve){
       var overlay=document.createElement('div');
       overlay.id='aethrionLoginVideoTransition';
       overlay.setAttribute('role','status');
       overlay.setAttribute('aria-label','AETHRION hesabınız hazırlanıyor');
-      overlay.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#010705;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;';
-      var video=document.createElement('video');
-      video.src='https://resource2.heygen.ai/videos/4f032b455b6242598697ec916ed04dd0/4f032b455b6242598697ec916ed04dd0/01a1b6af-f859-7e24-9e1b-f630ca0d1e8f.mp4';
-      video.autoplay=true;video.playsInline=true;video.setAttribute('playsinline','');video.preload='auto';video.controls=false;
-      video.muted=false;video.volume=1;
-      video.style.cssText='width:100%;height:100%;object-fit:contain;background:#010705;';
-      var shade=document.createElement('div');
-      shade.style.cssText='position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,rgba(5,13,12,.82));pointer-events:none;';
-      var label=document.createElement('div');
-      label.textContent='AETHRION · HESABINIZ HAZIRLANIYOR';
-      label.style.cssText='position:absolute;left:24px;bottom:48px;color:#fff;font:600 12px/1.4 Arial,sans-serif;letter-spacing:2px;text-shadow:0 1px 8px #050d0c;';
+      overlay.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#07090c;color:#e8ecf2;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;font-family:Inter,Arial,sans-serif;';
+      var cv=document.createElement('canvas');
+      cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;';
+      var box=document.createElement('div');
+      box.style.cssText='position:absolute;left:50%;bottom:clamp(56px,14vh,130px);transform:translateX(-50%);width:min(440px,calc(100% - 44px));text-align:center;';
+      var who=''; try{var cu=window.currentUser;who=String((cu&&(cu.get&&(cu.get('name')||cu.get('username'))))||'').slice(0,40)}catch(_){}
+      var hello=document.createElement('div');
+      hello.textContent=who?('HOŞ GELDİN, '+who.toUpperCase()):'HOŞ GELDİN';
+      hello.style.cssText='font:400 clamp(22px,4.6vw,34px) Anton,Sora,Inter,sans-serif;letter-spacing:.16em;margin-bottom:6px;overflow-wrap:anywhere;';
+      var sub=document.createElement('div');
+      sub.style.cssText='font:600 11px "JetBrains Mono",monospace;letter-spacing:.22em;color:#1fe0a1;min-height:16px;margin-bottom:14px;';
       var track=document.createElement('div');
-      track.style.cssText='position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.18);overflow:hidden;';
+      track.style.cssText='height:2px;background:#222934;overflow:hidden;';
       var fill=document.createElement('div');
-      fill.style.cssText='height:100%;width:0;background:linear-gradient(90deg,#5be0d3,#00ad7e,#fff);box-shadow:0 0 14px rgba(91,224,211,.8);transition:width .08s linear;';
-      track.appendChild(fill);
-      var sound=document.createElement('button');
-      sound.type='button';sound.textContent='Sesi Aç';
-      sound.style.cssText='position:absolute;top:22px;right:22px;padding:11px 16px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(5,13,12,.58);color:#fff;font:600 13px Arial;cursor:pointer;display:none;';
-      sound.addEventListener('click',function(){video.muted=false;video.volume=1;video.play().catch(function(){});sound.style.display='none';});
-      overlay.appendChild(video);overlay.appendChild(shade);overlay.appendChild(label);overlay.appendChild(track);overlay.appendChild(sound);
-      document.body.appendChild(overlay);
-      var started=0,done=false,timer=null,raf=null,fallbackTimer=null;
-      function cleanup(){if(done)return;done=true;if(timer)clearTimeout(timer);if(fallbackTimer)clearTimeout(fallbackTimer);if(raf)cancelAnimationFrame(raf);video.pause();overlay.remove();resolve(true);}
+      fill.style.cssText='height:100%;width:0;background:#1fe0a1;';
+      track.appendChild(fill);box.appendChild(hello);box.appendChild(sub);box.appendChild(track);
+      overlay.appendChild(cv);overlay.appendChild(box);document.body.appendChild(overlay);
+      var scene=window.AethrionIntro?window.AethrionIntro.mount(cv,{accent:'#1fe0a1'}):null;
+      var reduced=!!(window.AethrionIntro&&window.AethrionIntro.reduced),DUR=reduced?800:2800,t0=Date.now(),done=false;
+      var steps=['OTURUM DOĞRULANDI','HESAP YÜKLENİYOR','ÇALIŞMA ALANI HAZIR'];
+      function cleanup(){if(done)return;done=true;if(scene)scene.stop();overlay.style.transition='opacity .35s ease';overlay.style.opacity='0';setTimeout(function(){overlay.remove();resolve(true)},360);}
       function tick(){
-        if(done||!started)return;
-        var elapsed=Math.min(12000,Date.now()-started);
-        fill.style.width=(elapsed/12000*100).toFixed(2)+'%';
-        if(elapsed>=12000){cleanup();return;}
-        raf=requestAnimationFrame(tick);
+        if(done)return;
+        var t=Math.min(1,(Date.now()-t0)/DUR);
+        fill.style.width=(t*100).toFixed(1)+'%';
+        sub.textContent=steps[t<.34?0:t<.78?1:2];
+        if(scene)scene.progress(t);
+        if(t>=1){cleanup();return}
+        requestAnimationFrame(tick);
       }
-      function beginPlaybackClock(){if(started||done)return;started=Date.now();if(fallbackTimer)clearTimeout(fallbackTimer);raf=requestAnimationFrame(tick);timer=setTimeout(cleanup,12000);}
-      // Autoplay/decoder promises can remain pending indefinitely on some browsers.
-      // Never keep a valid login locked behind an unavailable transition video.
-      fallbackTimer=setTimeout(cleanup,15000);
-      video.addEventListener('playing',beginPlaybackClock,{once:true});
-      video.addEventListener('ended',function(){
-        var remaining=12000-(Date.now()-started);
-        if(remaining<=0)cleanup();else timer=setTimeout(cleanup,remaining);
-      },{once:true});
-      video.addEventListener('error',function(){
-        console.error('[AETHRION] Login transition video could not be loaded.');
-        cleanup();
-      },{once:true});
-      var playPromise=video.play();
-      if(playPromise&&typeof playPromise.catch==='function'){
-        playPromise.catch(function(){
-          video.muted=true;
-          sound.style.display='block';
-          video.play().catch(function(){cleanup();});
-        });
-      }
-      // The 12-second progress clock begins only when the browser confirms playback.
+      requestAnimationFrame(tick);
+      setTimeout(cleanup,6000); // her koşulda girişi kilitleme
     });
   }
   window.handleRegister=async function(){

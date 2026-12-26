@@ -859,125 +859,78 @@
     <!-- + Shimmer (conic-gradient parlayan)                          -->
     <!-- + %100 olunca otomatik ana ekrana geçiş                      -->
     <!-- ============================================================ -->
-    <div class="splash-screen ae-video-splash" id="splashScreen" data-video-splash="true" aria-label="AETHRION açılış videosu">
-        <video id="splashIntroVideo" class="ae-splash-video" autoplay muted playsinline preload="metadata" aria-label="AETHRION sinematik açılış videosu">
-            <source src="https://resource2.heygen.ai/videos/4f032b455b6242598697ec916ed04dd0/4f032b455b6242598697ec916ed04dd0/01a1b6ae-0f87-761d-88df-db8bf7e8d0c9.mp4" type="video/mp4">
-        </video>
+    <style>
+#splashScreen.ae-video-splash{background:#07090c!important}
+#splashScreen .ae-splash-video{position:absolute;inset:0;width:100%;height:100%;display:block;background:radial-gradient(60% 50% at 50% 44%,#0e1a16 0,#07090c 70%)}
+#splashScreen .ae-splash-video-shade{background:linear-gradient(180deg,rgba(7,9,12,.0),transparent 55%,rgba(7,9,12,.85))!important}
+#splashScreen .ae-splash-brand{top:auto!important;bottom:clamp(150px,27vh,240px)!important}
+#splashScreen .ae-splash-loading{left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+#splashScreen .ae-splash-brand span{font-family:Anton,Sora,Inter,sans-serif!important;font-weight:400!important;letter-spacing:.3em!important;color:#e8ecf2!important}
+#splashScreen .ae-splash-brand small{color:#1fe0a1!important;letter-spacing:.3em!important;font-family:'JetBrains Mono',monospace!important}
+#splashScreen .ae-splash-loading{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+#splashScreen .ae-splash-loading-head,#splashScreen .ae-splash-loading-foot{color:#9aa4b2!important;font-family:'JetBrains Mono',monospace!important}
+#splashScreen .ae-splash-loading-track{height:2px!important;border-radius:0!important}
+#splashScreen #splashProgressBar{background:#1fe0a1!important;height:100%;width:0}
+</style>
+    <div class="splash-screen ae-video-splash" id="splashScreen" data-video-splash="true" aria-label="AETHRION açılış ekranı">
+        <canvas id="splashCanvas" class="ae-splash-video" aria-hidden="true"></canvas>
         <div class="ae-splash-video-shade" aria-hidden="true"></div>
         <div class="ae-splash-brand" aria-hidden="true">
             <span>AETHRION</span>
             <small>INTELLIGENCE WITHOUT LIMITS.</small>
         </div>
-        
-        <div class="ae-splash-loading" id="splashLoading" hidden>
-            <div class="ae-splash-loading-head"><span>AETHRION CORE</span><span id="splashPercent">0%</span></div>
+        <div class="ae-splash-loading" id="splashLoading">
+            <div class="ae-splash-loading-head"><span id="splashStatus">BAŞLATILIYOR</span><span id="splashPercent">0%</span></div>
             <div class="ae-splash-loading-track"><div id="splashProgressBar"></div></div>
-            <div class="ae-splash-loading-foot">ÇALIŞMA ALANI HAZIRLANIYOR</div>
+            <div class="ae-splash-loading-foot">AETHRION · 2027</div>
         </div>
-        <p class="ae-splash-audio-note" id="splashAudioNote" hidden>Sesli oynatma tarayıcı tarafından engellendiyse ekrana dokunun.</p>
+        <p class="ae-splash-audio-note" id="splashAudioNote" hidden></p>
     </div>
 
-    <!-- Early splash controller: runs during HTML parsing, independent of the large app bundle. -->
+    <script src="aethrion-intro.js"></script>
+    <!-- Erken açılış denetleyicisi: video yok; Canvas sahnesi + ilerleme çubuğu. -->
     <script>
     (function () {
       'use strict';
       var splash = document.getElementById('splashScreen');
-      var video = document.getElementById('splashIntroVideo');
-      if (!splash || !video || splash.dataset.splashController === 'early') return;
+      if (!splash || splash.dataset.splashController === 'early') return;
       splash.dataset.splashController = 'early';
-
-      var finished = false;
-      var startupTimer = 0;
-      var stallTimer = 0;
-      var hardTimer = 0;
-
-      function clearTimers() {
-        window.clearTimeout(startupTimer);
-        window.clearTimeout(stallTimer);
-        window.clearTimeout(hardTimer);
-      }
-
-      function releaseSplash(reason) {
-        if (finished) return;
-        finished = true;
-        clearTimers();
-        splash.dataset.splashReleaseReason = reason || 'complete';
-        splash.style.setProperty('transition', 'opacity .35s ease, visibility .35s ease', 'important');
+      var canvas = document.getElementById('splashCanvas'), pct = document.getElementById('splashPercent'),
+          bar = document.getElementById('splashProgressBar'), stat = document.getElementById('splashStatus');
+      var seen = false; try { seen = sessionStorage.getItem('ae_intro_seen') === '1'; sessionStorage.setItem('ae_intro_seen', '1'); } catch (e) {}
+      var reduced = !!(window.AethrionIntro && window.AethrionIntro.reduced);
+      var DUR = reduced ? 700 : (seen ? 1100 : 3300), CAP = 7000;
+      var scene = window.AethrionIntro ? window.AethrionIntro.mount(canvas, { accent: '#1fe0a1' }) : null;
+      var t0 = Date.now(), loaded = document.readyState === 'complete', done = false;
+      window.addEventListener('load', function () { loaded = true; });
+      var labels = ['BAŞLATILIYOR', 'ARAYÜZ YÜKLENİYOR', 'HAZIR'];
+      function release() {
+        if (done) return; done = true;
+        if (scene) scene.stop();
+        splash.dataset.splashReleaseReason = 'complete';
+        splash.style.setProperty('transition', 'opacity .4s ease, visibility .4s ease', 'important');
         splash.style.setProperty('opacity', '0', 'important');
         splash.style.setProperty('visibility', 'hidden', 'important');
         splash.style.setProperty('pointer-events', 'none', 'important');
-        window.setTimeout(function () {
-          if (splash.parentNode) splash.parentNode.removeChild(splash);
-        }, 380);
+        window.setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 440);
       }
-
-      function scheduleStallRelease() {
-        window.clearTimeout(stallTimer);
-        stallTimer = window.setTimeout(function () {
-          if (!finished && (video.paused || video.readyState < 3)) releaseSplash('video-stalled');
-        }, 4000);
+      function tick() {
+        if (done) return;
+        var el = Date.now() - t0, t = Math.min(1, el / DUR), v = Math.round((1 - Math.pow(1 - t, 2.4)) * 100);
+        if (!loaded && el < CAP && v > 96) v = 96;
+        if (pct) pct.textContent = v + '%'; if (bar) bar.style.width = v + '%';
+        if (stat) stat.textContent = labels[v < 40 ? 0 : v < 100 ? 1 : 2];
+        if (scene) scene.progress(v / 100);
+        if ((t >= 1 && loaded) || el >= CAP) { window.setTimeout(release, 220); return; }
+        window.requestAnimationFrame(tick);
       }
-
-      video.muted = true;
-      video.defaultMuted = true;
-      video.setAttribute('muted', '');
-      video.autoplay = true;
-      video.playsInline = true;
-      video.preload = 'metadata';
-
-      video.addEventListener('playing', function () {
-        window.clearTimeout(startupTimer);
-        scheduleStallRelease();
-      });
-      video.addEventListener('timeupdate', function () {
-        if (!video.paused) scheduleStallRelease();
-      });
-      video.addEventListener('waiting', scheduleStallRelease);
-      video.addEventListener('stalled', scheduleStallRelease);
-      video.addEventListener('ended', function () { releaseSplash('video-ended'); }, { once: true });
-      video.addEventListener('error', function () { releaseSplash('video-error'); }, { once: true });
-
-      splash.addEventListener('pointerdown', function () {
-        if (finished) return;
-        if (video.paused) {
-          try {
-            var playResult = video.play();
-            if (playResult && typeof playResult.catch === 'function') playResult.catch(function () {});
-          } catch (error) {}
-        } else if (video.muted) {
-          video.muted = false;
-          video.defaultMuted = false;
-          video.removeAttribute('muted');
-          var audioNote = document.getElementById('splashAudioNote');
-          if (audioNote) audioNote.hidden = true;
-        }
-      }, { passive: true });
-
-      startupTimer = window.setTimeout(function () {
-        if (!finished && (video.paused || video.readyState < 2)) releaseSplash('video-start-timeout');
-      }, 4500);
-      hardTimer = window.setTimeout(function () { releaseSplash('hard-timeout'); }, 30000);
-      /* Siyah ekranda takılı kalmasın: her zaman görünen Geç düğmesi */
-      try { var skip = document.createElement('button'); skip.type = 'button'; skip.textContent = 'Geç ›'; skip.setAttribute('aria-label', 'Açılış videosunu geç'); skip.style.cssText = 'position:absolute;right:16px;bottom:16px;z-index:5;padding:10px 16px;border:1px solid rgba(232,197,85,.7);border-radius:4px;background:rgba(3,12,9,.88);color:#f8e6a5;font:700 13px Inter,sans-serif;cursor:pointer'; skip.addEventListener('click', function (e) { e.stopPropagation(); releaseSplash('skip'); }); splash.appendChild(skip); } catch (e) {}
-
+      window.requestAnimationFrame(tick);
       try {
-        var result = video.play();
-        if (result && typeof result.catch === 'function') {
-          result.catch(function () {
-            var note = document.getElementById('splashAudioNote');
-            if (note) {
-              note.hidden = false;
-              note.textContent = 'Videoyu başlatmak için ekrana dokunun.';
-            }
-          });
-        }
-      } catch (error) {
-        var note = document.getElementById('splashAudioNote');
-        if (note) {
-          note.hidden = false;
-          note.textContent = 'Videoyu başlatmak için ekrana dokunun.';
-        }
-      }
+        var skip = document.createElement('button'); skip.type = 'button'; skip.textContent = 'Geç ›'; skip.setAttribute('aria-label', 'Açılış ekranını geç');
+        skip.style.cssText = 'position:absolute;right:16px;top:16px;z-index:5;padding:9px 14px;border:1px solid #384354;border-radius:999px;background:#0e1218;color:#e8ecf2;font:600 12px "JetBrains Mono",monospace;cursor:pointer';
+        skip.addEventListener('click', release); splash.appendChild(skip);
+      } catch (e) {}
+      window.setTimeout(release, 30000);
     })();
     </script>
 
@@ -1870,6 +1823,7 @@ def root():
                 <h4>Şirket</h4>
                 <ul>
                     <li><a href="./hakkimizda.html">Hakkımızda</a></li>
+                    <li><a href="./kullanma-rehberi.html">Kullanma Rehberi</a></li>
                     <li><a href="./kariyer.html">Kariyer</a></li>
                     <li><a href="./iletisim.html">İletişim</a></li>
                     <li><a href="javascript:void(0)" onclick="window.contactFounder()">Kurucu ile İletişim</a></li>
