@@ -172,3 +172,7 @@ html[data-theme="dark"] .tech-item{color:#e2f5ef!important;-webkit-text-fill-col
 html[data-theme="dark"] .tech-item>i{color:#49cbb0!important;-webkit-text-fill-color:#49cbb0!important}
 .tech-scroll{width:max-content!important;min-width:max-content!important;flex-wrap:nowrap!important;gap:14px!important}
 .tech-item{flex:0 0 auto!important;width:auto!important}
+
+/* boş simge kutuları: satır SVG simgeleri aethrion-icons.js ile gelir */
+.feature-icon[data-ae-ic],.category-icon[data-ae-ic],.model-mini-icon[data-ae-ic]{display:grid!important;place-items:center!important;color:var(--ae-a,#1fe0a1)}
+.feature-icon[data-ae-ic] svg,.category-icon[data-ae-ic] svg,.model-mini-icon[data-ae-ic] svg{stroke:currentColor}

@@ -7,7 +7,7 @@
   var ICON_MOON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"/></svg>';
   function norm(v) { return v === 'dark' ? 'dark' : 'light'; }
   function system() { try { return (w.matchMedia && w.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch (e) { return 'light'; } }
-  function saved() { try { var v = w.localStorage.getItem(KEY); if (v === 'dark' || v === 'light') return v; } catch (e) { } return system(); }
+  function saved() { try { var v = w.localStorage.getItem(KEY); if (v === 'dark' || v === 'light') return v; } catch (e) { } return 'dark'; }
   function paint(t) {
     lock = true; cur = t;
     H.setAttribute('data-ae-theme', t);
