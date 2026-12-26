@@ -150,5 +150,33 @@ class UiBuildTests(unittest.TestCase):
                 self.assertEqual(ui.pilot.gate("scroll", "", "low", "", False), "yes")
 
 
+class ShowModeTests(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.mkdtemp(); A.HOME = d
+        self.st = P.Settings(os.path.join(d, "p.json")); self.pts = []
+        p = mock.patch.multiple(A, capture_screen=lambda: ("img", 100, 100, 200, 200), log_history=lambda *a, **k: None, scale_point=lambda x, y, sw, sh, rw, rh: (x * 2, y * 2))
+        p.start(); self.addCleanup(p.stop)
+        A.STATE["stop"] = False; A.STATE["quit"] = False
+
+    def pl(self):
+        return P.Pilot("tok", self.st, lambda *a: "yes", point=lambda x, y, hold=0.42: self.pts.append((x, y, hold)))
+
+    def test_parse(self):
+        self.assertEqual(P.Pilot.parse_show("Göster: kaydet düğmesi"), (True, "kaydet düğmesi"))
+        self.assertEqual(P.Pilot.parse_show("nerede ayarlar menüsü")[0], True)
+        self.assertEqual(P.Pilot.parse_show("youtube aç")[0], False)
+        self.assertEqual(P.Pilot.parse_show("göster")[0], False)
+
+    def test_sadece_isaretler_eylem_uygulamaz(self):
+        with mock.patch.object(A, "call", return_value={"action": {"type": "click", "x": 10, "y": 20}, "thought": "Sol üstte kaydet düğmesi"}), mock.patch.object(A, "do_action") as da:
+            out = self.pl().run("göster: kaydet düğmesi")
+        da.assert_not_called(); self.assertEqual(self.pts, [(20, 40, 2.6)]); self.assertIn("kaydet", out)
+
+    def test_bulunamazsa_aciklar(self):
+        with mock.patch.object(A, "call", return_value={"action": {"type": "done", "message": "Ekranda yok; Dosya menüsünde olabilir."}}):
+            self.assertIn("Dosya menüsünde", self.pl().run("nerede kaydet"))
+        self.assertEqual(self.pts, [])
+
+
 if __name__ == "__main__":
     unittest.main()

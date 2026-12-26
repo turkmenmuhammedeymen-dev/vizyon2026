@@ -6,6 +6,7 @@ Nasıl çalışır
   * Her yerden tek kısayol: Ctrl+Alt+Boşluk. BASILI TUT = konuş, bırak = çalıştır. Kısa bas = Pilot çubuğunu aç/kapat.
   * Ekranı adım adım izler; ekran değişir değişmez bir sonraki adıma geçer (sabit bekleme yok).
   * Tıkladığı yeri önce halkayla gösterir; yaptığı her adım kayıt olarak görünür.
+  * «göster: …» / «nerede …» ile sadece işaretletebilirsin (hiçbir şeye dokunmaz): «göster: kaydet düğmesi».
   * Mesaj gönderme, silme, ödeme, şifre, komut çalıştırma gibi riskli adımlar AÇIK ONAY bekler (süre dolunca «hayır» sayılır).
   * Riskli olmayan adımlarda kısa bir iptal penceresi görünür: Esc veya «İptal».
   * Durdurmak için Esc'e art arda iki kez bas ya da «Dur» düğmesi.
@@ -118,7 +119,7 @@ class Pilot(object):
         self.token, self.settings, self.gate = token, settings, gate
         self.log = log or (lambda kind, text: None)
         self.state = state or (lambda s: None)
-        self.point = point or (lambda x, y: None)
+        self.point = point or (lambda x, y, hold=0.42: None)
         self.speak = speak or (lambda t: None)
         self.stop_event = threading.Event()
         self.busy = False
@@ -144,10 +145,22 @@ class Pilot(object):
                 break
         return last
 
+    @staticmethod
+    def parse_show(goal):
+        """«göster: …», «nerede …», «show: …» → (True, soru). Yalnızca işaretler, hiçbir şeye tıklamaz/yazmaz."""
+        m = re.match(r"^\s*(goster|show|nerede|nerde|where)\b[\s:,-]*(.*)$", fold(goal))
+        if not m or not m.group(2).strip():
+            return False, goal
+        raw = str(goal).strip(); rest = m.group(2).strip()
+        return True, raw[len(raw) - len(rest):] if len(raw) >= len(rest) else rest
+
     def run(self, goal):
         goal = str(goal or "").strip()[:600]
         if not goal:
             return "Boş görev."
+        show, question = self.parse_show(goal)
+        if show:
+            return self.run_show(question)
         self.stop_event.clear(); A.STATE["stop"] = False; self.busy = True
         history, steps = [], 0
         try:
@@ -197,6 +210,38 @@ class Pilot(object):
                 shot = self.settle(sig)
             self.log("err", "Adım sınırına (%d) ulaşıldı." % A.MAX_STEPS); A.log_history(goal, "adım sınırı", A.MAX_STEPS)
             return "Adım sınırına ulaşıldı."
+        finally:
+            self.busy = False; self.state("hazır")
+
+
+    def run_show(self, question):
+        """Skydive'daki «şu düğme nerede?» gibi: ilgili öğeyi ekranda halkayla işaretler; hiçbir eylem uygulamaz."""
+        self.stop_event.clear(); A.STATE["stop"] = False; self.busy = True
+        prompt = ("SADECE GÖSTER: hiçbir şeye tıklama, yazma veya tuşa basma. Aşağıdaki sorunun cevabı olan öğenin üzerine "
+                  "tek bir tıklama eylemi ver (yalnızca konumunu göstermek için), thought alanında kısaca nerede olduğunu ve ne işe yaradığını söyle. "
+                  "Öğe ekranda yoksa done ver ve nerede bulunabileceğini anlat. Soru: " + question)
+        try:
+            self.state("bakıyorum"); self.log("task", "Gösterilecek: " + question)
+            for step in range(1, 4):
+                if self.stopped():
+                    return "Durduruldu."
+                b64, sw, sh, rw, rh = A.capture_screen()
+                try:
+                    r = A.call("aethrionDeskAgentStep", {"token": self.token, "goal": prompt, "screenshot": b64, "width": sw,
+                                                        "height": sh, "history": [], "step": step})
+                except RuntimeError as e:
+                    msg = "Bağlantı sorunu: " + str(e)[:160]; self.log("err", msg); return msg
+                a = A.valid_action(r.get("action")); thought = str(r.get("thought", "")).strip()
+                if a["type"] in ("click", "double_click", "right_click"):
+                    x, y = A.scale_point(a.get("x", 0), a.get("y", 0), sw, sh, rw, rh)
+                    self.point(x, y, 2.6)
+                    msg = ("Burada: " + thought) if thought else "Burada."
+                    self.log("ok", msg); self.speak(msg); return msg
+                if a["type"] in ("done", "ask_user"):
+                    msg = a.get("message") or thought or "Ekranda bulamadım."
+                    self.log("ok", msg); self.speak(msg); return msg
+                self.log("log", "(gösterme modunda eylem uygulanmadı: %s)" % A.describe(a))
+            msg = "Ekranda net bir yer bulamadım."; self.log("err", msg); return msg
         finally:
             self.busy = False; self.state("hazır")
 
@@ -380,16 +425,17 @@ def build_ui(settings, token, parent=None, with_tray=True):
     yes_b.configure(command=lambda: answer("yes")); no_b.configure(command=lambda: answer("no"))
 
     # ---- işaret halkası
-    def point(x, y):
+    def point(x, y, hold=0.42):
         def f():
             ring = tk.Toplevel(root); ring.overrideredirect(True); ring.attributes("-topmost", True)
             try:
                 ring.attributes("-alpha", 0.55)
             except Exception:
                 pass
-            ring.configure(bg=ACC); ring.geometry("44x44+%d+%d" % (int(x) - 22, int(y) - 22))
-            ring.after(420, ring.destroy)
-        ui(f); time.sleep(0.45)
+            size = 44 if hold < 1 else 72
+            ring.configure(bg=ACC); ring.geometry("%dx%d+%d+%d" % (size, size, int(x) - size // 2, int(y) - size // 2))
+            ring.after(int(hold * 1000), ring.destroy)
+        ui(f); time.sleep(hold + 0.03)
 
     speaker = {"o": None}
     def speak(t):
