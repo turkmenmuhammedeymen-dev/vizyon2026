@@ -132,19 +132,16 @@ jobs:
           merge-multiple: true
       - name: Rebuild Python source ZIP and sync repository copy
         run: |
+          python scripts/build-desktop-zip.py
           python - <<'PY'
           from pathlib import Path
-          from zipfile import ZipFile, ZIP_DEFLATED
+          from zipfile import ZipFile
           import shutil
-          names = ('aethrion_agent.py', 'aethrion_app.py', 'BASLAT.bat', 'baslat.sh', 'OKU-BENI.txt')
           archive = Path('downloads/aethrion-desktop-agent.zip')
-          archive.parent.mkdir(parents=True, exist_ok=True)
-          with ZipFile(archive, 'w', ZIP_DEFLATED) as z:
-              for name in names:
-                  source = Path('desktop-agent') / name
-                  z.write(source, 'AETHRION-Masaustu-Ajani/' + name)
           with ZipFile(archive) as z:
-              for name in names:
+              names = set(z.namelist())
+              for name in ('aethrion_agent.py', 'aethrion_app.py', 'aethrion_pilot.py', 'aethrion_kopru.py', 'PILOT-BASLAT.bat', 'pilot-baslat.sh', 'BASLAT.bat', 'baslat.sh', 'OKU-BENI.txt'):
+                  assert 'AETHRION-Masaustu-Ajani/' + name in names, name
                   assert z.read('AETHRION-Masaustu-Ajani/' + name) == (Path('desktop-agent') / name).read_bytes(), name
           Path('out').mkdir(exist_ok=True)
           shutil.copy2(archive, 'out/AETHRION-Masaustu-Ajani-Python.zip')
