@@ -5,6 +5,10 @@
   var ACC={aethrion:['#1fe0a1','#041a12'],sentrix:['#3aa0ff','#041524'],tdev:['#ff8a3d','#1f0d02'],emsyllis:['#ff3b3b','#07090c']};
   var a=ACC[D.site]||ACC.aethrion,root=document.documentElement;
   root.style.setProperty('--ae-a',a[0]);root.style.setProperty('--ae-on',a[1]);root.setAttribute('data-ae-site',D.site||'aethrion');
+  function stored(){try{return localStorage.getItem('aethrion_theme');}catch(e){return null;}}
+  var WAS=stored()==='light';
+  setInterval(function(){if((stored()==='light')!==WAS){try{location.reload();}catch(e){}}},500);
+  if(WAS){var ls=document.querySelectorAll('link[href*="ae2027.css"]');for(var q=0;q<ls.length;q++)ls[q].disabled=true;root.setAttribute('data-ae-off','1');return;}
   var SURF=[14,18,24],BG=[7,9,12],TX=[232,236,242],DK=[20,24,31],LN=[34,41,52];
   var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,NOSCRIPT:1,SVG:1,IMG:1,VIDEO:1,CANVAS:1,PICTURE:1,IFRAME:1,SOURCE:1,PATH:1,CIRCLE:1,RECT:1,G:1,USE:1};
   function parse(c){var m=/rgba?\(([^)]+)\)/.exec(c);if(!m)return null;var p=m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat);return{r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1};}
