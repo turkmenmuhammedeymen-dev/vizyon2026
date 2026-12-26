@@ -281,8 +281,9 @@ assert.match(authHotfix, /window\.__aethrionLoginInFlight=false/, 'Login in-flig
 assert.match(app, /}, 70000\)/, 'Outer auth timeout must allow the bounded video and session restoration path.');
 assert.doesNotMatch(indexHtml, /onkeypress="if\(event\.key===.Enter.\) window\.handleLogin\(\)"/, 'Login form must use one Enter-key submission path.');
 
-assert.match(authHotfix, /fallbackTimer=setTimeout\(cleanup,15000\)/, 'Login transition must have a hard fallback so a stalled video cannot trap valid sign-in.');
-assert.match(authHotfix, /if\(fallbackTimer\)clearTimeout\(fallbackTimer\)/, 'Successful video playback must clear the login fallback timer.');
+assert.match(authHotfix, /setTimeout\(cleanup,6000\)/, 'Login transition must have a hard fallback so a stalled screen cannot trap valid sign-in.');
+assert.doesNotMatch(authHotfix, /createElement\('video'\)|heygen/, 'Login transition must not depend on a video.');
+assert.match(authHotfix, /function cleanup\(\)\{if\(done\)return;done=true;/, 'Login transition cleanup must be idempotent.');
 console.log('AETHRION JARVIS + Workforce + Conversation + Support + Auth safety smoke checks: PASS');
 
 
