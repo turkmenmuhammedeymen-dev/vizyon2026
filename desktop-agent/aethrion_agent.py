@@ -618,6 +618,7 @@ def run_command(text):
 
 # ======================================================================== v2: cihaz bağlama + ajan görevleri
 CONFIG_FILE = os.path.join(HOME, "desk.json")
+LABEL_PREFIX = "Masaüstü"
 HISTORY_FILE = os.path.join(HOME, "ajan-gecmisi.jsonl")
 MAX_STEPS = 25
 SHOT_MAX_W = 1280
@@ -707,7 +708,7 @@ def show_qr(text):
 
 def link_with_code():
     """Kod + QR göster; kullanıcı siteden/telefondan onaylayınca cihaz jetonunu döndürür."""
-    label = ("Masaüstü · " + platform.node())[:40]
+    label = (LABEL_PREFIX + " · " + platform.node())[:40]
     while True:
         r = call("aethrionDeskLinkStart", {"label": label, "platform": plat()})
         print("\n" + "=" * 46)
@@ -840,7 +841,7 @@ def offer_app(token):
 
 def link_with_password():
     token = login()
-    r = call("aethrionDeskRegister", {"label": ("Masaüstü · " + platform.node())[:40], "platform": plat()}, token)
+    r = call("aethrionDeskRegister", {"label": (LABEL_PREFIX + " · " + platform.node())[:40], "platform": plat()}, token)
     return r["token"], r.get("name", "")
 
 

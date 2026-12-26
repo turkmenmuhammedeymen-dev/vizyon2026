@@ -89,10 +89,12 @@
     function go() { var c = $('cd').value; if (!c) return; $('vf').disabled = true; run('aethrionTotpVerify', { code: c }).then(home, function (e) { totpView((e && e.message) || 'Kod hatalı.'); }); }
     $('vf').onclick = go; $('cd').onkeydown = function (e) { if (e.key === 'Enter') go(); };
   }
+  /* Köprü: evde 7/24 açık, yalnızca uyandırma yapan küçük cihaz (aethrion_kopru.py). */
+  function isBridge(x) { return !!x && /^köprü/i.test(String(x.label || '')); }
   function loadDevices() {
     return run('aethrionDeskList').then(function (r) {
       state.devices = (r && r.devices) || [];
-      if (!state.devices.some(function (x) { return x.id === state.dev; })) state.dev = (state.devices[0] || {}).id || '';
+      if (!state.devices.some(function (x) { return x.id === state.dev; })) state.dev = ((state.devices.filter(function (x) { return !isBridge(x); })[0] || state.devices[0]) || {}).id || '';
       try { w.localStorage.setItem('aethrion_kumanda_dev', state.dev); } catch (_) {}
       setDevBar();
     });
@@ -102,7 +104,7 @@
     return loadDevices().then(function () {
       if (!state.devices.length) return pairView();
       var cur = state.devices.filter(function (x) { return x.id === state.dev; })[0] || {};
-      view('<section class="card"><h2>' + esc(cur.label || 'Bilgisayar') + ' <small class="mut">· ' + (cur.online ? 'çevrimiçi' : 'çevrimdışı — ajan kapalı olabilir') + '</small></h2>' +
+      view((cur.online ? '' : '<section class="card" style="border-color:var(--ae-a,#1fe0a1)"><h2>⏻ PC’yi tek tuşla aç</h2><p class="mut"><small>Evdeki Köprü (7/24 açık küçük cihaz) PC’yi uyandırır. İnternetin neresinde olursan ol çalışır; router’da port açmak gerekmez.</small></p><button id="pcOpen" style="width:100%;padding:16px;font-size:18px">⏻ PC’yi aç</button><p class="mut" id="pcState" role="status"><small>' + (state.devices.some(isBridge) ? 'Köprü bağlı ✅' : 'Köprü bağlı değil — aşağıdaki “Kapalı PC’yi aç” kartında kurulum var.') + '</small></p></section>') + '<section class="card"><h2>' + esc(cur.label || 'Bilgisayar') + ' <small class="mut">· ' + (cur.online ? 'çevrimiçi' : 'çevrimdışı — ajan kapalı olabilir') + '</small></h2>' +
         '<div class="row"><textarea id="tx" rows="2" placeholder="Örn. «YouTube aç», «hesap makinesi aç», «yarınki toplantıyı takvime ekle»…" style="flex:1"></textarea><button class="mic" id="mic" aria-label="Sesle komut">🎙</button></div>' +
         '<div class="row" style="margin-top:8px"><button id="send" style="flex:1">Gönder</button><button class="s" id="stop">⏹ Durdur</button></div><p class="mut" id="hint"><small>Bilinen komutlar anında çalışır; diğer her şey yapay zekâ görevi olur (ekranı görür, adım adım yapar). Önemli işlemler bilgisayarında onay ister.</small></p></section>' +
         '<section class="card"><h2>Hızlı</h2><div class="grid">' +
@@ -110,7 +112,7 @@
         '<section class="card"><h2>Canlı işlem akışı</h2><div class="feed" id="feed"><div class="mut">Henüz hareket yok.</div></div></section>' +
         '<section class="card"><h2>🌐 Dünyanın her yerinden güvenli kontrol</h2><p class="mut"><small>Telefon ve bilgisayar doğrudan birbirinin IP adresine ihtiyaç duymaz: telefon AETHRION hesabıyla HTTPS üzerinden komut yollar, masaüstü ajanı dışarıya yaptığı bağlantıyla komutları alır. Port yönlendirme gerekmez.</small></p><p class="mut"><small>PC’nin başında değilken fare/klavye ve ekran görevlerinin onay beklemeden çalışması için bilgisayarın AETHRION ajan konsoluna bir kez <code>uzak-kontrol-hazirla</code> yaz ve yerel onayı ver. Terminal ve güç işlemleri yine ayrı onay ister. Geri almak için <code>uzak-kontrol-kapat</code>.</small></p></section>' +
         '<section class="card"><h2>⚡ Güç</h2><div class="grid"><button class="s" data-q="bilgisayarı kapat">⏻ Kapat</button><button class="s" data-q="yeniden başlat">🔄 Yeniden</button><button class="s" data-q="uyut">🌙 Uyut</button><button class="s" data-q="kilitle">🔒 Kilitle</button><button class="s" data-q="hazırda beklet">❄️ Hazırda</button><button class="s" data-q="kapatmayı iptal et">↩ İptal</button></div><p class="mut"><small>Kapatma zorlamasızdır: kaydedilmemiş işler için uygulamalar sorar; Windows’ta 60 sn içinde iptal edilebilir. Uykudan/kapalıdan uyandırma aşağıda.</small></p></section>' +
-        '<section class="card"><h2>⏻ Kapalı PC’yi aç</h2><p class="mut"><small>İnternetin neresinde olursan ol, uyandırma komutu AETHRION bulutu üzerinden aynı ev ağındaki açık röle bilgisayarına gider. Röle, hedef PC ile aynı yerel ağda olmalı.</small></p><label for="relayDev">Ev ağında açık olan röle bilgisayar</label><select id="relayDev" style="width:100%;max-width:none;margin:6px 0 10px"><option value="">Tek çevrimiçi röleyi otomatik seç</option>' + state.devices.filter(function (x) { return x.id !== cur.id; }).map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === state.relay ? ' selected' : '') + '>' + esc(x.label) + (x.online ? ' · çevrimiçi' : ' · çevrimdışı') + '</option>'; }).join('') + '</select><div class="row"><button class="s" id="wake" style="flex:1">Röle üzerinden uyandır</button><button class="s" id="routerWake" style="flex:1">Router WOL rehberi</button></div><p class="mut"><small>Röle PC’de bir kez <code>wol-izin MAC</code> komutunu çalıştırıp kalıcı izin için A seç. Hedef PC Ethernet/WOL, BIOS/UEFI ve NIC desteğine sahip olmalı. Router yönetim panelini internete doğrudan açma.</small></p></section>' +
+        '<section class="card"><h2>⏻ Kapalı PC’yi aç</h2><p class="mut"><small>İnternetin neresinde olursan ol, uyandırma komutu AETHRION bulutu üzerinden aynı ev ağındaki açık röle bilgisayarına gider. Röle, hedef PC ile aynı yerel ağda olmalı.</small></p><label for="relayDev">Ev ağında açık olan röle bilgisayar</label><select id="relayDev" style="width:100%;max-width:none;margin:6px 0 10px"><option value="">Tek çevrimiçi röleyi otomatik seç</option>' + state.devices.filter(function (x) { return x.id !== cur.id; }).map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === state.relay ? ' selected' : '') + '>' + esc(x.label) + (x.online ? ' · çevrimiçi' : ' · çevrimdışı') + '</option>'; }).join('') + '</select><div class="row"><button class="s" id="wake" style="flex:1">Röle üzerinden uyandır</button><button class="s" id="routerWake" style="flex:1">Router WOL rehberi</button></div><details><summary class="mut"><small><b>Köprü kurulumu (önerilen, 5 dk)</b></small></summary><ol class="mut"><small><li>Evde 7/24 açık bir cihaz seç: Raspberry Pi, NAS, eski mini PC veya Termux’lu eski Android telefon (Python 3 yeterli).</li><li>Ona <code>desktop-agent</code> klasörünü kopyala ve <code>python3 aethrion_kopru.py</code> çalıştır; ekrandaki kodu/QR’ı buradan onayla.</li><li>Aynı cihazda: <code>python3 aethrion_kopru.py --izin AA:BB:CC:DD:EE:FF</code> (PC’nin Ethernet MAC’i; PC açıkken «mac» yazınca görünür).</li><li>Akıllı prizle açılan PC için (BIOS: «AC Power Loss → Power On»): <code>--priz-ayarla http://192.168.1.50/relay/0?turn=on http://192.168.1.50/relay/0?turn=off</code></li><li>PC’de BIOS/UEFI ve Ethernet kartında Wake-on-LAN açık olsun.</li></small></ol></details><p class="mut"><small>Röle PC’de bir kez <code>wol-izin MAC</code> komutunu çalıştırıp kalıcı izin için A seç. Hedef PC Ethernet/WOL, BIOS/UEFI ve NIC desteğine sahip olmalı. Router yönetim panelini internete doğrudan açma.</small></p></section>' +
         '<section class="card"><h2>Bilgisayarlar</h2><div class="row"><button class="s" id="add" style="flex:1">➕ QR ile PC bağla</button><button class="s" id="del">Kaldır</button></div><p class="mut"><small>PC’de ajanı çalıştır: ekranda kod ve QR çıkar. Burada okutup onaylarsın.</small></p></section>');
       try { if (cur.online && cur.id && !w.localStorage.getItem(macKey(cur.id))) run('aethrionDeskSend', { deviceId: cur.id, kind: 'cmd', text: 'bilgi' }).catch(function () {}); } catch (_) {}
       bind(); tick(true); timer = w.setInterval(function () { if (!d.hidden) tick(false); }, 3000);
@@ -175,6 +177,12 @@
   }
   /* Router'ın kendi WOL özelliği, evde ikinci bilgisayar gerektirmeyen alternatiftir. */
   function routerWakeGuide(tgt, ask) {
+    var bridges = state.devices.filter(function (x) { return x.id !== tgt.id && x.online && isBridge(x); });
+    if (bridges.length) {
+      return run('aethrionDeskSend', { deviceId: bridges[0].id, kind: 'cmd', text: 'pc-ac' }).then(function () {
+        toast('Köprüye iletildi: ' + bridges[0].label + ' PC’yi uyandırıyor.'); return true;
+      }, function () { return false; });
+    }
     var mac = ''; try { mac = w.localStorage.getItem(macKey(tgt.id)) || ''; } catch (_) {}
     if (!mac && ask) mac = w.prompt('“' + tgt.label + '” bilgisayarının Ethernet MAC adresi:', '') || '';
     var h = String(mac || '').replace(/[^0-9a-f]/gi, '').toLowerCase();
@@ -218,6 +226,28 @@
       return true;
     }, function () { return false; });
   }
+  var watchTimer = 0;
+  function pcState(t) { var e = $('pcState'); if (e) e.textContent = t; }
+  /* Tek tuş: uyandırma gönderilir, PC çevrimiçi olana kadar (en çok 4 dk) izlenir. */
+  function pcOpen() {
+    var tgt = state.devices.filter(function (x) { return x.id === state.dev; })[0];
+    if (!tgt) { toast('Önce bilgisayarı bağla.'); return; }
+    if (tgt.online) { pcState('PC zaten çevrimiçi ✅'); return; }
+    pcState('Uyandırma gönderiliyor…');
+    wakeTarget(tgt, true).then(function (ok) {
+      if (!ok) { pcState('Gönderilemedi. Evde açık bir Köprü ya da ajanlı cihaz gerekir (aşağıdaki kurulum kartına bak).'); return; }
+      var tries = 0; pcState('Sinyal gönderildi. PC açılıyor…'); if (watchTimer) w.clearInterval(watchTimer);
+      watchTimer = w.setInterval(function () {
+        tries++;
+        loadDevices().then(function () {
+          var cur = state.devices.filter(function (x) { return x.id === tgt.id; })[0];
+          if (cur && cur.online) { w.clearInterval(watchTimer); watchTimer = 0; toast('✅ PC açıldı ve ajan çevrimiçi.'); home(); }
+          else if (tries >= 60) { w.clearInterval(watchTimer); watchTimer = 0; pcState('PC 4 dakikada çevrimiçi olmadı. BIOS/WOL ayarlarını ve Köprü’nün çalıştığını kontrol et.'); }
+          else pcState('PC açılıyor… (' + (tries * 4) + ' sn)');
+        }, function () {});
+      }, 4000);
+    });
+  }
   function wake() {
     var tgt = state.devices.filter(function (x) { return x.id === state.dev; })[0];
     if (!tgt) { toast('Önce uyandırılacak bilgisayarı seç.'); return; }
@@ -256,6 +286,7 @@
     d.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { send(b.getAttribute('data-q')); }; });
     var relaySelect = $('relayDev'); if (relaySelect) relaySelect.onchange = function () { state.relay = this.value; };
     var wk = $('wake'); if (wk) wk.onclick = wake;
+    var po = $('pcOpen'); if (po) po.onclick = pcOpen;
     var rw = $('routerWake'); if (rw) rw.onclick = function () {
       var tgt = state.devices.filter(function (x) { return x.id === state.dev; })[0];
       if (!tgt) { toast('Önce uyandırılacak bilgisayarı seç.'); return; }

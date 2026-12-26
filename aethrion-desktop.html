@@ -49,6 +49,31 @@ ol,ul{padding-left:22px;margin:8px 0;color:var(--mut)}li{margin:7px 0}code{backg
 <p class="small muted">Tarayıcı menüsünden «Ana ekrana ekle / Uygulamayı yükle» de. Önemli işlemler bilgisayarında yine onay ister; ajandaki isteğe bağlı «hızlı mod» yalnızca site/uygulama açma ve ekran görüntüsünü onaysız yapar.</p>
 </section>
 
+<section class="card" aria-labelledby="kopru">
+<h2 id="kopru">⏻ Telefonla tek tuşla PC aç: Uyandırma Köprüsü</h2>
+<p>Kapalı bir bilgisayar internetten gelen hiçbir şeyi duyamaz. Bu yüzden evde 7/24 açık duran küçük bir cihaz (Raspberry Pi, NAS, eski mini PC, Termux’lu eski Android telefon; Python 3 yeterli) AETHRION bulutuna <b>dışarıya doğru</b> bağlanır, telefondan gelen «PC’yi aç» komutunu alır ve ev ağında Wake-on-LAN sinyali gönderir. Router’da port açmak veya VPN kurmak gerekmez.</p>
+<ol>
+<li>Köprü cihazında <code>desktop-agent</code> klasöründen <code>python3 aethrion_kopru.py</code> çalıştır; kodu/QR’ı hesabında onayla.</li>
+<li>Aynı cihazda uyandırılacak PC’nin MAC’ini tanımla: <code>python3 aethrion_kopru.py --izin AA:BB:CC:DD:EE:FF</code> (MAC yalnızca yerelde eklenir, uzaktan eklenemez).</li>
+<li>Akıllı priz kullanıyorsan (PC BIOS’unda «AC Power Loss → Power On»): <code>--priz-ayarla &lt;aç-adresi&gt; &lt;kapat-adresi&gt;</code>. Yalnızca ev ağı (özel IP) adresleri kabul edilir.</li>
+<li>PC’de BIOS/UEFI ve Ethernet kartında Wake-on-LAN açık olsun. Telefonda Kumanda’yı aç; PC çevrimdışıyken ekranın üstünde <b>⏻ PC’yi aç</b> düğmesi çıkar ve PC açılınca haber verir.</li>
+</ol>
+<p class="small muted">Köprü yalnızca ping, bilgi, uyandır, pc-ac ve priz komutlarını işler; kabuk, ekran, tıklama ve yapay zekâ görevi çalıştırmaz. Wi-Fi’ye bağlı PC’ler kapalıyken uyanamaz; Ethernet gerekir. S5 (tam kapalı) uyandırma anakart/BIOS’a bağlıdır ve garanti edilemez.</p>
+</section>
+
+<section class="card">
+<h2>Ajanın tüm özellikleri</h2>
+<ul>
+<li><b>Güç komutları:</b> kapat, yeniden başlat, uyut, hazırda beklet, kilitle, oturumu kapat; zorlamasız; Windows’ta kapat/yeniden için 60 sn geri sayım ve «iptal».</li>
+<li><b>Sesli ajan:</b> mikrofonla konuş, yanıt sesli okunur (uygulama ve komut penceresi).</li>
+<li><b>Ekran görme ve görev:</b> ajan ekranı görüp adım adım fare/klavye/komutla iş yapar; her adım onaylı.</li>
+<li><b>Hızlı mod:</b> yalnızca site/uygulama açma ve ekran görüntüsü onaysız.</li>
+<li><b>Çevrimdışı JARVIS:</b> telefondan «ollama kur» ve izinli yerel modeller.</li>
+<li><b>Canlı akış:</b> komut sonuçları telefonda anında görünür; geçmiş bilgisayarında saklanır.</li>
+<li><b>Her platform:</b> Windows 7–11, macOS, Linux, Pardus.</li>
+</ul>
+</section>
+
 <div class="notice">
 <strong>Windows güvenlik notu — önemli</strong>
 <p>Mevcut Windows derlemesi henüz güvenilir bir yayıncı sertifikasıyla imzalanmamıştır. Bu nedenle Windows SmartScreen “bilinmeyen yayıncı” uyarısı gösterebilir veya dosyayı engelleyebilir. SmartScreen'i, Microsoft Defender'ı ya da başka güvenlik kontrollerini kapatma ve uyarıyı zorla geçme. İmzalı Windows sürümü yayımlandığında bu sayfa güncellenecektir.</p>
@@ -83,6 +108,8 @@ ol,ul{padding-left:22px;margin:8px 0;color:var(--mut)}li{margin:7px 0}code{backg
 <li><code>ac https://...</code>: web adresini varsayılan tarayıcıda açar.</li>
 <li><code>uygulama hesap makinesi</code>, <code>not defteri</code>, <code>dosya gezgini</code>: izinli uygulamaları açar.</li>
 <li><code>ekran</code>: ekran görüntüsünü yalnızca bilgisayarındaki AETHRION klasörüne kaydeder.</li>
+<li><code>uyandir AA:BB:CC:DD:EE:FF</code>, <code>pc-ac</code>: Wake-on-LAN (köprü veya ev ağındaki ajan üzerinden); <code>priz ac|kapat|durum</code>: akıllı priz (yalnızca köprüde).</li>
+<li><code>guc kapat|yeniden|uyku|hazirda|kilitle|oturumu-kapat|iptal</code>: zorlamasız güç komutları.</li>
 <li><code>eposta</code>: e-posta uygulamasında taslak açar; gönderim yapmaz.</li>
 <li><code>takvim</code>: takvim etkinliği dosyası hazırlar.</li>
 <li><code>yaz</code>, <code>tus</code>, <code>tikla</code>: yerel klavye/fare etkileşimi; dikkatle ve yalnızca kendi onayınla kullan.</li>
