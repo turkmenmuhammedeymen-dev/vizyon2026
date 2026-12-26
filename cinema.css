@@ -58,3 +58,9 @@ html body .cin .cin-top,html body .cin .cin-top span{background:none!important;c
 html body .cin .cin-top b{color:var(--cin-a)!important}
 .cin-count{bottom:72px}
 @media (max-width:720px){.cin-count{bottom:84px;left:20px}.cin-scene{padding-bottom:130px!important}}
+
+/* Sitenin kendi menüsüyle çakışmayı önle: sahne düğmeleri başlığın altında, tekrar eden marka yazısı yok */
+.cin-top{top:76px;padding:0 32px;justify-content:flex-end}
+.cin-top>span{display:none}
+.cin-count{top:76px;bottom:auto;font-size:44px}
+@media (max-width:720px){.cin-top{top:64px;padding:0 16px}.cin-count{top:64px;bottom:auto;left:16px;font-size:34px}.cin-scene{padding-bottom:130px!important}.cin-count small{display:none}}

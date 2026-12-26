@@ -36,6 +36,7 @@
     [].forEach.call(root.querySelectorAll('.cin-n'),function(e){sp(e,{'color':acc,'-webkit-text-fill-color':acc,'background':'none'});});
     [].forEach.call(root.querySelectorAll('.cin-scene p'),function(e){sp(e,{'color':'#b4bdc9','-webkit-text-fill-color':'#b4bdc9','opacity':'1','background':'none'});});
     [].forEach.call(root.querySelectorAll('.cin-pills,.cin-top'),function(e){sp(e,{'background':'none','background-color':'transparent','box-shadow':'none','border':'0','backdrop-filter':'none','-webkit-backdrop-filter':'none'});});
+    [].forEach.call(root.querySelectorAll('.cin-pills'),function(e){sp(e,{'width':'auto','max-width':'none','margin':'0 0 0 auto','padding':'0','position':'static','justify-content':'flex-end','gap':'8px','flex-direction':'row','transform':'none'});});
     [].forEach.call(root.querySelectorAll('canvas.cin-cv'),function(e){sp(e,{'display':'block','opacity':'1','visibility':'visible','filter':'none','mix-blend-mode':'normal','position':'absolute','width':'100%','height':'100%','left':'0','top':'0'});});
     [].forEach.call(root.querySelectorAll('.cin-pill'),function(e){sp(e,{'background-image':'none','box-shadow':'none','text-shadow':'none'});});
   }
