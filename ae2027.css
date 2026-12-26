@@ -1,0 +1,28 @@
+/* EMSYLLIS 2027 koyu tasarım katmanı. Tüm sayfalarda en son yüklenir; düşük özgüllük + !important. Dış kaynak yok. */
+:root{--ae-bg:#07090c;--ae-sf:#0e1218;--ae-tx:#e8ecf2;--ae-mu:#9aa4b2;--ae-ln:#222934;--ae-ln2:#384354;--ae-a:#1fe0a1;--ae-on:#041a12;
+--ae-disp:Anton,Impact,"Arial Narrow Bold","Haettenschweiler",sans-serif;--ae-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--ae-sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html:where(:root){color-scheme:dark}
+:where(html),:where(body){background:var(--ae-bg)!important;color:var(--ae-tx)!important}
+:where(body){font-family:var(--ae-sans)}
+:where(h1){font-family:var(--ae-disp)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.02em;line-height:1.04}
+:where(h2){font-family:var(--ae-disp)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.02em;line-height:1.1}
+:where(h1,h2,h3,h4,h5,h6){color:var(--ae-tx);-webkit-text-fill-color:currentColor!important;background-image:none!important;text-shadow:none!important}
+:where(p,li,td,th,label,small,span,dd,dt,figcaption,blockquote){text-shadow:none!important}
+:where(a){color:var(--ae-a);text-decoration-thickness:1px;text-underline-offset:3px}
+:where(*){box-shadow:none!important;text-shadow:none!important}
+:where(*:not(img):not(video):not(canvas):not(svg):not(picture)){filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:where(button,input[type=button],input[type=submit],input[type=reset],a[role=button],.btn,[class*=btn],[class*=button]){font-family:var(--ae-mono);letter-spacing:.06em;border-radius:999px!important}
+:where(button:not([class*=icon]),input[type=submit],a[class*=btn],a[class*=button],.btn){background-image:none!important}
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){background:var(--ae-sf)!important;color:var(--ae-tx)!important;border:1px solid var(--ae-ln2)!important;border-radius:4px!important;font-family:var(--ae-sans)}
+:where(input,select,textarea)::placeholder{color:var(--ae-mu)!important;opacity:1}
+:where(input,select,textarea,button,a):focus-visible{outline:2px solid var(--ae-a)!important;outline-offset:2px}
+:where(table){border-collapse:collapse}
+:where(th,td){border-color:var(--ae-ln)!important}
+:where(th){font-family:var(--ae-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ae-mu)}
+:where(hr){border-color:var(--ae-ln)!important;background:var(--ae-ln)!important}
+:where(code,pre,kbd,samp){background:#0b0f14!important;color:#d7e8e1!important;border-color:var(--ae-ln)!important}
+:where(details,fieldset,blockquote){border-color:var(--ae-ln)!important}
+:where(::selection){background:var(--ae-a);color:var(--ae-on)}
+:where(*){scrollbar-color:var(--ae-ln2) var(--ae-bg)}
+:where(header,footer,nav){border-color:var(--ae-ln)!important}
+:where(img){max-width:100%}
