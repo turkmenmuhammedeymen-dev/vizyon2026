@@ -2494,73 +2494,65 @@ Parse.Cloud.define("superAI", async function (request) {
         'phi4-mini-reasoning', 'qwen2.5vl:3b', 'granite3.3:2b'
     ];
 
-    // Explicit model selection never silently switches to a different model.
-    if (selectedModel === 'aethrion-llm') {
-        var ownSelected = await _aeCloudRunWithTimeout('callAethrionLocalLLM', { prompt: apiPrompt }, Math.min(11000, aiTimeLeft()));
-        if (ownSelected && ownSelected.length > 3) return _aeSuperAIResponse(ownSelected, 'aethrion-llm', 'AETHRION-LLM', includeMetadata);
-        return _aeSuperAIResponse('AETHRION-LLM şu anda hazır değil. Kaggle oturumunda eğitilmiş checkpoint ve tokenizer bulunmalı; tünel açık olmalı.', 'aethrion-llm', 'AETHRION-LLM (çevrimdışı)', includeMetadata);
-    }
-    if (selectedModel.indexOf('ollama:') === 0) {
-        var chosenOllama = selectedModel.slice(7);
-        if (ollamaModels.indexOf(chosenOllama) === -1) return _aeSuperAIResponse('Seçilen Ollama modeli tanımlı değil.', 'aethrion', 'invalid-model', includeMetadata);
-        var chosenReply = await _aeCloudRunWithTimeout('callLocalLlama', { prompt: apiPrompt, model: chosenOllama }, Math.min(10000, aiTimeLeft()));
-        if (chosenReply && chosenReply.length > 3) return _aeSuperAIResponse(chosenReply, 'ollama', chosenOllama, includeMetadata);
-        return _aeSuperAIResponse('Seçilen Ollama modeli yanıt veremedi. Inrok tünelini, model indirme durumunu ve COLAB_LLAMA_TOKEN ayarını kontrol et.', 'ollama', chosenOllama + ' (çevrimdışı)', includeMetadata);
-    }
-
-    if (selectedModel === 'auto' && gatewayUrl && gatewayToken && aiCanContinue()) {
+    // ===== 28 MODELİN YARIŞI: hangisi önce geçerli yanıt verirse o kazanır =====
+    // Seçilen model (ollama:..., NVIDIA modeli, bulut API adı, aethrion-llm) önce denenir; yanıt vermezse
+    // hata mesajı DÖNDÜRÜLMEZ, diğer tüm modeller yarışır. Ollama zorunlu değildir.
+    var nvidiaModels = [
+        'deepseek-ai/deepseek-v4-flash', 'meta/llama-3.3-70b-instruct', 'meta/llama-3.2-3b-instruct',
+        'microsoft/phi-4-mini-instruct', 'qwen/qwen3-next-80b-a3b-instruct', 'openai/gpt-oss-20b', 'nvidia/nemotron-3-nano-30b-a3b'
+    ];
+    var apiModels = ['callGroq','callGemini','callDeepSeek','callDeepInfra','callOpenAI','callCerebras','callOpenRouter','callCohere'];
+    var _aeBad = /(?:yanıt veremedi|cevap veremiyor|hazır değil|tanımlanmamış|yapılandırılmam|api key|unauthorized|quota|rate limit)/i;
+    function _aeGood(t) { return typeof t === 'string' && t.trim().length > 10 && !_aeBad.test(t.slice(0, 160)); }
+    var cands = [];
+    function addC(fn, params, provider, model) { cands.push({ fn: fn, params: params, provider: provider, model: model }); }
+    var hasGateway = !!(gatewayUrl && gatewayToken);
+    var picked = null;
+    if (selectedModel === 'aethrion-llm') picked = { fn: 'callAethrionLocalLLM', params: { prompt: apiPrompt }, provider: 'aethrion-llm', model: 'AETHRION-LLM' };
+    else if (selectedModel.indexOf('ollama:') === 0 && ollamaModels.indexOf(selectedModel.slice(7)) !== -1) picked = { fn: 'callLocalLlama', params: { prompt: apiPrompt, model: selectedModel.slice(7) }, provider: 'ollama', model: selectedModel.slice(7) };
+    else if (nvidiaModels.indexOf(selectedModel) !== -1) picked = { fn: 'callNvidiaNIM', params: { prompt: apiPrompt, model: selectedModel }, provider: 'nvidia-nim', model: selectedModel };
+    else if (apiModels.indexOf(selectedModel) !== -1) picked = { fn: selectedModel, params: { prompt: apiPrompt }, provider: 'cloud-api', model: selectedModel };
+    if (picked && aiCanContinue()) {
         try {
-            var ownReply = await _aeCloudRunWithTimeout('callAethrionLocalLLM', { prompt: apiPrompt }, Math.min(9000, aiTimeLeft()));
-            if (ownReply && ownReply.length > 3) return _aeSuperAIResponse(ownReply, 'aethrion-llm', 'AETHRION-LLM', includeMetadata);
-        } catch (e) { console.warn('[AETHRION-LLM] Automatic fallback skipped:', String(e && e.message || e)); }
-    }
-
-    if (gatewayUrl && gatewayToken) {
-        console.log('🔄 KATMAN 1 - Ollama: 13 model kataloğu hazır; otomatik modda ilk iki model deneniyor.');
-        for (var om = 0; om < Math.min(ollamaModels.length, 2) && aiCanContinue(); om++) {
-            try {
-                var localReply = await _aeCloudRunWithTimeout('callLocalLlama', { prompt: apiPrompt, model: ollamaModels[om] }, Math.min(7500, aiTimeLeft()));
-                if (localReply && localReply.length > 10) { console.log('✅ OLLAMA: ' + ollamaModels[om]); return _aeSuperAIResponse(localReply, 'ollama', ollamaModels[om], includeMetadata); }
-            } catch (e) { console.warn('⚠️ Ollama ' + ollamaModels[om] + ' başarısız'); }
-        }
+            var pr = await _aeCloudRunWithTimeout(picked.fn, picked.params, Math.min(9000, aiTimeLeft()));
+            if (_aeGood(pr)) return _aeSuperAIResponse(pr, picked.provider, picked.model, includeMetadata);
+        } catch (e) { console.warn('[superAI] seçilen model yanıt vermedi, tüm modeller yarışıyor:', picked.model); }
     }
 
     if (_aePrivacy) {
-        // Özel mod: veri yalnızca yerel Ollama'ya gider; bulut katmanlarına asla düşülmez.
+        // Özel mod: veri yalnızca Ollama'ya gider; bulut katmanlarına asla düşülmez.
+        if (hasGateway) {
+            for (var pm = 0; pm < Math.min(ollamaModels.length, 3) && aiCanContinue(); pm++) {
+                try { var prv = await _aeCloudRunWithTimeout('callLocalLlama', { prompt: apiPrompt, model: ollamaModels[pm] }, Math.min(7500, aiTimeLeft())); if (_aeGood(prv)) return _aeSuperAIResponse(prv, 'ollama', ollamaModels[pm], includeMetadata); } catch (e) {}
+            }
+        }
         return _aeSuperAIResponse('Özel mod açık: yerel Ollama modeli yanıt veremedi. Veri dışarı gönderilmedi.', 'ollama', 'private-offline', includeMetadata);
     }
 
-    // KATMAN 2: NVIDIA NIM
-    var nvidiaModels = [
-        'deepseek-ai/deepseek-v4-flash',
-        'meta/llama-3.3-70b-instruct',
-        'meta/llama-3.2-3b-instruct',
-        'microsoft/phi-4-mini-instruct',
-        'qwen/qwen3-next-80b-a3b-instruct',
-        'openai/gpt-oss-20b',
-        'nvidia/nemotron-3-nano-30b-a3b'
-    ];
-
-    var nvidiaKey = await getAPIKey('NVIDIA_API_KEY');
-    if (nvidiaKey) {
-        console.log('🔄 KATMAN 2 - NVIDIA NIM: süre sınırı içinde 7 model adayı sırayla deneniyor...');
-        for (var nm = 0; nm < nvidiaModels.length && aiCanContinue(); nm++) {
-            try {
-                var nvidiaReply = await _aeCloudRunWithTimeout('callNvidiaNIM', { prompt: apiPrompt, model: nvidiaModels[nm] }, Math.min(4500, aiTimeLeft()));
-                if (nvidiaReply && nvidiaReply.length > 10) { console.log('✅ NIM: ' + nvidiaModels[nm]); return _aeSuperAIResponse(nvidiaReply, 'nvidia-nim', nvidiaModels[nm], includeMetadata); }
-            } catch (e) { console.error('❌ NIM ' + nvidiaModels[nm] + ' başarısız:', String(e && e.message || e)); }
-        }
+    var nvidiaKey2 = await getAPIKey('NVIDIA_API_KEY');
+    apiModels.forEach(function (fn) { if (fn !== selectedModel) addC(fn, { prompt: apiPrompt }, 'cloud-api', fn); });
+    if (nvidiaKey2) nvidiaModels.forEach(function (m) { if (m !== selectedModel) addC('callNvidiaNIM', { prompt: apiPrompt, model: m }, 'nvidia-nim', m); });
+    if (hasGateway) {
+        if (selectedModel !== 'aethrion-llm') addC('callAethrionLocalLLM', { prompt: apiPrompt }, 'aethrion-llm', 'AETHRION-LLM');
+        ollamaModels.forEach(function (m) { if (selectedModel !== 'ollama:' + m) addC('callLocalLlama', { prompt: apiPrompt, model: m }, 'ollama', m); });
     }
-
-    // KATMAN 3: 8 Bulut API
-    var apiModels = ['callGroq','callGemini','callDeepSeek','callDeepInfra','callOpenAI','callCerebras','callOpenRouter','callCohere'];
-    for (var mi = 0; mi < apiModels.length && aiCanContinue(); mi++) {
-        var model = apiModels[mi];
-        try {
-            var result2 = await _aeCloudRunWithTimeout(model, { prompt: apiPrompt }, Math.min(7500, aiTimeLeft()));
-            if (result2 && result2.length > 10) { console.log('✅ ' + model); return _aeSuperAIResponse(result2, 'cloud-api', model, includeMetadata); }
-        } catch (e) { console.error('❌ ' + model + ' başarısız:', String(e && e.message || e)); }
-    }
+    // Aşamalı başlatma: her 1,2 sn'de 4 aday; ilk geçerli yanıt kazanır (hepsini aynı anda başlatıp kotaları yakmaz).
+    var winner = await new Promise(function (resolve) {
+        var pending = cands.length, done = false;
+        if (!pending) return resolve(null);
+        var overall = setTimeout(function () { if (!done) { done = true; resolve(null); } }, aiTimeLeft());
+        cands.forEach(function (c, idx) {
+            setTimeout(function () {
+                if (done) { pending--; return; }
+                _aeCloudRunWithTimeout(c.fn, c.params, Math.min(12000, aiTimeLeft())).then(function (r) {
+                    if (!done && _aeGood(r)) { done = true; clearTimeout(overall); console.log('✅ YARIŞ KAZANAN: ' + c.provider + ' / ' + c.model); resolve({ r: r, c: c }); }
+                }).catch(function (e) { console.warn('❌ ' + c.model + ': ' + String(e && e.message || e).slice(0, 80)); }).then(function () {
+                    pending--; if (pending <= 0 && !done) { done = true; clearTimeout(overall); resolve(null); }
+                });
+            }, Math.floor(idx / 4) * 1200);
+        });
+    });
+    if (winner) return _aeSuperAIResponse(winner.r, winner.c.provider, winner.c.model, includeMetadata);
 
     return includeMetadata
         ? { reply: '🧠 AETHRION AI: Üzgünüm, tüm modeller şu anda cevap veremiyor.', provider: 'none', model: 'none' }
