@@ -1514,6 +1514,9 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
+    if "--pilot" in sys.argv:
+        import aethrion_pilot
+        return aethrion_pilot.main([a for a in sys.argv[1:] if a != "--pilot"])
     global INSTALLATION_ID
     INSTALLATION_ID = get_installation_id()
     banner()

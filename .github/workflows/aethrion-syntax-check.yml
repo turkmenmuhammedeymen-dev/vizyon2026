@@ -38,11 +38,11 @@ jobs:
         run: node scripts/check-release-gates.js
       - name: Rebuild and verify desktop agent source ZIP
         run: |
-          python3 -m py_compile desktop-agent/aethrion_agent.py desktop-agent/aethrion_app.py
+          python3 -m py_compile desktop-agent/aethrion_agent.py desktop-agent/aethrion_app.py desktop-agent/aethrion_pilot.py desktop-agent/aethrion_kopru.py
           python3 - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile, ZIP_DEFLATED
-          names = ('aethrion_agent.py', 'aethrion_app.py', 'BASLAT.bat', 'baslat.sh', 'OKU-BENI.txt')
+          names = ('aethrion_agent.py', 'aethrion_app.py', 'aethrion_pilot.py', 'aethrion_kopru.py', 'BASLAT.bat', 'baslat.sh', 'OKU-BENI.txt')
           archive = Path('downloads/aethrion-desktop-agent.zip')
           archive.parent.mkdir(parents=True, exist_ok=True)
           with ZipFile(archive, 'w', ZIP_DEFLATED) as z:

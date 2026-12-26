@@ -13,7 +13,7 @@ if errorlevel 1 (
 )
 
 echo [AETHRION] Gerekli bilesenler kontrol ediliyor...
-python -m pip install --quiet --disable-pip-version-check pyautogui pillow pystray qrcode sounddevice
+python -m pip install --quiet --disable-pip-version-check pyautogui pillow pystray qrcode sounddevice pynput
 if errorlevel 1 (
   echo.
   echo [HATA] Gerekli Python bilesenleri kurulamadi.
