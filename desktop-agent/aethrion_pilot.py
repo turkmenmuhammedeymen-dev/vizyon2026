@@ -218,7 +218,7 @@ class Pilot(object):
         if show:
             return self.run_show(question)
         self.stop_event.clear(); A.STATE["stop"] = False; self.busy = True
-        history, steps = [], 0
+        history, steps, skips = [], 0, 0
         self.watcher = LiveWatcher() if self.live else None
         if self.watcher:
             self.watcher.start()
@@ -265,10 +265,12 @@ class Pilot(object):
                         fresh = grab()
                     except Exception:
                         fresh = None
-                    if fresh and A.screen_changed(b64, fresh[0], a, sw, sh):
+                    if fresh and skips < 2 and A.screen_changed(b64, fresh[0], a, sw, sh):
+                        skips += 1
                         history.append("%s → ekran değişti, uygulanmadı; yeniden bakıldı" % line[:80])
                         self.log("log", "   ekran değişti; eski koordinata dokunmadım, yeniden bakıyorum.")
                         shot = fresh; continue
+                skips = 0
                 sig = screen_sig(b64)
                 try:
                     res = A.do_action(a, sw, sh, rw, rh)

@@ -1136,7 +1136,7 @@ def run_goal(goal, token, rep, task_id):
         rep.add("ok" if "açılıyor" in reply else "err", reply, task_id); log_history(goal, reply, 0); return reply
     if ask_choice("Ajan ekranını GÖRÜP fare/klavyeyi kullanarak şu görevi yapmak istiyor:\n   «%s»\nEkran görüntüleri analiz için yapay zekâya gönderilir." % goal[:300], scope="goal:screen_access") not in ("e", "a"):
         rep.add("err", "Kullanıcı ekran erişimine izin vermedi; görev iptal.", task_id); log_history(goal, "izin verilmedi", 0); return "Kullanıcı izin vermedi."
-    approve_all = False; history = []; STATE["working"] = True; STATE["stop"] = False
+    approve_all = False; history = []; skips = 0; STATE["working"] = True; STATE["stop"] = False
     try:
         for step in range(1, MAX_STEPS + 1):
             if STATE["stop"] or STATE["quit"]:
@@ -1172,10 +1172,12 @@ def run_goal(goal, token, rep, task_id):
                     fresh = capture_screen()
                 except Exception:
                     fresh = None
-                if fresh and screen_changed(b64, fresh[0], a, sw, sh):
+                if fresh and skips < 2 and screen_changed(b64, fresh[0], a, sw, sh):
+                    skips += 1
                     history.append("%s → ekran değişti, uygulanmadı; yeniden bakıldı" % line[:80])
                     rep.add("log", "   ekran değişti (pencere/açılır pencere/animasyon); eski koordinata dokunmadım, yeniden bakıyorum.", task_id)
                     continue
+            skips = 0
             try:
                 res = do_action(a, sw, sh, rw, rh)
             except Exception as e:

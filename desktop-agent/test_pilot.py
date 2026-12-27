@@ -265,6 +265,22 @@ class TestHumanActions(unittest.TestCase):
         da.assert_not_called()
         self.assertTrue(any("ekran değişti" in l for l in logs))
 
+    @unittest.skipUnless(HAVE_PIL, "Pillow yok")
+    def test_surekli_degisen_ekranda_takilmaz_en_fazla_iki_kez_atlar(self):
+        def mk(i):
+            return (_png_b64("white", (40, 40, 240, 240), "black" if i % 2 else "white"), 640, 360, 640, 360)
+        seq = [mk(i) for i in range(40)]; it = iter(seq)
+        calls = {"n": 0}
+        def step(name, params):
+            calls["n"] += 1
+            return {"action": {"type": "click", "x": 100, "y": 100} if calls["n"] <= 3 else {"type": "done", "message": "ok"}, "thought": "tıkla"}
+        st = P.Settings(os.path.join(tempfile.mkdtemp(), "p.json"))
+        pl = P.Pilot("tok", st, lambda *a: "yes", live=False)
+        with mock.patch.object(A, "call", side_effect=step), mock.patch.object(A, "capture_screen", side_effect=lambda: next(it)), \
+                mock.patch.object(A, "do_action", return_value="tık") as da, mock.patch.object(P.time, "sleep"):
+            pl.run("videoya tıkla")
+        self.assertEqual(da.call_count, 1)
+
 
 @unittest.skipUnless(HAVE_PIL, "Pillow yok")
 class TestLiveWatcher(unittest.TestCase):
