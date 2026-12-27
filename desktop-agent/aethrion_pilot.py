@@ -54,7 +54,7 @@ def classify_risk(action, thought=""):
             if w in host:
                 return "high", "Ödeme/banka benzeri adres"
     blob = fold(A.describe(action) + " " + str(thought or ""))
-    if t in ("click", "double_click", "right_click", "key", "type"):
+    if t in A.POINTER_ACTIONS + ("key", "type"):
         for w in HIGH_WORDS:
             if re.search(r"(^|[^a-z])" + re.escape(w) + r"([^a-z]|$)", blob) or (len(w) > 4 and w in blob):
                 return "high", "Geri alınması zor işlem: «%s»" % w
@@ -112,10 +112,59 @@ def permission_help():
     return "Windows: Bazı yönetici pencerelerini (UAC) kontrol edebilmek için Pilot'u yönetici olarak çalıştırman gerekebilir."
 
 
+CAP_LOCK = threading.Lock()
+
+
+def grab():
+    """Ekran yakalamayı kilitler: canlı izleyici ve ana döngü aynı anda yakalamaz."""
+    with CAP_LOCK:
+        return A.capture_screen()
+
+
+class LiveWatcher(object):
+    """Görev sürerken ekranı ~2 kare/sn izler: ne zaman değiştiğini ve ne zaman oturduğunu bilir.
+    Böylece sabit bekleme yok; eylemden sonra ekran değişip durulur durulmaz sonraki adıma geçilir."""
+
+    def __init__(self, capture=grab, interval=0.5, clock=time.time):
+        self.capture, self.interval, self.clock = capture, interval, clock
+        self.shot = None; self.sig = None; self.changed_at = 0.0; self.changes = 0
+        self._stop = threading.Event(); self._t = None; self._lock = threading.Lock()
+
+    def tick(self):
+        try:
+            shot = self.capture()
+        except Exception:
+            return False
+        sig = screen_sig(shot[0])
+        with self._lock:
+            ch = sig != self.sig
+            if ch:
+                self.sig = sig; self.changed_at = self.clock(); self.changes += 1
+            self.shot = shot
+        return ch
+
+    def snapshot(self):
+        with self._lock:
+            return self.shot, self.sig, self.changed_at
+
+    def start(self):
+        if self._t and self._t.is_alive():
+            return
+        self._stop.clear()
+        def loop():
+            while not self._stop.is_set():
+                self.tick(); self._stop.wait(self.interval)
+        self._t = threading.Thread(target=loop, daemon=True); self._t.start()
+
+    def stop(self):
+        self._stop.set()
+
+
 class Pilot(object):
     """Arayüzden bağımsız çekirdek: ekran → adım → onay → eylem döngüsü."""
 
-    def __init__(self, token, settings, gate, log=None, state=None, point=None, speak=None):
+    def __init__(self, token, settings, gate, log=None, state=None, point=None, speak=None, live=True):
+        self.live = live; self.watcher = None
         self.token, self.settings, self.gate = token, settings, gate
         self.log = log or (lambda kind, text: None)
         self.state = state or (lambda s: None)
@@ -131,12 +180,19 @@ class Pilot(object):
         return self.stop_event.is_set() or A.STATE.get("stop") or A.STATE.get("quit")
 
     def settle(self, before_sig):
-        """Eylemden sonra ekran değişene (ya da en çok SETTLE_MAX sn) kadar bekler; son görüntüyü döner."""
-        t0 = time.time(); last = None
+        """Eylemden sonra ekran değişip durulana (ya da en çok SETTLE_MAX sn) kadar bekler; son görüntüyü döner."""
+        t0 = time.time(); last = None; w = getattr(self, "watcher", None)
         while time.time() - t0 < SETTLE_MAX and not self.stopped():
             time.sleep(SETTLE_POLL)
+            if w is not None:
+                shot, sig, at = w.snapshot()
+                if shot is not None:
+                    last = shot
+                    if sig != before_sig and w.clock() - at >= 0.3:
+                        break
+                continue
             try:
-                shot = A.capture_screen()
+                shot = grab()
             except Exception:
                 return None
             last = shot
@@ -163,6 +219,9 @@ class Pilot(object):
             return self.run_show(question)
         self.stop_event.clear(); A.STATE["stop"] = False; self.busy = True
         history, steps = [], 0
+        self.watcher = LiveWatcher() if self.live else None
+        if self.watcher:
+            self.watcher.start()
         try:
             self.state("çalışıyor"); self.log("task", "Görev: " + goal)
             shot = None
@@ -171,7 +230,7 @@ class Pilot(object):
                     self.log("err", "Durduruldu."); A.log_history(goal, "durduruldu", steps); return "Durduruldu."
                 steps = step
                 if shot is None:
-                    shot = A.capture_screen()
+                    shot = grab()
                 b64, sw, sh, rw, rh = shot
                 self.state("izliyor (%d/%d)" % (step, A.MAX_STEPS))
                 try:
@@ -195,11 +254,21 @@ class Pilot(object):
                 if verdict != "yes" or self.stopped():
                     self.log("err", "Adım iptal edildi" + (" (" + why + ")" if why and verdict != "yes" else "") + "; görev durdu.")
                     A.log_history(goal, "adım reddedildi", step); return "İptal edildi."
-                if a["type"] in ("click", "double_click", "right_click"):
+                if a["type"] in A.POINTER_ACTIONS:
                     try:
                         x, y = A.scale_point(a.get("x", 0), a.get("y", 0), sw, sh, rw, rh); self.point(x, y)
                     except Exception:
                         pass
+                # Canlı doğrulama: onay beklerken/animasyonda ekran değiştiyse eski koordinata dokunma, yeniden bak.
+                if a["type"] not in ("wait", "open_url", "run"):
+                    try:
+                        fresh = grab()
+                    except Exception:
+                        fresh = None
+                    if fresh and A.screen_changed(b64, fresh[0], a, sw, sh):
+                        history.append("%s → ekran değişti, uygulanmadı; yeniden bakıldı" % line[:80])
+                        self.log("log", "   ekran değişti; eski koordinata dokunmadım, yeniden bakıyorum.")
+                        shot = fresh; continue
                 sig = screen_sig(b64)
                 try:
                     res = A.do_action(a, sw, sh, rw, rh)
@@ -211,7 +280,10 @@ class Pilot(object):
             self.log("err", "Adım sınırına (%d) ulaşıldı." % A.MAX_STEPS); A.log_history(goal, "adım sınırı", A.MAX_STEPS)
             return "Adım sınırına ulaşıldı."
         finally:
-            self.busy = False; self.state("hazır")
+            w = getattr(self, "watcher", None)
+            if w is not None:
+                w.stop()
+            self.watcher = None; self.busy = False; self.state("hazır")
 
 
     def run_show(self, question):
@@ -225,7 +297,7 @@ class Pilot(object):
             for step in range(1, 4):
                 if self.stopped():
                     return "Durduruldu."
-                b64, sw, sh, rw, rh = A.capture_screen()
+                b64, sw, sh, rw, rh = grab()
                 try:
                     r = A.call("aethrionDeskAgentStep", {"token": self.token, "goal": prompt, "screenshot": b64, "width": sw,
                                                         "height": sh, "history": [], "step": step})

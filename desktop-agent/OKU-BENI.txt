@@ -47,6 +47,9 @@ Kullanım:
   * Riskli adımlar (gönder, sil, öde, şifre, komut çalıştırma, Alt+F4…) AÇIK ONAY ister; 60 sn cevap yoksa «hayır».
     Diğer adımlarda kısa bir iptal penceresi çıkar (Esc ya da «İptal»).
   * Durdurmak için Esc'e art arda iki kez bas veya «Dur».
+  * Ekran canlı izlenir: ekran değişirse (pencere, onay beklerken vb.) eski yere tıklanmaz, yeniden bakılır.
+    Fareyi oynatman görevi iptal etmez; fareyi köşeye götürmek de artık görevi kesmez.
+    Eylemler: tık, çift/üç tık, sağ/orta tık, sürükle-bırak, üzerine gel, kaydır (dikey/yatay), yaz, kısayol.
   * «Her adımda sor» modunda tüm adımlar onay ister.
 İzinler:
   * macOS: Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik, Ekran Kaydı, Mikrofon → AETHRION'u aç.

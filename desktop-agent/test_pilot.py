@@ -68,7 +68,7 @@ class LoopTests(unittest.TestCase):
         t = mock.patch.object(P.time, "sleep"); t.start(); self.addCleanup(t.stop)
 
     def pilot(self, gate):
-        return P.Pilot("tok", self.settings, gate, log=lambda k, t: self.logs.append((k, t)))
+        return P.Pilot("tok", self.settings, gate, log=lambda k, t: self.logs.append((k, t)), live=False)
 
     def test_adimlar_sirayla_ve_done(self):
         acts = iter([{"action": {"type": "click", "x": 5, "y": 6}, "thought": "Arama kutusu"}, {"action": {"type": "done", "message": "bitti"}}])
@@ -159,7 +159,7 @@ class ShowModeTests(unittest.TestCase):
         A.STATE["stop"] = False; A.STATE["quit"] = False
 
     def pl(self):
-        return P.Pilot("tok", self.st, lambda *a: "yes", point=lambda x, y, hold=0.42: self.pts.append((x, y, hold)))
+        return P.Pilot("tok", self.st, lambda *a: "yes", point=lambda x, y, hold=0.42: self.pts.append((x, y, hold)), live=False)
 
     def test_parse(self):
         self.assertEqual(P.Pilot.parse_show("Göster: kaydet düğmesi"), (True, "kaydet düğmesi"))
@@ -176,6 +176,108 @@ class ShowModeTests(unittest.TestCase):
         with mock.patch.object(A, "call", return_value={"action": {"type": "done", "message": "Ekranda yok; Dosya menüsünde olabilir."}}):
             self.assertIn("Dosya menüsünde", self.pl().run("nerede kaydet"))
         self.assertEqual(self.pts, [])
+
+
+def _png_b64(color, box=None, boxcolor=None, size=(640, 360)):
+    import base64, io
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", size, color)
+    if box:
+        ImageDraw.Draw(im).rectangle(box, fill=boxcolor)
+    b = io.BytesIO(); im.save(b, "PNG"); return base64.b64encode(b.getvalue()).decode("ascii")
+
+
+class TestLiveVerify(unittest.TestCase):
+    def test_ayni_ekran_degismedi(self):
+        a = _png_b64("white"); self.assertFalse(A.screen_changed(a, a, {"type": "click", "x": 100, "y": 100}, 640, 360))
+
+    def test_hedef_bolge_degisti(self):
+        old = _png_b64("white"); new = _png_b64("white", (80, 80, 130, 130), "black")
+        self.assertTrue(A.screen_changed(old, new, {"type": "click", "x": 100, "y": 100}, 640, 360))
+
+    def test_uzak_bolge_degisimi_tiklamayi_engellemez(self):
+        old = _png_b64("white"); new = _png_b64("white", (500, 300, 560, 340), "black")
+        self.assertFalse(A.screen_changed(old, new, {"type": "click", "x": 100, "y": 100}, 640, 360))
+
+    def test_surukle_iki_noktayi_da_kontrol_eder(self):
+        old = _png_b64("white"); new = _png_b64("white", (480, 280, 540, 330), "black")
+        self.assertTrue(A.screen_changed(old, new, {"type": "drag", "x": 100, "y": 100, "x2": 500, "y2": 300}, 640, 360))
+
+    def test_yazi_icin_buyuk_degisim(self):
+        self.assertTrue(A.screen_changed(_png_b64("white"), _png_b64("black"), {"type": "type", "text": "x"}, 640, 360))
+        self.assertFalse(A.screen_changed(_png_b64("white"), _png_b64("white", (0, 0, 20, 20), "black"), {"type": "type", "text": "x"}, 640, 360))
+
+    def test_bozuk_gorsel_eski_davranis(self):
+        self.assertFalse(A.screen_changed("!!", "??", {"type": "click", "x": 1, "y": 1}, 10, 10))
+
+
+class TestHumanActions(unittest.TestCase):
+    def test_yeni_eylemler_gecerli(self):
+        for a in ({"type": "drag", "x": 1, "y": 2, "x2": 3, "y2": 4}, {"type": "move", "x": 1, "y": 2}, {"type": "triple_click", "x": 1, "y": 2},
+                  {"type": "middle_click", "x": 1, "y": 2}, {"type": "hscroll", "dy": 5}, {"type": "key", "keys": "alt+left"}, {"type": "key", "keys": "ctrl+plus"}):
+            self.assertEqual(A.valid_action(a), a)
+
+    def test_surukle_hedefsiz_gecersiz(self):
+        with self.assertRaises(RuntimeError):
+            A.valid_action({"type": "drag", "x": 1, "y": 2})
+
+    def test_failsafe_kapali(self):
+        import types
+        fake = types.SimpleNamespace(FAILSAFE=True, PAUSE=1)
+        with mock.patch.dict(sys.modules, {"pyautogui": fake}):
+            A.need_gui()
+        self.assertFalse(fake.FAILSAFE)
+
+    def test_do_action_surukle_ve_ucuncu_tik(self):
+        calls = []
+        class G(object):
+            def moveTo(s, x, y, duration=0): calls.append(("moveTo", x, y))
+            def dragTo(s, x, y, duration=0, button="left"): calls.append(("dragTo", x, y))
+            def tripleClick(s, x, y): calls.append(("triple", x, y))
+            def middleClick(s, x, y): calls.append(("middle", x, y))
+            def hscroll(s, n): calls.append(("hscroll", n))
+        with mock.patch.object(A, "need_gui", return_value=G()):
+            A.do_action({"type": "drag", "x": 10, "y": 10, "x2": 50, "y2": 60}, 100, 100, 200, 200)
+            A.do_action({"type": "triple_click", "x": 10, "y": 10}, 100, 100, 200, 200)
+            A.do_action({"type": "middle_click", "x": 10, "y": 10}, 100, 100, 200, 200)
+            A.do_action({"type": "hscroll", "dy": 3}, 100, 100, 200, 200)
+        self.assertEqual(calls, [("moveTo", 20, 20), ("dragTo", 100, 120), ("triple", 20, 20), ("middle", 20, 20), ("hscroll", 3)])
+
+    def test_pilot_bayat_ekranda_dokunmaz_yeniden_bakar(self):
+        shots = [(_png_b64("white"), 640, 360, 640, 360), (_png_b64("white", (80, 80, 130, 130), "black"), 640, 360, 640, 360), (_png_b64("white", (80, 80, 130, 130), "black"), 640, 360, 640, 360)]
+        calls = {"n": 0}
+        def step(name, params):
+            calls["n"] += 1
+            return {"action": {"type": "click", "x": 100, "y": 100} if calls["n"] == 1 else {"type": "done", "message": "ok"}, "thought": "tıkla"}
+        st = P.Settings(os.path.join(tempfile.mkdtemp(), "p.json")); logs = []
+        pl = P.Pilot("tok", st, lambda *a: "yes", log=lambda k, t: logs.append(t), live=False)
+        with mock.patch.object(A, "call", side_effect=step), mock.patch.object(A, "capture_screen", side_effect=shots), mock.patch.object(A, "do_action") as da:
+            pl.run("pencereyi kapat de")
+        da.assert_not_called()
+        self.assertTrue(any("ekran değişti" in l for l in logs))
+
+
+class TestLiveWatcher(unittest.TestCase):
+    def test_degisim_sayilir_ve_oturur(self):
+        frames = [(_png_b64("white"),) * 1 + (1, 1, 1, 1), (_png_b64("black"), 1, 1, 1, 1), (_png_b64("black"), 1, 1, 1, 1)]
+        it = iter(frames); t = [0.0]
+        w = P.LiveWatcher(capture=lambda: next(it), clock=lambda: t[0])
+        self.assertTrue(w.tick()); t[0] = 1.0; self.assertTrue(w.tick()); t[0] = 2.0; self.assertFalse(w.tick())
+        shot, sig, at = w.snapshot()
+        self.assertEqual(w.changes, 2); self.assertEqual(at, 1.0)
+
+    def test_yakalama_hatasi_sessiz(self):
+        def boom(): raise RuntimeError("x")
+        self.assertFalse(P.LiveWatcher(capture=boom).tick())
+
+    def test_settle_izleyiciyle_durulunca_doner(self):
+        st = P.Settings(os.path.join(tempfile.mkdtemp(), "p.json"))
+        pl = P.Pilot("tok", st, lambda *a: "yes", live=False)
+        t = [0.0]; fr = (_png_b64("black"), 1, 1, 1, 1)
+        w = P.LiveWatcher(capture=lambda: fr, clock=lambda: t[0]); w.tick(); t[0] = 0.0
+        pl.watcher = w; t[0] = 5.0
+        with mock.patch.object(P.time, "sleep"):
+            self.assertEqual(pl.settle("eski-imza"), fr)
 
 
 if __name__ == "__main__":

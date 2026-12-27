@@ -20,7 +20,8 @@ READ_ONLY = {"ping", "bilgi", "yardim"}
 APPROVE_TIMEOUT = 60
 INSTALLATION_ID_FILE = os.path.join(HOME, ".parse-installation-id")
 INSTALLATION_ID = None
-SAFE_HOTKEYS = {"ctrl+w", "ctrl+t", "ctrl+l", "ctrl+n", "ctrl+d", "ctrl+p", "ctrl+shift+t", "ctrl+tab", "f5", "f11", "ctrl+c", "ctrl+v", "ctrl+x", "ctrl+z", "ctrl+y", "ctrl+a", "ctrl+s", "ctrl+f", "alt+tab", "shift+tab", "enter", "esc", "tab", "space", "up", "down", "left", "right", "home", "end", "pageup", "pagedown", "backspace", "delete"}
+SAFE_HOTKEYS = {"ctrl+w", "ctrl+t", "ctrl+l", "ctrl+n", "ctrl+d", "ctrl+p", "ctrl+shift+t", "ctrl+tab", "f5", "f11", "ctrl+c", "ctrl+v", "ctrl+x", "ctrl+z", "ctrl+y", "ctrl+a", "ctrl+s", "ctrl+f", "alt+tab", "shift+tab", "enter", "esc", "tab", "space", "up", "down", "left", "right", "home", "end", "pageup", "pagedown", "backspace", "delete",
+                "ctrl+r", "ctrl+shift+n", "ctrl+shift+tab", "ctrl+home", "ctrl+end", "ctrl+k", "ctrl+e", "ctrl+b", "ctrl+i", "ctrl+u", "ctrl+o", "ctrl+shift+v", "ctrl+plus", "ctrl+minus", "ctrl+0", "alt+left", "alt+right", "f2", "f3", "f6", "shift+enter", "ctrl+enter", "ctrl+shift+s", "ctrl+shift+z", "shift+home", "shift+end", "ctrl+left", "ctrl+right", "ctrl+backspace", "win+d", "command+tab", "command+c", "command+v", "command+x", "command+z", "command+a", "command+s", "command+f", "command+l", "command+t", "command+w"}
 
 
 def get_installation_id():
@@ -119,7 +120,9 @@ def ask(question):
 def need_gui():
     try:
         import pyautogui  # noqa
-        pyautogui.FAILSAFE = True
+        # Fareyi köşeye götürmek görevi KESMEZ (insan fareyi oynatabilir); durdurma: Esc×2 / «dur» komutu.
+        pyautogui.FAILSAFE = False
+        pyautogui.PAUSE = 0.05
         return pyautogui
     except Exception:
         raise RuntimeError("Bu komut için pyautogui gerekir: pip install pyautogui pillow")
@@ -625,7 +628,8 @@ SHOT_MAX_W = 1280
 DANGEROUS = re.compile(
     r"(rm\s+-[a-z]*r[a-z]*f?\s+(/|~|\*)|rm\s+-rf|mkfs|dd\s+if=|:\(\)\s*\{|format\s+[a-z]:|del\s+/[sqf]|rd\s+/s|rmdir\s+/s|shutdown|reboot|poweroff|halt\b|"
     r"reg\s+(delete|add)|diskpart|bcdedit|cipher\s+/w|net\s+user|chmod\s+-R\s+777\s+/|curl[^|]*\|\s*(ba)?sh|wget[^|]*\|\s*(ba)?sh|powershell[^|]*-enc|Invoke-Expression|iex\b)", re.I)
-ACTIONS = {"click", "double_click", "right_click", "type", "key", "scroll", "open_url", "run", "wait", "done", "ask_user"}
+POINTER_ACTIONS = ("click", "double_click", "right_click", "triple_click", "middle_click", "move", "drag")
+ACTIONS = {"click", "double_click", "right_click", "triple_click", "middle_click", "move", "drag", "type", "key", "scroll", "hscroll", "open_url", "run", "wait", "done", "ask_user"}
 STATE = {"asking": False, "text": "başlıyor", "working": False, "paused": False, "stop": False, "quit": False, "ui_mode": False}
 PENDING = collections.deque()
 
@@ -659,6 +663,12 @@ def valid_action(a):
         combo = "+".join(k.strip() for k in str(a.get("keys", "")).lower().split("+") if k.strip())
         if combo not in SAFE_HOTKEYS:
             raise RuntimeError("Bu tuş kombinasyonuna izin verilmiyor: " + combo)
+    if t in POINTER_ACTIONS:
+        for k in (("x", "y", "x2", "y2") if t == "drag" else ("x", "y")):
+            try:
+                float(a.get(k))
+            except (TypeError, ValueError):
+                raise RuntimeError("Eylem koordinatı eksik: " + t)
     if t == "open_url":
         safe_url(str(a.get("url", "")))
     if t == "run" and (not str(a.get("command", "")).strip() or is_dangerous(a.get("command"))):
@@ -900,11 +910,13 @@ ALWAYS_ALLOW_SCOPES = {
     "remote:eposta", "remote:takvim", "remote:dosyalar",
     "goal:screen_access", "goal:click", "goal:double_click",
     "goal:right_click", "goal:type", "goal:key", "goal:scroll",
-    "goal:open_url", "goal:wait",
+    "goal:open_url", "goal:wait", "goal:triple_click", "goal:middle_click",
+    "goal:move", "goal:drag", "goal:hscroll",
 }
 REMOTE_CONTROL_SCOPES = {
     "goal:screen_access", "goal:click", "goal:double_click", "goal:right_click",
     "goal:type", "goal:key", "goal:scroll", "goal:open_url", "goal:wait",
+    "goal:triple_click", "goal:middle_click", "goal:move", "goal:drag", "goal:hscroll",
     "remote:ac", "remote:uygulama", "remote:ekran", "remote:baslat",
     "remote:dosya", "remote:yaz", "remote:tus", "remote:tikla",
 }
@@ -1013,16 +1025,30 @@ def type_text(g, text):
 def do_action(a, sent_w, sent_h, real_w, real_h):
     """Doğrulanmış eylemi uygular; sonucu kısa metin olarak döner."""
     t = a["type"]
-    if t in ("click", "double_click", "right_click"):
+    if t in POINTER_ACTIONS:
         g = need_gui(); x, y = scale_point(a.get("x", 0), a.get("y", 0), sent_w, sent_h, real_w, real_h)
-        {"click": g.click, "double_click": g.doubleClick, "right_click": g.rightClick}[t](x, y); return "%s (%d,%d)" % (t, x, y)
+        if t == "drag":
+            x2, y2 = scale_point(a.get("x2", 0), a.get("y2", 0), sent_w, sent_h, real_w, real_h)
+            g.moveTo(x, y, duration=0.15); g.dragTo(x2, y2, duration=0.5, button="left"); return "sürükle (%d,%d)→(%d,%d)" % (x, y, x2, y2)
+        if t == "move":
+            g.moveTo(x, y, duration=0.2); return "üzerine gel (%d,%d)" % (x, y)
+        getattr(g, {"click": "click", "double_click": "doubleClick", "right_click": "rightClick", "triple_click": "tripleClick", "middle_click": "middleClick"}[t])(x, y); return "%s (%d,%d)" % (t, x, y)
     if t == "type":
         type_text(need_gui(), a.get("text", "")); return "yazıldı (%d karakter)" % len(str(a.get("text", ""))[:500])
     if t == "key":
         combo = "+".join(k.strip() for k in str(a.get("keys", "")).lower().split("+") if k.strip())
-        need_gui().hotkey(*combo.split("+")); return "tuş: " + combo
+        keys = [{"plus": "+", "minus": "-"}.get(k, k) for k in combo.split("+")]
+        need_gui().hotkey(*keys); return "tuş: " + combo
     if t == "scroll":
-        need_gui().scroll(int(a.get("dy", 0))); return "kaydırıldı"
+        g = need_gui()
+        if a.get("x") is not None and a.get("y") is not None:
+            try:
+                px, py = scale_point(a.get("x"), a.get("y"), sent_w, sent_h, real_w, real_h); g.moveTo(px, py, duration=0.1)
+            except (TypeError, ValueError):
+                pass
+        g.scroll(int(a.get("dy", 0))); return "kaydırıldı"
+    if t == "hscroll":
+        need_gui().hscroll(int(a.get("dy", 0))); return "yatay kaydırıldı"
     if t == "open_url":
         webbrowser.open(safe_url(str(a.get("url", "")))); return "açıldı: " + str(a.get("url", ""))[:120]
     if t == "run":
@@ -1034,9 +1060,52 @@ def do_action(a, sent_w, sent_h, real_w, real_h):
     return ""
 
 
+# ---- Canlı ekran doğrulaması: model ekranı gördükten sonra (onay beklerken, animasyon, açılan pencere, fare oynaması…)
+# ekran değiştiyse eski koordinata tıklamak yerine yeniden bakılır.
+def _gray(b64, width=320):
+    from PIL import Image
+    img = Image.open(io.BytesIO(base64.b64decode(b64))).convert("L")
+    if img.size[0] > width:
+        img = img.resize((width, max(1, int(img.size[1] * width / img.size[0]))))
+    return img
+
+
+def _mean_diff(a, b):
+    from PIL import ImageChops
+    if a.size != b.size:
+        b = b.resize(a.size)
+    h = ImageChops.difference(a, b).histogram()
+    tot = sum(h) or 1
+    return sum(i * c for i, c in enumerate(h)) / float(tot)
+
+
+def screen_changed(old_b64, new_b64, a=None, sent_w=0, sent_h=0, region_thr=9.0, global_thr=30.0):
+    """True: eylemi uygulamak güvenli değil (hedef bölge ya da ekran belirgin değişti). Hesaplanamazsa False (eski davranış)."""
+    try:
+        if old_b64 == new_b64:
+            return False
+        o, n = _gray(old_b64), _gray(new_b64)
+        if a and a.get("type") in POINTER_ACTIONS and sent_w and sent_h:
+            def box(x, y):
+                cx, cy = float(x) * o.size[0] / sent_w, float(y) * o.size[1] / sent_h; r = 48
+                return (int(max(0, cx - r)), int(max(0, cy - r)), int(min(o.size[0], cx + r)), int(min(o.size[1], cy + r)))
+            pts = [(a.get("x", 0), a.get("y", 0))] + ([(a.get("x2", 0), a.get("y2", 0))] if a.get("type") == "drag" else [])
+            for px, py in pts:
+                bx = box(px, py)
+                if _mean_diff(o.crop(bx), n.crop(bx)) > region_thr:
+                    return True
+            return False
+        return _mean_diff(o, n) > global_thr
+    except Exception:
+        return False
+
+
 def describe(a):
     t = a.get("type")
-    if t in ("click", "double_click", "right_click"): return "%s → (%s,%s)" % (t, a.get("x"), a.get("y"))
+    if t == "drag": return "sürükle (%s,%s) → (%s,%s)" % (a.get("x"), a.get("y"), a.get("x2"), a.get("y2"))
+    if t == "move": return "üzerine gel → (%s,%s)" % (a.get("x"), a.get("y"))
+    if t in ("click", "double_click", "right_click", "triple_click", "middle_click"): return "%s → (%s,%s)" % (t, a.get("x"), a.get("y"))
+    if t == "hscroll": return "yatay kaydır: " + str(a.get("dy", 0))
     if t == "type": return "şunu yaz: «%s»" % str(a.get("text", ""))[:80]
     if t == "key": return "tuş: " + str(a.get("keys", ""))
     if t == "scroll": return "kaydır: " + str(a.get("dy", 0))
@@ -1091,13 +1160,22 @@ def run_goal(goal, token, rep, task_id):
             rep.add("step", "Adım %d: %s%s" % (step, line, (" — " + thought) if thought else ""), task_id)
             # Shell/terminal actions never receive permanent approval. Other actions can
             # be approved once per task or permanently by their individual action type.
-            scope = "goal:" + a["type"] if a["type"] in ("click", "double_click", "right_click", "type", "key", "scroll", "open_url", "wait") else None
+            scope = "goal:" + a["type"] if a["type"] in POINTER_ACTIONS + ("type", "key", "scroll", "hscroll", "open_url", "wait") else None
             if a["type"] == "run" or not approve_all:
                 c = ask_choice("Adım %d/%d: %s\n   (%s)" % (step, MAX_STEPS, line, thought[:160]), allow_all=(a["type"] != "run"), scope=scope)
                 if c == "h":
                     rep.add("err", "Kullanıcı bu adımı reddetti; görev durdu.", task_id); log_history(goal, "adım reddedildi", step); return "Adım reddedildi, görev durdu."
                 if c == "t":
                     approve_all = True
+            if a["type"] not in ("wait", "open_url", "run"):
+                try:
+                    fresh = capture_screen()
+                except Exception:
+                    fresh = None
+                if fresh and screen_changed(b64, fresh[0], a, sw, sh):
+                    history.append("%s → ekran değişti, uygulanmadı; yeniden bakıldı" % line[:80])
+                    rep.add("log", "   ekran değişti (pencere/açılır pencere/animasyon); eski koordinata dokunmadım, yeniden bakıyorum.", task_id)
+                    continue
             try:
                 res = do_action(a, sw, sh, rw, rh)
             except Exception as e:
