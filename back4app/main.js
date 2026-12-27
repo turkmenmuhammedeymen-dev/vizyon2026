@@ -10236,20 +10236,12 @@ Parse.Cloud.define("v27ApiRest", async function (request) {
     if (!validation || !validation.valid) throw new Error((validation && validation.error) || 'Geçersiz API anahtarı!');
     if (!Array.isArray(validation.scopes) || validation.scopes.indexOf('chat') === -1) throw new Error('Bu API anahtarında chat izni yok.');
 
-    var systemPrefix = '';
-    if (lang === 'tr') {
-        systemPrefix = 'Sen AETHRION AI\'sın. Aşağıdaki kullanıcı sorusuna TÜRKÇE, doğal ve akıcı bir şekilde cevap ver. Kısa, net ve öz ol.\n\nKullanıcı sorusu: ';
-    } else if (lang === 'en') {
-        systemPrefix = 'You are AETHRION AI. Answer the following user question in ENGLISH.\n\nUser question: ';
-    } else {
-        systemPrefix = 'Sen AETHRION AI\'sın. Aşağıdaki soruya cevap ver.\n\nSoru: ';
-    }
-
+    var systemPrefix = 'AETHRION AI language requirement: reply naturally and exclusively in the requested language, ISO-639 code "' + lang + '". Do not default to Turkish or English.\\n\\nUser request: ';
     var fullPrompt = systemPrefix + String(prompt).trim();
     var reply = '';
     try {
         reply = await Parse.Cloud.run('superAI', {
-            _internalUserId: request.user ? request.user.id : (request.ip || request.installationId || 'internal'), prompt: fullPrompt }, { useMasterKey: true });
+            _internalUserId: request.user ? request.user.id : (request.ip || request.installationId || 'internal'), prompt: fullPrompt, forceLanguage: lang }, { useMasterKey: true });
     } catch (e) {
         console.error('aethrionApiRest superAI hatası:', e.message);
         throw new Error('AI yanıt veremedi: ' + e.message);
