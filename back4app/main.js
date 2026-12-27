@@ -2500,7 +2500,7 @@ Parse.Cloud.define("superAI", async function (request) {
 
     var apiPrompt = (_aeCtxPrefix ? _aeCtxPrefix : '') + (turkishInstruction ? (turkishInstruction + prompt) : prompt);
     // Route AETHRION chat and its API through VİZYON Ollama first; existing provider fallback remains on failure.
-    if (selectedModel === 'auto' || selectedModel === 'vizyon-ollama') {
+    if (!_aePrivacy && (selectedModel === 'auto' || selectedModel === 'vizyon-ollama')) {
         try {
             var vizyonAnswer = await _aeVizyonOllama(apiPrompt, selectedModel);
             if (_aeGood(vizyonAnswer)) return _aeSuperAIResponse(vizyonAnswer, 'vizyon-ollama', 'Qwen/Qwen2.5-1.5B-Instruct', includeMetadata);
