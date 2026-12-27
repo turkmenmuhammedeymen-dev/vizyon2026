@@ -178,6 +178,13 @@ class ShowModeTests(unittest.TestCase):
         self.assertEqual(self.pts, [])
 
 
+try:
+    import PIL  # noqa
+    HAVE_PIL = True
+except ImportError:
+    HAVE_PIL = False
+
+
 def _png_b64(color, box=None, boxcolor=None, size=(640, 360)):
     import base64, io
     from PIL import Image, ImageDraw
@@ -187,6 +194,7 @@ def _png_b64(color, box=None, boxcolor=None, size=(640, 360)):
     b = io.BytesIO(); im.save(b, "PNG"); return base64.b64encode(b.getvalue()).decode("ascii")
 
 
+@unittest.skipUnless(HAVE_PIL, "Pillow yok")
 class TestLiveVerify(unittest.TestCase):
     def test_ayni_ekran_degismedi(self):
         a = _png_b64("white"); self.assertFalse(A.screen_changed(a, a, {"type": "click", "x": 100, "y": 100}, 640, 360))
@@ -243,6 +251,7 @@ class TestHumanActions(unittest.TestCase):
             A.do_action({"type": "hscroll", "dy": 3}, 100, 100, 200, 200)
         self.assertEqual(calls, [("moveTo", 20, 20), ("dragTo", 100, 120), ("triple", 20, 20), ("middle", 20, 20), ("hscroll", 3)])
 
+    @unittest.skipUnless(HAVE_PIL, "Pillow yok")
     def test_pilot_bayat_ekranda_dokunmaz_yeniden_bakar(self):
         shots = [(_png_b64("white"), 640, 360, 640, 360), (_png_b64("white", (80, 80, 130, 130), "black"), 640, 360, 640, 360), (_png_b64("white", (80, 80, 130, 130), "black"), 640, 360, 640, 360)]
         calls = {"n": 0}
@@ -257,6 +266,7 @@ class TestHumanActions(unittest.TestCase):
         self.assertTrue(any("ekran değişti" in l for l in logs))
 
 
+@unittest.skipUnless(HAVE_PIL, "Pillow yok")
 class TestLiveWatcher(unittest.TestCase):
     def test_degisim_sayilir_ve_oturur(self):
         frames = [(_png_b64("white"),) * 1 + (1, 1, 1, 1), (_png_b64("black"), 1, 1, 1, 1), (_png_b64("black"), 1, 1, 1, 1)]
