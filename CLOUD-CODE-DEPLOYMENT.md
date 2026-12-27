@@ -37,3 +37,14 @@ Sınırlar: tarayıcı yerel uygulamaları açamaz (web sürümlerini yeni sekme
 - `back4app/aethrion-hud.js` iki işlev tanımlar: `aeHudNews` (27 beyaz listeli RSS kaynağı; yanıt `sources: {reachable,total}` ile ulaşılabilir kaynak sayısını dürüstçe bildirir; kategori `genel|dunya|teknoloji|hepsi`) ve `aeHudMarkets` (TCMB today.xml + önceki iş günü; USD/EUR/GBP ve değişim %).
 - Yeni ortam değişkeni gerekmez. Kullanıcıdan URL kabul edilmez. Back4App'e `main.js` + `aethrion-hud.js` elle yüklenip Deploy edilmelidir.
 - Videoda/müzikte yalnızca doğrulanmış 11 karakterli YouTube kimliği iframe olur; radyo yalnızca https.
+
+
+## VİZYON Ollama — AETHRION AI and API provider
+The Cloud Code now attempts the public VİZYON Ollama Space first for the existing `aethrionChat`, `superAI`, and `aethrionApiRest` paths. Existing configured provider fallbacks remain if the Space is asleep, unavailable, or returns an invalid response. Set optional Back4App Cloud Code Environment Variable `VIZYON_OLLAMA_SPACE_URL` to another Space URL; default is `https://vizyon2027-vizyon-ollama.hf.space`. No tunnel is required for this public HTTPS Space.
+
+After uploading/deploying the updated Cloud Code bundle, test:
+- AETHRION AI chat on the live site in Turkish, English, and at least two other languages.
+- API calls using the existing AETHRION API key workflow with `lang` set to `tr`, `en`, and additional ISO language codes.
+- Cloud Code logs for `[superAI] VİZYON Space unavailable`; if it appears, the previous provider fallback may have answered instead.
+
+The Back4App Parse App ID and JavaScript Key are public client configuration, not the Space secret; they do not belong in the Ollama repository or server-side AI provider credentials. Never expose the Parse Master Key or HF token.
