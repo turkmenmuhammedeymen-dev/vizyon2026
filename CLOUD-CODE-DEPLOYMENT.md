@@ -39,6 +39,13 @@ Sınırlar: tarayıcı yerel uygulamaları açamaz (web sürümlerini yeni sekme
 - Videoda/müzikte yalnızca doğrulanmış 11 karakterli YouTube kimliği iframe olur; radyo yalnızca https.
 
 
+## Model selector / provider routing correction (2026-12-27)
+
+- The seven NVIDIA selector IDs in `index.html` are mirrored exactly in `back4app/main.js`, including `qwen/qwen2.5-coder-32b-instruct`. This prevents a selector choice from being treated as an unknown model and silently skipped.
+- Explicit model selection is strict: if the selected provider fails, Cloud Code returns an error naming that selected model instead of silently returning a different provider's answer. Use Auto mode to enable provider fallback/racing.
+- The 13 Ollama model tags are separate from the Hugging Face Space model. The public Space currently serves its own Qwen2.5-1.5B-Instruct endpoint; it does not host the full 13-model Ollama list.
+- Deployment verification still requires an actual chat test and checking the returned provider/model metadata or Cloud Code logs.
+
 ## VİZYON Ollama — Hugging Face ZeroGPU token
 
 - The current `back4app/main.js` reads `HF_TOKEN` through the central config resolver. A private Back4App Cloud Code environment variable named `HF_TOKEN` is preferred; the legacy Parse Config key `HF_TOKEN` is also read for compatibility.
