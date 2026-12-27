@@ -2446,18 +2446,45 @@ function _aeSuperAIResponse(reply, provider, model, includeMetadata) {
 }
 
 
-// VIZYON Space adapter: server-side Cloud Code call to the public Gradio API.
+// VİZYON Space adapter: Gradio queue API (submit + poll), compatible with current HF Spaces.
 async function _aeVizyonOllama(prompt, mode) {
-  var base = String(process.env.VIZYON_OLLAMA_SPACE_URL || "https://vizyon2027-vizyon-ollama.hf.space").replace(/\/$/, "");
+  var base = String(process.env.VIZYON_OLLAMA_SPACE_URL || "https://vizyon2027-vizyon-ollama.hf.space").replace(/\\/$/, "");
   var task = /developer|programming|debug|kod yaz|yazılımcı/i.test(String(mode || "") + " " + String(prompt || "")) ? "Kod yazma / hata ayıklama" : "Genel sohbet / çok dilli";
-  var signal = (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(30000) : undefined;
-  var response = await fetch(base + "/run/respond", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: [String(prompt || "").slice(0, 8000), [], task, 160] }), signal: signal });
-  var data = await response.json().catch(function () { return {}; });
-  if (!response.ok) throw new Error("VİZYON Space HTTP " + response.status);
-  var history = data && data.data && data.data[1];
+  var timeoutSignal = (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(55000) : undefined;
+  var submit = await fetch(base + "/gradio_api/call/respond", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ data: [String(prompt || "").slice(0, 8000), [], task, 160] }),
+    signal: timeoutSignal
+  });
+  var submitData = await submit.json().catch(function () { return {}; });
+  if (!submit.ok) throw new Error("VİZYON Space submit HTTP " + submit.status);
+  var eventId = submitData && submitData.event_id;
+  if (!eventId) throw new Error("VİZYON Space event_id döndürmedi.");
+
+  var resultResponse = await fetch(base + "/gradio_api/call/respond/" + encodeURIComponent(eventId), {
+    method: "GET",
+    headers: { "Accept": "text/event-stream" },
+    signal: timeoutSignal
+  });
+  var streamText = await resultResponse.text();
+  if (!resultResponse.ok) throw new Error("VİZYON Space poll HTTP " + resultResponse.status);
+  var dataLines = streamText.split(/\\r?\\n/).filter(function (line) { return line.indexOf("data:") === 0; });
+  var resultData = null;
+  for (var i = dataLines.length - 1; i >= 0; i--) {
+    try {
+      var parsed = JSON.parse(dataLines[i].slice(5).trim());
+      if (Array.isArray(parsed)) { resultData = parsed; break; }
+      if (parsed && Array.isArray(parsed.data)) { resultData = parsed.data; break; }
+    } catch (e) {}
+  }
+  var history = resultData && resultData[1];
   var last = Array.isArray(history) ? history.slice().reverse().find(function (x) { return x && x.role === "assistant" && typeof x.content === "string"; }) : null;
   var answer = last && last.content ? String(last.content).trim() : "";
-  if (answer.length < 2) throw new Error("VİZYON Space boş yanıt verdi.");
+  if (answer.length < 2) {
+    var errorLine = streamText.split(/\\r?\\n/).find(function (line) { return line.indexOf("event: error") === 0; });
+    throw new Error(errorLine ? "VİZYON Space inference event error" : "VİZYON Space boş yanıt verdi.");
+  }
   return answer;
 }
 
