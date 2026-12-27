@@ -39,6 +39,13 @@ Sınırlar: tarayıcı yerel uygulamaları açamaz (web sürümlerini yeni sekme
 - Videoda/müzikte yalnızca doğrulanmış 11 karakterli YouTube kimliği iframe olur; radyo yalnızca https.
 
 
+## VİZYON Ollama — Hugging Face ZeroGPU token
+
+- The current `back4app/main.js` reads `HF_TOKEN` through the central config resolver. A private Back4App Cloud Code environment variable named `HF_TOKEN` is preferred; the legacy Parse Config key `HF_TOKEN` is also read for compatibility.
+- It sends the token only to the Hugging Face Space in the `X-HF-Authorization: Bearer ...` header on both Gradio queue submission and result polling. The token is never sent to the browser and must not be committed to GitHub or pasted into logs.
+- After changing Cloud Code or the secret, deploy/restart Back4App Cloud Code, then test an actual AI message. Check logs for `Missing configuration key: HF_TOKEN` or `VİZYON Space submit/poll HTTP` errors. A successful Cloud Code deploy alone does not prove inference works.
+- HF token authentication attributes ZeroGPU use to that Hugging Face account; it does not replenish exhausted quota or make usage unlimited. Current Space endpoint and quota details: https://huggingface.co/docs/hub/spaces-api-endpoints
+
 ## VİZYON Ollama — AETHRION AI and API provider
 The Cloud Code now attempts the public VİZYON Ollama Space first for the existing `aethrionChat`, `superAI`, and `aethrionApiRest` paths. Existing configured provider fallbacks remain if the Space is asleep, unavailable, or returns an invalid response. Set optional Back4App Cloud Code Environment Variable `VIZYON_OLLAMA_SPACE_URL` to another Space URL; default is `https://vizyon2027-vizyon-ollama.hf.space`. No tunnel is required for this public HTTPS Space.
 
