@@ -879,6 +879,42 @@ module.exports = function installAethrionExtras(S) {
     const devs = (await deskDevices(user.id)).map(devJson);
     return { success: true, devices: devs, events: rows.map(r => ({ id: r.id, deviceId: r.get('device_id'), type: r.get('type'), text: r.get('text'), task: r.get('task') || '', at: isoOrNull(r.createdAt) })) };
   });
+  // Canlı ekran: telefon izlemeyi açar (45 sn'lik canlı tutma), PC izin verdiyse ajan son kareyi buluta bırakır, telefon çeker.
+  // Kare yalnızca izleme açıkken saklanır; durdurulunca ya da 20 sn eskiyince gösterilmez/silinir.
+  Parse.Cloud.define('aethrionDeskFrame', async request => {
+    const dev = await deskAuth(request, 'aethrionDeskFrame', 100), p = request.params || {};
+    const until = dev.get('live_until'), live = !!(until && until > new Date());
+    const img = String(p.frame || '');
+    if (live && img) {
+      if (img.length > 260000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(img) || img.length % 4 !== 0) throw new Error('Kare geçersiz veya çok büyük.');
+      let row = await new Parse.Query('AethrionDeviceFrame').equalTo('device_id', dev.id).first(MASTER);
+      if (!row) row = mk('AethrionDeviceFrame', { user_id: dev.get('user_id'), device_id: dev.id });
+      row.set('frame', img); row.set('w', Math.max(0, Math.min(4000, parseInt(p.width, 10) || 0))); row.set('h', Math.max(0, Math.min(4000, parseInt(p.height, 10) || 0))); row.set('at', new Date());
+      await row.save(null, MASTER);
+    }
+    return { success: true, live };
+  });
+  Parse.Cloud.define('aethrionDeskLive', async request => {
+    const user = need(request); await rl(request, 'aethrionDeskLive', 120);
+    const p = request.params || {}, d = await getOwn('AethrionDevice', String(p.deviceId || ''), user.id);
+    if (!d || d.get('revoked')) throw new Error('Cihaz bulunamadı.');
+    const act = ['start', 'stop', 'get'].indexOf(p.action) !== -1 ? p.action : 'get';
+    const q = () => new Parse.Query('AethrionDeviceFrame').equalTo('device_id', d.id);
+    if (act === 'stop') {
+      d.unset('live_until'); await d.save(null, MASTER);
+      const old = await q().find(MASTER); if (old.length) await Parse.Object.destroyAll(old, MASTER);
+      await deskEvent(user.id, d.id, 'state', 'Canlı ekran izleme kapatıldı.');
+      return { success: true, live: false };
+    }
+    const until = d.get('live_until');
+    if (act === 'start' || !until || until.getTime() - Date.now() < 20000) {
+      d.set('live_until', new Date(Date.now() + 45000)); await d.save(null, MASTER);
+      if (act === 'start') await deskEvent(user.id, d.id, 'state', 'Canlı ekran izleme açıldı (PC izin verdiyse görüntü akar).');
+    }
+    const row = await q().first(MASTER), at = row && row.get('at');
+    const fresh = !!(at && at.getTime() > Date.now() - 20000);
+    return { success: true, live: true, frame: fresh ? row.get('frame') : '', w: fresh ? row.get('w') : 0, h: fresh ? row.get('h') : 0, at: fresh ? isoOrNull(at) : null, online: devJson(d).online };
+  });
   const DESK_ACTIONS = ['click', 'double_click', 'right_click', 'triple_click', 'middle_click', 'move', 'drag', 'type', 'key', 'scroll', 'hscroll', 'open_url', 'run', 'wait', 'done', 'ask_user'];
   // Ekran analizi: yalnızca gerçekten görüntü kabul eden modeller sırayla denenir.
   // Metin-only modeller (NVIDIA 7'li katalog ve diğer API metin modelleri) görüntü endpoint'i gibi çağrılmaz.

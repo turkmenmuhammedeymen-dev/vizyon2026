@@ -9,7 +9,7 @@ Güvenlik ilkeleri
   * Çıkmak için Ctrl+C. Fare sol-üst köşeye götürülürse otomasyon durur (pyautogui güvenliği).
 Gerekli: Python 3.8+. İsteğe bağlı (fare/klavye/ekran görüntüsü için): pip install pyautogui pillow
 """
-import array, base64, collections, datetime, getpass, http.client, io, json, os, platform, re, socket, ssl, subprocess, sys, threading, time, wave, urllib.error, urllib.parse, urllib.request, webbrowser, uuid
+import array, base64, collections, datetime, getpass, http.client, io, json, unicodedata, os, platform, re, socket, ssl, subprocess, sys, threading, time, wave, urllib.error, urllib.parse, urllib.request, webbrowser, uuid
 
 APP_ID = "Dr9SODgMburZ54QvC8RnIHc9dbjreozBbKLOpMjX"
 JS_KEY = "dCXRvnEcCcOFvpzVDAV9AAJnYvdrqaP1JFRkJzvv"
@@ -154,6 +154,28 @@ def set_quick(value):
         save_config(cfg)
 
 
+def remote_approve_enabled():
+    return bool(load_config().get("remote_approve"))
+
+
+def set_remote_approve(v):
+    cfg = load_config()
+    if cfg:
+        cfg["remote_approve"] = bool(v)
+        save_config(cfg)
+
+
+def live_view_enabled():
+    return bool(load_config().get("live_view"))
+
+
+def set_live_view(v):
+    cfg = load_config()
+    if cfg:
+        cfg["live_view"] = bool(v)
+        save_config(cfg)
+
+
 def power_enabled():
     return bool(load_config().get("power"))
 
@@ -217,8 +239,16 @@ def ensure_quick_choice():
         set_power(True); return
     if "--guc-izni-kapat" in sys.argv:
         set_power(False); return
+    if "--uzak-onay" in sys.argv:
+        set_remote_approve(True)
+    if "--uzak-onay-kapat" in sys.argv:
+        set_remote_approve(False)
+    if "--canli-izin" in sys.argv:
+        set_live_view(True)
+    if "--canli-izin-kapat" in sys.argv:
+        set_live_view(False)
     cfg = load_config()
-    if not cfg or ("quick" in cfg and "power" in cfg) or sys.stdin is None or not sys.stdin.isatty():
+    if not cfg or ("quick" in cfg and "power" in cfg and "remote_approve" in cfg and "live_view" in cfg) or sys.stdin is None or not sys.stdin.isatty():
         return
     if "quick" in cfg:
         ok = bool(cfg.get("quick"))
@@ -229,6 +259,12 @@ def ensure_quick_choice():
     ok2 = ask("GÜÇ İZNİ: Telefondan gelen kapat / yeniden başlat / uyku / kilitle komutları (sen başında değilken de) sormadan çalışsın mı? "
               "Kapatma ZORLAMASIZdır (kaydedilmemiş işler için uygulamalar sorar) ve 60 sn içinde iptal edilebilir. Sonradan --guc-izni-kapat ile kapatabilirsin.")
     set_power(ok2)
+    if "remote_approve" not in cfg:
+        set_remote_approve(ask("UZAKTAN ONAY: Sen evden uzaktayken telefondan verdiğin görevlerde, ajanın sorduğu onayları (tıklama, yazma, tuş…) telefondan «evet/hayır» ile verebilesin mi? "
+                               "Kabuk/terminal komutları HER ZAMAN yalnızca bu bilgisayarda onaylanır. Sonradan --uzak-onay-kapat ile kapatabilirsin."))
+    if "live_view" not in cfg:
+        set_live_view(ask("CANLI EKRAN: Telefondan «Canlı ekran»ı açtığında bu bilgisayarın ekranı (yalnızca sen açtığın sürece, hesabına özel) telefonda izlenebilsin mi? "
+                          "İzlenirken burada uyarı görünür. Sonradan --canli-izin-kapat ile kapatabilirsin."))
 
 
 HELP = ("Komutlar: ping | bilgi | mac | wol-durum | wol-hazirla | wol-izin <MAC> | wol-izin-kaldir <MAC> | uyandir <MAC> | uzak-kontrol-hazirla | uzak-kontrol-kapat | uygulama aç | telefon aç | kumanda aç | ollama kur|model | guc kapat|yeniden|uyku|hazirda|kilitle|oturumu-kapat|iptal | ac <https adresi> | baslat <program> | dosya <yol> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
@@ -624,7 +660,7 @@ CONFIG_FILE = os.path.join(HOME, "desk.json")
 LABEL_PREFIX = "Masaüstü"
 HISTORY_FILE = os.path.join(HOME, "ajan-gecmisi.jsonl")
 MAX_STEPS = 25
-SHOT_MAX_W = 1280
+SHOT_MAX_W = 1024   # küçük görüntü = daha hızlı analiz (büyük kareler sağlayıcılarda zaman aşımına yol açıyordu)
 DANGEROUS = re.compile(
     r"(rm\s+-[a-z]*r[a-z]*f?\s+(/|~|\*)|rm\s+-rf|mkfs|dd\s+if=|:\(\)\s*\{|format\s+[a-z]:|del\s+/[sqf]|rd\s+/s|rmdir\s+/s|shutdown|reboot|poweroff|halt\b|"
     r"reg\s+(delete|add)|diskpart|bcdedit|cipher\s+/w|net\s+user|chmod\s+-R\s+777\s+/|curl[^|]*\|\s*(ba)?sh|wget[^|]*\|\s*(ba)?sh|powershell[^|]*-enc|Invoke-Expression|iex\b)", re.I)
@@ -955,8 +991,56 @@ def ask_choice(question, allow_all=False, scope=None):
         STATE["asking"] = False
 
 
+def _fold(t):
+    t = unicodedata.normalize("NFKD", str(t or "").lower())
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    return t.translate(str.maketrans({"ı": "i", "ğ": "g", "ü": "u", "ş": "s", "ö": "o", "ç": "c"})).strip(" .!")
+
+
+YES_WORDS = {"evet", "e", "yes", "y", "tamam", "onay", "onayla", "olur", "ok"}
+NO_WORDS = {"hayir", "h", "no", "n", "iptal", "reddet", "dur", "yok"}
+ALL_WORDS = {"hepsi", "tumu", "t", "hepsine evet", "hepsine onay"}
+REMOTE_APPROVE_TIMEOUT = 120
+
+
+def remote_approve(question, token, rep, allow_all=False):
+    """Telefondan onay: soru telefona düşer; «evet/hayır» cevabı bulut üzerinden beklenir. Kabuk komutları burada ONAYLANMAZ."""
+    if "KOMUT" in str(question).upper():
+        rep.add("err", "Terminal/kabuk komutları güvenlik için yalnızca bilgisayarda onaylanır; adım reddedildi.", ""); rep.flush()
+        return "h"
+    rep.add("ask", "ONAY GEREKİYOR: " + str(question)[:700] + " — «evet» veya «hayır» yaz" + (" («hepsi» = bu görevde tümüne evet)" if allow_all else "") + ".", ""); rep.flush()
+    end = time.time() + REMOTE_APPROVE_TIMEOUT
+    STATE["text"] = "telefondan onay bekliyor"
+    while time.time() < end and not STATE["quit"]:
+        if STATE["stop"]:
+            return "h"
+        try:
+            r = call("aethrionDeskPull", {"token": token, "state": STATE["text"], "platform": plat()}, timeout=20)
+        except RuntimeError as e:
+            if "OTURUM_KAPALI" in str(e):
+                return "h"
+            time.sleep(2); continue
+        for c in (r or {}).get("commands", []):
+            kind, word = c.get("kind"), _fold(c.get("text"))
+            if kind == "stop":
+                STATE["stop"] = True; return "h"
+            if word in YES_WORDS:
+                return "e"
+            if word in NO_WORDS:
+                return "h"
+            if allow_all and word in ALL_WORDS:
+                return "t"
+            PENDING.append(c)
+        time.sleep(1.5)
+    rep.add("err", "Onay süresi doldu; adım reddedildi.", ""); rep.flush()
+    return "h"
+
+
 def _ask_choice(question, allow_all=False, scope=None):
     """E/H/T/A: A yalnızca izin listesinde bulunan işlem türü için kalıcı izin saklar."""
+    ra = STATE.get("remote_ask")
+    if ra:
+        return ra(question, allow_all)
     if ASK_HOOK:
         try:
             return ASK_HOOK(question, allow_all, scope)
@@ -1001,13 +1085,121 @@ def capture_screen():
     real_w, real_h = img.size
     if real_w > SHOT_MAX_W:
         img = img.resize((SHOT_MAX_W, int(real_h * SHOT_MAX_W / real_w)))
-    q = 60
+    q = 55
     while True:
         buf = io.BytesIO(); img.save(buf, "JPEG", quality=q)
-        if buf.tell() < 1400000 or q <= 30:
+        if buf.tell() < 600000 or q <= 30:
             break
         q -= 10
     return base64.b64encode(buf.getvalue()).decode("ascii"), img.size[0], img.size[1], real_w, real_h
+
+
+_KEEP_SYMBOLS = set("\u2605\u2606\u2611\u2612\u2713\u2714\u2716\u2022\u2192\u2190\u2191\u2193")  # Segoe UI Symbol'ün bildiği, kutucuk olmayan işaretler
+
+
+def _emoji_char(c):
+    o = ord(c)
+    if c in _KEEP_SYMBOLS:
+        return False
+    return o >= 0x10000 or 0x2600 <= o <= 0x27bf or 0x2b00 <= o <= 0x2bff or o in (0xfe0f, 0x200d)
+
+
+def is_legacy_windows():
+    """Windows 7/8: Tk emoji yazı tipini bilmez, simgeler kutucuk (□) görünür."""
+    try:
+        return platform.system() == "Windows" and platform.release() in ("7", "8", "8.1", "Vista", "XP")
+    except Exception:
+        return False
+
+
+def strip_emoji(text):
+    return re.sub(r"\s{2,}", " ", "".join(c for c in str(text) if not _emoji_char(c))).strip()
+
+
+def patch_tk_text(tk_module, force=False):
+    """Eski Windows'ta tüm düğme/etiket/menü metinlerinden emoji'yi ayıklar (kutucuk görünmesin). Başka sistemde dokunmaz."""
+    if not (force or is_legacy_windows()):
+        return False
+    orig = tk_module.Misc._options
+    if getattr(orig, "_ae_patched", False):
+        return True
+    def opts(self, cnf, kw=None):
+        res = orig(self, cnf, kw)
+        try:
+            out = list(res)
+            for i in range(0, len(out) - 1, 2):
+                if out[i] in ("-text", "-label") and isinstance(out[i + 1], str):
+                    out[i + 1] = strip_emoji(out[i + 1])
+            return tuple(out)
+        except Exception:
+            return res
+    opts._ae_patched = True
+    tk_module.Misc._options = opts
+    return True
+
+
+def capture_frame(width=800, max_bytes=150000):
+    """Canlı izleme karesi: küçük JPEG (base64, boyut). Hata olursa RuntimeError."""
+    g = need_gui()
+    img = g.screenshot().convert("RGB")
+    if img.size[0] > width:
+        img = img.resize((width, max(1, int(img.size[1] * width / img.size[0]))))
+    q = 50
+    while True:
+        buf = io.BytesIO(); img.save(buf, "JPEG", quality=q)
+        if buf.tell() <= max_bytes or q <= 25:
+            break
+        q -= 8
+    return base64.b64encode(buf.getvalue()).decode("ascii"), img.size[0], img.size[1]
+
+
+class LiveSender(threading.Thread):
+    """Telefondan «Canlı ekran» açıldığında (ve PC sahibi izin verdiyse) ekranı küçük kareler halinde buluta bırakır.
+    Telefon izlemeyi kapatınca ya da izin kapatılınca durur; kare saklanmaz (bulut yalnızca en son kareyi tutar)."""
+    def __init__(self, token, rep, interval=1.2, idle=3.0, sleeper=time.sleep):
+        threading.Thread.__init__(self); self.daemon = True
+        self.token, self.rep, self.interval, self.idle, self.sleeper = token, rep, interval, idle, sleeper
+        self.active = False; self.frames = 0
+
+    def step(self):
+        """Tek döngü; bir sonraki bekleme süresini döner."""
+        if not live_view_enabled():
+            if self.active:
+                self.active = False; STATE["live"] = False
+            return 5.0
+        try:
+            r = call("aethrionDeskFrame", {"token": self.token}, timeout=15)
+            if not (r or {}).get("live"):
+                if self.active:
+                    self.active = False; STATE["live"] = False; self.rep.add("state", "Canlı ekran izleme bitti."); print("\n⚪ Canlı ekran izleme bitti.")
+                return self.idle
+            if not self.active:
+                self.active = True; STATE["live"] = True
+                self.rep.add("state", "🔴 Ekran telefondan canlı izleniyor."); print("\n🔴 Ekranın telefondan canlı izleniyor (telefondan kapatılınca durur).")
+            frame, w, h = capture_frame()
+            call("aethrionDeskFrame", {"token": self.token, "frame": frame, "width": w, "height": h}, timeout=15); self.frames += 1
+            return self.interval
+        except RuntimeError as e:
+            if "OTURUM_KAPALI" in str(e):
+                STATE["live"] = False; raise
+            return self.idle
+        except Exception:
+            return self.idle
+
+    def run(self):
+        while not STATE["quit"]:
+            try:
+                wait = self.step()
+            except RuntimeError:
+                return
+            self.sleeper(wait)
+
+
+def start_live_sender(token, rep):
+    t = STATE.get("live_thread")
+    if t is not None and t.is_alive():
+        return t
+    t = LiveSender(token, rep); STATE["live_thread"] = t; t.start(); return t
 
 
 def type_text(g, text):
@@ -1134,7 +1326,7 @@ def run_goal(goal, token, rep, task_id):
     if simple in ("telefon uygulamasini ac", "telefonu ac", "kumandayi ac", "telefon kumandasini ac"):
         reply, _ = run_command("telefon aç")
         rep.add("ok" if "açılıyor" in reply else "err", reply, task_id); log_history(goal, reply, 0); return reply
-    if ask_choice("Ajan ekranını GÖRÜP fare/klavyeyi kullanarak şu görevi yapmak istiyor:\n   «%s»\nEkran görüntüleri analiz için yapay zekâya gönderilir." % goal[:300], scope="goal:screen_access") not in ("e", "a"):
+    if not STATE.get("remote_ask") and ask_choice("Ajan ekranını GÖRÜP fare/klavyeyi kullanarak şu görevi yapmak istiyor:\n   «%s»\nEkran görüntüleri analiz için yapay zekâya gönderilir." % goal[:300], scope="goal:screen_access") not in ("e", "a"):
         rep.add("err", "Kullanıcı ekran erişimine izin vermedi; görev iptal.", task_id); log_history(goal, "izin verilmedi", 0); return "Kullanıcı izin vermedi."
     approve_all = False; history = []; skips = 0; STATE["working"] = True; STATE["stop"] = False
     try:
@@ -1161,7 +1353,15 @@ def run_goal(goal, token, rep, task_id):
             # Shell/terminal actions never receive permanent approval. Other actions can
             # be approved once per task or permanently by their individual action type.
             scope = "goal:" + a["type"] if a["type"] in POINTER_ACTIONS + ("type", "key", "scroll", "hscroll", "open_url", "wait") else None
-            if a["type"] == "run" or not approve_all:
+            high = True
+            if STATE.get("remote_ask"):
+                # Telefondan verilen görev: gönderme eylemi izindir; yalnızca RİSKLİ adımlar telefondan onay ister.
+                try:
+                    import aethrion_pilot as _P
+                    high = _P.classify_risk(a, thought)[0] == "high"
+                except Exception:
+                    high = True
+            if a["type"] == "run" or (not approve_all and (high or not STATE.get("remote_ask"))):
                 c = ask_choice("Adım %d/%d: %s\n   (%s)" % (step, MAX_STEPS, line, thought[:160]), allow_all=(a["type"] != "run"), scope=scope)
                 if c == "h":
                     rep.add("err", "Kullanıcı bu adımı reddetti; görev durdu.", task_id); log_history(goal, "adım reddedildi", step); return "Adım reddedildi, görev durdu."
@@ -1211,6 +1411,15 @@ def handle_command(c, token, rep):
     kind, text, cid = c.get("kind", "cmd"), str(c.get("text", "")), str(c.get("id", ""))
     if kind == "stop":
         STATE["stop"] = True; rep.add("log", "Durdurma isteği alındı."); return False
+    if remote_approve_enabled():
+        STATE["remote_ask"] = lambda q, allow_all=False: remote_approve(q, token, rep, allow_all)
+    try:
+        return _handle_command(c, kind, text, cid, token, rep)
+    finally:
+        STATE["remote_ask"] = None
+
+
+def _handle_command(c, kind, text, cid, token, rep):
     print("\n📥 " + text[:200])
     if kind == "goal":
         reply = run_goal(text, token, rep, cid)
@@ -1243,27 +1452,34 @@ def pcm_to_wav_b64(raw, rate=VOICE_RATE):
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def record_voice(stop_event, level_cb=None, max_seconds=20, silence_after=1.3, threshold=450):
+def record_voice(stop_event, level_cb=None, max_seconds=20, silence_after=1.3, threshold=450, wait_forever=False):
     """Mikrofondan konuşmayı kaydeder; konuşma bittiğinde (sessizlik) ya da stop_event ile durur.
+    wait_forever=True (canlı dinleme): konuşma başlayana kadar süresiz bekler, bellekte yalnızca son 0,5 sn tutar.
     Ses algılanmazsa '' döner. Mikrofon bileşeni yoksa RuntimeError."""
     try:
         import sounddevice as sd
     except Exception:
         raise RuntimeError("Mikrofon bileşeni (sounddevice) bulunamadı; yazarak sohbet edebilirsin.")
-    chunks = []; heard = 0.0; quiet = 0.0; t0 = time.time(); block = int(VOICE_RATE * 0.1)
+    chunks = []; heard = 0.0; quiet = 0.0; t0 = time.time(); block = int(VOICE_RATE * 0.1); started = None
     try:
         with sd.RawInputStream(samplerate=VOICE_RATE, channels=1, dtype="int16", blocksize=block) as st:
-            while not stop_event.is_set() and time.time() - t0 < max_seconds:
+            while not stop_event.is_set() and (time.time() - (started or t0) < max_seconds or (wait_forever and started is None)):
                 data, _ = st.read(block); raw = bytes(data); chunks.append(raw)
                 lv = rms_int16(raw)
                 if level_cb:
                     level_cb(lv)
                 if lv > threshold:
                     heard += 0.1; quiet = 0.0
+                    if started is None and heard > 0.2:
+                        started = time.time()
                 elif heard > 0.4:
                     quiet += 0.1
                     if quiet >= silence_after:
                         break
+                elif wait_forever and started is None:
+                    heard = 0.0
+                    if len(chunks) > 6:
+                        del chunks[:-5]  # konuşma öncesi kısa tampon
                 elif time.time() - t0 > 8 and heard == 0:
                     break  # hiç konuşulmadı
     except Exception as e:
@@ -1607,6 +1823,7 @@ def main():
     ensure_quick_choice()
     start_tray()
     rep = Reporter(token)
+    start_live_sender(token, Reporter(token))
     rep.add("state", "Ajan çevrimiçi · " + platform.node() + " · " + plat())
     STATE["text"] = "boşta"
     print("✅ Hazır. Siteden komut bekleniyor… (tepside «A» simgesi çalışır; ekran/komut için izin istenir)")

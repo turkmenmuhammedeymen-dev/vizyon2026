@@ -396,6 +396,10 @@ def transcribe(token, wav):
 def build_ui(settings, token, parent=None, with_tray=True):
     """Tk arayüzü. Dönen nesne: .root, .run() (bağımsız modda döngü)."""
     import tkinter as tk
+    try:
+        A.patch_tk_text(tk)
+    except Exception:
+        pass
     from tkinter import ttk
     BG, SURF, FG, MUT, LINE = "#07090c", "#0e1218", "#e8ecf2", "#9aa4b2", "#384354"
     ACC = "#1fe0a1"
