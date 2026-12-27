@@ -929,7 +929,7 @@ module.exports = function installAethrionExtras(S) {
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
           const requestOptions = Object.assign({}, options);
-          const timeoutSignal = to(timeoutMs || 22000);
+          const timeoutSignal = to(timeoutMs || 20000);
           if (timeoutSignal) requestOptions.signal = timeoutSignal;
           const response = await fetch(url, requestOptions);
           if ([408, 425, 429, 500, 502, 503, 504, 529].includes(response.status) && attempt === 0) {
@@ -940,6 +940,7 @@ module.exports = function installAethrionExtras(S) {
           return response;
         } catch (error) {
           lastError = error;
+          if (error && (error.name === 'TimeoutError' || error.name === 'AbortError')) break; // zaman aşımında tekrar deneme: toplam süre iki katına çıkıyordu
           if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 450));
         }
       }
@@ -954,7 +955,7 @@ module.exports = function installAethrionExtras(S) {
     ]);
     const gemini = model => async () => {
       const res = await fetchVisionWithRetry('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + g, {
-        method: 'POST', signal: to(25000), headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: img } }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 600 } })
       });
       let d = {}; try { d = await res.json(); } catch (_) {}
@@ -964,7 +965,7 @@ module.exports = function installAethrionExtras(S) {
     };
     const openAICompatible = (url, key, model, provider) => async () => {
       const res = await fetchVisionWithRetry(url, {
-        method: 'POST', signal: to(25000),
+        method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
         body: JSON.stringify({ model, max_tokens: 600, temperature: 0.2, messages: [{ role: 'user', content: [
           { type: 'text', text: prompt },
@@ -984,20 +985,31 @@ module.exports = function installAethrionExtras(S) {
     if (o) candidates.push({ name: 'OpenAI GPT-4o-mini', run: openAICompatible('https://api.openai.com/v1/chat/completions', o, 'gpt-4o-mini', 'OpenAI') });
     // NVIDIA'nin mevcut 7'li katalogundaki metin modelleri görüntü alamaz. Ayrı bir VLM
     // endpoint'i açıkça tanımlanmışsa Llama 3.2 Vision NIM'i de sıraya al.
-    if (nvidiaKey && nvidiaBaseRaw) {
+    if (nvidiaKey) {
       try {
-        let nvidiaBase = String(nvidiaBaseRaw).trim();
-        while (nvidiaBase.endsWith('/')) nvidiaBase = nvidiaBase.slice(0, -1);
-        const completionSuffix = '/chat/completions';
-        if (nvidiaBase.toLowerCase().endsWith(completionSuffix)) nvidiaBase = nvidiaBase.slice(0, -completionSuffix.length);
-        if (nvidiaBase.toLowerCase().slice(-3) !== '/v1') nvidiaBase += '/v1';
-        if (assertPublicHttps) nvidiaBase = await assertPublicHttps(nvidiaBase);
-        candidates.push({ name: 'NVIDIA NIM Llama 3.2 Vision', run: openAICompatible(nvidiaBase + '/chat/completions', nvidiaKey, 'meta/llama-3.2-11b-vision-instruct', 'NVIDIA NIM') });
+        const normBase = async raw => {
+          let b = String(raw || '').trim();
+          while (b.endsWith('/')) b = b.slice(0, -1);
+          const completionSuffix = '/chat/completions';
+          if (b.toLowerCase().endsWith(completionSuffix)) b = b.slice(0, -completionSuffix.length);
+          if (b.toLowerCase().slice(-3) !== '/v1') b += '/v1';
+          return assertPublicHttps ? (await assertPublicHttps(b)) || b : b;
+        };
+        let nvidiaBase;
+        try { nvidiaBase = await normBase(nvidiaBaseRaw || 'https://integrate.api.nvidia.com/v1'); }
+        catch (_) { nvidiaBase = await normBase('https://integrate.api.nvidia.com/v1'); } // geçersiz özel adres: varsayılan NVIDIA uç noktası
+        [['NVIDIA Llama 3.2 11B Vision', 'meta/llama-3.2-11b-vision-instruct'], ['NVIDIA Llama 3.2 90B Vision', 'meta/llama-3.2-90b-vision-instruct'], ['NVIDIA Phi-3.5 Vision', 'microsoft/phi-3.5-vision-instruct']].forEach(m => {
+          candidates.push({ name: m[0], run: openAICompatible(nvidiaBase + '/chat/completions', nvidiaKey, m[1], 'NVIDIA NIM') });
+        });
       } catch (e) {
         errors.push('NVIDIA NIM yapılandırması: ' + String(e && e.message || e).slice(0, 100));
       }
     }
-    if (r) candidates.push({ name: 'OpenRouter GPT-4o-mini', run: openAICompatible('https://openrouter.ai/api/v1/chat/completions', r, 'openai/gpt-4o-mini', 'OpenRouter') });
+    if (r) {
+      [['OpenRouter GPT-4o-mini', 'openai/gpt-4o-mini'], ['OpenRouter Gemini Flash', 'google/gemini-2.0-flash-001'], ['OpenRouter Qwen2.5-VL', 'qwen/qwen2.5-vl-72b-instruct']].forEach(m => {
+        candidates.push({ name: m[0], run: openAICompatible('https://openrouter.ai/api/v1/chat/completions', r, m[1], 'OpenRouter') });
+      });
+    }
 
     // Kaggle/Inrok Ollama tünelindeki iki görsel modeli de sıraya ekle; yalnızca URL+token birlikte varsa.
     let ollamaUrl = '', ollamaToken = '';
@@ -1013,7 +1025,7 @@ module.exports = function installAethrionExtras(S) {
       for (const model of ['qwen2.5vl:3b', 'gemma3:4b']) {
         candidates.push({ name: 'Ollama ' + model, run: async () => {
           const res = await fetchVisionWithRetry(ollamaUrl + '/ollama/v1/chat/completions', {
-            method: 'POST', signal: to(30000),
+            method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ollamaToken },
             body: JSON.stringify({ model, max_tokens: 600, temperature: 0.2, messages: [{ role: 'user', content: [
               { type: 'text', text: prompt },
@@ -1028,21 +1040,39 @@ module.exports = function installAethrionExtras(S) {
         } });
       }
     }
-    if (!candidates.length) throw new Error('Ekran görme servisi yapılandırılmamış. GEMINI_KEY, OPENAI_KEY, OPENROUTER_KEY veya COLAB_LLAMA_URL + COLAB_LLAMA_TOKEN gerekli.');
-    // Bilinçli sıralı fallback: bir model başarısızsa sıradakine geç; ilk geçerli JSON adayı döndürülür.
-    for (const candidate of candidates) {
-      try {
-        const result = await candidate.run();
-        const parsed = parseJsonLoose(result.text);
-        if (!parsed || !parsed.action || DESK_ACTIONS.indexOf(parsed.action.type) === -1) {
-          throw new Error(candidate.name + ': geçerli JSON eylemi üretmedi');
-        }
-        return result;
-      } catch (e) {
-        errors.push(candidate.name + ': ' + String(e && e.message || e).replace(/[\r\n]+/g, ' ').slice(0, 180));
-      }
-    }
-    throw new Error('Ekran analizi başarısız; görüntü destekli sağlayıcıların tamamı denendi: ' + errors.join(' | ').slice(0, 900));
+    // Sağlayıcıları dönüşümlü sırala (Gemini, OpenAI, NVIDIA, OpenRouter, Ollama, sonra her birinin ikinci modeli…): yavaş bir sağlayıcının modelleri arka arkaya sırayı doldurmasın.
+    (function interleave() {
+      const key = c => /^Gemini/.test(c.name) ? 0 : /^OpenAI/.test(c.name) ? 1 : /^NVIDIA/.test(c.name) ? 2 : /^OpenRouter/.test(c.name) ? 3 : 4;
+      const groups = [[], [], [], [], []]; candidates.forEach(c => groups[key(c)].push(c));
+      const out = []; for (let i = 0; out.length < candidates.length; i++) groups.forEach(g => { if (g[i]) out.push(g[i]); });
+      candidates.length = 0; out.forEach(c => candidates.push(c));
+    })();
+    if (!candidates.length) throw new Error('Ekran görme servisi yapılandırılmamış. GEMINI_KEY, OPENAI_KEY, OPENROUTER_KEY, NVIDIA_API_KEY veya COLAB_LLAMA_URL + COLAB_LLAMA_TOKEN gerekli.');
+    // Kademeli yarış: sağlayıcılar sırayla ama her 4 sn'de yeni biri (ya da öncekiler hata verince hemen) başlatılır;
+    // geçerli eylem JSON'u üreten İLK sağlayıcı kazanır. Böylece yavaş/kredisiz bir sağlayıcı sırayı kilitlemez ve toplam süre 55 sn'yi aşmaz.
+    const checked = async candidate => {
+      const result = await candidate.run();
+      const parsed = parseJsonLoose(result.text);
+      if (!parsed || !parsed.action || DESK_ACTIONS.indexOf(parsed.action.type) === -1) throw new Error(candidate.name + ': geçerli JSON eylemi üretmedi');
+      return result;
+    };
+    return await new Promise((resolve, reject) => {
+      let started = 0, failed = 0, done = false, ticker = null, deadline = null;
+      const finish = (fn, v) => { if (done) return; done = true; clearInterval(ticker); clearTimeout(deadline); fn(v); };
+      const failMsg = () => 'Ekran analizi başarısız; görüntü destekli sağlayıcıların tamamı denendi: ' + errors.join(' | ').slice(0, 900);
+      const startNext = () => {
+        if (done || started >= candidates.length) return;
+        const c = candidates[started++];
+        checked(c).then(r => finish(resolve, r)).catch(e => {
+          errors.push(c.name + ': ' + String(e && e.message || e).replace(/[\r\n]+/g, ' ').slice(0, 180));
+          failed++;
+          if (failed >= candidates.length) finish(reject, new Error(failMsg())); else startNext();
+        });
+      };
+      ticker = setInterval(startNext, 4000);
+      deadline = setTimeout(() => finish(reject, new Error(failMsg() + ' (süre doldu)')), 55000);
+      startNext(); startNext(); // ilk iki (farklı) sağlayıcı birlikte başlar
+    });
   }
   Parse.Cloud.define('aethrionDeskAgentStep', async request => {
     const dev = await deskAuth(request, 'aethrionDeskAgentStep', 30), p = request.params || {};

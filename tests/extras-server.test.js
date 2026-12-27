@@ -50,11 +50,18 @@ global.__githubReleaseRequests = [];
 global.fetch = async url => {
   const u = String(url);
   if (u.indexOf('generativelanguage') !== -1) {
+    if (global.__slowGemini) await new Promise(r => setTimeout(r, 9000));
     if (global.__forceGeminiError) return { ok: false, status: 429, json: async () => ({ error: { message: 'temporary high demand' } }) };
     return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: global.__visionReply || '{"thought":"başlat menüsü","action":{"type":"click","x":99999,"y":-5}}' }] } }] }) };
   }
+  if (u.indexOf('integrate.api.nvidia.com') !== -1) {
+    global.__visionProviderCalls = (global.__visionProviderCalls || []).concat('NVIDIA');
+    if (global.__nvidiaWins) return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '{"thought":"nvidia","action":{"type":"done","message":"ok"}}' } }] }) };
+    return { ok: false, status: 402, json: async () => ({ error: { message: 'no credits' } }) };
+  }
   if (u.indexOf('api.openai.com/v1/chat/completions') !== -1) {
     global.__visionProviderCalls = (global.__visionProviderCalls || []).concat('OpenAI');
+    if (global.__openaiFail) return { ok: false, status: 402, json: async () => ({ error: { message: 'You have no credits' } }) };
     const content = global.__forceAllVisionInvalid ? '{"thought":"x","action":{"type":"format_disk"}}' : '{"thought":"OpenAI yedek sağlayıcı","action":{"type":"done","message":"Ekran analiz edildi."}}';
     return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content } }] }) };
   }
@@ -89,6 +96,12 @@ const rej = async (pr, re, m) => { try { await pr; ok(false, m + ' (reddedilmedi
   const invalidGeminiStep = await call('aethrionDeskAgentStep', null, { token: deskToken, goal: 'Ekranı analiz et', screenshot: 'aGVsbG8=', width: 800, height: 600, history: [] });
   ok(invalidGeminiStep.visionProvider === 'OpenAI' && invalidGeminiStep.action.type === 'done', 'geçersiz Gemini eylem JSONundan sonra OpenAI denendi');
   global.__visionReply = '';
+  delete DB.AethrionSuiteUsage; // günlük kredi sayacı: önceki testler tüketti
+  // Yarış + NVIDIA: Gemini takılır, OpenAI kredisiz hata verir; yalnızca anahtarla sıraya giren NVIDIA beklemeden kazanır.
+  global.__slowGemini = true; global.__openaiFail = true; global.__nvidiaWins = true; global.__visionProviderCalls = []; const t0 = Date.now();
+  const raced = await call('aethrionDeskAgentStep', null, { token: deskToken, goal: 'Ekranı analiz et', screenshot: 'aGVsbG8=', width: 800, height: 600, history: [] });
+  ok(/NVIDIA/.test(raced.visionProvider) && Date.now() - t0 < 3500, 'takılan/kredisiz sağlayıcılar sırayı kilitlemez; NVIDIA kazandı: ' + (Date.now() - t0) + ' ms, ' + raced.visionProvider);
+  global.__slowGemini = false; global.__openaiFail = false; global.__nvidiaWins = false;
   await desk.destroy(); // Do not consume a slot used by the later device-cap tests.
 
   // ---- bilgi bankası
