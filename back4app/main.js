@@ -2448,7 +2448,7 @@ function _aeSuperAIResponse(reply, provider, model, includeMetadata) {
 
 // VİZYON Space adapter: Gradio queue API (submit + poll), compatible with current HF Spaces.
 async function _aeVizyonOllama(prompt, mode) {
-  var base = String(process.env.VIZYON_OLLAMA_SPACE_URL || "https://vizyon2027-vizyon-ollama.hf.space").replace(/\\/$/, "");
+  var base = String(process.env.VIZYON_OLLAMA_SPACE_URL || "https://vizyon2027-vizyon-ollama.hf.space").replace(/\/$/, "");
   var task = /developer|programming|debug|kod yaz|yazılımcı/i.test(String(mode || "") + " " + String(prompt || "")) ? "Kod yazma / hata ayıklama" : "Genel sohbet / çok dilli";
   var timeoutSignal = (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(55000) : undefined;
   var submit = await fetch(base + "/gradio_api/call/respond", {
