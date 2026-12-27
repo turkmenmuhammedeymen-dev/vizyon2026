@@ -2440,9 +2440,26 @@ async function _aeCloudRunWithTimeout(functionName, params, timeoutMs) {
     }
 }
 
-function _aeSuperAIResponse(reply, provider, model, includeMetadata) {
+function _aeSuperAIResponse(reply, provider, model, includeMetadata, extra) {
     var cleaned = cleanResponse(String(reply == null ? '' : reply));
-    return includeMetadata ? { reply: cleaned, provider: provider, model: model } : cleaned;
+    return includeMetadata ? Object.assign({ reply: cleaned, provider: provider, model: model }, extra || {}) : cleaned;
+}
+
+// Hata sınıfı: yalnızca güvenli etiket (anahtar/prompt/kullanıcı verisi asla loglanmaz).
+function _aeClassifyError(e) {
+    var msg = String(e && e.message || e || '');
+    if (e && e.code === 'AETHRION_PROVIDER_TIMEOUT' || /zaman aşım|timeout|timed out|abort/i.test(msg)) return 'timeout';
+    if (/\b(401|403)\b|unauthorized|forbidden|api key|anahtar|token|yapılandırılmam|tanımlanmamış/i.test(msg)) return 'auth';
+    if (/\b(402|429)\b|quota|rate limit|credit|kredi|insufficient/i.test(msg)) return 'quota';
+    if (/json|parse|invalid|geçersiz|boş/i.test(msg)) return 'invalid';
+    return 'unavailable';
+}
+function _aeFailResponse(message, provider, model, errorClass, includeMetadata, extra) {
+    var out = Object.assign({ reply: message, provider: provider, model: model, error: true, errorClass: errorClass, fallback: false }, extra || {});
+    return includeMetadata ? out : message;
+}
+function _aeLog(tag, provider, model, ms, cls, note) {
+    console.log('[superAI] ' + tag + ' provider=' + provider + ' model=' + model + ' ms=' + ms + (cls ? ' class=' + cls : '') + (note ? ' note=' + note : ''));
 }
 
 
@@ -2533,15 +2550,16 @@ Parse.Cloud.define("superAI", async function (request) {
     var apiPrompt = (_aeCtxPrefix ? _aeCtxPrefix : '') + (turkishInstruction ? (turkishInstruction + prompt) : prompt);
     // Route AETHRION chat and its API through VİZYON Ollama first; existing provider fallback remains on failure.
     if (!_aePrivacy && (selectedModel === 'auto' || selectedModel === 'vizyon-ollama')) {
+        var vizyonStart = Date.now(), vizyonClass = 'invalid';
         try {
             var vizyonAnswer = await _aeVizyonOllama(apiPrompt, selectedModel);
-            if (_aeGood(vizyonAnswer)) return _aeSuperAIResponse(vizyonAnswer, 'vizyon-ollama', 'Qwen/Qwen2.5-1.5B-Instruct', includeMetadata);
+            if (_aeGood(vizyonAnswer)) { _aeLog('başarılı', 'vizyon-ollama', 'Qwen/Qwen2.5-1.5B-Instruct', Date.now() - vizyonStart); return _aeSuperAIResponse(vizyonAnswer, 'vizyon-ollama', 'Qwen/Qwen2.5-1.5B-Instruct', includeMetadata, { requestedModel: selectedModel, fallback: false, routing: selectedModel === 'auto' ? 'auto' : 'manual', durationMs: Date.now() - vizyonStart }); }
         } catch (vizyonError) {
-            console.warn('[superAI] VİZYON Space unavailable; trying configured fallback providers:', String(vizyonError && vizyonError.message || vizyonError).slice(0, 120));
-            if (selectedModel === 'vizyon-ollama') return includeMetadata
-                ? { reply: 'VİZYON Ollama Space şu anda yanıt veremedi. Biraz sonra tekrar deneyin.', provider: 'vizyon-ollama', model: 'Qwen/Qwen2.5-1.5B-Instruct' }
-                : 'VİZYON Ollama Space şu anda yanıt veremedi. Biraz sonra tekrar deneyin.';
+            vizyonClass = _aeClassifyError(vizyonError);
         }
+        _aeLog('vizyon-space-başarısız', 'vizyon-ollama', 'Qwen/Qwen2.5-1.5B-Instruct', Date.now() - vizyonStart, vizyonClass);
+        if (selectedModel === 'vizyon-ollama') return _aeFailResponse('VİZYON Ollama Space yanıt veremedi (' + vizyonClass + '). Başka bir modelin yanıtı seçiliymiş gibi gösterilmedi.', 'vizyon-ollama', 'Qwen/Qwen2.5-1.5B-Instruct', vizyonClass, includeMetadata, { requestedModel: selectedModel });
+        var _aeVizyonFellBack = vizyonClass;
     }
     var aiStartedAt = Date.now();
     var aiDeadlineMs = 50000;
@@ -2574,6 +2592,7 @@ Parse.Cloud.define("superAI", async function (request) {
     var _aeBad = /(?:yanıt veremedi|cevap veremiyor|hazır değil|tanımlanmamış|yapılandırılmam|api key|unauthorized|quota|rate limit)/i;
     function _aeGood(t) { return typeof t === 'string' && t.trim().length > 10 && !_aeBad.test(t.slice(0, 160)); }
     var cands = [];
+    var _aeVizyonFellBack = (typeof _aeVizyonFellBack === 'undefined') ? '' : _aeVizyonFellBack;
     function addC(fn, params, provider, model) { cands.push({ fn: fn, params: params, provider: provider, model: model }); }
     var hasGateway = !!(gatewayUrl && gatewayToken);
     var picked = null;
@@ -2581,30 +2600,50 @@ Parse.Cloud.define("superAI", async function (request) {
     else if (selectedModel.indexOf('ollama:') === 0 && ollamaModels.indexOf(selectedModel.slice(7)) !== -1) picked = { fn: 'callLocalLlama', params: { prompt: apiPrompt, model: selectedModel.slice(7) }, provider: 'ollama', model: selectedModel.slice(7) };
     else if (nvidiaModels.indexOf(selectedModel) !== -1) picked = { fn: 'callNvidiaNIM', params: { prompt: apiPrompt, model: selectedModel }, provider: 'nvidia-nim', model: selectedModel };
     else if (apiModels.indexOf(selectedModel) !== -1) picked = { fn: selectedModel, params: { prompt: apiPrompt }, provider: 'cloud-api', model: selectedModel };
+    var _aeLocalOnly = function (pk) { return pk.provider === 'ollama' || pk.provider === 'aethrion-llm'; };
+    var _aeAutoRouted = request.params && request.params._autoRouted === true;
+    var _aeKnownSpecial = selectedModel === 'auto' || selectedModel === 'vizyon-ollama';
+    if (!picked && !_aeKnownSpecial) {
+        _aeLog('reddedildi', 'none', selectedModel.slice(0, 60), 0, 'invalid', 'bilinmeyen model');
+        return _aeFailResponse('Bilinmeyen model seçimi: ' + selectedModel.slice(0, 60) + '. Başka bir modelin yanıtı seçiliymiş gibi gösterilmedi. Otomatik moda geçip tekrar dene.', 'none', selectedModel.slice(0, 60), 'invalid', includeMetadata, { requestedModel: selectedModel });
+    }
+    if (picked && _aePrivacy && !_aeLocalOnly(picked)) {
+        _aeLog('özel-mod-engeli', picked.provider, picked.model, 0, 'blocked');
+        return _aeFailResponse('Özel mod açık: seçtiğin model (' + picked.model + ') dış sağlayıcı. Veri dışarı gönderilmedi. Yerel Ollama modeli seç ya da özel modu kapat.', picked.provider, picked.model, 'blocked', includeMetadata, { requestedModel: selectedModel, private: true });
+    }
     if (picked) {
+        var pickedStart = Date.now(), pickedClass = 'unavailable';
         if (!aiCanContinue()) {
-            var selectedTimeout = 'Seçtiğin model için yanıt süresi doldu. Otomatik moda geçip tekrar deneyebilirsin.';
-            return includeMetadata ? { reply: selectedTimeout, provider: picked.provider, model: picked.model, fallback: false } : selectedTimeout;
+            pickedClass = 'timeout';
+        } else {
+            try {
+                var pr = await _aeCloudRunWithTimeout(picked.fn, picked.params, Math.min(9000, aiTimeLeft()));
+                if (_aeGood(pr)) { _aeLog('manuel-başarılı', picked.provider, picked.model, Date.now() - pickedStart); return _aeSuperAIResponse(pr, picked.provider, picked.model, includeMetadata, { requestedModel: selectedModel, fallback: false, routing: _aeAutoRouted ? 'auto-routed' : 'manual', durationMs: Date.now() - pickedStart }); }
+                pickedClass = 'invalid';
+            } catch (e) {
+                pickedClass = _aeClassifyError(e);
+            }
         }
-        try {
-            var pr = await _aeCloudRunWithTimeout(picked.fn, picked.params, Math.min(9000, aiTimeLeft()));
-            if (_aeGood(pr)) return _aeSuperAIResponse(pr, picked.provider, picked.model, includeMetadata);
-            console.warn('[superAI] seçilen sağlayıcı boş/geçersiz yanıt verdi; farklı modele sessiz geçiş yapılmadı:', picked.model);
-        } catch (e) {
-            console.warn('[superAI] seçilen model çağrısı başarısız:', picked.model, String(e && e.message || e).slice(0, 120));
+        _aeLog('manuel-başarısız', picked.provider, picked.model, Date.now() - pickedStart, pickedClass);
+        if (!(_aeAutoRouted && !_aePrivacy)) {
+            return _aeFailResponse('Seçtiğin model (' + picked.model + ') yanıt veremedi (' + pickedClass + '). Başka bir modelin yanıtı seçiliymiş gibi gösterilmedi. Otomatik moda geçip tekrar deneyebilirsin.', picked.provider, picked.model, pickedClass, includeMetadata, { requestedModel: selectedModel });
         }
-        var selectedFailure = 'Seçtiğin model (' + picked.model + ') şu anda yanıt veremedi. Başka bir modelin yanıtı seçiliymiş gibi gösterilmedi. Otomatik moda geçip tekrar deneyebilirsin.';
-        return includeMetadata ? { reply: selectedFailure, provider: picked.provider, model: picked.model, fallback: false } : selectedFailure;
+        // Otomatik yönlendirmenin tercihi başarısız: kullanıcı manuel seçim yapmadı, normal otomatik akışa devam.
+        selectedModel = 'auto';
     }
 
     if (_aePrivacy) {
-        // Özel mod: veri yalnızca Ollama'ya gider; bulut katmanlarına asla düşülmez.
+        // Özel mod: veri yalnızca yerel Ollama/AETHRION-LLM'e gider; bulut ve HF Space'e asla düşülmez.
+        var privClass = hasGateway ? 'unavailable' : 'auth';
         if (hasGateway) {
             for (var pm = 0; pm < Math.min(ollamaModels.length, 3) && aiCanContinue(); pm++) {
-                try { var prv = await _aeCloudRunWithTimeout('callLocalLlama', { prompt: apiPrompt, model: ollamaModels[pm] }, Math.min(7500, aiTimeLeft())); if (_aeGood(prv)) return _aeSuperAIResponse(prv, 'ollama', ollamaModels[pm], includeMetadata); } catch (e) {}
+                var pmStart = Date.now();
+                try { var prv = await _aeCloudRunWithTimeout('callLocalLlama', { prompt: apiPrompt, model: ollamaModels[pm] }, Math.min(7500, aiTimeLeft())); if (_aeGood(prv)) return _aeSuperAIResponse(prv, 'ollama', ollamaModels[pm], includeMetadata, { requestedModel: selectedModel, private: true, fallback: pm > 0, durationMs: Date.now() - pmStart }); privClass = 'invalid'; } catch (e) { privClass = _aeClassifyError(e); _aeLog('özel-deneme-başarısız', 'ollama', ollamaModels[pm], Date.now() - pmStart, privClass); }
             }
         }
-        return _aeSuperAIResponse('Özel mod açık: yerel Ollama modeli yanıt veremedi. Veri dışarı gönderilmedi.', 'ollama', 'private-offline', includeMetadata);
+        return _aeFailResponse(hasGateway
+            ? 'Özel mod açık: yerel Ollama modelleri yanıt veremedi (' + privClass + '). Veri dışarı gönderilmedi.'
+            : 'Özel mod açık ama yerel Ollama ağ geçidi yapılandırılmamış (COLAB_LLAMA_URL / COLAB_LLAMA_TOKEN). Veri dışarı gönderilmedi.', 'ollama', 'private-offline', privClass, includeMetadata, { requestedModel: selectedModel, private: true });
     }
 
     var nvidiaKey2 = await getAPIKey('NVIDIA_API_KEY');
@@ -2630,11 +2669,9 @@ Parse.Cloud.define("superAI", async function (request) {
             }, Math.floor(idx / 4) * 1200);
         });
     });
-    if (winner) return _aeSuperAIResponse(winner.r, winner.c.provider, winner.c.model, includeMetadata);
+    if (winner) return _aeSuperAIResponse(winner.r, winner.c.provider, winner.c.model, includeMetadata, { requestedModel: selectedModel, fallback: true, fallbackReason: _aeVizyonFellBack || 'auto-race', routing: 'auto', durationMs: Date.now() - aiStartedAt });
 
-    return includeMetadata
-        ? { reply: '🧠 AETHRION AI: Üzgünüm, tüm modeller şu anda cevap veremiyor.', provider: 'none', model: 'none' }
-        : '🧠 AETHRION AI: Üzgünüm, tüm modeller şu anda cevap veremiyor.';
+    return _aeFailResponse('🧠 AETHRION AI: Üzgünüm, tüm modeller şu anda cevap veremiyor.', 'none', 'none', 'unavailable', includeMetadata, { requestedModel: selectedModel, attempted: cands.length });
 });
 
 // ================================================================
@@ -2726,12 +2763,29 @@ Parse.Cloud.define("aethrionChat", async function (request) {
             includeMetadata: true,
             _internalUserId: internalUserId,
             contextPrefix: _suitePre.prefix || '',
-            _privacy: _suitePre.privacy === true
+            _privacy: _suitePre.privacy === true,
+            _autoRouted: !!(_suitePre.model && String((request.params && request.params.model) || 'auto') === 'auto')
         }, { useMasterKey: true });
         var replyValue = aiResult && typeof aiResult === 'object'
             ? (aiResult.reply || aiResult.response || aiResult.text || '')
             : aiResult;
         var replyText = String(replyValue == null ? '' : replyValue);
+        if (aiResult && typeof aiResult === 'object' && aiResult.error === true) {
+            usage.increment('count', -1);
+            await usage.save(null, { useMasterKey: true });
+            return {
+                success: false,
+                code: aiResult.errorClass === 'blocked' ? 'PRIVATE_BLOCKED' : 'MODEL_FAILED',
+                error: replyText,
+                provider: aiResult.provider || 'unknown',
+                model: aiResult.model || 'unknown',
+                errorClass: aiResult.errorClass || 'unavailable',
+                requestedModel: selectedModel,
+                limit: unlimited ? 'Sınırsız' : limit,
+                used: used,
+                remaining: unlimited ? 'Sınırsız' : Math.max(0, limit - used)
+            };
+        }
         if (!replyText || /tüm modeller şu anda cevap veremiyor|all models are currently unavailable/i.test(replyText)) {
             usage.increment('count', -1);
             await usage.save(null, { useMasterKey: true });
@@ -2748,7 +2802,13 @@ Parse.Cloud.define("aethrionChat", async function (request) {
             success: true,
             reply: cleanResponse(replyText),
             provider: aiResult && typeof aiResult === 'object' ? (aiResult.provider || 'unknown') : 'unknown',
-            model: aiResult && typeof aiResult === 'object' ? (aiResult.model || selectedModel) : selectedModel,
+            model: aiResult && typeof aiResult === 'object' ? (aiResult.model || 'unknown') : 'unknown',
+            requestedModel: selectedModel,
+            fallback: !!(aiResult && aiResult.fallback),
+            fallbackReason: (aiResult && aiResult.fallbackReason) || '',
+            routing: (aiResult && aiResult.routing) || '',
+            durationMs: (aiResult && aiResult.durationMs) || 0,
+            private: !!(aiResult && aiResult.private),
             mode: mode,
             limit: unlimited ? 'Sınırsız' : limit,
             used: newUsed,

@@ -62,3 +62,12 @@ After uploading/deploying the updated Cloud Code bundle, test:
 - Cloud Code logs for `[superAI] VİZYON Space unavailable`; if it appears, the previous provider fallback may have answered instead.
 
 The Back4App Parse App ID and JavaScript Key are public client configuration, not the Space secret; they do not belong in the Ollama repository or server-side AI provider credentials. Never expose the Parse Master Key or HF token.
+
+## Model yönlendirme denetimi (strict routing)
+
+- `superAI`: manuel seçilen model yalnızca kendisi çağrılır; hata olursa gerçek hata (`error:true`, `errorClass`: timeout/quota/auth/invalid/unavailable/blocked) döner ve başka modelin yanıtı seçili gibi gösterilmez. Bilinmeyen model kimliği sessizce Otomatik'e düşmez.
+- Özel mod: yalnızca yerel Ollama/AETHRION-LLM; dış sağlayıcı seçimi `blocked` döner, HF Space ve bulut asla çağrılmaz.
+- Otomatik akıllı yönlendirme tercihi (`_autoRouted`) başarısız olursa normal otomatik yedek akışa geçer.
+- Yanıt metaverisi: `provider`, `model`, `requestedModel`, `fallback`, `fallbackReason`, `routing`, `durationMs`, `private`. Loglarda yalnızca sağlayıcı/model/süre/hata sınıfı yer alır.
+- Yüklenecek dosya: `back4app/main.js`. Config/env anahtar adları: HF_TOKEN, VIZYON_OLLAMA_SPACE_URL, NVIDIA_API_KEY, COLAB_LLAMA_URL, COLAB_LLAMA_TOKEN, GROQ_KEY, GEMINI_KEY, DEEPSEEK_KEY, CEREBRAS_KEY, OPENROUTER_KEY, COHERE_KEY, OPENAI_KEY.
+- Frontend: `aethrion-core.js` + `index.html` dağıtımı gerekir (Vercel otomatik).

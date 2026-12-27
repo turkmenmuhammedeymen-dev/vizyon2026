@@ -421,6 +421,8 @@
     var activeMode = 'normal', selected = d.querySelector('#vizyonAlPanel [data-mode].active');
     var modelPicker = byId('aethrionModelSelect');
     var selectedModel = modelPicker ? String(modelPicker.value || 'auto') : 'auto';
+    if (selectedModel === 'auto' && w._selectedNvidiaModel) selectedModel = String(w._selectedNvidiaModel);
+    var requestSeq = (w.__aethrionChatSeq = (w.__aethrionChatSeq || 0) + 1);
     try { activeMode = (selected && selected.getAttribute('data-mode')) || w.sessionStorage.getItem('aethrion_ai_mode') || 'normal'; } catch (_) {}
     if (input) input.value = '';
     if (button) { button.disabled = true; button.textContent = 'Yanıt hazırlanıyor…'; }
@@ -439,9 +441,10 @@
         }
       }
       var result = await aiCloud('aethrionChat', { message: message, mode: activeMode, model: selectedModel });
-      if (!result || result.success !== true) throw new Error(result && result.error || 'AETHRION AI yanıt üretemedi.');
+      if (!result || result.success !== true) throw new Error((result && result.error || 'AETHRION AI yanıt üretemedi.') + (result && result.model ? ' [' + (result.provider || '?') + ' · ' + result.model + (result.errorClass ? ' · ' + result.errorClass : '') + ']' : ''));
       var reply = String(result.reply || 'Yanıt alınamadı.');
-      var source = { provider: result.provider || 'AETHRION AI', model: result.model || selectedModel || 'auto' };
+      var source = { provider: result.provider || 'bilinmiyor', model: (result.model || 'bilinmiyor') + (result.fallback ? ' (yedek)' : '') + (result.private ? ' · özel' : '') };
+      if (requestSeq !== w.__aethrionChatSeq) { console.warn('[AETHRION] Eski isteğin yanıtı yeni seçimin üzerine yazılmadı.'); return false; }
       aiAppend('assistant', reply, source);
       delivered = true;
       if (conversationId) {
@@ -462,6 +465,16 @@
     }
     return delivered;
   });
+  /* Model seçimi tarayıcıda kalıcı değil: sayfa açılışında/bfcache dönüşünde Otomatik'e sıfırlanır (eski seçim sızmaz). */
+  function resetModelSelection() {
+    var mp = byId('aethrionModelSelect'); if (mp) mp.value = 'auto';
+    var np = byId('nvidiaModelSelector'); if (np) np.value = '';
+    w._selectedNvidiaModel = null;
+  }
+  install('resetAethrionModelSelection', function () { resetModelSelection(); return true; });
+  resetModelSelection();
+  d.addEventListener('DOMContentLoaded', resetModelSelection);
+  w.addEventListener('pageshow', function (ev) { if (ev && ev.persisted) resetModelSelection(); });
   install('startScreenReading', async function () {
     var screenStream = null;
     if (!w.navigator.mediaDevices || typeof w.navigator.mediaDevices.getDisplayMedia !== 'function') {
@@ -728,18 +741,16 @@
     try {
       /* Öncelik 1: seçili NVIDIA modeli · Öncelik 2: kullanıcının kendi API anahtarları (tek tek denenir) · Öncelik 3: site modelleri (AETHRION AI) */
       var reply = '', label = '', result = null;
-      if (w._selectedNvidiaModel) {
-        try { var nv = await aiCloud('callNvidiaNIM', { prompt: message, model: w._selectedNvidiaModel }); if (nv && nv.reply) { reply = String(nv.reply); label = 'NVIDIA · ' + String(w._selectedNvidiaModel).split('/').pop(); } }
-        catch (e) { w.showNotification && w.showNotification('NVIDIA model hatası; site modeline geçiliyor.', 'warning'); }
-      }
       if (!reply && w.currentAIMode === 'custom') {
         try { var cu = await aiCloud('callCustomAIWithKeys', { prompt: message, keyIds: w.customAIKeyIds || 'all' }); if (cu && cu.reply) { reply = String(cu.reply); label = 'Kendi API · ' + (cu.usedKeyName || ''); } else { w.showNotification && w.showNotification('Kendi API yanıt vermedi; site modeline geçiliyor.', 'warning'); } }
         catch (e) { w.showNotification && w.showNotification('Kendi API hatası; site modeline geçiliyor.', 'warning'); }
       }
       if (!reply) {
-        result = await aiCloud('aethrionChat', { message: message, mode: 'normal', model: 'auto' });
-        if (!result || result.success !== true) throw new Error(result && result.error || 'AETHRION AI yanıt üretemedi.');
-        reply = String(result.reply || 'Yanıt alınamadı.'); label = result.model || result.provider || 'çoklu model';
+        /* Seçili NVIDIA modeli varsa YALNIZCA o çağrılır (sunucu sessizce başka modele geçmez); yoksa otomatik. */
+        var nvChoice = w._selectedNvidiaModel ? String(w._selectedNvidiaModel) : 'auto';
+        result = await aiCloud('aethrionChat', { message: message, mode: 'normal', model: nvChoice });
+        if (!result || result.success !== true) throw new Error((result && result.error || 'AETHRION AI yanıt üretemedi.') + (result && result.model ? ' [' + (result.provider || '?') + ' · ' + result.model + ']' : ''));
+        reply = String(result.reply || 'Yanıt alınamadı.'); label = (result.provider || '?') + ' · ' + (result.model || 'bilinmiyor') + (result.fallback ? ' (yedek)' : '');
       }
       addMessage('assistant', reply, label);
       w.lastAIResponse = reply;
