@@ -2499,6 +2499,18 @@ Parse.Cloud.define("superAI", async function (request) {
     }
 
     var apiPrompt = (_aeCtxPrefix ? _aeCtxPrefix : '') + (turkishInstruction ? (turkishInstruction + prompt) : prompt);
+    // Route AETHRION chat and its API through VİZYON Ollama first; existing provider fallback remains on failure.
+    if (selectedModel === 'auto' || selectedModel === 'vizyon-ollama') {
+        try {
+            var vizyonAnswer = await _aeVizyonOllama(apiPrompt, selectedModel);
+            if (_aeGood(vizyonAnswer)) return _aeSuperAIResponse(vizyonAnswer, 'vizyon-ollama', 'Qwen/Qwen2.5-1.5B-Instruct', includeMetadata);
+        } catch (vizyonError) {
+            console.warn('[superAI] VİZYON Space unavailable; trying configured fallback providers:', String(vizyonError && vizyonError.message || vizyonError).slice(0, 120));
+            if (selectedModel === 'vizyon-ollama') return includeMetadata
+                ? { reply: 'VİZYON Ollama Space şu anda yanıt veremedi. Biraz sonra tekrar deneyin.', provider: 'vizyon-ollama', model: 'Qwen/Qwen2.5-1.5B-Instruct' }
+                : 'VİZYON Ollama Space şu anda yanıt veremedi. Biraz sonra tekrar deneyin.';
+        }
+    }
     var aiStartedAt = Date.now();
     var aiDeadlineMs = 50000;
     function aiTimeLeft() { return Math.max(0, aiDeadlineMs - (Date.now() - aiStartedAt)); }
