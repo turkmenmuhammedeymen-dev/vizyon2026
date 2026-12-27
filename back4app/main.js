@@ -2469,7 +2469,7 @@ async function _aeVizyonOllama(prompt, mode) {
   });
   var streamText = await resultResponse.text();
   if (!resultResponse.ok) throw new Error("VİZYON Space poll HTTP " + resultResponse.status);
-  var dataLines = streamText.split(/\\r?\\n/).filter(function (line) { return line.indexOf("data:") === 0; });
+  var dataLines = streamText.split(/\r?\n/).filter(function (line) { return line.indexOf("data:") === 0; });
   var resultData = null;
   for (var i = dataLines.length - 1; i >= 0; i--) {
     try {
@@ -2482,7 +2482,7 @@ async function _aeVizyonOllama(prompt, mode) {
   var last = Array.isArray(history) ? history.slice().reverse().find(function (x) { return x && x.role === "assistant" && typeof x.content === "string"; }) : null;
   var answer = last && last.content ? String(last.content).trim() : "";
   if (answer.length < 2) {
-    var errorLine = streamText.split(/\\r?\\n/).find(function (line) { return line.indexOf("event: error") === 0; });
+    var errorLine = streamText.split(/\r?\n/).find(function (line) { return line.indexOf("event: error") === 0; });
     throw new Error(errorLine ? "VİZYON Space inference event error" : "VİZYON Space boş yanıt verdi.");
   }
   return answer;
