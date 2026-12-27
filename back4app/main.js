@@ -2479,10 +2479,13 @@ Parse.Cloud.define("superAI", async function (request) {
         return '⏳ AI istek sınırına ulaşıldı. Biraz bekleyip tekrar dene.';
     }
 
+    var requestedLanguage = String((request.params && request.params.forceLanguage) || '').trim().slice(0, 12);
     var isTurkishRequest = isLikelyTurkish(prompt);
     var turkishInstruction = '';
-    if (isTurkishRequest) {
-        turkishInstruction = 'ÖNEMLİ: Sana Türkçe soru soruluyor. Cevabını KESİNLİKLE TÜRKÇE ver. İngilizce cevap verme.\n\n';
+    if (requestedLanguage) {
+        turkishInstruction = 'LANGUAGE RULE: Answer only in requested ISO language code "' + requestedLanguage + '". Do not switch to Turkish or English unless requested.\\n\\n';
+    } else if (isTurkishRequest) {
+        turkishInstruction = 'ÖNEMLİ: Sana Türkçe soru soruluyor. Cevabını KESİNLİKLE TÜRKÇE ver. İngilizce cevap verme.\\n\\n';
     }
 
     var _aePrivacy = request.params && request.params._privacy === true;
