@@ -7,6 +7,9 @@ window.__calls=calls;window.Parse={initialize:function(){},serverURL:'',User:U,C
  if(n==='aethrionDeskFeed')return Promise.resolve({devices:[{id:'d1',label:'Evdeki PC',online:true}],events:[{id:'e1',deviceId:'d1',type:'ok',text:'Açıldı: https://www.youtube.com/',at:new Date(Date.now()-1000).toISOString()},{id:'a1',deviceId:'d1',type:'ask',text:'ONAY GEREKİYOR: Adım 2: tıkla — «evet» veya «hayır» yaz.',at:new Date().toISOString()}]});
  if(n==='aethrionDeskLive')return Promise.resolve(p&&p.action==='stop'?{success:true,live:false}:{success:true,live:true,online:true,frame:'/9j/4AAQ',w:800,h:450});
  if(n==='aethrionScreenPoint')return Promise.resolve({success:true,found:true,x:0.5,y:0.25,say:'Dişli simgesine dokun'});
+ if(n==='aethrionFactCheck')return Promise.resolve({success:true,claim:p.claim||'görüntüdeki iddia',verdict:'YALAN',reason:'AFAD verisiyle çelişiyor',sources:['https://deprem.afad.gov.tr/x','javascript:alert(1)']});
+ if(n==='aethrionBookScan')return Promise.resolve({success:true,books:[{title:'Leonardo Da Vinci',author:'Walter Isaacson'},{title:'Hayvan Çiftliği',author:'George Orwell'}]});
+ if(n==='aethrionBookInfo')return Promise.resolve({success:true,known:true,title:p.title,author:p.author,year:'2017',kind:'biyografi',summary:'Da Vinci özeti',aiGenerated:true});
  if(n==='aethrionDeskSend')return Promise.resolve({success:true,id:'m1',online:true});
  return Promise.resolve({})}}}})();`;
 (async () => {
@@ -41,6 +44,14 @@ window.__calls=calls;window.Parse={initialize:function(){},serverURL:'',User:U,C
   ok(await p.evaluate(() => !window.__calls.some(c => c[0] === 'aethrionDeskSend' && /dişli|ayarlar/i.test(c[1].text || ''))), 'Göster modu PC\'ye komut göndermez');
   ok(await p.evaluate(() => { const P = window.AethrionKumandaWake.parse; const a = P('Hey Aethrion, youtube aç'), b = P('hey jarvis'), c = P('bugün hava güzel'); return a.woke && a.command === 'youtube aç' && b.woke && b.command === '' && !c.woke; }), 'uyandırma sözü doğru ayrıştırılır');
   ok(await p.evaluate(() => !!document.getElementById('wakeTg')), 'Hey Aethrion düğmesi var');
+  await p.fill('#factHost textarea', 'Ankara için büyük deprem uyarısı yapıldı'); await p.click('#factHost button'); await p.waitForFunction(() => /YALAN/.test(document.getElementById('factHost').textContent), null, { timeout: 8000 });
+  ok(await p.evaluate(() => { const as = [...document.querySelectorAll('#factHost a')]; return as.length === 1 && as[0].href.startsWith('https://deprem.afad.gov.tr') && /doğrulanamadı/i.test(document.getElementById('factHost').textContent); }), 'iddia damgası + yalnızca https kaynak bağlantısı (javascript: reddedilir)');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  await p.setInputFiles('#bookHost input[type=file]', { name: 'raf.png', mimeType: 'image/png', buffer: png });
+  await p.waitForFunction(() => /2 kitap okundu/.test(document.getElementById('bookHost').textContent), null, { timeout: 8000 });
+  await p.click('#bookHost >> text=Hayvan Çiftliği'); await p.waitForFunction(() => /biyografi/.test(document.getElementById('bookHost').textContent));
+  ok(await p.evaluate(() => /Yapay zekâ özetidir/.test(document.getElementById('bookHost').textContent)), 'kitap künyesi + yapay zekâ uyarısı');
+  await p.click('#bookHost >> text=Rafa koy'); ok(await p.evaluate(() => JSON.parse(localStorage.getItem('aethrion_books_v1'))[0].title === 'Hayvan Çiftliği'), 'Rafa koy yerel rafa kaydeder');
   await p.click('#liveStop'); await p.waitForFunction(() => window.__calls.some(c => c[0] === 'aethrionDeskLive' && c[1].action === 'stop'));
   ok(await p.evaluate(() => document.getElementById('liveImg').style.display === 'none'), 'canlı ekran kapatılınca görüntü gizlenir');
   if (errs.length) { bad++; console.log('PAGEERR', errs); }

@@ -37,9 +37,12 @@ const JSONS = [
   ['sunum hazırla', '{"title":"Yapay Zekâ","subtitle":"Giriş","slides":[{"title":"Nedir","bullets":["a","b","c"],"notes":"n"},{"title":"Neden","bullets":["x","y"],"notes":""},{"title":"Sonuç","bullets":["z"],"notes":""}]}'],
   ['destek ekibi adına', '{"reply":"Merhaba, yardımcı oluruz. AETHRION Destek Ekibi"}'],
   ['sürüm notu', '{"title":"v2","intro":"Yenilikler","items":[{"tag":"YENİ","text":"Belge sohbeti"},{"tag":"x","text":"Hız"}],"blog":"## Yenilikler\\nMetin"}'],
+  ['Kitap: «', '{"known":true,"title":"Hayvan Çiftliği","author":"George Orwell","year":"1945","kind":"roman","summary":"Çiftlik hayvanlarının ayaklanması."}'],
+  ['İddia: «', '{"verdict":"YALAN","reason":"AFAD kaydı yok","sources":["https://deprem.afad.gov.tr/a","https://uydurma.example/x"]}'],
   ['kaynak parçaları', 'Belgeye göre cevap budur [K1].']
 ];
 fns.superAI = async r => { const p = r.params.prompt; const hit = JSONS.filter(j => p.indexOf(j[0]) !== -1)[0]; return { reply: hit ? hit[1] : 'Merhaba, bu bir test yanıtıdır, uzun yeterli.', model: 'm' }; };
+fns.webSearch = async () => global.__web || '';
 process.env.AETHRION_OPS_INGEST_TOKEN = 'x'.repeat(30);
 const sent = [];
 const shared = { enforceRateLimitStrict: async () => true, assertPublicHttps: async u => { if (!/^https:/.test(u)) throw new Error('https'); }, getAPIKey: async n => n === 'GITHUB_RELEASE_REPO' ? (global.__repoVal || ' `https://github.com/EMSYLLIS/vizyon2026.git` ') : 'k', cleanResponse: t => t, tryResend: async (to, sub, html) => { sent.push({ to, sub, html }); return { success: true }; } };
@@ -223,6 +226,12 @@ const rej = async (pr, re, m) => { try { await pr; ok(false, m + ' (reddedilmedi
   ok((await call('aethrionDeskFeed', pro, {})).events.length === 0, 'başkasının akışı görünmez');
   const dst = await call('aethrionDeskAgentStep', null, { token: tkn, goal: 'Not defterini aç', screenshot: 'AAAA', width: 1280, height: 720, history: ['x'] }); ok(dst.action.type === 'click' && dst.action.x === 1279 && dst.action.y === 0, 'ekran adımı: eylem doğrulanıp koordinat sınırlanır');
   global.__visionReply = '{"thought":"x","action":{"type":"format_disk"}}'; global.__forceAllVisionInvalid = true; await rej(call('aethrionDeskAgentStep', null, { token: tkn, goal: 'Not defterini aç', screenshot: 'AAAA', width: 1280, height: 720 }), /Ekran analizi başarısız/, 'bilinmeyen eylem reddi'); global.__visionReply = ''; global.__forceAllVisionInvalid = false;
+  global.__visionReply = '{"books":[{"title":"Hayvan Çiftliği","author":"George Orwell"},{"title":"","author":"x"}]}'; const bs = await call('aethrionBookScan', free, { imageBase64: 'AAAA' }); ok(bs.books.length === 1 && bs.books[0].title === 'Hayvan Çiftliği', 'Kitaplık: okunan kitaplar listelenir, boş başlık elenir');
+  global.__visionReply = '{"thought":"x","action":{"type":"click","x":1,"y":1}}'; await rej(call('aethrionBookScan', free, { imageBase64: 'AAAA' }), /kitap listesi|başarısız/, 'Kitaplık: kitap listesi olmayan yanıt reddedilir'); global.__visionReply = '';
+  const bi = await call('aethrionBookInfo', free, { title: 'Hayvan Çiftliği', author: 'Orwell' }); ok(bi.known && bi.year === '1945' && bi.aiGenerated === true, 'Kitap künyesi (yapay zekâ işaretli)');
+  global.__web = ''; const f0 = await call('aethrionFactCheck', free, { claim: 'Ankara için büyük deprem uyarısı yapıldı' }); ok(f0.verdict === 'DOĞRULANAMADI' && !f0.sources.length, 'İddia: kaynak yoksa tahmin yürütmez (DOĞRULANAMADI)');
+  global.__web = '🌐 Arama Sonuçları:\n\nAFAD açıklaması\nBöyle bir deprem kaydı yok ve uyarı yapılmadı.\nhttps://deprem.afad.gov.tr/a\n\nBaşka haber\nİddia asılsız.\nhttps://example.com/b\n'; const f1 = await call('aethrionFactCheck', free, { claim: 'Ankara için büyük deprem uyarısı yapıldı' }); ok(f1.verdict === 'YALAN' && f1.sources.length === 1 && f1.sources[0].indexOf('afad') !== -1, 'İddia: hüküm yalnızca aramada geçen kaynakla verilir (uydurma URL elenir)');
+  await rej(call('aethrionFactCheck', free, { claim: 'kısa' }), /kısa/, 'İddia çok kısa reddi'); global.__web = '';
   global.__visionReply = '{"thought":"x","action":{"type":"click","x":640,"y":180,"message":"Dişli simgesine dokun"}}'; const pnt = await call('aethrionScreenPoint', free, { imageBase64: 'AAAA', width: 1280, height: 720, question: 'Ayarlar nerede?' }); ok(pnt.found === true && pnt.x === 0.5 && pnt.y === 0.25 && /Dişli/.test(pnt.say), 'Göster modu: normalize koordinat + talimat (tıklama yok)');
   global.__visionReply = '{"thought":"x","action":{"type":"run","command":"rm -rf /"}}'; await rej(call('aethrionScreenPoint', free, { imageBase64: 'AAAA', width: 1280, height: 720, question: 'x' }), /./, 'Göster modu: tıklama dışı eylem (run) reddedilir');
   global.__visionReply = '{"thought":"yok","action":{"type":"done","message":"Ekranda böyle bir öğe yok"}}'; const pnt2 = await call('aethrionScreenPoint', free, { imageBase64: 'AAAA', width: 1280, height: 720, question: 'x' }); ok(pnt2.found === false && /öğe yok/.test(pnt2.say), 'Göster modu: öğe yoksa found=false');
