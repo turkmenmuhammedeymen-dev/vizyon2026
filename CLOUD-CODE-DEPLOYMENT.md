@@ -37,3 +37,37 @@ Sınırlar: tarayıcı yerel uygulamaları açamaz (web sürümlerini yeni sekme
 - `back4app/aethrion-hud.js` iki işlev tanımlar: `aeHudNews` (27 beyaz listeli RSS kaynağı; yanıt `sources: {reachable,total}` ile ulaşılabilir kaynak sayısını dürüstçe bildirir; kategori `genel|dunya|teknoloji|hepsi`) ve `aeHudMarkets` (TCMB today.xml + önceki iş günü; USD/EUR/GBP ve değişim %).
 - Yeni ortam değişkeni gerekmez. Kullanıcıdan URL kabul edilmez. Back4App'e `main.js` + `aethrion-hud.js` elle yüklenip Deploy edilmelidir.
 - Videoda/müzikte yalnızca doğrulanmış 11 karakterli YouTube kimliği iframe olur; radyo yalnızca https.
+
+
+## Model selector / provider routing correction (2026-12-27)
+
+- The seven NVIDIA selector IDs in `index.html` are mirrored exactly in `back4app/main.js`, including `qwen/qwen2.5-coder-32b-instruct`. This prevents a selector choice from being treated as an unknown model and silently skipped.
+- Explicit model selection is strict: if the selected provider fails, Cloud Code returns an error naming that selected model instead of silently returning a different provider's answer. Use Auto mode to enable provider fallback/racing.
+- The 13 Ollama model tags are separate from the Hugging Face Space model. The public Space currently serves its own Qwen2.5-1.5B-Instruct endpoint; it does not host the full 13-model Ollama list.
+- Deployment verification still requires an actual chat test and checking the returned provider/model metadata or Cloud Code logs.
+
+## VİZYON Ollama — Hugging Face ZeroGPU token
+
+- The current `back4app/main.js` reads `HF_TOKEN` through the central config resolver. A private Back4App Cloud Code environment variable named `HF_TOKEN` is preferred; the legacy Parse Config key `HF_TOKEN` is also read for compatibility.
+- It sends the token only to the Hugging Face Space in the `X-HF-Authorization: Bearer ...` header on both Gradio queue submission and result polling. The token is never sent to the browser and must not be committed to GitHub or pasted into logs.
+- After changing Cloud Code or the secret, deploy/restart Back4App Cloud Code, then test an actual AI message. Check logs for `Missing configuration key: HF_TOKEN` or `VİZYON Space submit/poll HTTP` errors. A successful Cloud Code deploy alone does not prove inference works.
+- HF token authentication attributes ZeroGPU use to that Hugging Face account; it does not replenish exhausted quota or make usage unlimited. Current Space endpoint and quota details: https://huggingface.co/docs/hub/spaces-api-endpoints
+
+## VİZYON Ollama — AETHRION AI and API provider
+The Cloud Code now attempts the public VİZYON Ollama Space first for the existing `aethrionChat`, `superAI`, and `aethrionApiRest` paths. Existing configured provider fallbacks remain if the Space is asleep, unavailable, or returns an invalid response. Set optional Back4App Cloud Code Environment Variable `VIZYON_OLLAMA_SPACE_URL` to another Space URL; default is `https://vizyon2027-vizyon-ollama.hf.space`. No tunnel is required for this public HTTPS Space.
+
+After uploading/deploying the updated Cloud Code bundle, test:
+- AETHRION AI chat on the live site in Turkish, English, and at least two other languages.
+- API calls using the existing AETHRION API key workflow with `lang` set to `tr`, `en`, and additional ISO language codes.
+- Cloud Code logs for `[superAI] VİZYON Space unavailable`; if it appears, the previous provider fallback may have answered instead.
+
+The Back4App Parse App ID and JavaScript Key are public client configuration, not the Space secret; they do not belong in the Ollama repository or server-side AI provider credentials. Never expose the Parse Master Key or HF token.
+
+## Model yönlendirme denetimi (strict routing)
+
+- `superAI`: manuel seçilen model yalnızca kendisi çağrılır; hata olursa gerçek hata (`error:true`, `errorClass`: timeout/quota/auth/invalid/unavailable/blocked) döner ve başka modelin yanıtı seçili gibi gösterilmez. Bilinmeyen model kimliği sessizce Otomatik'e düşmez.
+- Özel mod: yalnızca yerel Ollama/AETHRION-LLM; dış sağlayıcı seçimi `blocked` döner, HF Space ve bulut asla çağrılmaz.
+- Otomatik akıllı yönlendirme tercihi (`_autoRouted`) başarısız olursa normal otomatik yedek akışa geçer.
+- Yanıt metaverisi: `provider`, `model`, `requestedModel`, `fallback`, `fallbackReason`, `routing`, `durationMs`, `private`. Loglarda yalnızca sağlayıcı/model/süre/hata sınıfı yer alır.
+- Yüklenecek dosya: `back4app/main.js`. Config/env anahtar adları: HF_TOKEN, VIZYON_OLLAMA_SPACE_URL, NVIDIA_API_KEY, COLAB_LLAMA_URL, COLAB_LLAMA_TOKEN, GROQ_KEY, GEMINI_KEY, DEEPSEEK_KEY, CEREBRAS_KEY, OPENROUTER_KEY, COHERE_KEY, OPENAI_KEY.
+- Frontend: `aethrion-core.js` + `index.html` dağıtımı gerekir (Vercel otomatik).
