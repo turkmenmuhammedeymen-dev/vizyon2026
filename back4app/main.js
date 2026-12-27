@@ -2560,9 +2560,15 @@ Parse.Cloud.define("superAI", async function (request) {
     // ===== 28 MODELİN YARIŞI: hangisi önce geçerli yanıt verirse o kazanır =====
     // Seçilen model (ollama:..., NVIDIA modeli, bulut API adı, aethrion-llm) önce denenir; yanıt vermezse
     // hata mesajı DÖNDÜRÜLMEZ, diğer tüm modeller yarışır. Ollama zorunlu değildir.
+    // Keep this exact provider ID list synchronized with index.html's NVIDIA selector (7 options).
     var nvidiaModels = [
-        'deepseek-ai/deepseek-v4-flash', 'meta/llama-3.3-70b-instruct', 'meta/llama-3.2-3b-instruct',
-        'microsoft/phi-4-mini-instruct', 'qwen/qwen3-next-80b-a3b-instruct', 'openai/gpt-oss-20b', 'nvidia/nemotron-3-nano-30b-a3b'
+        'meta/llama-3.3-70b-instruct',
+        'meta/llama-3.1-8b-instruct',
+        'qwen/qwen2.5-7b-instruct',
+        'qwen/qwen2.5-coder-32b-instruct',
+        'deepseek-ai/deepseek-r1-distill-llama-8b',
+        'google/gemma-2-2b-instruct',
+        'microsoft/phi-3.5-moe-instruct'
     ];
     var apiModels = ['callGroq','callGemini','callDeepSeek','callDeepInfra','callOpenAI','callCerebras','callOpenRouter','callCohere'];
     var _aeBad = /(?:yanıt veremedi|cevap veremiyor|hazır değil|tanımlanmamış|yapılandırılmam|api key|unauthorized|quota|rate limit)/i;
@@ -2575,11 +2581,20 @@ Parse.Cloud.define("superAI", async function (request) {
     else if (selectedModel.indexOf('ollama:') === 0 && ollamaModels.indexOf(selectedModel.slice(7)) !== -1) picked = { fn: 'callLocalLlama', params: { prompt: apiPrompt, model: selectedModel.slice(7) }, provider: 'ollama', model: selectedModel.slice(7) };
     else if (nvidiaModels.indexOf(selectedModel) !== -1) picked = { fn: 'callNvidiaNIM', params: { prompt: apiPrompt, model: selectedModel }, provider: 'nvidia-nim', model: selectedModel };
     else if (apiModels.indexOf(selectedModel) !== -1) picked = { fn: selectedModel, params: { prompt: apiPrompt }, provider: 'cloud-api', model: selectedModel };
-    if (picked && aiCanContinue()) {
+    if (picked) {
+        if (!aiCanContinue()) {
+            var selectedTimeout = 'Seçtiğin model için yanıt süresi doldu. Otomatik moda geçip tekrar deneyebilirsin.';
+            return includeMetadata ? { reply: selectedTimeout, provider: picked.provider, model: picked.model, fallback: false } : selectedTimeout;
+        }
         try {
             var pr = await _aeCloudRunWithTimeout(picked.fn, picked.params, Math.min(9000, aiTimeLeft()));
             if (_aeGood(pr)) return _aeSuperAIResponse(pr, picked.provider, picked.model, includeMetadata);
-        } catch (e) { console.warn('[superAI] seçilen model yanıt vermedi, tüm modeller yarışıyor:', picked.model); }
+            console.warn('[superAI] seçilen sağlayıcı boş/geçersiz yanıt verdi; farklı modele sessiz geçiş yapılmadı:', picked.model);
+        } catch (e) {
+            console.warn('[superAI] seçilen model çağrısı başarısız:', picked.model, String(e && e.message || e).slice(0, 120));
+        }
+        var selectedFailure = 'Seçtiğin model (' + picked.model + ') şu anda yanıt veremedi. Başka bir modelin yanıtı seçiliymiş gibi gösterilmedi. Otomatik moda geçip tekrar deneyebilirsin.';
+        return includeMetadata ? { reply: selectedFailure, provider: picked.provider, model: picked.model, fallback: false } : selectedFailure;
     }
 
     if (_aePrivacy) {
