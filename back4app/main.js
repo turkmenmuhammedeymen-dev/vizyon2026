@@ -2445,6 +2445,22 @@ function _aeSuperAIResponse(reply, provider, model, includeMetadata) {
     return includeMetadata ? { reply: cleaned, provider: provider, model: model } : cleaned;
 }
 
+
+// VIZYON Space adapter: server-side Cloud Code call to the public Gradio API.
+async function _aeVizyonOllama(prompt, mode) {
+  var base = String(process.env.VIZYON_OLLAMA_SPACE_URL || "https://vizyon2027-vizyon-ollama.hf.space").replace(/\/$/, "");
+  var task = /developer|programming|debug|kod yaz|yazılımcı/i.test(String(mode || "") + " " + String(prompt || "")) ? "Kod yazma / hata ayıklama" : "Genel sohbet / çok dilli";
+  var signal = (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(30000) : undefined;
+  var response = await fetch(base + "/run/respond", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: [String(prompt || "").slice(0, 8000), [], task, 160] }), signal: signal });
+  var data = await response.json().catch(function () { return {}; });
+  if (!response.ok) throw new Error("VİZYON Space HTTP " + response.status);
+  var history = data && data.data && data.data[1];
+  var last = Array.isArray(history) ? history.slice().reverse().find(function (x) { return x && x.role === "assistant" && typeof x.content === "string"; }) : null;
+  var answer = last && last.content ? String(last.content).trim() : "";
+  if (answer.length < 2) throw new Error("VİZYON Space boş yanıt verdi.");
+  return answer;
+}
+
 Parse.Cloud.define("superAI", async function (request) {
     _aethrionRequireInternalProvider(request, "superAI");
     var prompt = request.params.prompt;
