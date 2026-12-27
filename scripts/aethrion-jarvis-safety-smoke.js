@@ -33,14 +33,17 @@ const deskVision = section(extras, 'async function deskVisionFallback(', "Parse.
 assert.match(deskVision, /fetchVisionWithRetry/);
 assert.match(deskVision, /\[408, 425, 429, 500, 502, 503, 504, 529\]/, '429/503 overload responses must be retryable.');
 assert.match(deskVision, /attempt < 2/, 'Each provider gets at most one bounded retry.');
-assert.match(deskVision, /await candidate\.run\(\)/, 'Vision providers must remain sequential and must not race.');
-assert.match(deskVision, /for \(const candidate of candidates\)/, 'Desktop vision must try configured providers sequentially.');
+assert.match(deskVision, /NVIDIA_API_KEY|nvidiaKey/, 'NVIDIA vision models must be part of the chain.');
+assert.match(deskVision, /await candidate\.run\(\)/, 'Each provider result must be validated as an action JSON.');
+assert.match(deskVision, /setInterval\(startNext, 4000\)/, 'Providers are started in a bounded stagger (a slow provider must not block the chain).');
+assert.match(deskVision, /setTimeout\(\(\) => finish\(reject[\s\S]*55000\)/, 'Total vision time must be capped below the cloud-function limit.');
+assert.match(deskVision, /failed >= candidates\.length/, 'All providers failing must reject with the collected errors.');
 assert.match(deskVision, /gemini-3\.8-flash/);
 assert.match(deskVision, /gemini-3\.5-flash-lite/, 'Retired Gemini 2.5 Flash must be replaced by the supported Flash Lite fallback.');
 assert.match(deskVision, /gpt-4o-mini/);
 assert.match(deskVision, /qwen2\.5vl:3b/, 'Ollama Qwen vision fallback must be included.');
 assert.match(deskVision, /gemma3:4b/, 'Ollama Gemma vision fallback must be included.');
-assert.doesNotMatch(deskVision, /Promise\.any/, 'Desktop vision fallback must not race providers or expose the first rejection.');
+assert.doesNotMatch(deskVision, /Promise\.any/, 'Desktop vision must report all provider errors, not only the first rejection.');
 assert.match(extras, /visionProvider: vision\.provider, visionModel: vision\.model/, 'Desktop agent step must report the successful vision provider/model.');
 
 // Outbound URL policy must reject non-global IPv6 and special-use documentation/transition ranges.

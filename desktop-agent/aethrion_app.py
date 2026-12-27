@@ -6,6 +6,7 @@ from tkinter import ttk, scrolledtext
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import aethrion_agent as ag
+ag.patch_tk_text(tk)
 
 BG, PANEL, FG, ACC, MUTED = "#071426", "#0e2038", "#e8f1ff", "#2c64d8", "#8fa3c4"
 
@@ -103,7 +104,7 @@ class App(object):
             st.configure("TEntry", fieldbackground=PANEL, foreground=FG)
         except Exception:
             pass
-        self.speaker = ag.Speaker(); self.chat = []; self.orb_state = "idle"; self.level = 0.0; self.listening = threading.Event(); self.conv = tk.BooleanVar(value=False); self.mute = tk.BooleanVar(value=False)
+        self.speaker = ag.Speaker(); self.chat = []; self.orb_state = "idle"; self.level = 0.0; self.listening = threading.Event(); self.conv = tk.BooleanVar(value=False); self.live_listen = tk.BooleanVar(value=False); self.mute = tk.BooleanVar(value=False)
         self.q = queue.Queue(); self.jobs = queue.Queue(); self.token = ""; self.rep = None; self.tray = None
         ag.INSTALLATION_ID = ag.get_installation_id(); ag.ASK_HOOK = self.ask
         ag.STATE["ui_mode"] = True
@@ -230,6 +231,10 @@ class App(object):
         tk.Button(side, text="🚀  Pilot (ekranı izler)", anchor="w", bg=PANEL, fg=FG, activebackground=ACC, activeforeground="white", relief="flat", bd=0, padx=14, pady=10, font=("Segoe UI", 11), command=self.open_pilot).pack(fill="x", pady=2)
         self.show("voice")
         self.rep = GuiReporter(self.token, self.say)
+        try:
+            ag.start_live_sender(self.token, ag.Reporter(self.token))
+        except Exception:
+            pass
         self.rep.add("state", "Uygulama çevrimiçi · " + platform.node() + " · " + ag.plat())
         ag.STATE["text"] = "boşta"; self.tray = ag.start_tray(on_show=self.show_window)
         if "--background" in sys.argv and self.tray:
@@ -274,6 +279,10 @@ class App(object):
         ttk.Button(t, text="Yenile", command=self.load_hist).pack(pady=4)
 
     def build_permissions(self, t):
+        box = ttk.Frame(t); box.pack(fill="x", padx=10, pady=(10, 0))
+        self.v_remote = tk.BooleanVar(value=ag.remote_approve_enabled()); self.v_live = tk.BooleanVar(value=ag.live_view_enabled())
+        tk.Checkbutton(box, text="Telefondan onay ver: uzaktayken görev onaylarını telefondan «evet/hayır» ile verebileyim (terminal komutları yine yalnızca burada onaylanır)", variable=self.v_remote, command=lambda: ag.set_remote_approve(self.v_remote.get()), bg=BG, fg=FG, selectcolor=PANEL, activebackground=BG, activeforeground=FG, wraplength=700, justify="left").pack(anchor="w", pady=2)
+        tk.Checkbutton(box, text="Canlı ekran: telefondan «Canlı ekran» açtığımda bu bilgisayarın ekranı yalnızca o sürece telefonumda izlenebilsin", variable=self.v_live, command=lambda: ag.set_live_view(self.v_live.get()), bg=BG, fg=FG, selectcolor=PANEL, activebackground=BG, activeforeground=FG, wraplength=700, justify="left").pack(anchor="w", pady=2)
         ttk.Label(t, text="KALICI İZİNLER", font=("Segoe UI", 12, "bold")).pack(anchor="w", padx=10, pady=(12, 4))
         ttk.Label(t, text="Burada yalnızca bu bilgisayarda açıkça verdiğin işlem türü izinleri listelenir. İstediğin an geri alabilirsin. Terminal komutları ve riskli işlemler kalıcı izne alınmaz.",
                   wraplength=680, justify="left").pack(anchor="w", padx=10, pady=4)
@@ -299,6 +308,11 @@ class App(object):
             "goal:type": "Görev ajanı: metin yazma",
             "goal:key": "Görev ajanı: izinli klavye kısayolları",
             "goal:scroll": "Görev ajanı: ekran kaydırma",
+            "goal:hscroll": "Görev ajanı: yatay kaydırma",
+            "goal:triple_click": "Görev ajanı: üç kez tıklama",
+            "goal:middle_click": "Görev ajanı: orta tuşla tıklama",
+            "goal:move": "Görev ajanı: fareyi üzerine getirme",
+            "goal:drag": "Görev ajanı: sürükle-bırak",
             "goal:open_url": "Görev ajanı: web adresi açma",
             "goal:wait": "Görev ajanı: bekleme adımı",
             "remote:ac": "Telefon komutu: web adresi açma",
@@ -379,6 +393,7 @@ class App(object):
         self.vin = ttk.Entry(row); self.vin.pack(side="left", fill="x", expand=True, padx=8); self.vin.bind("<Return>", lambda e: self.chat_text())
         ttk.Button(row, text="Gönder", command=self.chat_text).pack(side="left")
         opt = ttk.Frame(t); opt.pack(fill="x", padx=6, pady=(0, 6))
+        tk.Checkbutton(opt, text="Canlı dinleme (hep açık: konuşunca yanıtlar, susunca bekler)", variable=self.live_listen, bg=BG, fg=FG, selectcolor=PANEL, activebackground=BG, activeforeground=FG).pack(side="left", padx=(0, 12))
         tk.Checkbutton(opt, text="Sürekli sohbet (yanıttan sonra yeniden dinle)", variable=self.conv, bg=BG, fg=FG, selectcolor=PANEL, activebackground=BG, activeforeground=FG).pack(side="left")
         tk.Checkbutton(opt, text="Sesi kapat", variable=self.mute, command=lambda: self.speaker.stop(), bg=BG, fg=FG, selectcolor=PANEL, activebackground=BG, activeforeground=FG).pack(side="left", padx=12)
         ttk.Button(opt, text="Sohbeti temizle", command=self.chat_clear).pack(side="right")
@@ -428,6 +443,9 @@ class App(object):
     def voice_turn(self):
         try:
             while self.listening.is_set() and not ag.STATE["quit"]:
+                live = self.live_listen.get()
+                while live and self.speaker.speaking and self.listening.is_set():
+                    time.sleep(0.2)  # kendi sesini dinleme (yankı)
                 self.set_state("listen", "Dinliyorum…")
                 stop = threading.Event()
                 def watch():
@@ -435,11 +453,13 @@ class App(object):
                         time.sleep(0.1)
                     stop.set()
                 threading.Thread(target=watch, daemon=True).start()
-                wav = ag.record_voice(stop, level_cb=lambda v: setattr(self, "level", v)); stop.set(); self.level = 0
+                wav = ag.record_voice(stop, level_cb=lambda v: setattr(self, "level", v), wait_forever=live); stop.set(); self.level = 0
                 if not wav:
+                    if live and self.listening.is_set():
+                        continue
                     self.set_state("idle", "Ses algılanmadı"); break
                 self.exchange("", wav)
-                if not self.conv.get():
+                if not (self.conv.get() or live):
                     break
         except RuntimeError as e:
             self.chat_say("sys", str(e))

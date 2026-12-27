@@ -73,6 +73,8 @@ jobs:
         run: node tests/kumanda.test.js
       - name: Kumanda (telefon) smoke testi
         run: node tests/browser/kumanda-smoke.js
+      - name: Kumanda onay çubuğu ve canlı ekran smoke testi
+        run: node tests/browser/kumanda-live-smoke.js
       - name: Masaüstü panelinde telefon indirme düğmesi
         run: node tests/browser/desk-phone-smoke.js
       - name: API key entry smoke test

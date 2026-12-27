@@ -19,6 +19,7 @@
     var t = low(raw), m;
     t = t.replace(/^(?:hey |hay |merhaba )?(?:aethrion|a\.?ı\.?|ai|jarvis|asistan)[ ,:]+/, '').replace(/\b(?:lütfen|hemen|şimdi|bilgisayarda|bilgisayarıma|bilgisayarımda|pc'?de|pc'?ye|pc de|pc ye|masaüstünde)\b/g, ' ').replace(/\s+/g, ' ').trim();
     if (!t) return null;
+    if (/^(?:evet|hayır|hayir|hepsi|tamam|onayla|iptal)$/.test(t)) return { kind: 'cmd', text: t === 'hayir' ? 'hayır' : t, label: 'Onay cevabı: ' + t, risk: 'low' };
     if (/^youtube(?:'u|u| yi|yi)? (?:sitesini )?(?:aç|ac)$/.test(t)) return { kind: 'cmd', text: 'ac https://www.youtube.com/', label: 'YouTube aç', risk: 'low' };
     if (/^(?:uygulama|masaüstü uygulaması|masaüstü paneli) (?:aç|ac|başlat|baslat)$/.test(t)) return { kind: 'cmd', text: 'uygulama aç', label: 'AETHRION masaüstü uygulamasını aç', risk: 'low' };
     if (/^(?:telefon|telefon uygulaması|aethrion kumanda|kumanda) (?:uygulamasını )?(?:aç|ac|başlat|baslat)$/.test(t)) return { kind: 'cmd', text: 'telefon aç', label: 'AETHRION telefon kumandasını aç', risk: 'low' };
@@ -107,6 +108,8 @@
       view((cur.online ? '' : '<section class="card" style="border-color:var(--ae-a,#1fe0a1)"><h2>⏻ PC’yi tek tuşla aç</h2><p class="mut"><small>Evdeki Köprü (7/24 açık küçük cihaz) PC’yi uyandırır. İnternetin neresinde olursan ol çalışır; router’da port açmak gerekmez.</small></p><button id="pcOpen" style="width:100%;padding:16px;font-size:18px">⏻ PC’yi aç</button><p class="mut" id="pcState" role="status"><small>' + (state.devices.some(isBridge) ? 'Köprü bağlı ✅' : 'Köprü bağlı değil — aşağıdaki “Kapalı PC’yi aç” kartında kurulum var.') + '</small></p></section>') + '<section class="card"><h2>' + esc(cur.label || 'Bilgisayar') + ' <small class="mut">· ' + (cur.online ? 'çevrimiçi' : 'çevrimdışı — ajan kapalı olabilir') + '</small></h2>' +
         '<div class="row"><textarea id="tx" rows="2" placeholder="Örn. «YouTube aç», «hesap makinesi aç», «yarınki toplantıyı takvime ekle»…" style="flex:1"></textarea><button class="mic" id="mic" aria-label="Sesle komut">🎙</button></div>' +
         '<div class="row" style="margin-top:8px"><button id="send" style="flex:1">Gönder</button><button class="s" id="stop">⏹ Durdur</button></div><p class="mut" id="hint"><small>Bilinen komutlar anında çalışır; diğer her şey yapay zekâ görevi olur (ekranı görür, adım adım yapar). Önemli işlemler bilgisayarında onay ister.</small></p></section>' +
+        '<section class="card" id="askBar" style="display:none;border-color:#ffb02e"><h2>✋ Onayın gerekiyor</h2><p id="askTx" class="mut"></p><div class="row"><button id="askYes" style="flex:1">✅ Evet</button><button class="s" id="askAll">Hepsine evet</button><button class="s" id="askNo" style="flex:1">❌ Hayır</button></div><p class="mut"><small>PC’de «Uygulama ▸ İzinler ▸ Telefondan onay ver» açık olmalı. Terminal komutları yalnızca bilgisayarda onaylanır.</small></p></section>' +
+        '<section class="card"><h2>👁 Canlı ekran</h2><p class="mut"><small>PC’nin ekranını telefonda canlı izle. PC’de «Uygulama ▸ İzinler ▸ Canlı ekran» açık olmalı; izlerken PC’de uyarı görünür. Kapatınca görüntü silinir.</small></p><div class="row"><button id="liveGo" style="flex:1">▶ İzlemeyi başlat</button><button class="s" id="liveStop">⏹ Kapat</button></div><p class="mut" id="liveSt"><small>Kapalı.</small></p><img id="liveImg" alt="Canlı ekran" style="width:100%;border-radius:8px;display:none;background:#000"></section>' +
         '<section class="card"><h2>Hızlı</h2><div class="grid">' +
         [['▶️', 'YouTube', 'youtube aç'], ['🎵', 'Spotify', 'spotify aç'], ['🌐', 'Google', 'google aç'], ['✉️', 'Gmail', 'gmail aç'], ['💬', 'WhatsApp', 'whatsapp aç'], ['🗺️', 'Harita', 'haritalar aç'], ['🧮', 'Hesap mak.', 'hesap makinesi aç'], ['📝', 'Not defteri', 'not defteri aç'], ['📸', 'Ekran görüntüsü', 'ekran görüntüsü al']].map(function (q) { return '<button data-q="' + esc(q[2]) + '"><span>' + q[0] + '</span>' + esc(q[1]) + '</button>'; }).join('') + '</div></section>' +
         '<section class="card"><h2>Canlı işlem akışı</h2><div class="feed" id="feed"><div class="mut">Henüz hareket yok.</div></div></section>' +
@@ -267,9 +270,41 @@
       if (state.events.length) state.since = state.events[state.events.length - 1].at || state.since;
       state.devices = (r && r.devices) || state.devices; setDevBar();
       var f = $('feed'); if (f) { f.innerHTML = feedHtml(); f.scrollTop = f.scrollHeight; }
+      askBar();
     }).catch(function (e) { if (/oturum|login|session|invalid/i.test(String(e && e.message))) { stopTimer(); loginView('Oturum süresi doldu; tekrar giriş yap.'); } });
   }
-  function stopTimer() { if (timer) { w.clearInterval(timer); timer = null; } }
+  function stopTimer() { if (timer) { w.clearInterval(timer); timer = null; } liveStopLocal(); }
+  /* ---------- canlı ekran ---------- */
+  var liveTimer = null, liveBusy = false, liveMiss = 0;
+  function liveSt(t) { var e = $('liveSt'); if (e) e.innerHTML = '<small>' + esc(t) + '</small>'; }
+  function liveStopLocal() { if (liveTimer) { w.clearInterval(liveTimer); liveTimer = null; } liveBusy = false; }
+  function livePoll(action) {
+    if (liveBusy || !state.dev) return; liveBusy = true;
+    run('aethrionDeskLive', { deviceId: state.dev, action: action || 'get' }).then(function (r) {
+      liveBusy = false; var img = $('liveImg'); if (!img) { liveStopLocal(); return; }
+      if (r && r.frame) { liveMiss = 0; img.style.display = 'block'; img.src = 'data:image/jpeg;base64,' + r.frame; liveSt(r.online === false ? 'PC çevrimdışı görünüyor.' : '🔴 Canlı (' + (r.w || '') + '×' + (r.h || '') + ')'); }
+      else { liveMiss++; liveSt(liveMiss > 6 ? 'Görüntü gelmiyor: PC’de «Canlı ekran» izni kapalı olabilir (Uygulama ▸ İzinler) ya da ajan çevrimdışı.' : 'Görüntü bekleniyor…'); }
+    }).catch(function (e) { liveBusy = false; liveSt((e && e.message) || 'Bağlanamadı.'); });
+  }
+  function liveStart() {
+    if (!state.dev) { toast('Önce bir bilgisayar seç.'); return; }
+    liveStopLocal(); liveMiss = 0; liveSt('Başlatılıyor…'); livePoll('start');
+    liveTimer = w.setInterval(function () { if (!d.hidden) livePoll('get'); }, 1500);
+  }
+  function liveStop() {
+    liveStopLocal(); var img = $('liveImg'); if (img) { img.style.display = 'none'; img.removeAttribute('src'); } liveSt('Kapalı.');
+    if (state.dev) run('aethrionDeskLive', { deviceId: state.dev, action: 'stop' }).catch(function () {});
+  }
+  /* ---------- telefondan onay ---------- */
+  function askBar() {
+    var bar = $('askBar'); if (!bar) return;
+    var ev = state.events.filter(function (e) { return e.deviceId === state.dev; }), last = null;
+    for (var i = ev.length - 1; i >= 0; i--) { if (ev[i].type === 'ask' && /^ONAY GEREKİYOR/.test(ev[i].text)) { last = ev[i]; break; } if (ev[i].type === 'user' || ev[i].type === 'ok' || ev[i].type === 'err') break; }
+    var fresh = last && last.at && (Date.now() - new Date(last.at).getTime()) < 130000;
+    bar.style.display = fresh ? '' : 'none';
+    if (fresh) { $('askTx').textContent = last.text.replace(/^ONAY GEREKİYOR:\s*/, ''); }
+  }
+  function answer(t) { if (!state.dev) return; run('aethrionDeskSend', { deviceId: state.dev, kind: 'cmd', text: t }).then(function () { toast('➡ ' + t); var b = $('askBar'); if (b) b.style.display = 'none'; }).catch(function (e) { toast((e && e.message) || 'Gönderilemedi.'); }); }
   function listen() {
     var SR = w.SpeechRecognition || w.webkitSpeechRecognition; if (!SR) { toast('Bu tarayıcı sesi yazıya çevirmiyor; yazarak komut ver.'); return; }
     if (rec) { try { rec.stop(); } catch (_) {} return; }
@@ -287,6 +322,8 @@
     var relaySelect = $('relayDev'); if (relaySelect) relaySelect.onchange = function () { state.relay = this.value; };
     var wk = $('wake'); if (wk) wk.onclick = wake;
     var po = $('pcOpen'); if (po) po.onclick = pcOpen;
+    var lg = $('liveGo'); if (lg) lg.onclick = liveStart; var ls = $('liveStop'); if (ls) ls.onclick = liveStop;
+    var ay = $('askYes'); if (ay) ay.onclick = function () { answer('evet'); }; var an = $('askNo'); if (an) an.onclick = function () { answer('hayır'); }; var aa = $('askAll'); if (aa) aa.onclick = function () { answer('hepsi'); };
     var rw = $('routerWake'); if (rw) rw.onclick = function () {
       var tgt = state.devices.filter(function (x) { return x.id === state.dev; })[0];
       if (!tgt) { toast('Önce uyandırılacak bilgisayarı seç.'); return; }
