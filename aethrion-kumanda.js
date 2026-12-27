@@ -109,7 +109,8 @@
         '<div class="row"><textarea id="tx" rows="2" placeholder="Örn. «YouTube aç», «hesap makinesi aç», «yarınki toplantıyı takvime ekle»…" style="flex:1"></textarea><button class="mic" id="mic" aria-label="Sesle komut">🎙</button></div>' +
         '<div class="row" style="margin-top:8px"><button id="send" style="flex:1">Gönder</button><button class="s" id="stop">⏹ Durdur</button></div><p class="mut" id="hint"><small>Bilinen komutlar anında çalışır; diğer her şey yapay zekâ görevi olur (ekranı görür, adım adım yapar). Önemli işlemler bilgisayarında onay ister.</small></p></section>' +
         '<section class="card" id="askBar" style="display:none;border-color:#ffb02e"><h2>✋ Onayın gerekiyor</h2><p id="askTx" class="mut"></p><div class="row"><button id="askYes" style="flex:1">✅ Evet</button><button class="s" id="askAll">Hepsine evet</button><button class="s" id="askNo" style="flex:1">❌ Hayır</button></div><p class="mut"><small>PC’de «Uygulama ▸ İzinler ▸ Telefondan onay ver» açık olmalı. Terminal komutları yalnızca bilgisayarda onaylanır.</small></p></section>' +
-        '<section class="card"><h2>👁 Canlı ekran</h2><p class="mut"><small>PC’nin ekranını telefonda canlı izle. PC’de «Uygulama ▸ İzinler ▸ Canlı ekran» açık olmalı; izlerken PC’de uyarı görünür. Kapatınca görüntü silinir.</small></p><div class="row"><button id="liveGo" style="flex:1">▶ İzlemeyi başlat</button><button class="s" id="liveStop">⏹ Kapat</button></div><p class="mut" id="liveSt"><small>Kapalı.</small></p><img id="liveImg" alt="Canlı ekran" style="width:100%;border-radius:8px;display:none;background:#000"></section>' +
+        '<section class="card"><h2>👁 Canlı ekran</h2><p class="mut"><small>PC’nin ekranını telefonda canlı izle. PC’de «Uygulama ▸ İzinler ▸ Canlı ekran» açık olmalı; izlerken PC’de uyarı görünür. Kapatınca görüntü silinir.</small></p><div class="row"><button id="liveGo" style="flex:1">▶ İzlemeyi başlat</button><button class="s" id="liveStop">⏹ Kapat</button></div><p class="mut" id="liveSt"><small>Kapalı.</small></p><img id="liveImg" alt="Canlı ekran" style="width:100%;border-radius:8px;display:none;background:#000"><div class="row" style="margin-top:8px"><input id="ptQ" placeholder="Örn: Ayarlara nasıl girerim?" style="flex:1" aria-label="Nereyi göstereyim?"><button class="s" id="ptGo">👆 Göster</button></div><p class="mut"><small>Yapay zekâ canlı karede dokunulacak yeri işaretler; PC’de hiçbir şeye tıklamaz.</small></p></section>' +
+        '<section class="card"><h2>🎙 “Hey Aethrion”</h2><p class="mut"><small>Açıkken sayfa ön plandayken sürekli dinler; «Hey Aethrion, …» ya da «Hey Jarvis, …» dediğinde komutu PC’ye gönderir. Mikrofon açıkken kırmızı gösterge yanar; istediğin an kapat. Telefon ekranı kapanınca tarayıcı dinlemeyi durdurur.</small></p><div class="row"><button class="s" id="wakeTg" aria-pressed="false">🎙 Uyandırma sözünü aç</button></div><p class="mut" id="wakeSt" role="status"><small>Kapalı.</small></p></section>' +
         '<section class="card"><h2>Hızlı</h2><div class="grid">' +
         [['▶️', 'YouTube', 'youtube aç'], ['🎵', 'Spotify', 'spotify aç'], ['🌐', 'Google', 'google aç'], ['✉️', 'Gmail', 'gmail aç'], ['💬', 'WhatsApp', 'whatsapp aç'], ['🗺️', 'Harita', 'haritalar aç'], ['🧮', 'Hesap mak.', 'hesap makinesi aç'], ['📝', 'Not defteri', 'not defteri aç'], ['📸', 'Ekran görüntüsü', 'ekran görüntüsü al']].map(function (q) { return '<button data-q="' + esc(q[2]) + '"><span>' + q[0] + '</span>' + esc(q[1]) + '</button>'; }).join('') + '</div></section>' +
         '<section class="card"><h2>Canlı işlem akışı</h2><div class="feed" id="feed"><div class="mut">Henüz hareket yok.</div></div></section>' +
@@ -295,6 +296,46 @@
     liveStopLocal(); var img = $('liveImg'); if (img) { img.style.display = 'none'; img.removeAttribute('src'); } liveSt('Kapalı.');
     if (state.dev) run('aethrionDeskLive', { deviceId: state.dev, action: 'stop' }).catch(function () {});
   }
+  /* ---------- Göster modu + "Hey Aethrion" uyandırma ---------- */
+  function wakeParse(text) {
+    var m = String(text || '').match(/(?:^|\s)(?:hey|hay|hi|hei|ey|selam|merhaba)\s+(?:aethrion|aethrıon|ethrion|etrion|aetherion|jarvis|carvis|çarvis)\b[\s,.:!?-]*([\s\S]*)$/i);
+    return m ? { woke: true, command: m[1].trim() } : { woke: false, command: '' };
+  }
+  w.AethrionKumandaWake = { parse: wakeParse };
+  var wakeRec = null, wakeOn = false;
+  function wakeSt(t) { var e = $('wakeSt'); if (e) e.innerHTML = '<small>' + esc(t) + '</small>'; var b = $('wakeTg'); if (b) { b.setAttribute('aria-pressed', wakeOn ? 'true' : 'false'); b.textContent = wakeOn ? '⏹ Uyandırma sözünü kapat' : '🎙 Uyandırma sözünü aç'; } }
+  function wakeStop(msg) { wakeOn = false; var r = wakeRec; wakeRec = null; if (r) { try { r.onend = null; r.stop(); } catch (_) {} } wakeSt(msg || 'Kapalı.'); }
+  function wakeStart() {
+    var SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SR) { toast('Bu tarayıcı sürekli dinlemeyi desteklemiyor (Chrome/Safari dene).'); return; }
+    if (!state.dev) { toast('Önce bir bilgisayar seç.'); return; }
+    wakeOn = true;
+    function boot() {
+      if (!wakeOn) return;
+      var r = new SR(); wakeRec = r; r.lang = 'tr-TR'; r.continuous = true; r.interimResults = false;
+      r.onresult = function (ev) {
+        for (var i = ev.resultIndex; i < ev.results.length; i++) {
+          if (!ev.results[i].isFinal) continue;
+          var p = wakeParse(ev.results[i][0].transcript);
+          if (!p.woke) continue;
+          if (p.command) { toast('🎙 ' + p.command); send(p.command); wakeSt('🔴 Dinliyor · son komut: ' + p.command.slice(0, 60)); }
+          else { toast('Dinliyorum… komutunu söyle'); wakeSt('🔴 Dinliyor · «Hey Aethrion, …» diye devam et'); }
+        }
+      };
+      r.onerror = function (e) { if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) wakeStop('Mikrofon izni verilmedi.'); };
+      r.onend = function () { if (wakeOn) w.setTimeout(boot, 300); };
+      try { r.start(); wakeSt('🔴 Dinliyor · «Hey Aethrion, …» de'); } catch (_) { wakeStop('Mikrofon başlatılamadı.'); }
+    }
+    boot();
+  }
+  function pointGo() {
+    var img = $('liveImg'), q = $('ptQ'), src = img && img.getAttribute('src') || '';
+    if (!img || img.style.display === 'none' || src.indexOf('data:image/jpeg;base64,') !== 0) { toast('Önce «İzlemeyi başlat» ile canlı ekranı aç.'); return; }
+    if (!w.AethrionPoint) { toast('Göster modu yüklenemedi.'); return; }
+    var nw = img.naturalWidth || 1024, nh = img.naturalHeight || 576, btn = $('ptGo'); if (btn) btn.disabled = true;
+    w.AethrionPoint.ask(src.split(',')[1], nw, nh, q && q.value.trim(), run).then(function (res) { w.AethrionPoint.draw(img, res); w.AethrionPoint.speak(res && res.say); })
+      .catch(function (e) { toast((e && e.message) || 'Gösterilemedi.'); }).then(function () { if (btn) btn.disabled = false; });
+  }
   /* ---------- telefondan onay ---------- */
   function askBar() {
     var bar = $('askBar'); if (!bar) return;
@@ -322,6 +363,7 @@
     var relaySelect = $('relayDev'); if (relaySelect) relaySelect.onchange = function () { state.relay = this.value; };
     var wk = $('wake'); if (wk) wk.onclick = wake;
     var po = $('pcOpen'); if (po) po.onclick = pcOpen;
+    var pg = $('ptGo'); if (pg) pg.onclick = pointGo; var wt = $('wakeTg'); if (wt) { wt.onclick = function () { wakeOn ? wakeStop() : wakeStart(); }; wakeSt(wakeOn ? '🔴 Dinliyor · «Hey Aethrion, …» de' : 'Kapalı.'); }
     var lg = $('liveGo'); if (lg) lg.onclick = liveStart; var ls = $('liveStop'); if (ls) ls.onclick = liveStop;
     var ay = $('askYes'); if (ay) ay.onclick = function () { answer('evet'); }; var an = $('askNo'); if (an) an.onclick = function () { answer('hayır'); }; var aa = $('askAll'); if (aa) aa.onclick = function () { answer('hepsi'); };
     var rw = $('routerWake'); if (rw) rw.onclick = function () {
