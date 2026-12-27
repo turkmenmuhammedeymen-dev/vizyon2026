@@ -22,7 +22,7 @@ jobs:
           - { os: ubuntu-22.04, label: Pardus, ext: "", py: "3.10", arch: "", pip: "pyinstaller" }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.py }}
@@ -120,7 +120,7 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
       - uses: actions/setup-python@v5
