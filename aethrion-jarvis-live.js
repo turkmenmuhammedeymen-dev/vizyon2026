@@ -112,11 +112,14 @@
     var status = $('aeJvStatus'); if (!status || $('aeLvBar')) return !!$('aeLvBar');
     var bar = el('div', 'ae-lv-bar'); bar.id = 'aeLvBar';
     bar.innerHTML = '<span class="ae-lv-dot" aria-hidden="true"></span><button id="aeLvLive" type="button" aria-pressed="false" title="Kapat diyene veya düğmeye basana kadar sürekli dinler">🎙️ Aktif et</button>' +
-      '<button id="aeLvPair" type="button" title="Telefonu QR ile eşleştir">📱 Telefon</button><button id="aeLvDesk" type="button" title="Bilgisayarını masaüstü ajanıyla yönet">🖥️ Masaüstü</button><select id="aeLvVoice" aria-label="Ses seçimi"></select><span id="aeLvState" class="ae-lv-state" role="status" aria-live="polite">Mikrofon kapalı.</span>';
+      '<button id="aeLvPair" type="button" title="Telefonu QR ile eşleştir">📱 Telefon</button><button id="aeLvShow" type="button" title="Ekranını paylaş; yapay zekâ nereye dokunacağını/tıklayacağını işaretlesin (tıklamaz)">👆 Göster</button><button id="aeLvFact" type="button" title="Haberi/iddiayı kaynaklarla doğrula">🕵 Doğrula</button><button id="aeLvBooks" type="button" title="Kitap rafını kamerayla tara">📚 Kitaplık</button><button id="aeLvDesk" type="button" title="Bilgisayarını masaüstü ajanıyla yönet">🖥️ Masaüstü</button><select id="aeLvVoice" aria-label="Ses seçimi"></select><span id="aeLvState" class="ae-lv-state" role="status" aria-live="polite">Mikrofon kapalı.</span>';
     status.parentNode.insertBefore(bar, status);
     $('aeLvLive').addEventListener('click', function () { live.on ? stopLive('Mikrofon kapatıldı.') : startLive(); });
     $('aeLvPair').addEventListener('click', openPair);
     $('aeLvDesk').addEventListener('click', openDesk);
+    $('aeLvFact').addEventListener('click', function () { if (w.AethrionTools) w.AethrionTools.openModal('fact'); });
+    $('aeLvBooks').addEventListener('click', function () { if (w.AethrionTools) w.AethrionTools.openModal('books'); });
+    $('aeLvShow').addEventListener('click', function () { if (typeof w.aethrionShowOnScreen === 'function') w.aethrionShowOnScreen(); else w.alert('Göster modu yüklenemedi; sayfayı yenile.'); });
     $('aeLvVoice').addEventListener('change', function () { try { w.localStorage.setItem(voiceKey, this.value); } catch (_) {} });
     var lg = $('aeJvLanguage'); if (lg) lg.addEventListener('change', fillVoices);
     fillVoices(); if (SS) SS.addEventListener && SS.addEventListener('voiceschanged', fillVoices);

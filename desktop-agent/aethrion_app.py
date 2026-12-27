@@ -366,6 +366,11 @@ class App(object):
             ttk.Label(t, text="Açık olduğunda AETHRION, Windows kullanıcı hesabında oturum açılınca arka planda başlar. Bilgisayarın güç düğmesine basmadan açılmasını sağlamaz.", wraplength=620, justify="left").pack(padx=16, pady=8)
         else:
             ttk.Label(t, text="Otomatik başlatma ayarı şu anda Windows sürümünde sunuluyor.").pack(pady=8)
+        link = ttk.LabelFrame(t, text="Telefon ve JARVIS"); link.pack(fill="x", padx=16, pady=8)
+        ttk.Label(link, text="Telefondan yönet, canlı ekranı izle, «Hey Aethrion» de ve ekranda nereye dokunacağını göster; JARVIS ekranı sitedeki aynı hesapla çalışır.", wraplength=620, justify="left").pack(padx=8, pady=4)
+        row = ttk.Frame(link); row.pack(pady=4)
+        ttk.Button(row, text="📱 Telefon kumandasını aç", command=lambda: self.open_site("https://aethrion.dev/kumanda.html")).pack(side="left", padx=4)
+        ttk.Button(row, text="🎛 JARVIS ekranını aç", command=lambda: self.open_site("https://aethrion.dev/aethrion-assistant.html")).pack(side="left", padx=4)
         ttk.Button(t, text="Oturumu kapat / yeniden bağla", command=self.relink).pack(pady=8)
 
     def refresh_autostart(self):
@@ -494,6 +499,13 @@ class App(object):
 
     def stop(self):
         ag.STATE["stop"] = True; self.say("Durdurma istendi.")
+
+    def open_site(self, url):
+        try:
+            import webbrowser
+            webbrowser.open(url)
+        except Exception as e:
+            self.say("Tarayıcı açılamadı: " + str(e)[:120])
 
     def relink(self):
         ag.clear_config(); self.token = ""; self.clear(); ag.STATE["stop"] = True; self.listening.clear(); self.speaker.stop()
