@@ -104,8 +104,9 @@
     stopTimer(); setDevBar();
     return loadDevices().then(function () {
       if (!state.devices.length) return pairView();
+      if (START_DECK) return deckView();
       var cur = state.devices.filter(function (x) { return x.id === state.dev; })[0] || {};
-      view((cur.online ? '' : '<section class="card" style="border-color:var(--ae-a,#1fe0a1)"><h2>⏻ PC’yi tek tuşla aç</h2><p class="mut"><small>Evdeki Köprü (7/24 açık küçük cihaz) PC’yi uyandırır. İnternetin neresinde olursan ol çalışır; router’da port açmak gerekmez.</small></p><button id="pcOpen" style="width:100%;padding:16px;font-size:18px">⏻ PC’yi aç</button><p class="mut" id="pcState" role="status"><small>' + (state.devices.some(isBridge) ? 'Köprü bağlı ✅' : 'Köprü bağlı değil — aşağıdaki “Kapalı PC’yi aç” kartında kurulum var.') + '</small></p></section>') + '<section class="card"><h2>' + esc(cur.label || 'Bilgisayar') + ' <small class="mut">· ' + (cur.online ? 'çevrimiçi' : 'çevrimdışı — ajan kapalı olabilir') + '</small></h2>' +
+      view('<section class="card"><div class="row"><a href="streamdeck.html" style="flex:1;text-decoration:none"><b>🎛 AETHRION Stream Deck</b><br><small class="mut">Telefonunu tuş panosuna çevir: medya, ses, kısayollar, widget’lar</small></a></div></section>' + (cur.online ? '' : '<section class="card" style="border-color:var(--ae-a,#1fe0a1)"><h2>⏻ PC’yi tek tuşla aç</h2><p class="mut"><small>Evdeki Köprü (7/24 açık küçük cihaz) PC’yi uyandırır. İnternetin neresinde olursan ol çalışır; router’da port açmak gerekmez.</small></p><button id="pcOpen" style="width:100%;padding:16px;font-size:18px">⏻ PC’yi aç</button><p class="mut" id="pcState" role="status"><small>' + (state.devices.some(isBridge) ? 'Köprü bağlı ✅' : 'Köprü bağlı değil — aşağıdaki “Kapalı PC’yi aç” kartında kurulum var.') + '</small></p></section>') + '<section class="card"><h2>' + esc(cur.label || 'Bilgisayar') + ' <small class="mut">· ' + (cur.online ? 'çevrimiçi' : 'çevrimdışı — ajan kapalı olabilir') + '</small></h2>' +
         '<div class="row"><textarea id="tx" rows="2" placeholder="Örn. «YouTube aç», «hesap makinesi aç», «yarınki toplantıyı takvime ekle»…" style="flex:1"></textarea><button class="mic" id="mic" aria-label="Sesle komut">🎙</button></div>' +
         '<div class="row" style="margin-top:8px"><button id="send" style="flex:1">Gönder</button><button class="s" id="stop">⏹ Durdur</button></div><p class="mut" id="hint"><small>Bilinen komutlar anında çalışır; diğer her şey yapay zekâ görevi olur (ekranı görür, adım adım yapar). Önemli işlemler bilgisayarında onay ister.</small></p></section>' +
         '<section class="card" id="askBar" style="display:none;border-color:#ffb02e"><h2>✋ Onayın gerekiyor</h2><p id="askTx" class="mut"></p><div class="row"><button id="askYes" style="flex:1">✅ Evet</button><button class="s" id="askAll">Hepsine evet</button><button class="s" id="askNo" style="flex:1">❌ Hayır</button></div><p class="mut"><small>PC’de «Uygulama ▸ İzinler ▸ Telefondan onay ver» açık olmalı. Terminal komutları yalnızca bilgisayarda onaylanır.</small></p></section>' +
@@ -253,6 +254,26 @@
         }, function () {});
       }, 4000);
     });
+  }
+  /* ---------- Stream Deck ---------- */
+  var START_DECK = /[?&]deck=1\b/.test((w.location || {}).search || '') || (d.body && d.body.getAttribute('data-start') === 'deck');
+  var deckCtl = null;
+  function curDev() { return state.devices.filter(function (x) { return x.id === state.dev; })[0] || null; }
+  /* Deck tuşu → ajana komut. Çevrimdışı PC'ye komut kuyruğa alınmaz (sonradan beklenmedik çalışmasın). */
+  function sendRaw(kind, text, label) {
+    var cur = curDev();
+    if (!cur) return Promise.reject(new Error('Önce bir bilgisayar seç.'));
+    if (!cur.online) return Promise.reject(new Error('PC çevrimdışı görünüyor. Önce «⏻ PC’yi uyandır» düğmesine bas.'));
+    return run('aethrionDeskSend', { deviceId: state.dev, kind: kind, text: text }).then(function (r) { return r; });
+  }
+  function deckView() {
+    stopTimer(); setDevBar();
+    var cur = curDev() || {};
+    view('<div class="row" style="justify-content:space-between"><span class="mut"><small>' + (cur.online ? '🟢 ' : '⚪ ') + esc(cur.label || '') + (cur.online ? '' : ' — çevrimdışı') + '</small></span><a class="s" href="kumanda.html" style="padding:8px 12px;border-radius:10px;background:#11312b;border:1px solid var(--line);text-decoration:none">⌨ Kumanda</a></div><div id="deckHost"></div>');
+    if (deckCtl) { try { deckCtl.destroy(); } catch (_) {} deckCtl = null; }
+    if (!w.AethrionDeck) { $('deckHost').textContent = 'Stream Deck bileşeni yüklenemedi; sayfayı yenile.'; return; }
+    deckCtl = w.AethrionDeck.mount($('deckHost'), { run: run, sendCmd: sendRaw, wake: function () { wake(); return Promise.resolve(); }, deviceId: function () { return state.dev; } });
+    timer = w.setInterval(function () { loadDevices().catch(function () {}); }, 20000);
   }
   function wake() {
     var tgt = state.devices.filter(function (x) { return x.id === state.dev; })[0];

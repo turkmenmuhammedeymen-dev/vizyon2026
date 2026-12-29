@@ -113,6 +113,13 @@ ol,ul{padding-left:22px;margin:8px 0;color:var(--mut)}li{margin:7px 0}code{backg
 </section>
 
 <section class="card" aria-labelledby="kopru">
+<h2 id="deck">🎛 AETHRION Stream Deck: telefon, laptop ve masaüstü için tuş panosu</h2>
+<p>Girişten sonra özellik listesinden <b>AETHRION Stream Deck</b>'i aç (ya da <a href="./streamdeck.html">streamdeck.html</a>; telefonda «Ana ekrana ekle» ile uygulama olur). Renkli tuşlarla bilgisayarına komut gönderirsin; saat, hava, CPU/RAM/pil göstergeleri, ses ve medya düğmeleri, canlı ekran ve notlar yanında durur.</p>
+<ul>
+<li><b>Düzenleme:</b> ✏️ ile tuşları ekle, sil, sürükle; profiller (Genel, Medya, Tarayıcı, Güç) arasında geç. Yerleşim cihazında ve hesabında saklanır, JSON olarak dışa/içe aktarılır.</li>
+<li><b>Güvenlik:</b> Deck hiçbir kabuk komutu göndermez; yalnızca uygulama aç, site aç, izinli kısayol, medya ve güç komutları vardır. Kapat/yeniden başlat için onay sorulur.</li>
+<li><b>Medya ve sistem göstergeleri</b> için ajanı güncelle; PC'de <code>--hizli</code> kapalıysa bu komutlar bilgisayarda onay ister.</li>
+</ul>
 <h2 id="kopru">⏻ Telefonla tek tuşla PC aç: Uyandırma Köprüsü</h2>
 <p>Kapalı bir bilgisayar internetten gelen hiçbir şeyi duyamaz. Bu yüzden evde 7/24 açık duran küçük bir cihaz (Raspberry Pi, NAS, eski mini PC, Termux’lu eski Android telefon; Python 3 yeterli) AETHRION bulutuna <b>dışarıya doğru</b> bağlanır, telefondan gelen «PC’yi aç» komutunu alır ve ev ağında Wake-on-LAN sinyali gönderir. Router’da port açmak veya VPN kurmak gerekmez.</p>
 <ol>

@@ -1231,6 +1231,7 @@
             <div class="feature-card"><div class="feature-icon"></div><div class="feature-title">JARVIS Komuta Merkezi</div><p class="feature-desc">Tek JARVIS: "Jarvis" de, sesle komut ver; ajanda ve hatırlatıcı, haber, hava, video, radyo, ekranı görme, uygulama aç-kapat ve internetsiz yerel model.</p></div>
             <div class="feature-card"><div class="feature-icon"></div><div class="feature-title">JARVIS Eklentileri</div><p class="feature-desc">Gmail, Google Takvim, Drive, GitHub, Slack ve Notion'ı bağla; doğal dille mail oku, etkinlik ekle, dosya bul.</p></div>
             <div class="feature-card"><div class="feature-icon"></div><div class="feature-title">Telefon QR Eşleştirme</div><p class="feature-desc">Telefonunu QR ile eşleştir, JARVIS'i uzaktan kumanda et.</p></div>
+            <div class="feature-card"><div class="feature-icon"></div><div class="feature-title">AETHRION Stream Deck</div><p class="feature-desc">Telefonunu veya laptopunu özelleştirilebilir tuş panosuna çevir: profiller, çoklu eylem, ses/medya, sistem durumu, canlı ekran ve PC’yi uyandırma. Düzenin hesabında saklanır, her cihazda aynı gelir.</p></div>
             <div class="feature-card"><div class="feature-icon"></div><div class="feature-title">Masaüstü Ajanı</div><p class="feature-desc">Bilgisayarını yerel onayınla uzaktan yönet; her adım senin onayına bağlı.</p></div>
             <div class="feature-card"><div class="feature-icon"></div><div class="feature-title">AETHRION Pilot</div><p class="feature-desc">Ctrl+Alt+Boşluk’a basılı tut, ne istediğini söyle: Pilot ekranını izleyip tıklar, yazar, uygulamalar arasında geçer. Riskli adımlarda açık onay ister, Esc’e iki kez basınca durur. Windows, macOS, Linux ve Pardus.</p></div>
             <div class="feature-card"><div class="feature-icon"></div><div class="feature-title">Telefondan Tek Tuşla PC Aç</div><p class="feature-desc">Dünyanın neresinde olursan ol, telefondaki tek düğmeyle evdeki kapalı PC’yi aç. Evde 7/24 açık küçük bir Uyandırma Köprüsü (Raspberry Pi, NAS, eski PC) sinyali ev ağında gönderir; router’da port açmak gerekmez.</p></div>
@@ -2067,6 +2068,8 @@ def root():
             <button class="aethrion-sidebar-item" type="button" onclick="window.closeAethrionSidebar && window.closeAethrionSidebar(); if (typeof window.openCodeEditor === 'function') window.openCodeEditor(); else window.location.href='./kod-editoru.html'"><span class="aath-item-icon" style="border-color:var(--pink);color:var(--pink)">⌨️</span><span class="aath-item-text"><span class="aath-item-name">AETHRION Create</span><span class="aath-item-desc">Kod editörü ve kod üretimi</span></span><span class="aath-item-arrow">›</span></button>
 <!-- PLATFORM -->
             <div class="aethrion-sidebar-group-title">Platform</div>
+            <button class="aethrion-sidebar-item" id="aethrionDeckNav" type="button" onclick="window.closeAethrionSidebar && window.closeAethrionSidebar(); if (typeof window.openStreamDeckPanel === 'function') window.openStreamDeckPanel(); else window.location.href='./streamdeck.html'"><span class="aath-item-icon" style="border-color:var(--gold);color:var(--gold)">🎛</span><span class="aath-item-text"><span class="aath-item-name">AETHRION Stream Deck</span><span class="aath-item-desc">Telefonu / laptopu tuş panosuna çevir</span></span><span class="aath-item-arrow">›</span></button>
+
 
             <button class="aethrion-sidebar-item" onclick="window.closeAethrionSidebar && window.closeAethrionSidebar(); window.openJobMarket && window.openJobMarket()">
                 <span class="aath-item-icon" style="border-color: var(--gold); color: var(--gold);"></span>
@@ -3629,6 +3632,7 @@ def root():
 <script defer src="./aethrion-public-news.js?v=20261211-pn1"></script>
 <script defer src="./aethrion-security.js?v=20261219-r2"></script>
 <script defer src="./aethrion-voice.js?v=20261115-voice1"></script>
+<script defer src="./aethrion-deck-panel.js?v=20261228-d1"></script>
 <script defer src="./aethrion-jarvis-tools.js?v=20261227-t1"></script>
 <script defer src="./aethrion-point.js?v=20261227-p1"></script>
 <script defer src="./aethrion-jarvis-live.js?v=20261118-r1"></script>

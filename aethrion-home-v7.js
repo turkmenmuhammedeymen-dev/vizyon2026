@@ -20,6 +20,7 @@
     ['🤝', 'AI Workforce', '74 uzman ajanla çok adımlı görev analizi', '#eea233', 'AETHRION AI Workforce', ''],
     ['🔌', 'JARVIS Eklentileri', 'E-posta, takvim, GitHub, Slack, Notion…', '#25b78c', 'JARVIS Eklentileri', ''],
     ['📁', 'Projelerim', 'Favori, arşiv, çöp kutusu ve geçmiş', '#009173', 'Projelerim', ''],
+    ['🎛', 'AETHRION Stream Deck', 'Telefonunu tuş panosuna çevir', '#00a28e', 'AETHRION Stream Deck', 'Yeni'],
     ['🖥️', 'Masaüstü Ajanı', 'Bilgisayarını onayınla uzaktan yönet', '#ef4444', 'AETHRION Masaüstü', '']
   ];
   function featureList() { var a = w.__aethrionWorkspaceMenuFeatures; return Array.isArray(a) ? a : []; }
