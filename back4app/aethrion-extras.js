@@ -1111,6 +1111,49 @@ module.exports = function installAethrionExtras(S) {
       return { success: true, thought: clip(j.thought, 300), action: out, visionProvider: vision.provider, visionModel: vision.model };
     } catch (e) { await refund(user, 'ai', 2); throw e; }
   });
+  /* =================================================================== STREAM DECK (tuş düzeni; tüm cihazlarda aynı) */
+  const DECK_ACT = { url: v => /^https?:\/\/[^\s<>"'`]{3,300}$/i.test(v) ? v : '', app: v => ['hesap makinesi', 'not defteri', 'dosya gezgini'].indexOf(v) !== -1 ? v : '',
+    key: v => /^[a-z0-9+]{1,40}$/.test(v) ? v : '', type: v => v.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 200),
+    media: v => ['vol_up', 'vol_down', 'mute', 'play_pause', 'next', 'prev'].indexOf(v) !== -1 ? v : '',
+    power: v => ['kilitle', 'uyku', 'hazirda', 'kapat', 'yeniden', 'iptal'].indexOf(v) !== -1 ? v : '', shot: () => '-', wake: () => '-',
+    ai: v => v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 300), wait: v => { const n = Math.round(Number(v)); return n >= 100 && n <= 5000 ? String(n) : ''; } };
+  const DECK_WIDGETS = ['clock', 'weather', 'system', 'volume', 'live', 'notes'];
+  const deckId = (v, fb) => /^[a-z0-9_-]{1,24}$/i.test(String(v || '')) ? String(v) : fb;
+  function sanitizeDeck(raw) {
+    const l = raw && typeof raw === 'object' ? raw : {}, seen = {};
+    const profiles = (Array.isArray(l.profiles) ? l.profiles : []).slice(0, 12).map((p, pi) => {
+      if (!p || typeof p !== 'object') return null;
+      const cols = Math.max(2, Math.min(6, Math.round(Number(p.cols)) || 4)), rows = Math.max(1, Math.min(6, Math.round(Number(p.rows)) || 3));
+      let pid = deckId(p.id, 'p' + (pi + 1)); while (seen[pid]) pid += 'x'; seen[pid] = 1;
+      const keys = (Array.isArray(p.keys) ? p.keys : []).slice(0, cols * rows).map((k, ki) => {
+        if (!k || typeof k !== 'object') return null;
+        const actions = (Array.isArray(k.actions) ? k.actions : []).slice(0, 8).map(a => {
+          const t = a && DECK_ACT[a.t] ? a.t : null; if (!t) return null;
+          const v = DECK_ACT[t](String(a.v == null ? '' : a.v).trim()); return v === '' ? null : { t, v };
+        }).filter(Boolean);
+        return { id: deckId(k.id, 'k' + (ki + 1)), label: clip(k.label, 24), icon: clip(k.icon, 8), color: /^#[0-9a-f]{6}$/i.test(String(k.color || '')) ? String(k.color).toLowerCase() : '#1fe0a1', actions };
+      }).filter(Boolean);
+      return { id: pid, name: clip(p.name, 24) || 'Profil ' + (pi + 1), icon: clip(p.icon, 8), cols, rows, keys };
+    }).filter(Boolean);
+    if (!profiles.length) throw new Error('En az bir profil gerekli.');
+    const widgets = (Array.isArray(l.widgets) ? l.widgets : []).filter((w, i, a) => DECK_WIDGETS.indexOf(w) !== -1 && a.indexOf(w) === i);
+    return { v: 1, active: profiles.some(p => p.id === l.active) ? l.active : profiles[0].id, widgets, profiles };
+  }
+  Parse.Cloud.define('aethrionDeckLoad', async request => {
+    const user = need(request); await rl(request, 'aethrionDeckLoad', 60);
+    const rows = await findOwn('AethrionDeckLayout', user.id, null, 1);
+    if (!rows.length) return { success: true, layout: null };
+    try { return { success: true, layout: sanitizeDeck(JSON.parse(rows[0].get('layout') || '{}')), rev: rows[0].get('rev') || 0, updatedAt: rows[0].updatedAt || null }; } catch (e) { return { success: true, layout: null }; }
+  });
+  Parse.Cloud.define('aethrionDeckSave', async request => {
+    const user = need(request); await rl(request, 'aethrionDeckSave', 30);
+    const clean = sanitizeDeck((request.params || {}).layout), json = JSON.stringify(clean);
+    if (json.length > 60000) throw new Error('Düzen çok büyük (en fazla 60 KB).');
+    const rows = await findOwn('AethrionDeckLayout', user.id, null, 1);
+    const o = rows[0] || mk('AethrionDeckLayout', { user_id: user.id, rev: 0 });
+    o.set('layout', json); o.set('rev', (o.get('rev') || 0) + 1); await o.save(null, MASTER);
+    return { success: true, rev: o.get('rev'), layout: clean };
+  });
   const b64ok = img => !!img && img.length <= 2200000 && /^[A-Za-z0-9+/]+={0,2}$/.test(img) && img.length % 4 === 0;
   /* =================================================================== KİTAPLIK (kamera ile raf tarama) */
   Parse.Cloud.define('aethrionBookScan', async request => {

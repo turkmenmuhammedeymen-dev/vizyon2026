@@ -140,7 +140,7 @@ APP_ALLOW = {  # yalnızca bu uygulamalar adıyla açılır
     "not defteri": {"Windows": ["notepad.exe"], "Darwin": ["open", "-a", "TextEdit"], "Linux": [["gedit"], ["xed"], ["mousepad"], ["pluma"], ["kate"], ["gnome-text-editor"], ["kwrite"]]},
     "dosya gezgini": {"Windows": ["explorer.exe"], "Darwin": ["open", HOME], "Linux": ["xdg-open", HOME]},
 }
-QUICK_CMDS = ("ac", "uygulama", "ekran")  # «hızlı mod»: yalnızca bu düşük riskli komutlar onaysız çalışabilir (PC sahibinin açık izniyle)
+QUICK_CMDS = ("ac", "uygulama", "ekran", "medya", "sistem")  # «hızlı mod»: yalnızca bu düşük riskli komutlar onaysız çalışabilir (PC sahibinin açık izniyle)
 
 
 def quick_enabled():
@@ -229,6 +229,136 @@ def power_action(action):
     return msgs[a]
 
 
+# ======================================================================== Stream Deck: medya tuşları ve sistem durumu
+MEDIA_ACTIONS = ("vol_up", "vol_down", "mute", "play_pause", "next", "prev")
+_WIN_MEDIA_KEYS = {"vol_up": "volumeup", "vol_down": "volumedown", "mute": "volumemute", "play_pause": "playpause", "next": "nexttrack", "prev": "prevtrack"}
+
+
+def media_plan(action, sysname, which=None):
+    """Medya eylemini işletim sistemine göre bir plana çevirir (test edilebilir, çalıştırmaz).
+    ("key", tuş, tekrar) | ("argv", [komut…]) | ("none", açıklama) | None (geçersiz eylem)."""
+    a = str(action or "").strip().lower().replace("-", "_")
+    if a not in MEDIA_ACTIONS:
+        return None
+    which = which or (lambda n: None)
+    if sysname == "Windows":
+        return ("key", _WIN_MEDIA_KEYS[a], 5 if a in ("vol_up", "vol_down") else 1)
+    if sysname == "Darwin":
+        ap = {"vol_up": "set volume output volume ((output volume of (get volume settings)) + 6)",
+              "vol_down": "set volume output volume ((output volume of (get volume settings)) - 6)",
+              "mute": "set volume output muted (not (output muted of (get volume settings)))"}.get(a)
+        return ("argv", ["osascript", "-e", ap]) if ap else ("none", "macOS'ta bu medya tuşu için sistem desteği yok (ses düzeyi ve sessiz çalışır).")
+    if a in ("play_pause", "next", "prev"):
+        return ("argv", ["playerctl", {"play_pause": "play-pause", "next": "next", "prev": "previous"}[a]]) if which("playerctl") else ("none", "Linux'ta medya kontrolü için playerctl kurulu olmalı.")
+    if which("pactl"):
+        return ("argv", ["pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle"] if a == "mute" else ["pactl", "set-sink-volume", "@DEFAULT_SINK@", "+5%" if a == "vol_up" else "-5%"])
+    if which("amixer"):
+        return ("argv", ["amixer", "-q", "sset", "Master", "toggle"] if a == "mute" else ["amixer", "-q", "sset", "Master", "5%+" if a == "vol_up" else "5%-"])
+    return ("none", "Linux'ta ses kontrolü için pactl veya amixer gerekir.")
+
+
+def media_action(action):
+    import shutil
+    plan = media_plan(action, platform.system(), shutil.which)
+    if plan is None:
+        return "Kullanım: medya " + "|".join(MEDIA_ACTIONS)
+    try:
+        if plan[0] == "key":
+            g = need_gui(); g.press(plan[1], presses=plan[2], interval=0.03)
+        elif plan[0] == "argv":
+            subprocess.run(plan[1], timeout=6, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        else:
+            return plan[1]
+    except Exception as exc:
+        return "Medya komutu çalışmadı: " + str(exc)[:160]
+    return "Medya: " + str(action)
+
+
+def mem_used_pct_from_meminfo(text):
+    """/proc/meminfo metninden kullanılan bellek yüzdesi (yoksa None)."""
+    vals = {}
+    for line in str(text or "").splitlines():
+        m = re.match(r"^(\w+):\s+(\d+)", line)
+        if m:
+            vals[m.group(1)] = int(m.group(2))
+    total = vals.get("MemTotal"); avail = vals.get("MemAvailable")
+    if not total or avail is None:
+        return None
+    return max(0, min(100, int(round(100.0 * (total - avail) / total))))
+
+
+def cpu_pct_from_stat(first, second):
+    """İki /proc/stat 'cpu' satırından CPU kullanım yüzdesi (yoksa None)."""
+    def parse(line):
+        parts = str(line or "").split()
+        if not parts or parts[0] != "cpu":
+            return None
+        nums = [int(x) for x in parts[1:9] if x.isdigit()]
+        return (sum(nums), nums[3] + (nums[4] if len(nums) > 4 else 0)) if len(nums) >= 4 else None
+    a, b = parse(first), parse(second)
+    if not a or not b or b[0] <= a[0]:
+        return None
+    return max(0, min(100, int(round(100.0 * (1 - (b[1] - a[1]) / float(b[0] - a[0]))))))
+
+
+def system_stats():
+    """CPU/RAM/pil yüzdeleri; alınamayan alan None. Yalnızca standart kütüphane."""
+    out = {"os": platform.system(), "cpu": None, "ram": None, "batt": None, "charging": None}
+    try:
+        sysname = platform.system()
+        if sysname == "Linux":
+            def stat_line():
+                with open("/proc/stat", encoding="utf-8") as f:
+                    return f.readline()
+            a = stat_line(); time.sleep(0.25); b = stat_line()
+            out["cpu"] = cpu_pct_from_stat(a, b)
+            with open("/proc/meminfo", encoding="utf-8") as f:
+                out["ram"] = mem_used_pct_from_meminfo(f.read())
+            for base in ("/sys/class/power_supply/BAT0", "/sys/class/power_supply/BAT1"):
+                if os.path.exists(base + "/capacity"):
+                    out["batt"] = int(open(base + "/capacity").read().strip())
+                    out["charging"] = open(base + "/status").read().strip().lower() in ("charging", "full")
+                    break
+        elif sysname == "Windows":
+            import ctypes
+
+            class MEM(ctypes.Structure):
+                _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong), ("a", ctypes.c_ulonglong), ("b", ctypes.c_ulonglong),
+                            ("c", ctypes.c_ulonglong), ("d", ctypes.c_ulonglong), ("e", ctypes.c_ulonglong), ("f", ctypes.c_ulonglong), ("g", ctypes.c_ulonglong)]
+
+            class PWR(ctypes.Structure):
+                _fields_ = [("ac", ctypes.c_ubyte), ("flag", ctypes.c_ubyte), ("pct", ctypes.c_ubyte), ("r", ctypes.c_ubyte), ("life", ctypes.c_ulong), ("full", ctypes.c_ulong)]
+
+            class FT(ctypes.Structure):
+                _fields_ = [("lo", ctypes.c_ulong), ("hi", ctypes.c_ulong)]
+
+            m = MEM(); m.dwLength = ctypes.sizeof(MEM); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); out["ram"] = int(m.dwMemoryLoad)
+            pw = PWR()
+            if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(pw)) and pw.pct <= 100:
+                out["batt"] = int(pw.pct); out["charging"] = pw.ac == 1
+
+            def times():
+                i, k, u = FT(), FT(), FT(); ctypes.windll.kernel32.GetSystemTimes(ctypes.byref(i), ctypes.byref(k), ctypes.byref(u))
+                v = lambda x: (x.hi << 32) | x.lo
+                return v(i), v(k) + v(u)
+            i1, t1 = times(); time.sleep(0.25); i2, t2 = times()
+            if t2 > t1:
+                out["cpu"] = max(0, min(100, int(round(100.0 * (1 - float(i2 - i1) / float(t2 - t1))))))
+        elif sysname == "Darwin":
+            r = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True, timeout=4).stdout
+            m = re.search(r"(\d+)%", r)
+            if m:
+                out["batt"] = int(m.group(1)); out["charging"] = "charging" in r.lower() and "discharging" not in r.lower()
+            vm = subprocess.run(["vm_stat"], capture_output=True, text=True, timeout=4).stdout
+            pg = {k: int(v) for k, v in re.findall(r"Pages (\w[\w ]*?):\s+(\d+)\.", vm)}
+            free = pg.get("free", 0) + pg.get("inactive", 0) + pg.get("speculative", 0); tot = sum(pg.values())
+            if tot:
+                out["ram"] = max(0, min(100, int(round(100.0 * (1 - free / float(tot))))))
+    except Exception:
+        pass
+    return out
+
+
 def ensure_quick_choice():
     """İlk bağlanmada bir kez sorar: telefondan gelen DÜŞÜK RİSKLİ komutlar onaysız çalışsın mı? (Zaman aşımı = kaydetme)."""
     if "--hizli" in sys.argv:
@@ -268,7 +398,7 @@ def ensure_quick_choice():
 
 
 HELP = ("Komutlar: ping | bilgi | mac | wol-durum | wol-hazirla | wol-izin <MAC> | wol-izin-kaldir <MAC> | uyandir <MAC> | uzak-kontrol-hazirla | uzak-kontrol-kapat | uygulama aç | telefon aç | kumanda aç | ollama kur|model | guc kapat|yeniden|uyku|hazirda|kilitle|oturumu-kapat|iptal | ac <https adresi> | baslat <program> | dosya <yol> | uygulama <hesap makinesi|not defteri|dosya gezgini> | ekran | "
-        "yaz <metin> | tus <ctrl+c gibi> | tikla <x> <y> | dosyalar | eposta <alıcı> | <konu> | <metin> | "
+        "medya vol_up|vol_down|mute|play_pause|next|prev | sistem | yaz <metin> | tus <ctrl+c gibi> | tikla <x> <y> | dosyalar | eposta <alıcı> | <konu> | <metin> | "
         "takvim <başlık> | <YYYY-AA-GG SS:DD> | <dakika> | kapat")
 
 
@@ -580,7 +710,7 @@ def run_command(text):
         return power_action(arg), False
     # Kullanıcının kalıcı izni komut türüne göre saklanır; terminal/güç/kurulum
     # gibi yüksek etkili komutlar bu listede değildir ve her seferinde sorulur.
-    remote_grantable = ("ac", "uygulama", "ekran", "baslat", "dosya", "yaz", "tus", "tikla", "eposta", "takvim", "dosyalar")
+    remote_grantable = ("ac", "uygulama", "ekran", "baslat", "dosya", "yaz", "tus", "tikla", "eposta", "takvim", "dosyalar", "medya", "sistem")
     scope = "remote:" + cmd if cmd in remote_grantable else None
     if not (cmd in QUICK_CMDS and quick_enabled()) and ask_choice("Siteden komut: «%s». Çalıştırılsın mı?" % text[:200], scope=scope) not in ("e", "a"):
         return "Kullanıcı onaylamadı; hiçbir şey yapılmadı.", False
@@ -598,6 +728,10 @@ def run_command(text):
                 if not cmdline:
                     return "Bu Linux'ta uygun uygulama bulunamadı (hesap makinesi/metin düzenleyici kur).", False
             subprocess.Popen(cmdline); return "Açıldı: " + arg, False
+        if cmd == "medya":
+            return media_action(arg), False
+        if cmd == "sistem":
+            return "SISTEM " + json.dumps(system_stats(), ensure_ascii=False), False
         if cmd == "baslat":
             return start_program(arg), False
         if cmd == "dosya":
