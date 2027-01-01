@@ -99,7 +99,7 @@ async function parseCall(name, params) {
     },
     body: JSON.stringify(params || {}),
     cache: "no-store",
-    signal: AbortSignal.timeout(8000)
+    signal: AbortSignal.timeout(5000)
   });
 
   const raw = await response.text();
@@ -258,9 +258,36 @@ p{margin:12px auto;color:#afccc6;max-width:470px}
   }});
 }
 
+// Son geçerli imzalı durum (örnek başına, kısa ömürlü). Back4App bir an yanıt
+// vermese bile, daha önce DOĞRULANMIŞ durum varken site kapanmaz; hiç doğrulanmış
+// durum yoksa yine kapalı kalır (fail-closed korunur).
+const STALE_MS = 10 * 60 * 1000;
+const lastGood = new Map();
+
+function transient(error) {
+  const m = String(error?.message || error);
+  return /timeout|aborted|fetch failed|BACK4APP_HTTP_5|BACK4APP_INVALID_RESPONSE|ECONN|ENOTFOUND|EAI_AGAIN|network/i.test(m);
+}
+
 async function signedStatus(request, host) {
-  const params = proofParams(request, host);
-  return parseCall("sentrixGetPublicAccessStatus", params);
+  let lastError;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      // Her denemede yeni imza: zaman damgası 60 sn penceresinde kalır.
+      const state = await parseCall("sentrixGetPublicAccessStatus", proofParams(request, host));
+      if (Array.isArray(state.blockedIps)) lastGood.set(host, { state, at: Date.now() });
+      return state;
+    } catch (error) {
+      lastError = error;
+      if (!transient(error)) break;
+    }
+  }
+  const cached = lastGood.get(host);
+  if (cached && Date.now() - cached.at < STALE_MS && transient(lastError)) {
+    console.error("[SENTRIX] backend unavailable, using last verified state:", String(lastError?.message || lastError).slice(0, 160));
+    return cached.state;
+  }
+  throw lastError;
 }
 
 async function validateAccessCode(request, host) {
@@ -385,7 +412,8 @@ export default async function sentrixRoutingMiddleware(request) {
         "content-type": "text/plain; charset=utf-8",
         "cache-control": "no-store",
         "retry-after": "60",
-        "x-sentrix-edge": "unavailable"
+        "x-sentrix-edge": "unavailable",
+        "x-sentrix-reason": reason.replace(/[^A-Za-z0-9_:. -]/g, "").slice(0, 80)
       }
     });
   }
