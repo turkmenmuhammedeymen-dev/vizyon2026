@@ -21,6 +21,8 @@
     ['🔌', 'JARVIS Eklentileri', 'E-posta, takvim, GitHub, Slack, Notion…', '#25b78c', 'JARVIS Eklentileri', ''],
     ['📁', 'Projelerim', 'Favori, arşiv, çöp kutusu ve geçmiş', '#009173', 'Projelerim', ''],
     ['🎛', 'AETHRION Stream Deck', 'Telefonunu tuş panosuna çevir', '#00a28e', 'AETHRION Stream Deck', 'Yeni'],
+    ['📱', 'AETHRION Kumanda', 'Telefondan PC’ye QR ile bağlan, canlı ekranı izle', '#3b82f6', 'AETHRION Kumanda', 'Yeni'],
+    ['🕵️', 'Doğrula & Kitaplık', 'İddiayı kaynaklarla doğrula, kitaplığı tara', '#a855f7', 'AETHRION Kumanda', 'Yeni'],
     ['🖥️', 'Masaüstü Ajanı', 'Bilgisayarını onayınla uzaktan yönet', '#ef4444', 'AETHRION Masaüstü', '']
   ];
   function featureList() { var a = w.__aethrionWorkspaceMenuFeatures; return Array.isArray(a) ? a : []; }

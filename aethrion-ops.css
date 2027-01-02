@@ -14,3 +14,8 @@
 /* Dar ekranda kod blokları taşmasın */
 .ae-tool-panel code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;max-width:100%}
 .ae-tool-panel pre{max-width:100%;overflow-x:auto}
+
+/* 2027-01-02: Çalışma alanında sol kenar çubuğu (yan menü) kullanıcı kartını kapatıyordu; araçlar düğmesi ve çekmecesi sağa alındı. */
+body.ae-shell-on.logged-in-user .ae-ops-drawer-launcher{left:auto;right:12px;bottom:calc(84px + env(safe-area-inset-bottom))}
+body.ae-shell-on.logged-in-user .ae-ops-drawer{left:auto;right:12px;bottom:calc(132px + env(safe-area-inset-bottom))}
+@media(max-width:560px){body.ae-shell-on.logged-in-user .ae-ops-drawer-launcher{left:auto;right:8px;bottom:calc(76px + env(safe-area-inset-bottom))}body.ae-shell-on.logged-in-user .ae-ops-drawer{left:6px;right:6px;width:auto;bottom:calc(124px + env(safe-area-inset-bottom))}}

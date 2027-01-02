@@ -2119,6 +2119,7 @@ var CORE=[
 ['YAPAY ZEKÂ','🧠','JARVIS','Komuta merkezi: sesli komut, ajanda, haber, hava, video, ekran, yerel model','startJarvisMode','./aethrion-jarvis.html'],
 ['YAPAY ZEKÂ','🖥️','AETHRION Masaüstü','Masaüstü ajanını indir ve JARVIS ile bilgisayarını onaylı komutlarla yönet','','./aethrion-desktop.html'],
 ['YAPAY ZEKÂ','🎛','AETHRION Stream Deck','Telefonunu, laptopunu ve masaüstünü PC için tuş panosuna çevir: medya, ses, sistem, hava, canlı ekran','','./streamdeck.html'],
+['YAPAY ZEKÂ','📱','AETHRION Kumanda','Telefon kumandası: QR ile eşleştir, sesli/yazılı komut, canlı ekran, Göster modu, iddia doğrulama ve kitaplık taraması','','./kumanda.html'],
 ['YAPAY ZEKÂ','🔌','JARVIS Eklentileri','E-posta, takvim, GitHub, Slack, Notion ve daha fazlası','',''],
 ['YAPAY ZEKÂ','◈','AETHRION AI Workforce','74 uzman çalışanla çoklu ajan görev analizi','openAethrionWorkforcePanel',''],
 ['KATEGORİLER','🤖','AI Asistan Kategorisi','Asistan ve günlük yardımcı modülleri','openCategoryPanel','','assistant'],

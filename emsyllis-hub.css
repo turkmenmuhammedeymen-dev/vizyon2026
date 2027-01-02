@@ -26,3 +26,9 @@ body .eh-org-direct{left:18px!important;bottom:18px!important}
 body .eh-org-direct span,body .eh-org-direct b{display:none!important}
 body .eh-org-direct{padding:10px!important;border-radius:14px!important}
 @media(max-width:560px){body #aeLangBtn{left:64px!important;bottom:84px!important}body #aeThemeBtn{left:128px!important;bottom:84px!important}body .eh-org-direct{bottom:84px!important}}
+
+/* 2027-01-02: telefonda dil/tema düğmeleri sayfa ortasındaki butonların üstüne biniyordu; köşeye alındı ve küçültüldü. */
+@media(max-width:560px){
+  body:not(.logged-in-user) #aeLangBtn{left:8px!important;bottom:10px!important;padding:6px 9px!important;font-size:12px!important}
+  body:not(.logged-in-user) #aeThemeBtn{left:74px!important;bottom:10px!important}
+}
