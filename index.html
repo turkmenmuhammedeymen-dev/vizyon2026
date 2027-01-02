@@ -124,7 +124,7 @@
         "@id": "https://aethrion.dev/#app"
       },
       "inLanguage": "tr-TR",
-      "dateModified": "2026-12-24"
+      "dateModified": "2027-01-02"
     },
     {
       "@type": "SoftwareApplication",
@@ -169,9 +169,14 @@
         "AETHRION Pilot: hold-to-talk global hotkey assistant that watches the screen and operates apps with risk-gated confirmations and double-Esc stop (Windows, macOS, Linux, Pardus)",
         "One-tap remote PC power-on from anywhere via an always-on home Wake Bridge (Raspberry Pi, NAS or spare PC; no router port forwarding) with optional smart-plug support",
         "Remote PC power controls plus Wake-on-LAN through an online local relay agent or supported router WOL; hardware and network dependent",
-        "Automatic device detection (mobile, tablet, desktop, OS version, 32/64-bit) with a light graphics mode for older Windows and low-end hardware"
+        "Automatic device detection (mobile, tablet, desktop, OS version, 32/64-bit) with a light graphics mode for older Windows and low-end hardware",
+        "AETHRION Stream Deck: phone, laptop and desktop key-pad for your PC with an editable key grid, profiles, media and volume keys, system gauges, clock, weather, live screen and notes; it never sends shell commands",
+        "Live screen view and Point mode (Göster): ask where something is on the PC screen and have it highlighted, with spoken guidance",
+        "'Hey Aethrion' wake word on the phone remote",
+        "Claim fact-check with cited web sources and bookshelf scan in the phone remote, where enabled",
+        "Desktop agent media and system-status commands (volume, play/pause, CPU, memory, battery) with approval on the PC"
       ],
-      "dateModified": "2026-12-24",
+      "dateModified": "2027-01-02",
       "offers": {
         "@type": "AggregateOffer",
         "priceCurrency": "TRY",
@@ -214,7 +219,18 @@
             }
           }
         ]
-      }
+      },
+      "hasPart": [
+        {
+          "@id": "https://aethrion.dev/#streamdeck"
+        },
+        {
+          "@id": "https://aethrion.dev/#kumanda"
+        },
+        {
+          "@id": "https://aethrion.dev/#desktop-agent"
+        }
+      ]
     },
     {
       "@type": "Event",
@@ -278,6 +294,55 @@
       "isPartOf": {
         "@id": "https://aethrion.dev/#app"
       }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://aethrion.dev/#streamdeck",
+      "name": "AETHRION Stream Deck",
+      "alternateName": [
+        "AETHRION Deck",
+        "AETHRION Tuş Panosu"
+      ],
+      "url": "https://aethrion.dev/streamdeck.html",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "Stream Deck-style control surface for a PC",
+      "operatingSystem": "Any modern browser on phone, laptop or desktop; controls a paired Windows, macOS or Linux PC through the AETHRION desktop agent",
+      "description": "Turns a phone, laptop or desktop browser into a colourful editable key-pad for a paired PC: open sites and apps, media and volume, screenshots, power with confirmation, plus clock, weather, CPU/memory/battery gauges, live screen and notes. Layouts and profiles sync to the account. No shell commands are ever sent.",
+      "featureList": [
+        "Editable key grid with profiles and drag-and-drop",
+        "Media and volume keys",
+        "CPU, memory and battery gauges",
+        "Clock, weather and notes widgets",
+        "Live screen view",
+        "Keyboard shortcuts 1-9 and 0",
+        "Import and export of layouts as JSON",
+        "Confirmation before shutdown or restart"
+      ],
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": 0,
+        "priceCurrency": "TRY"
+      },
+      "publisher": {
+        "@id": "https://aethrion.dev/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://aethrion.dev/#app"
+      },
+      "dateModified": "2027-01-02"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://aethrion.dev/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AETHRION",
+          "item": "https://aethrion.dev/"
+        }
+      ]
     }
   ]
 }
